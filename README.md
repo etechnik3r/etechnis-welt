@@ -13,6 +13,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── elektroauto-kostenvergleich.html   Rechner: Kostenvergleich Verbrenner vs. Elektroauto
 ├── elektroauto-nachtfahrt.html        Ratgeber: Langstrecke – Tipps für Nachtfahrten
 ├── zendure-simulation.html            Simulation: Zendure-Speicher im Verbund
+├── waermepumpe-heizkurve.html         Rechner: Heizkurve Wolf (BM-2), Wirkung der Temperaturanpassung
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
 │   ├── site.css                       Design-System (Tokens) + Basis + Navigation
@@ -47,7 +48,7 @@ Look & Feel passt ohne zusätzliches Styling.
 
 Links liegt eine feste Navigationsleiste (mobil als ausklappbares Menü),
 die die Themen gruppiert: **Elektromobilität** (inkl. Nachtfahrt-Ratgeber und Kostenvergleich Elektroauto),
-**Energie & Wärme** (inkl. Speicher-Simulation Zendure), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
+**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
 „App installieren" und „Nach Updates suchen".
 
 ## PWA & Update-Erkennung
@@ -80,6 +81,18 @@ Monatsmittel ändern sich rückwirkend nicht, und es gibt keine frei nutzbare
 API dafür. Neue Monate werden beim Deploy einfach am Ende der `PRICES`-Liste
 ergänzt – der Rechner bleibt dadurch dauerhaft korrekt und funktioniert auch
 in Zukunft ohne externe Abhängigkeit.
+
+## Rechner: Heizkurve der Wolf-Wärmepumpe
+
+`waermepumpe-heizkurve.html` (seit 05.12.2026, Cache `ew-cache-v29`) zeigt, was die
+Temperaturanpassung −4 … +4 am Bedienmodul BM-2 mit der Heizkurve macht. Formel
+wörtlich aus der Wolf-Betriebsanleitung für die Fachkraft BM-2 (3063305, 10/2019,
+Kap. 31.2): Korrektur = (Vorlauf bei Normaußentemperatur − Sockel) / 10 × Anpassung,
+also eine Parallelverschiebung. Zwei Einstellsätze A/B, Diagramm (Maus, Tippen,
+Pfeiltasten), Tabelle, Umrechnung „gleiche Kurve mit Anpassung 0“. Werte bleiben
+lokal gespeichert (`ew-heizkurve-v1`). Annahmen stehen auf der Seite selbst
+(Kurvenform als Gerade, Sockel als Untergrenze, Sparfaktor mit gleicher Formel).
+Beispielwerte A = Smartset-Stand meiner Anlage vom 15.11.2026.
 
 ## Ratgeber: Langstrecke – Nachtfahrt mit dem Elektroauto
 

@@ -421,6 +421,7 @@ footer {
 
             <li class="nav-group">Energie &amp; W&auml;rme</li>
             <li><a href="#waermepumpen" data-nav>W&auml;rmepumpen</a></li>
+            <li><a href="#heizkurve" data-nav>Heizkurve Wolf</a></li>
             <li><a href="#photovoltaik" data-nav>Photovoltaik &amp; Speicher</a></li>
             <li><a href="zendure-simulation.html">Speicher-Simulation Zendure</a></li>
             <li><a href="#thermografie" data-nav>Thermografie</a></li>
@@ -521,6 +522,7 @@ footer {
             <a class="topic-card" href="#batterie"><svg class="ic"><use href="#i-battery"/></svg><span class="tc-name">Batteriediagnose</span><span class="tc-tag">SoC, Zelltemperatur &amp; BMS</span></a>
             <a class="topic-card" href="elektroauto-kostenvergleich.html"><svg class="ic"><use href="#i-chart"/></svg><span class="tc-name">Kostenvergleich Elektroauto</span><span class="tc-tag">Interaktiver Rechner</span></a>
             <a class="topic-card" href="#waermepumpen"><svg class="ic"><use href="#i-heat"/></svg><span class="tc-name">W&auml;rmepumpen</span><span class="tc-tag">Arbeitszahl &amp; Effizienz</span></a>
+            <a class="topic-card" href="waermepumpe-heizkurve.html"><svg class="ic"><use href="#i-chart"/></svg><span class="tc-name">Heizkurve Wolf</span><span class="tc-tag">Rechner Temperaturanpassung</span></a>
             <a class="topic-card" href="#photovoltaik"><svg class="ic"><use href="#i-sun"/></svg><span class="tc-name">Photovoltaik &amp; Speicher</span><span class="tc-tag">Ertrag, Eigenverbrauch, Autarkie</span></a>
             <a class="topic-card" href="#thermografie"><svg class="ic"><use href="#i-waves"/></svg><span class="tc-name">Thermografie</span><span class="tc-tag">W&auml;rmebild &amp; Diagnose</span></a>
             <a class="topic-card" href="#homeassistant"><svg class="ic"><use href="#i-house"/></svg><span class="tc-name">Home Assistant</span><span class="tc-tag">Smart Home &amp; Automation</span></a>
@@ -625,6 +627,21 @@ footer {
             Betriebszust&auml;nde direkt sichtbar.
         </p>
         <div class="formula br">COP = Q<sub>H</sub> / W</div>
+    </section>
+
+
+    <!-- ── HEIZKURVE WOLF (Verweis auf den Rechner) ── -->
+    <section id="heizkurve" class="topic-section">
+        <div class="topic-title">Heizkurve der Wolf-W&auml;rmepumpe</div>
+        <div class="topic-tagline">Sockel &middot; Normau&szlig;entemperatur &middot; Temperaturanpassung</div>
+        <p class="topic-desc">
+            Was passiert, wenn ich am Wolf-Regler die Temperaturanpassung von &minus;0,5 auf &minus;1 stelle?
+            Laut Anleitung verschiebt sie die ganze Kurve parallel, um ein Zehntel der Spanne zwischen
+            Sockel und Vorlauf bei Normau&szlig;entemperatur je Stufe. Der Rechner vergleicht zwei Einstellungen
+            und zeigt, welche Werte dieselbe Kurve mit Anpassung 0 ergeben.
+        </p>
+        <a class="topic-link" href="waermepumpe-heizkurve.html">Zum Heizkurven-Rechner &#8594;</a>
+        <div class="formula tr">&Delta;&theta; = (&theta;<sub>N</sub> &minus; &theta;<sub>S</sub>) / 10 &middot; k</div>
     </section>
 
 

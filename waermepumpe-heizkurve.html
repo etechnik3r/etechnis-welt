@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heizkurve Wolf-Wärmepumpe: Rechner Temperaturanpassung</title>
+<meta name="description" content="Was die Temperaturanpassung −4 bis +4 am Wolf-Bedienmodul BM-2 mit der Heizkurve macht: zwei Einstellungen vergleichen und auf Anpassung 0 umrechnen.">
+<meta name="theme-color" content="#0a0e13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tools.css">
+<style>
+/* Nur diese Seite: Zahlenfelder mit −/+ und Diagramm-Bedienung per Tastatur */
+.hk-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.hk-field:first-of-type { border-top: none; }
+.hk-field label { font-size: var(--fs-sm); color: var(--text); hyphens: auto; overflow-wrap: anywhere; min-width: 0; }
+.hk-field .s-hint { display: block; font-size: var(--fs-xs); margin-top: 2px; }
+.hk-step { display: flex; align-items: center; gap: 4px; }
+/* Tippflächen 44 × 44 px (R-03) */
+.hk-step .btn { min-width: 44px; min-height: 44px; padding: 0; font-size: var(--fs-md); }
+.hk-step input { width: 78px; min-height: 44px; text-align: center; font-family: var(--mono); font-size: var(--fs-base); }
+.hk-info { font-size: var(--fs-sm); color: var(--muted); margin: 10px 0 12px; line-height: 1.5; }
+.hk-info b { color: var(--text); font-family: var(--mono); }
+.hk-err { color: var(--neg); font-size: var(--fs-sm); margin-top: 8px; }
+.ctrl-card .btn-row .btn { min-height: 44px; }
+.chart-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-sm); }
+.tip { opacity: 1; display: none; transform: none; }
+.d-neg { color: var(--accent-2); }
+.d-pos { color: var(--series-b); }
+.hk-formula { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; margin: 10px 0; line-height: 1.6; overflow-x: auto; }
+.check-row { margin: 12px 0 0; min-height: 44px; }
+/* --faint erreicht auf --panel nur 3,4 : 1; für kleine Schrift hier --muted (6,7 : 1, R-25) */
+.hk-field .s-hint, .chart-note, .footnote, .readout .r-sub, .guide .src-note { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- Diffuse Leiterplatten-Textur im Hintergrund -->
+<div class="tech-bg" aria-hidden="true"></div>
+
+<!-- ═══════════════ NAVIGATION (identisch zur Startseite) ═══════════════ -->
+<button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">&#9776;</button>
+<div class="nav-backdrop"></div>
+
+<nav class="sidebar" id="sidebar" aria-label="Hauptnavigation">
+    <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+            <span class="brand-name">etechnik3rs Welt</span>
+            <span class="brand-role">Erfinder &middot; Ingenieur</span>
+        </a>
+        <ul class="nav-list">
+            <li><a href="index.html#start">Start</a></li>
+            <li><a href="index.html#themen">Themen im &Uuml;berblick</a></li>
+
+            <li class="nav-group">Elektromobilit&auml;t</li>
+            <li><a href="index.html#elektrofahrzeuge">Elektrofahrzeuge</a></li>
+            <li><a href="index.html#laden">Laden &amp; Ladeinfrastruktur</a></li>
+            <li><a href="index.html#nachtfahrt">Langstrecke: Nachtfahrt</a></li>
+            <li><a href="index.html#batterie">Batteriediagnose</a></li>
+            <li><a href="index.html#kostenrechner">Kostenvergleich Elektroauto</a></li>
+
+            <li class="nav-group">Energie &amp; W&auml;rme</li>
+            <li><a href="index.html#waermepumpen">W&auml;rmepumpen</a></li>
+            <li><a class="active" href="index.html#heizkurve">Heizkurve Wolf</a></li>
+            <li><a href="index.html#photovoltaik">Photovoltaik &amp; Speicher</a></li>
+            <li><a href="zendure-simulation.html">Speicher-Simulation Zendure</a></li>
+            <li><a href="index.html#thermografie">Thermografie</a></li>
+
+            <li class="nav-group">Smart Home &amp; Automation</li>
+            <li><a href="index.html#homeassistant">Home Assistant</a></li>
+            <li><a href="index.html#homematic">Homematic</a></li>
+
+            <li class="nav-group">Werkstatt &amp; Making</li>
+            <li><a href="index.html#druck3d">3D-Druck</a></li>
+            <li><a href="index.html#drohnen">Modellflug &amp; Drohnen</a></li>
+            <li><a href="index.html#elektronik">Elektronik &amp; Embedded</a></li>
+
+            <li class="nav-group">Erfindungen</li>
+            <li><a href="index.html#erfindungen">Erfindungen &amp; Patente</a></li>
+
+            <li class="nav-group">Kontakt</li>
+            <li><a href="index.html#kontakt">Kontakt</a></li>
+        </ul>
+
+        <!-- Fußbereich: Einstellungen / App installieren -->
+        <div class="sidebar-foot">
+            <button class="gear-btn" id="gearBtn" aria-expanded="false" aria-haspopup="true">
+                <span class="gear-ico" aria-hidden="true">&#9881;</span> Einstellungen
+            </button>
+            <div class="gear-menu" id="gearMenu" hidden>
+                <button class="gear-item" id="installBtn" hidden>App installieren</button>
+                <button class="gear-item" id="updateCheck">Nach Updates suchen</button>
+                <div class="gear-version" id="appVersion"></div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Update-Hinweis -->
+<div class="update-banner" id="updateBanner" role="alert" aria-live="polite">
+    <span>Neue Version verf&uuml;gbar.</span>
+    <button class="ub-reload" id="ubReload">Neu laden</button>
+    <button class="ub-close" id="ubClose" aria-label="Hinweis schlie&szlig;en">&times;</button>
+</div>
+
+
+<div class="page">
+    <div class="tool">
+
+        <a class="backlink" href="index.html#heizkurve">&#8592; Zur&uuml;ck zur &Uuml;bersicht</a>
+
+        <div class="tool-kicker">Rechner &middot; Energie &amp; W&auml;rme</div>
+        <h1 class="tool-title">Heizkurve der Wolf-W&auml;rmepumpe: was die Temperaturanpassung verschiebt</h1>
+        <div class="tool-sub">
+            Wolf-Regler mit Bedienmodul BM-2 beschreiben die Heizkurve &uuml;ber Sockeltemperatur, Startpunkt,
+            Normau&szlig;entemperatur und Vorlauf bei Normau&szlig;entemperatur. Dazu kommt die Temperaturanpassung
+            von &minus;4 bis +4. Hier stellst du zwei Einstellungen A und B nebeneinander, siehst die Kurven und
+            rechnest eine Anpassung auf 0 um, ohne dass sich die Kurve &auml;ndert.
+        </div>
+
+        <div class="readouts">
+            <div class="readout">
+                <div class="r-label">Eine Stufe Anpassung (A)</div>
+                <div class="r-value" id="ro-stufe" style="color:var(--series-a)"></div>
+                <div class="r-sub">= (Vorlauf bei Norm &minus; Sockel) / 10</div>
+            </div>
+            <div class="readout">
+                <div class="r-label">Verschiebung A / B</div>
+                <div class="r-value" id="ro-shift"></div>
+                <div class="r-sub">an jedem Punkt der Kurve gleich</div>
+            </div>
+            <div class="readout">
+                <div class="r-label">Unterschied B &minus; A bei 0&nbsp;&deg;C</div>
+                <div class="r-value" id="ro-delta"></div>
+                <div class="r-sub">Vorlauf-Soll</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="chart-wrap" id="chartbox" tabindex="0" aria-describedby="chartHelp">
+                <svg id="chart" viewBox="0 0 760 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Heizkurven A und B: Vorlauf-Soll über der Außentemperatur"></svg>
+                <div class="tip" id="tip" aria-live="polite"></div>
+            </div>
+            <div class="legend" id="legend"></div>
+            <div class="chart-note" id="chartHelp">Ins Diagramm tippen oder mit der Maus dar&uuml;berfahren. Mit der Tastatur: Diagramm anw&auml;hlen, dann Pfeiltasten links/rechts. Die Werte stehen auch in der Tabelle darunter.</div>
+            <label class="check-row"><input type="checkbox" id="optSpar"> Absenkbetrieb (Sparfaktor) gestrichelt zeigen</label>
+            <label class="check-row"><input type="checkbox" id="optFloor"> Sockeltemperatur auch bei negativer Anpassung als Untergrenze (laut Anleitung unklar, siehe unten)</label>
+        </div>
+
+        <div class="controls" id="sets"></div>
+
+        <details class="table-box" open>
+            <summary>Tabelle: Vorlauf-Soll A und B je Au&szlig;entemperatur</summary>
+            <div class="table-scroll"><table class="data" id="tbl"></table></div>
+        </details>
+
+        <div class="panel" style="margin-top:22px">
+            <h2 class="hk-h2" style="font-size:var(--fs-md);margin-bottom:8px">Gleiche Kurve mit Anpassung 0</h2>
+            <p class="hk-info">Ausgehend von Sockel und Vorlauf bei Norm aus <b>A</b>: Welche beiden Werte musst du einstellen, damit die Kurve mit Anpassung 0 genauso liegt wie mit der Anpassung in der ersten Spalte? Startpunkt und Normau&szlig;entemperatur bleiben stehen.</p>
+            <div class="table-scroll"><table class="data" id="tblUm"></table></div>
+            <p class="hk-info" id="umNote"></p>
+        </div>
+
+        <div class="guide">
+            <section class="panel">
+                <h2>So rechnet Wolf</h2>
+                <p>Die Begriffe stehen in der Betriebsanleitung f&uuml;r die Fachkraft zum BM-2 (Kap.&nbsp;24.3).<sup class="fn"><a href="#quelle-1" id="ref-1" aria-label="Quelle 1">1</a></sup></p>
+                <ul>
+                    <li><b>Sockeltemperatur:</b> &bdquo;Niedrigste Vorlauftemperatur im angehobenen Betrieb&ldquo;.</li>
+                    <li><b>Startpunkt Heizkurve:</b> &bdquo;Beginn der Vorlauftemperaturerh&ouml;hung abh&auml;ngig von der Au&szlig;entemperatur&ldquo;. Dar&uuml;ber bleibt der Vorlauf auf dem Sockel.</li>
+                    <li><b>Normau&szlig;entemperatur</b> und <b>Vorlauftemperatur bei Normau&szlig;entemperatur:</b> der kalte Endpunkt der Kurve.</li>
+                    <li><b>Maximale Vorlauftemperatur:</b> Obergrenze.</li>
+                </ul>
+                <p>Zur Temperaturanpassung sagt die Anleitung w&ouml;rtlich, sie wirke als &bdquo;Temperaturanpassung -4 bis +4 (Parallelverschiebung)&ldquo; (Kap.&nbsp;24.2), und gibt in Kap.&nbsp;31.2 diese Formel an (Kap.&nbsp;31.4 behandelt dasselbe f&uuml;r den Mischerkreis):<sup class="fn"><a href="#quelle-1" aria-label="Quelle 1">1</a></sup></p>
+                <div class="hk-formula">Vorlauftemperatur (Korrektur) = Vorlauftemperatur Permanentbetrieb<br>+ (Vorlauftemperatur bei Normau&szlig;entemperatur &minus; Sockeltemperatur) / 10 &times; Temperaturanpassung</div>
+                <p>Das Rechenbeispiel der Anleitung: Bei &minus;10&nbsp;&deg;C liefert die Kurve 48,2&nbsp;&deg;C; mit Anpassung +2 werden es 48,2&nbsp;&deg;C + (55&nbsp;&deg;C &minus; 20&nbsp;&deg;C) / 10 &times; 2 = 55,2&nbsp;&deg;C.</p>
+                <h3>Was daraus folgt</h3>
+                <ul>
+                    <li>Die Anpassung addiert an <b>jedem</b> Punkt denselben Betrag. Die Steigung bleibt, die ganze Kurve rutscht nach oben oder unten, auch im milden Bereich am Sockel.</li>
+                    <li>Eine Stufe ist kein fester Wert in Kelvin, sondern ein Zehntel der Spanne zwischen Sockel und Vorlauf bei Norm. Bei 36 und 55&nbsp;&deg;C sind das 1,9&nbsp;K; Anpassung &minus;0,5 senkt die Kurve also um 0,95&nbsp;K.</li>
+                    <li>Wer Sockel oder Norm-Vorlauf verstellt, &auml;ndert damit auch die Wirkung jeder Stufe, solange die Anpassung nicht auf 0 steht.</li>
+                    <li><b>Auf Anpassung 0 umstellen:</b> Sockel und Vorlauf bei Norm um genau die Verschiebung &auml;ndern, Startpunkt und Normau&szlig;entemperatur stehen lassen. Dann bleibt die Kurve gleich (Tabelle oben).</li>
+                    <li><b>Nur bei K&auml;lte weniger Vorlauf:</b> Das geht mit der Anpassung nicht. Daf&uuml;r den Vorlauf bei Norm senken und den Sockel lassen. Die Kurve wird flacher, im milden Bereich bleibt alles gleich. Im Rechner: B = A, dann nur bei B &bdquo;Vorlauf bei Norm&ldquo; senken.</li>
+                </ul>
+            </section>
+
+            <section class="panel">
+                <h2>Annahmen und offene Punkte</h2>
+                <ul>
+                    <li><b>Gerade zwischen Startpunkt und Norm:</b> Die Anleitung zeigt die Kurve nur als Bild und nennt keine Formel f&uuml;r ihren Verlauf. An meiner Anlage passt die Gerade: berechnet 0,594&nbsp;K/K, aus dem Verlauf gemessen 0,58&nbsp;K/K.<sup class="fn"><a href="#quelle-2" id="ref-2" aria-label="Quelle 2">2</a></sup></li>
+                    <li><b>K&auml;lter als die Normau&szlig;entemperatur:</b> Der Rechner f&uuml;hrt die Gerade weiter bis zur maximalen Vorlauftemperatur. Das ist eine Annahme.</li>
+                    <li><b>Sockel als Untergrenze:</b> Ob der Sockel bei negativer Anpassung den Vorlauf nach unten begrenzt, steht nicht eindeutig in der Anleitung. Es betrifft nur den milden Bereich nahe am Startpunkt. Daf&uuml;r gibt es den Schalter am Diagramm.</li>
+                    <li><b>Sparfaktor:</b> Der Rechner nimmt an, dass der Sparfaktor im Absenkbetrieb mit derselben Formel <i>abgezogen</i> wird. An meiner Anlage passt das: Sparfaktor 3,5 ergibt rechnerisch 6,65&nbsp;K, gemessen sank das Soll um etwa 7&nbsp;K.<sup class="fn"><a href="#quelle-2" aria-label="Quelle 2">2</a></sup> Den Wortlaut der Anleitung zum Sparfaktor (Kap.&nbsp;31.3) habe ich noch nicht abgeglichen.</li>
+                    <li><b>Au&szlig;entemperatur:</b> Die x-Achse ist die Au&szlig;entemperatur, mit der der Regler rechnet, also gemittelt (Parameter A04) und um die Korrektur A15 verschoben. Sie weicht von der gerade gemessenen Au&szlig;entemperatur ab.</li>
+                    <li><b>Nicht abgebildet:</b> Raumeinfluss mit Raumf&uuml;hler, Winter-/Sommer-Umschaltung, Estrichprogramm, Warmwasser und Aufschl&auml;ge am W&auml;rmeerzeuger.</li>
+                    <li>Alles bezieht sich auf die Anleitung 10/2019. Andere Software-St&auml;nde des BM-2 k&ouml;nnen abweichen.</li>
+                </ul>
+            </section>
+
+            <section class="panel sources">
+                <h2>Quellen</h2>
+                <ol class="src-list">
+                    <li id="quelle-1">Wolf GmbH: Betriebsanleitung f&uuml;r die Fachkraft, Bedienmodul BM-2, Nr.&nbsp;3063305, Ausgabe 10/2019; Kap.&nbsp;24.2 &bdquo;Heizkurve einstellen&ldquo;, 24.3 &bdquo;Beschreibung Heizkurve&ldquo;, 31.2 und 31.4 &bdquo;Temperaturanpassung -4 &hellip; +4&ldquo;. Erh&auml;ltlich im Downloadbereich von Wolf. <a class="src-back" href="#ref-1" aria-label="Zur&uuml;ck zur Textstelle">&#8617;</a></li>
+                    <li id="quelle-2">Eigene Messung: Wolf CHA mit BM-2, Mischerkreis, Vorlauf-Soll und Au&szlig;entemperatur aus dem Home-Assistant-Verlauf, November 2026. Einstellungen laut Wolf Smartset vom 15.11.2026 (die Beispielwerte A). <a class="src-back" href="#ref-2" aria-label="Zur&uuml;ck zur Textstelle">&#8617;</a></li>
+                </ol>
+            </section>
+        </div>
+
+        <div class="footnote">
+            <i>Hinweis: Der Rechner rechnet die Formel der Anleitung nach. Er ersetzt keine Einstellung durch die Fachkraft. Bei Fu&szlig;bodenheizung die Grenzen des Herstellers einhalten.</i>
+        </div>
+    </div>
+</div>
+
+
+<!-- Gemeinsame Logik (Navigation, Update-Banner, PWA) -->
+<script src="js/app.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    // Beispielwerte A: meine Anlage laut Smartset vom 15.11.2026 (Mischerkreis 1)
+    var BEISPIEL = { ta: -0.5, sockel: 36, vlnorm: 55, start: 20, norm: -12, max: 55, spar: 3.5 };
+    var FELDER = [
+        // Schlüssel, Name, Hinweis, Schritt, min, max, Einheit
+        ["ta",     "Temperaturanpassung",           "−4 … +4",                      0.5, -4, 4,  ""],
+        ["sockel", "Sockeltemperatur",              "Vorlauf am Startpunkt",         1,  10, 70, "°C"],
+        ["vlnorm", "Vorlauf bei Normaußentemp.",    "kalter Endpunkt",               1,  15, 80, "°C"],
+        ["start",  "Startpunkt Heizkurve",          "Außentemperatur",               1,   0, 30, "°C"],
+        ["norm",   "Normaußentemperatur",           "Außentemperatur",               1, -30,  5, "°C"],
+        ["max",    "Maximale Vorlauftemperatur",    "Obergrenze",                    1,  20, 90, "°C"],
+        ["spar",   "Sparfaktor",                    "nur Absenkbetrieb, 0 … 10",   0.5,   0, 10, ""]
+    ];
+    var SPEICHER = "ew-heizkurve-v1";
+    var S = { A: Object.assign({}, BEISPIEL), B: Object.assign({}, BEISPIEL, { ta: -1 }) };
+    var opt = { spar: false, floor: false };
+
+    try {
+        var gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null");
+        if (gespeichert) {
+            ["A", "B"].forEach(function (k) {
+                FELDER.forEach(function (f) {
+                    var v = gespeichert[k] && gespeichert[k][f[0]];
+                    if (typeof v === "number" && isFinite(v)) S[k][f[0]] = Math.min(f[5], Math.max(f[4], v));
+                });
+            });
+            opt.spar = !!gespeichert.optSpar; opt.floor = !!gespeichert.optFloor;
+        }
+    } catch (e) { /* localStorage nicht verfügbar: Beispielwerte */ }
+
+    function speichern() {
+        try { localStorage.setItem(SPEICHER, JSON.stringify({ A: S.A, B: S.B, optSpar: opt.spar, optFloor: opt.floor })); }
+        catch (e) { /* ohne Speicher weiterrechnen */ }
+    }
+
+    var $ = function (id) { return document.getElementById(id); };
+    function zahl(v, d) {
+        if (d === undefined) d = 1;
+        var r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+        if (Math.abs(r) < 0.5 / Math.pow(10, d)) r = 0;
+        return r.toFixed(d).replace(".", ",").replace("-", "−");
+    }
+    function mitVz(v, d) { var s = zahl(v, d); return (parseFloat(s.replace(",", ".").replace("−", "-")) > 0 ? "+" : "") + s; }
+    function grad(v, d) { return zahl(v, d) + " °C"; }
+
+    function gueltig(p) { return p.start > p.norm; }
+    function stufe(p) { return (p.vlnorm - p.sockel) / 10; }
+    function verschiebung(p) { return stufe(p) * p.ta; }
+
+    // Vorlauf-Soll nach BM-2-Formel; spar = Absenkbetrieb (Annahme: Sparfaktor mit gleicher Formel abgezogen)
+    function vorlauf(p, t, spar) {
+        var v = t >= p.start ? p.sockel
+              : p.sockel + (p.vlnorm - p.sockel) / (p.start - p.norm) * (p.start - t);
+        v += verschiebung(p);
+        if (opt.floor && !spar && p.ta < 0) v = Math.max(v, p.sockel);
+        if (spar) v -= stufe(p) * p.spar;
+        return Math.min(v, p.max);
+    }
+
+    /* Einstellkarten */
+    function karten() {
+        var box = $("sets"); box.innerHTML = "";
+        ["A", "B"].forEach(function (k) {
+            var c = document.createElement("div");
+            c.className = "ctrl-card";
+            var titel = k === "A" ? "A · Ausgangsstand" : "B · zum Ausprobieren";
+            var farbe = k === "A" ? "var(--series-a)" : "var(--series-b)";
+            var h = '<div class="ctrl-head"><span style="display:inline-block;width:14px;height:3px;border-radius:2px;background:' + farbe + ';margin-right:8px;vertical-align:middle"></span>' + titel + '</div>';
+            FELDER.forEach(function (f) {
+                var id = "f" + k + f[0];
+                h += '<div class="hk-field"><label for="' + id + '">' + f[1] + (f[6] ? " (" + f[6] + ")" : "") +
+                     '<span class="s-hint">' + f[2] + '</span></label>' +
+                     '<div class="hk-step"><button type="button" class="btn" data-k="' + k + '" data-f="' + f[0] + '" data-d="-1" aria-label="' + f[1] + ' ' + k + ' verringern">−</button>' +
+                     '<input class="tool-input" type="text" inputmode="decimal" autocomplete="off" id="' + id + '" data-k="' + k + '" data-f="' + f[0] + '">' +
+                     '<button type="button" class="btn" data-k="' + k + '" data-f="' + f[0] + '" data-d="1" aria-label="' + f[1] + ' ' + k + ' erhöhen">+</button></div></div>';
+            });
+            h += '<p class="hk-info" id="inf' + k + '"></p><p class="hk-err" id="err' + k + '" role="alert" hidden></p>';
+            h += k === "A"
+                ? '<div class="btn-row"><button type="button" class="btn" id="aReset">A = Beispielwerte</button><button type="button" class="btn" id="aSwap">A und B tauschen</button></div>'
+                : '<div class="btn-row"><button type="button" class="btn" id="bCopy">B = A</button><button type="button" class="btn primary" id="bZero">B = A, umgerechnet auf Anpassung 0</button></div>';
+            c.innerHTML = h;
+            box.appendChild(c);
+        });
+
+        box.addEventListener("click", function (e) {
+            var b = e.target.closest("button[data-f]");
+            if (!b) return;
+            var f = FELDER.filter(function (x) { return x[0] === b.dataset.f; })[0];
+            var p = S[b.dataset.k];
+            p[f[0]] = Math.min(f[5], Math.max(f[4], +(p[f[0]] + f[3] * +b.dataset.d).toFixed(2)));
+            neu();
+        });
+        box.addEventListener("change", function (e) {
+            var i = e.target;
+            if (!i.dataset || !i.dataset.f) return;
+            var f = FELDER.filter(function (x) { return x[0] === i.dataset.f; })[0];
+            var v = parseFloat(String(i.value).replace(",", ".").replace("−", "-"));
+            if (isFinite(v)) {
+                v = Math.round(v / f[3]) * f[3];
+                S[i.dataset.k][f[0]] = Math.min(f[5], Math.max(f[4], +v.toFixed(2)));
+            }
+            neu();
+        });
+        $("aReset").onclick = function () { S.A = Object.assign({}, BEISPIEL); neu(); };
+        $("aSwap").onclick = function () { var t = S.A; S.A = S.B; S.B = t; neu(); };
+        $("bCopy").onclick = function () { S.B = Object.assign({}, S.A); neu(); };
+        $("bZero").onclick = function () {
+            var d = verschiebung(S.A);
+            S.B = Object.assign({}, S.A, { ta: 0, sockel: Math.round(S.A.sockel + d), vlnorm: Math.round(S.A.vlnorm + d) });
+            neu();
+        };
+    }
+
+    /* Diagramm */
+    // Breite folgt dem Kasten, damit die Schrift auf dem Handy lesbar bleibt
+    var W = 760, H = 360, M = { l: 44, r: 14, t: 16, b: 44 };
+    var XMIN, XMAX, YMIN, YMAX, cursorT = null;
+    function X(t) { return M.l + (XMAX - t) / (XMAX - XMIN) * (W - M.l - M.r); }
+    function Y(v) { return M.t + (YMAX - v) / (YMAX - YMIN) * (H - M.t - M.b); }
+
+    function diagramm() {
+        var svg = $("chart");
+        W = Math.round(Math.max(300, Math.min(760, $("chartbox").clientWidth || 760)));
+        H = W < 520 ? Math.round(W * 0.85) : 360;
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        var ok = gueltig(S.A) && gueltig(S.B);
+        XMIN = Math.min(-15, Math.floor((Math.min(S.A.norm, S.B.norm) - 3) / 5) * 5);
+        XMAX = Math.max(20, Math.max(S.A.start, S.B.start) + 2);
+        if (!ok) {
+            svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" fill="var(--neg)" font-size="16" text-anchor="middle">Keine Kurve: Der Startpunkt muss wärmer sein als die Normaußentemperatur.</text>';
+            $("legend").innerHTML = ""; return;
+        }
+        var lo = 99, hi = 0;
+        ["A", "B"].forEach(function (k) {
+            for (var t = XMIN; t <= XMAX; t++) {
+                [false, opt.spar].forEach(function (sp) {
+                    var v = vorlauf(S[k], t, sp); lo = Math.min(lo, v); hi = Math.max(hi, v);
+                });
+            }
+        });
+        YMIN = Math.floor((lo - 2) / 5) * 5; YMAX = Math.ceil((hi + 2) / 5) * 5;
+
+        var g = "";
+        for (var v = YMIN; v <= YMAX; v += 5) {
+            g += '<line x1="' + M.l + '" x2="' + (W - M.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/>';
+            g += '<text x="' + (M.l - 8) + '" y="' + (Y(v) + 4) + '" fill="var(--muted)" font-size="13" text-anchor="end">' + v + '</text>';
+        }
+        for (var t = XMIN; t <= XMAX; t += (W < 520 ? 10 : 5)) {
+            g += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (H - M.b) + '" y2="' + (H - M.b + 5) + '" stroke="var(--muted)"/>';
+            g += '<text x="' + X(t) + '" y="' + (H - M.b + 20) + '" fill="var(--muted)" font-size="13" text-anchor="middle">' + zahl(t, 0) + '</text>';
+        }
+        g += '<line x1="' + M.l + '" x2="' + (W - M.r) + '" y1="' + (H - M.b) + '" y2="' + (H - M.b) + '" stroke="var(--muted)"/>';
+        g += '<text x="' + ((M.l + W - M.r) / 2) + '" y="' + (H - 6) + '" fill="var(--muted)" font-size="13" text-anchor="middle">' + (W < 520 ? 'Außentemperatur (°C) · links wärmer' : 'Außentemperatur, mit der der Regler rechnet (°C) · links wärmer, rechts kälter') + '</text>';
+        g += '<text x="14" y="' + (M.t + 4) + '" fill="var(--muted)" font-size="13" text-anchor="end" transform="rotate(-90 14 ' + (M.t + 4) + ')">Vorlauf-Soll (°C)</text>';
+
+        ["B", "A"].forEach(function (k) {
+            var farbe = k === "A" ? "var(--series-a)" : "var(--series-b)";
+            [false, true].forEach(function (sp) {
+                if (sp && !opt.spar) return;
+                var d = "";
+                for (var t = XMAX; t >= XMIN - 1e-9; t -= 0.25) d += (d ? "L" : "M") + X(t).toFixed(1) + "," + Y(vorlauf(S[k], t, sp)).toFixed(1);
+                g += '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="2.5" stroke-linejoin="round"' + (sp ? ' stroke-dasharray="6 5" opacity="0.85"' : "") + '/>';
+            });
+            // Die beiden Einstellpunkte (ohne Anpassung) als Ringe
+            var p = S[k];
+            [[p.start, p.sockel], [p.norm, p.vlnorm]].forEach(function (pt) {
+                if (pt[0] < XMIN || pt[0] > XMAX) return;
+                g += '<circle cx="' + X(pt[0]) + '" cy="' + Y(Math.min(pt[1], p.max)) + '" r="5" fill="var(--bg)" stroke="' + farbe + '" stroke-width="2"/>';
+            });
+        });
+        g += '<g id="hov" style="display:none"><line id="hl" y1="' + M.t + '" y2="' + (H - M.b) + '" stroke="var(--muted)" stroke-width="1"/>' +
+             '<circle id="hA" r="5" fill="var(--series-a)" stroke="var(--panel)" stroke-width="2"/>' +
+             '<circle id="hB" r="5" fill="var(--series-b)" stroke="var(--panel)" stroke-width="2"/></g>';
+        g += '<rect id="hit" x="' + M.l + '" y="' + M.t + '" width="' + (W - M.l - M.r) + '" height="' + (H - M.t - M.b) + '" fill="transparent" style="cursor:crosshair"/>';
+        svg.innerHTML = g;
+
+        $("legend").innerHTML =
+            '<span><i style="background:var(--series-a)"></i>A · Anpassung ' + mitVz(S.A.ta, 1) + '</span>' +
+            '<span><i style="background:var(--series-b)"></i>B · Anpassung ' + mitVz(S.B.ta, 1) + '</span>' +
+            (opt.spar ? '<span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 7px)"></i>gestrichelt: Absenkbetrieb</span>' : '') +
+            '<span><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--muted)"></i>Einstellpunkte ohne Anpassung</span>';
+        if (cursorT !== null) zeige(cursorT);
+    }
+
+    function zeige(t) {
+        if (!gueltig(S.A) || !gueltig(S.B)) return;
+        t = Math.max(XMIN, Math.min(XMAX, t)); cursorT = t;
+        var a = vorlauf(S.A, t, false), b = vorlauf(S.B, t, false);
+        $("hov").style.display = "";
+        $("hl").setAttribute("x1", X(t)); $("hl").setAttribute("x2", X(t));
+        $("hA").setAttribute("cx", X(t)); $("hA").setAttribute("cy", Y(a));
+        $("hB").setAttribute("cx", X(t)); $("hB").setAttribute("cy", Y(b));
+        var h = '<div class="t-title">außen ' + grad(t, 1) + '</div>' +
+                '<div><span style="color:var(--series-a)">■</span> A ' + grad(a) + '</div>' +
+                '<div><span style="color:var(--series-b)">■</span> B ' + grad(b) + '</div>' +
+                '<div>B − A ' + mitVz(b - a, 2) + ' K</div>';
+        if (opt.spar) h += '<div style="color:var(--muted)">Absenkbetrieb: A ' + grad(vorlauf(S.A, t, true)) + ', B ' + grad(vorlauf(S.B, t, true)) + '</div>';
+        var tip = $("tip"); tip.innerHTML = h; tip.style.display = "block";
+        var svg = $("chart"), r = svg.getBoundingClientRect(), sx = r.width / W;
+        var left = X(t) * sx + 14;
+        if (left + tip.offsetWidth > r.width) left = X(t) * sx - tip.offsetWidth - 14;
+        tip.style.left = Math.max(0, left) + "px"; tip.style.top = (M.t * sx) + "px";
+    }
+    function verstecke() { cursorT = null; $("hov") && ($("hov").style.display = "none"); $("tip").style.display = "none"; }
+
+    function zeiger(ev) {
+        var svg = $("chart"), e = ev.touches ? ev.touches[0] : ev;
+        var r = svg.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width * W;
+        if (x < M.l || x > W - M.r) return;
+        var t = XMAX - (x - M.l) / (W - M.l - M.r) * (XMAX - XMIN);
+        zeige(Math.round(t * 2) / 2);
+    }
+    var box = $("chartbox");
+    box.addEventListener("mousemove", zeiger);
+    box.addEventListener("mouseleave", verstecke);
+    // passiv: Wischen über das Diagramm scrollt weiter die Seite
+    box.addEventListener("touchstart", zeiger, { passive: true });
+    box.addEventListener("touchmove", zeiger, { passive: true });
+    box.addEventListener("keydown", function (e) {
+        // Pfeil links = wärmer (Achse läuft von warm nach kalt)
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            var t = cursorT === null ? 0 : cursorT + (e.key === "ArrowLeft" ? 1 : -1);
+            zeige(t); e.preventDefault();
+        } else if (e.key === "Escape") verstecke();
+    });
+    box.addEventListener("blur", verstecke);
+
+    /* Tabellen und Kennzahlen */
+    function tabellen() {
+        var ok = gueltig(S.A) && gueltig(S.B);
+        var pts = [20, 15, 10, 5, 0, -5, -10, -15];
+        [S.A.norm, S.B.norm].forEach(function (n) { if (pts.indexOf(n) < 0) pts.push(n); });
+        pts.sort(function (a, b) { return b - a; });
+        var h = '<thead><tr><th scope="col">außen</th><th scope="col">A</th><th scope="col">B</th><th scope="col">B − A</th>' +
+                (opt.spar ? '<th scope="col">A abgesenkt</th><th scope="col">B abgesenkt</th>' : '') + '</tr></thead><tbody>';
+        if (!ok) h += '<tr><td colspan="4">Keine Werte: Startpunkt muss wärmer sein als die Normaußentemperatur.</td></tr>';
+        else pts.forEach(function (t) {
+            var a = vorlauf(S.A, t, false), b = vorlauf(S.B, t, false), d = b - a;
+            var cls = d < -0.005 ? "d-neg" : d > 0.005 ? "d-pos" : "";
+            var mark = (t === S.A.norm || t === S.B.norm) ? " (Norm)" : "";
+            h += '<tr><td>' + grad(t, 0) + mark + '</td><td>' + grad(a) + '</td><td>' + grad(b) + '</td><td class="' + cls + '">' + mitVz(d, 2) + ' K</td>' +
+                 (opt.spar ? '<td>' + grad(vorlauf(S.A, t, true)) + '</td><td>' + grad(vorlauf(S.B, t, true)) + '</td>' : '') + '</tr>';
+        });
+        $("tbl").innerHTML = h + "</tbody>";
+
+        var u = '<thead><tr><th scope="col">statt Anpassung</th><th scope="col">Sockel</th><th scope="col">Vorlauf bei Norm</th></tr></thead><tbody>';
+        var maxFehler = 0;
+        [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2].forEach(function (ta) {
+            var d = stufe(S.A) * ta;
+            var s = S.A.sockel + d, n = S.A.vlnorm + d;
+            maxFehler = Math.max(maxFehler, Math.abs(Math.round(s) - s), Math.abs(Math.round(n) - n));
+            var akt = ta === S.A.ta ? ' style="background:var(--accent-weak)"' : '';
+            u += '<tr' + akt + '><td>' + mitVz(ta, 1) + (ta === S.A.ta ? ' (A)' : '') + '</td><td><b>' + grad(Math.round(s), 0) + '</b><br><small>' + zahl(s, 2) + '</small></td><td><b>' + grad(Math.round(n), 0) + '</b><br><small>' + zahl(n, 2) + '</small></td></tr>';
+        });
+        $("tblUm").innerHTML = u + "</tbody>";
+        $("umNote").innerHTML = "Fett: auf ganze Grad gerundet, darunter der genaue Wert. Die Rundung verschiebt die Kurve um höchstens <b>" + zahl(maxFehler, 2) + " K</b>. Gilt für Sockel " + grad(S.A.sockel, 0) + " und Vorlauf bei Norm " + grad(S.A.vlnorm, 0) + ".";
+
+        $("ro-stufe").textContent = mitVz(stufe(S.A), 2).replace("+", "") + " K";
+        $("ro-shift").textContent = mitVz(verschiebung(S.A), 2) + " / " + mitVz(verschiebung(S.B), 2) + " K";
+        $("ro-delta").textContent = ok ? mitVz(vorlauf(S.B, 0, false) - vorlauf(S.A, 0, false), 2) + " K" : "–";
+    }
+
+    function neu() {
+        ["A", "B"].forEach(function (k) {
+            var p = S[k];
+            FELDER.forEach(function (f) {
+                var i = $("f" + k + f[0]);
+                i.value = zahl(p[f[0]], f[3] < 1 ? 1 : 0);
+            });
+            $("inf" + k).innerHTML = "1 Stufe = <b>" + zahl(stufe(p), 2) + " K</b> · Verschiebung jetzt <b>" + mitVz(verschiebung(p), 2) + " K</b>" +
+                (p.spar > 0 ? " · Absenkung <b>" + zahl(stufe(p) * p.spar, 2) + " K</b>" : "");
+            var err = $("err" + k), msg = "";
+            if (!gueltig(p)) msg = "Der Startpunkt muss wärmer sein als die Normaußentemperatur.";
+            else if (p.vlnorm < p.sockel) msg = "Vorlauf bei Norm liegt unter dem Sockel: Die Kurve fällt bei Kälte, und eine Stufe Anpassung wirkt umgekehrt.";
+            else if (p.max < p.vlnorm) msg = "Die maximale Vorlauftemperatur schneidet die Kurve vor der Normaußentemperatur ab.";
+            err.textContent = msg; err.hidden = !msg;
+        });
+        $("optSpar").checked = opt.spar; $("optFloor").checked = opt.floor;
+        diagramm(); tabellen(); speichern();
+    }
+
+    $("optSpar").onchange = function () { opt.spar = this.checked; neu(); };
+    $("optFloor").onchange = function () { opt.floor = this.checked; neu(); };
+    var breite = 0;
+    window.addEventListener("resize", function () {
+        var w = $("chartbox").clientWidth;
+        if (w !== breite) { breite = w; diagramm(); }
+    });
+
+    karten();
+    neu();
+})();
+</script>
+
+</body>
+</html>
