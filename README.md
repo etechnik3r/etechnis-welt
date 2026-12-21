@@ -105,6 +105,8 @@ Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbese
 - **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, in eine freie Spur klicken
   legt einen Block an. Auf Touch-Geräten erst antippen, dann ziehen (sonst scrollt die Seite).
   Tastatur: Pfeile verschieben, Umschalt + Pfeil ändert das Ende, Entf löscht.
+- **Handy (bis 700 px):** ein Tag groß, Tage als Reiter (rotes „!“ = Lücke), „Woche“ als Übersicht zum
+  Antippen. Hintergrund auf dieser Seite ohne Animation.
 - **Rechnung:** Stunden = Blocklänge minus Schließzeit zwischen zwei Öffnungsblöcken (abschaltbar).
   Zeit vor und nach der Öffnung zählt als Arbeitszeit. Besetzung wird nur in der Öffnungszeit geprüft.
 - **Hinweise:** mehr als 6 h ohne Pause, mehr als 10 h am Tag (Arbeitszeitgesetz).

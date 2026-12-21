@@ -14,9 +14,24 @@
 <style>
 /* Nur diese Seite: Wochenraster mit verschiebbaren Blöcken */
 .tool { max-width: 1180px; }
+/* Hintergrund ruhig: keine laufenden Pulse, feste Höhe auch bei ein-/ausfahrender Adressleiste */
+.tech-pulses { display: none; }
+.tech-bg { bottom: auto; height: 100vh; height: 100lvh; }
+.readouts { margin: 16px 0; }
+.dp-tabs { display: none; }
+.dp-settings > summary { cursor: pointer; min-height: 48px; padding: 12px 16px; margin-bottom: 14px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
+.dp-settings > summary:focus-visible, .dp-tabs .tab:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dp-jump { width: 100%; min-height: 44px; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dp-edit .msg:empty { display: none; }
+@media (pointer: coarse) { .dp-block .h { height: 22px; } .dp-block.sel .h::after { top: 5px; width: 28px; height: 4px; margin-left: -14px; } }
 .readout .r-sub, .footnote { color: var(--muted); }
 .btn-row .btn, .dp-edit .btn { min-height: 44px; }
-.btn.small { min-height: 36px; }
+.dp-settings .btn, .dp-settings .tool-input { min-height: 44px; }
+/* kurzer Block: nur Name und Stunden in einer Zeile */
+.dp-block.short { padding-top: 0; padding-bottom: 0; }
+.dp-block.short .w1, .dp-block.short .w2 { display: inline; margin-right: 5px; }
+.dp-block.short .w3 { display: none; }
+.dp-area.narrow .dp-block.short .w1, .dp-area.narrow .dp-block.short .w2, .dp-area.narrow .dp-block.short span.n { display: none; }
 
 /* Stundenkonten */
 .dp-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -74,8 +89,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 .dp-area.narrow .dp-block .w { display: none; }
 .dp-area.narrow .dp-block .n { display: block; }
 .dp-area.narrow .dp-block b.n { font-size: var(--fs-xs); }
-/* schmale Spur: Stunden senkrecht, sonst abgeschnitten */
-.dp-area.narrow .dp-block span.n { writing-mode: vertical-rl; margin: 2px auto 0; line-height: 1; white-space: nowrap; }
+.dp-area.narrow .dp-block span.n { font-size: 11px; }
 .dp-area.narrow .dp-block.sel .h { height: 18px; }
 
 /* Bearbeiten-Leiste bleibt am unteren Rand sichtbar */
@@ -96,22 +110,56 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 .dp-times .tool-input { padding: 8px 4px; min-height: 44px; font-size: var(--fs-sm); text-align: center; }
 .dp-times .check-row { margin: 0; gap: 6px; min-height: 44px; color: var(--text); }
 .dp-times .cap { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
-@media (max-width: 620px) {
-    .dp-times { grid-template-columns: 54px repeat(2, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+    .nav-toggle { position: absolute; }   /* scrollt mit, verdeckt sonst den Plan */
+    .tool { padding: 14px 10px 40px; }
+    .tool-title { margin-left: 58px; min-height: 44px; line-height: 44px; font-size: 22px; white-space: nowrap; }   /* neben dem Menüknopf */
+    .backlink { display: none; }
+    .readouts { flex-wrap: nowrap; gap: 8px; margin: 12px 0; }
+    .readout { flex: 1 1 0; min-width: 0; padding: 10px; }
+    .readout .r-label { font-size: 12px; letter-spacing: 0; text-transform: none; margin-bottom: 4px; }
+    .readout .r-value { font-size: 20px; white-space: nowrap; }
+    .dp-people { grid-template-columns: 1fr; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px 12px; margin-bottom: 12px; }
+    .dp-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; background: none; border: none; border-radius: 0; padding: 8px 0; }
+    .dp-person + .dp-person { border-top: 1px solid var(--line); }
+    .dp-person-top { display: contents; }
+    .dp-hrs { text-align: right; }
+    .dp-bar { margin: 8px 0; }
+    .dp-state { text-align: right; min-width: 92px; }
+    .panel { padding: 10px 8px; }
+    .dp-tools .btn-row { width: 100%; flex-wrap: nowrap; gap: 6px; }
+    .dp-tools .btn-row .btn { flex: 1 1 auto; padding: 0 6px; }
+    #btnPrint { display: none; }
+    .dp-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: nowrap; }
+    .dp-tabs .tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0; font-size: 15px; color: var(--text); }
+    .dp-tabs .tab:first-child { flex-grow: 1.5; }
+    .dp-tabs .tab.active { color: #06101c; }
+    .dp-tabs .tab.gap::after { content: "!"; position: absolute; top: -5px; right: -2px; width: 18px; height: 18px; border-radius: 9px; background: var(--neg); color: #1a0502; font-size: 13px; line-height: 18px; font-weight: 800; }
+    .dp-week { grid-template-columns: 42px minmax(0, 1fr); }
+    .dp-axis span { right: 5px; font-size: 12px; }
+    .dp-head small, .dp-week.single .dp-head > b { display: none; }
+    .dp-week.single .dp-lanes span { font-size: 16px; }
+    .dp-week.single .dp-block { font-size: 14px; }
+    .dp-week.single .dp-block b { font-size: 17px; }
+    .dp-week.multi .dp-area { cursor: pointer; }
+    .dp-week.multi .dp-block { pointer-events: none; }
+    .dp-week.multi .dp-block span.n { display: none; }
+    .dp-edit:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 8px; margin-top: 8px; }
+    .dp-edit .tool-input { font-family: var(--font); padding: 6px 2px 6px 6px; }
+    .dp-edit label { grid-column: span 3; font-size: 0; }   /* Beschriftung nur für Screenreader, spart Höhe */
+    .dp-edit .btn { grid-column: span 2; }
+    .dp-edit .msg { grid-column: 1 / -1; }
+    .controls { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ctrl-card { padding: 14px 12px; }
+    #table th, #table td { padding: 8px 4px; }
+    .dp-times { grid-template-columns: 58px repeat(2, minmax(0, 1fr)); }
     .dp-times.caps { display: none; }
+    .dp-times .tool-input { font-size: 16px; }
     .dp-times input:nth-of-type(3) { grid-column: 2; }
-    .panel { padding: 12px 8px; }
-    .dp-week { grid-template-columns: 36px minmax(0, 1fr); }
-    .dp-axis span { right: 4px; font-size: 10px; }
-    #table th, #table td { padding: 6px 4px; font-size: 13px; }
-    .dp-head small { display: none; }
-    .dp-edit label { flex-basis: 40%; font-size: 0; }   /* Beschriftung nur für Screenreader, spart Höhe */
-    .dp-edit .msg { order: 1; }
-    .dp-edit .btn { flex: 1 1 auto; }
 }
 @media print {
     @page { size: A4 landscape; margin: 10mm; }
-    .readouts, .tool-sub, .tool-kicker, .dp-tools, .dp-edit, .dp-settings, .dp-people, .backlink, .btn { display: none !important; }
+    .readouts, .dp-tabs, .dp-tools, .dp-edit, .dp-settings, .dp-people, .backlink, .btn { display: none !important; }
     .dp-block { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
     .dp-cov, .dp-gap, .legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .panel { break-inside: avoid; zoom: 0.85; }   /* Plan samt Titel auf eine A4-Seite */
@@ -197,18 +245,12 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 
         <a class="backlink" href="index.html#dienstplan">&#8592; Zur&uuml;ck zur &Uuml;bersicht</a>
 
-        <div class="tool-kicker">Dashboard &middot; Planung</div>
         <h1 class="tool-title">Dienstplan Apotheke</h1>
-        <div class="tool-sub">
-            Verteile die Wochenstunden der Apotheker auf die &Ouml;ffnungszeiten. Rot schraffiert ist,
-            wo noch jemand fehlt.
-        </div>
 
         <div class="readouts">
-            <div class="readout"><div class="r-label">&Ouml;ffnungszeit besetzt</div><div class="r-value" id="roCov"></div><div class="r-sub" id="roCovSub"></div></div>
-            <div class="readout"><div class="r-label">Es fehlen</div><div class="r-value" id="roGap"></div><div class="r-sub" id="roGapSub"></div></div>
-            <div class="readout"><div class="r-label">Zu zweit oder mehr</div><div class="r-value" id="roDbl"></div><div class="r-sub">innerhalb der &Ouml;ffnungszeit</div></div>
-            <div class="readout"><div class="r-label">Stunden verplant</div><div class="r-value" id="roSum"></div><div class="r-sub" id="roSumSub"></div></div>
+            <div class="readout"><div class="r-label">Besetzt</div><div class="r-value" id="roCov"></div></div>
+            <div class="readout"><div class="r-label">Fehlt</div><div class="r-value" id="roGap"></div></div>
+            <div class="readout"><div class="r-label">Zu zweit</div><div class="r-value" id="roDbl"></div></div>
         </div>
 
         <div class="dp-people" id="people"></div>
@@ -216,13 +258,14 @@ input[type=time], input[type=number], select { color-scheme: dark; }
         <div class="panel">
             <div class="dp-tools">
                 <div class="btn-row">
-                    <button class="btn primary" id="btnFill">L&uuml;cken automatisch f&uuml;llen</button>
+                    <button class="btn primary" id="btnFill">L&uuml;cken f&uuml;llen</button>
                     <button class="btn" id="btnUndo">R&uuml;ckg&auml;ngig</button>
-                    <button class="btn" id="btnClear">Plan leeren</button>
+                    <button class="btn" id="btnClear">Leeren</button>
                     <button class="btn" id="btnPrint">Drucken</button>
                 </div>
-                <div class="dp-hint" id="hint"></div>
+                <div class="dp-hint" id="hint" role="status"></div>
             </div>
+            <div class="tabs dp-tabs" id="tabs"></div>
             <div class="dp-scroll">
                 <div class="dp-week" id="week">
                     <div class="dp-heads" id="heads"></div>
@@ -231,9 +274,9 @@ input[type=time], input[type=number], select { color-scheme: dark; }
                 </div>
             </div>
             <div class="legend">
-                <span><i style="background:var(--muted);width:6px;height:14px"></i>einer da</span>
-                <span><i style="background:var(--pos);width:6px;height:14px"></i>zwei oder mehr da</span>
-                <span><i style="background:var(--neg);height:14px"></i>Besetzung fehlt</span>
+                <span><i style="background:var(--muted);width:6px;height:14px"></i>einer</span>
+                <span><i style="background:var(--pos);width:6px;height:14px"></i>zwei+</span>
+                <span><i style="background:var(--neg);height:14px"></i>fehlt</span>
             </div>
             <div class="dp-edit" id="edit" hidden>
                 <label>Wer<select class="tool-input" id="edWho"></select></label>
@@ -242,14 +285,14 @@ input[type=time], input[type=number], select { color-scheme: dark; }
                 <label>Bis<input class="tool-input" type="time" id="edTo"></label>
                 <button class="btn" id="edSplit">Teilen</button>
                 <button class="btn" id="edDel">L&ouml;schen</button>
-                <button class="btn" id="edClose">Fertig</button>
+                <button class="btn" id="edClose">OK</button>
                 <div class="msg" id="edMsg" role="status"></div>
             </div>
         </div>
 
         <div class="controls">
             <div class="ctrl-card">
-                <div class="ctrl-head">Was noch fehlt</div>
+                <div class="ctrl-head">Offen</div>
                 <ul class="dp-list" id="gaps"></ul>
             </div>
             <div class="ctrl-card">
@@ -258,34 +301,32 @@ input[type=time], input[type=number], select { color-scheme: dark; }
             </div>
         </div>
 
-        <div class="controls dp-settings">
+        <details class="dp-settings"><summary>Einstellungen</summary>
+        <div class="controls">
             <div class="ctrl-card">
-                <div class="ctrl-head">Apotheker und Wochenstunden</div>
+                <div class="ctrl-head">Wochenstunden</div>
                 <div id="setPeople"></div>
                 <button class="btn" id="btnAdd">Person hinzuf&uuml;gen</button>
                 <div class="sub-divider" style="margin-top:18px">Regeln</div>
-                <div class="field-row"><label class="s-label" for="setMin">Mindestens gleichzeitig anwesend</label>
+                <div class="field-row"><label class="s-label" for="setMin">Mindestbesetzung</label>
                     <select class="tool-input" id="setMin"><option>1</option><option>2</option><option>3</option></select></div>
-                <div class="field-row"><label class="s-label" for="setSnap">Raster beim Verschieben</label>
+                <div class="field-row"><label class="s-label" for="setSnap">Raster</label>
                     <select class="tool-input" id="setSnap"><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select></div>
-                <label class="check-row"><input type="checkbox" id="setBreak"> Mittagspause nicht als Arbeitszeit z&auml;hlen</label>
+                <label class="check-row"><input type="checkbox" id="setBreak"> Mittagspause abziehen</label>
             </div>
             <div class="ctrl-card">
                 <div class="ctrl-head">&Ouml;ffnungszeiten</div>
                 <div class="dp-times caps"><span></span><span class="cap">von</span><span class="cap">bis</span><span class="cap">von</span><span class="cap">bis</span></div>
                 <div id="setOpen"></div>
                 <div class="hk-err is-bad" id="openErr" role="alert"></div>
-                <button class="btn" id="btnCopy">Montag f&uuml;r Di bis Fr &uuml;bernehmen</button>
-                <p class="footnote">Ohne Mittagspause: das zweite Zeitpaar leer lassen und beim ersten das Tagesende eintragen.</p>
+                <button class="btn" id="btnCopy">Montag auf Di&ndash;Fr kopieren</button>
+                <p class="footnote">Keine Mittagspause? Zweites Zeitpaar leeren.</p>
             </div>
         </div>
-        <div class="btn-row dp-settings"><button class="btn" id="btnReset">Alles auf Standard zur&uuml;cksetzen</button></div>
+        <div class="btn-row"><button class="btn" id="btnReset">Alles zur&uuml;cksetzen</button></div>
+        </details>
 
-        <p class="footnote">
-            Zeit vor und nach der &Ouml;ffnung z&auml;hlt als Arbeitszeit, aber nicht als Besetzung. Die Hinweise zu Pausen
-            (mehr als 6 Stunden am St&uuml;ck) und Tagesl&auml;nge (mehr als 10 Stunden) folgen dem Arbeitszeitgesetz; Tarifvertrag
-            und Ausnahmen sind nicht ber&uuml;cksichtigt. Der Plan wird nur in diesem Browser gespeichert und nicht &uuml;bertragen.
-        </p>
+        <p class="footnote">Der Plan bleibt nur in diesem Browser gespeichert. Pausenhinweise nach Arbeitszeitgesetz, ohne Tarifregeln.</p>
     </div>
 </div>
 
@@ -331,6 +372,9 @@ input[type=time], input[type=number], select { color-scheme: dark; }
             });
     }
     var S, undo = [], sel = null, view = null, drag = null;
+    // Handy: tag = gezeigter Wochentag, null = ganze Woche als Übersicht
+    var MQ = window.matchMedia("(max-width: 700px)"), tag = 0;
+    function uebersicht() { return MQ.matches && tag === null; }
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
     if (!gueltig(S)) S = standard();
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ohne Speicher weiter */ } }
@@ -408,8 +452,8 @@ input[type=time], input[type=number], select { color-scheme: dark; }
                             end = x[1]; max = Math.max(max, run);
                         });
                     });
-                if (tag > 600) r.push(t + ": " + p.name + " arbeitet " + std(tag) + ", mehr als 10 h.");
-                if (max > 360) r.push(t + ": " + p.name + " arbeitet " + std(max) + " am Stück ohne Pause.");
+                if (tag > 600) r.push(t + ": " + p.name + " " + std(tag) + " am Tag (max. 10 h)");
+                if (max > 360) r.push(t + ": " + p.name + " " + std(max) + " ohne Pause (max. 6 h)");
             });
         });
         return r;
@@ -469,22 +513,24 @@ input[type=time], input[type=number], select { color-scheme: dark; }
         if (neu) undo.push(alt);
         sel = null; alles();
         var rest = luecken().length;
-        $("hint").textContent = !neu && !rest ? "Es gibt keine Lücken." :
-            rest ? "Nicht alles lässt sich füllen: Dafür fehlen freie Stunden." : "Alle Lücken gefüllt.";
+        $("hint").textContent = !neu && !rest ? "Keine Lücken." :
+            rest ? "Es fehlen freie Stunden." : "Alle Lücken gefüllt.";
     }
 
     /* ── Anzeige ── */
     function sicht() {
-        var days = [], lo = 1440, hi = 0;
+        var days = [], lo = 1440, hi = 0, rand = MQ.matches ? 0 : 30;
         TAGE.forEach(function (_, d) {
             var o = offen(d), bl = S.blocks.filter(function (b) { return b.d === d; });
             if (!o.length && !bl.length) return;
             days.push(d);
-            o.forEach(function (x) { lo = Math.min(lo, x[0] - 30); hi = Math.max(hi, x[1] + 30); });
+            o.forEach(function (x) { lo = Math.min(lo, x[0] - rand); hi = Math.max(hi, x[1] + rand); });
             bl.forEach(function (b) { lo = Math.min(lo, b.s); hi = Math.max(hi, b.e); });
         });
         if (!days.length) { days = [0, 1, 2, 3, 4]; lo = 480; hi = 1080; }
-        return { days: days, lo: Math.max(0, Math.floor(lo / 60) * 60), hi: Math.min(1440, Math.ceil(hi / 60) * 60) };
+        var alle = days;
+        if (MQ.matches && tag !== null) { if (days.indexOf(tag) < 0) tag = days[0]; days = [tag]; }
+        return { days: days, alle: alle, lo: Math.max(0, Math.floor(lo / 60) * 60), hi: Math.min(1440, Math.ceil(hi / 60) * 60) };
     }
     function y(m) { return (m - view.lo) / 60 * PXH; }
     function bg(cls, left, width, s, e) {
@@ -512,12 +558,13 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     // Block-Elemente bleiben beim Ziehen bestehen, sonst reißt die Touch-Geste ab
     function bloecke() {
         var area = $("area"), W = 100 / view.days.length, np = S.people.length, da = {};
-        area.querySelectorAll(".dp-block").forEach(function (x) { if (block(+x.dataset.id)) da[x.dataset.id] = x; else x.remove(); });
+        area.querySelectorAll(".dp-block").forEach(function (x) { var b = block(+x.dataset.id); if (b && view.days.indexOf(b.d) >= 0) da[b.id] = x; else x.remove(); });
         S.blocks.forEach(function (b) {
             var p = person(b.p), i = view.days.indexOf(b.d), lane = S.people.indexOf(p), x = da[b.id];
+            if (i < 0) return;
             if (!x) {
                 x = el("button", "dp-block"); x.type = "button"; x.dataset.id = b.id;
-                ["w1", "w2", "w3", "n1", "n2"].forEach(function (k) { x.appendChild(el(k[1] === "1" ? "b" : "span", k[0])); });
+                ["w1", "w2", "w3", "n1", "n2"].forEach(function (k) { x.appendChild(el(k[1] === "1" ? "b" : "span", k[0] + " " + k)); });
                 x.appendChild(el("i", "h t")); x.appendChild(el("i", "h b"));
                 area.appendChild(x);
             }
@@ -528,6 +575,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
             x.style.left = "calc(" + i * W + "% + 12px + (" + W + "% - 15px) * " + lane / np + ")";
             x.style.width = "calc((" + W + "% - 15px) / " + np + " - 2px)";
             x.style.top = y(b.s) + 1 + "px"; x.style.height = Math.max(12, y(b.e) - y(b.s) - 2) + "px";
+            x.classList.toggle("short", y(b.e) - y(b.s) < 75);
             x.classList.toggle("sel", sel === b.id);
             x.classList.toggle("drag", !!drag && drag.moved && drag.id === b.id);
             x.setAttribute("aria-pressed", sel === b.id);
@@ -536,6 +584,16 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     }
     function rahmen() {
         view = sicht();
+        $("week").className = "dp-week " + (view.days.length === 1 ? "single" : "multi");
+        var tabs = $("tabs"), lk = luecken(); tabs.textContent = "";
+        [null].concat(view.alle).forEach(function (d) {
+            var fehlt = d !== null && lk.some(function (g) { return g.d === d; });
+            var b = el("button", "tab" + (d === tag ? " active" : "") + (fehlt ? " gap" : ""), d === null ? "Woche" : TAGE[d]);
+            b.type = "button"; b.setAttribute("aria-pressed", d === tag);
+            if (d !== null) b.setAttribute("aria-label", LANG[d] + (fehlt ? ", Besetzung fehlt" : ""));
+            b.onclick = function () { zeigTag(d); };
+            tabs.appendChild(b);
+        });
         var np = S.people.length, H = y(view.hi) + "px", m;
         $("week").style.minWidth = 40 + view.days.length * Math.max(56, 15 + np * 14) + "px";
         $("area").style.height = $("axis").style.height = H;
@@ -553,7 +611,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
         });
     }
     function zahlen() {
-        var auf = 0, voll = 0, dbl = 0, fehl = 0, soll = 0, ist = 0, lk = luecken(), hw = hinweise();
+        var auf = 0, voll = 0, dbl = 0, fehl = 0, lk = luecken(), hw = hinweise();
         TAGE.forEach(function (_, d) {
             besetzung(d).forEach(function (a) {
                 var l = a[1] - a[0]; auf += l;
@@ -561,14 +619,10 @@ input[type=time], input[type=number], select { color-scheme: dark; }
                 if (a[2] > 1) dbl += l;
             });
         });
-        S.people.forEach(function (p) { soll += p.h * 60; ist += summe(p.id); });
         // abrunden: 100 % nur, wenn wirklich alles besetzt ist
         $("roCov").textContent = auf ? Math.floor(voll / auf * 100) + " %" : "–";
-        $("roCovSub").textContent = std(voll) + " von " + std(auf) + (S.min > 1 ? ", mit mindestens " + S.min : "");
         $("roGap").textContent = std(fehl); $("roGap").className = "r-value " + (fehl ? "is-bad" : "is-ok");
-        $("roGapSub").textContent = fehl ? "in " + lk.length + (lk.length === 1 ? " Lücke" : " Lücken") : "alles besetzt";
         $("roDbl").textContent = std(dbl);
-        $("roSum").textContent = std(ist); $("roSumSub").textContent = "von " + std(soll) + " Wochenstunden";
 
         var box = $("people"); box.textContent = "";
         S.people.forEach(function (p) {
@@ -577,29 +631,26 @@ input[type=time], input[type=number], select { color-scheme: dark; }
             n.appendChild(el("i")); n.appendChild(document.createTextNode(p.name));
             t.appendChild(n); t.appendChild(el("div", "dp-hrs", std(i).replace(" h", "") + " / " + std(p.h * 60))); k.appendChild(t);
             var bar = el("div", "dp-bar"), f = el("span"); f.style.width = (p.h ? Math.min(100, i / p.h / 0.6) : 0) + "%"; bar.appendChild(f); k.appendChild(bar);
-            k.appendChild(el("div", "dp-state " + (!diff ? "is-ok" : diff < 0 ? "is-bad" : ""), !diff ? "✓ genau verplant" : diff > 0 ? "noch " + std(diff) + " zu verteilen" : std(-diff) + " zu viel"));
+            k.appendChild(el("div", "dp-state " + (!diff ? "is-ok" : diff < 0 ? "is-bad" : ""), !diff ? "✓ passt" : diff > 0 ? "noch " + std(diff) : std(-diff) + " zu viel"));
             box.appendChild(k);
         });
 
         var ul = $("gaps"); ul.textContent = "";
         lk.forEach(function (g) {
-            var li = el("li");
-            li.appendChild(el("span", "is-bad", LANG[g.d] + " " + hm(g.s) + "–" + hm(g.e) + ": " + (g.n === 1 ? "einer fehlt" : g.n + " fehlen") + " (" + std(g.e - g.s) + ")"));
-            ul.appendChild(li);
+            var li = el("li"), b = el("button", "dp-jump is-bad", TAGE[g.d] + " " + hm(g.s) + "–" + hm(g.e) + " · " + std(g.e - g.s) + (g.n > 1 ? " · " + g.n + " Personen" : ""));
+            b.type = "button";
+            b.onclick = function () { zeigTag(g.d); $("week").scrollIntoView({ block: "center" }); };
+            li.appendChild(b); ul.appendChild(li);
         });
-        if (!lk.length) ul.appendChild(el("li", "is-ok", auf ? "✓ Die Öffnungszeit ist komplett besetzt." : "Keine Öffnungszeiten eingetragen."));
-        S.people.forEach(function (p) {
-            var r = p.h * 60 - summe(p.id);
-            if (r) ul.appendChild(el("li", "", p.name + ": " + (r > 0 ? "noch " + std(r) + " nicht verplant" : std(-r) + " über der Wochenarbeitszeit")));
-        });
-        hw.forEach(function (h) { ul.appendChild(el("li", "", "Achtung, " + h)); });
+        if (!lk.length) ul.appendChild(el("li", "is-ok", auf ? "✓ Alles besetzt" : "Keine Öffnungszeiten eingetragen."));
+        hw.forEach(function (h) { ul.appendChild(el("li", "", "⚠ " + h)); });
 
         var tb = $("table"); tb.textContent = "";
         function zeile(kopf, werte, tag) { var r = el("tr"); r.appendChild(el(tag || "td", "", kopf)); werte.forEach(function (w) { r.appendChild(el(tag || "td", "", w)); }); tb.appendChild(r); }
         function z(m) { return m ? std(m).replace(" h", "") : "–"; }
-        zeile("Stunden", view.days.map(function (d) { return TAGE[d]; }).concat("Woche"), "th");
-        S.people.forEach(function (p) { zeile(kurz(p), view.days.map(function (d) { return z(summe(p.id, d)); }).concat(z(summe(p.id)))); });
-        zeile("Es fehlen", view.days.map(function (d) {
+        zeile("Stunden", view.alle.map(function (d) { return TAGE[d]; }).concat("Woche"), "th");
+        S.people.forEach(function (p) { zeile(kurz(p), view.alle.map(function (d) { return z(summe(p.id, d)); }).concat(z(summe(p.id)))); });
+        zeile("Fehlt", view.alle.map(function (d) {
             return z(lk.reduce(function (a, g) { return a + (g.d === d ? (g.e - g.s) * g.n : 0); }, 0));
         }).concat(z(fehl)));
         $("btnUndo").disabled = !undo.length;
@@ -612,8 +663,9 @@ input[type=time], input[type=number], select { color-scheme: dark; }
         TAGE.forEach(function (_, d) { if (offen(d).length || d === b.d) { var o = el("option", "", LANG[d]); o.value = d; $("edDay").appendChild(o); } });
         $("edWho").value = b.p; $("edDay").value = b.d; $("edFrom").value = hm(b.s); $("edTo").value = b.e === 1440 ? "23:59" : hm(b.e);
         var pa = pauseIn(b.d, b.s, b.e);
-        $("edMsg").textContent = std(dauer(b)) + " Arbeitszeit" + (pa ? " (ohne " + std(pa) + " Mittagspause)" : "");
+        $("edMsg").textContent = pa ? std(pa) + " Mittagspause abgezogen" : "";
     }
+    function zeigTag(d) { tag = d; sel = null; hint(); alles(); }
     function alles() { rahmen(); grund(); bloecke(); zahlen(); editor(); save(); }
 
     /* ── Ziehen mit Maus oder Finger ── */
@@ -625,7 +677,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     }
     area.addEventListener("pointerdown", function (ev) {
         var x = ev.target.closest(".dp-block");
-        if (!x || ev.button || drag) return;
+        if (!x || ev.button || drag || uebersicht()) return;
         var b = block(+x.dataset.id);
         // Finger: erst antippen (auswählen), dann ziehen; sonst scrollt die Seite
         if (ev.pointerType !== "mouse" && sel !== b.id) return;
@@ -669,6 +721,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     area.addEventListener("pointercancel", ende);
     area.addEventListener("click", function (ev) {
         if (keinKlick) return;
+        if (uebersicht()) { zeigTag(ort(ev).d); return; }
         var x = ev.target.closest(".dp-block");
         if (x) { sel = +x.dataset.id; alles(); return; }
         if (sel !== null) { sel = null; alles(); return; }
@@ -676,7 +729,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
         anlegen(S.people[i].id, o.d, Math.max(0, Math.min(1439, o.m)));
     });
     area.addEventListener("keydown", function (ev) {
-        var x = ev.target.closest(".dp-block"); if (!x) return;
+        var x = ev.target.closest(".dp-block"); if (!x || uebersicht()) return;
         var b = block(+x.dataset.id), k = ev.key, alt = JSON.stringify(S), v;
         if (k === "Delete" || k === "Backspace") { S.blocks.splice(S.blocks.indexOf(b), 1); sel = null; }
         else if (k === "Escape") sel = null;
@@ -700,8 +753,13 @@ input[type=time], input[type=number], select { color-scheme: dark; }
         if (!b || s === null || e === null) return;
         if (e === 1439) e = 1440;
         if (e <= s) { $("edMsg").textContent = "„Bis“ muss nach „Von“ liegen."; return; }
-        if (!frei(b.id, p, d, s, e)) { $("edMsg").textContent = person(p).name + " hat da schon einen Block. Nicht übernommen."; return; }
-        merk(); b.p = p; b.d = d; b.s = s; b.e = e; alles();
+        if (d !== b.d && !frei(b.id, p, d, s, e)) {   // anderer Tag: nächster freier Platz
+            var v = naechster({ id: b.id, p: p, s: s, e: e }, d, s, view.lo, view.hi);
+            if (v !== null) { e = v + e - s; s = v; }
+        }
+        if (!frei(b.id, p, d, s, e)) {
+            editor(); $("edMsg").textContent = person(p).name + " ist da schon eingeteilt."; return; }
+        merk(); b.p = p; b.d = d; b.s = s; b.e = e; if (MQ.matches) tag = d; alles();
     }
     ["edWho", "edDay", "edFrom", "edTo"].forEach(function (i) { $(i).addEventListener("change", aendern); });
     $("edDel").onclick = function () { merk(); S.blocks = S.blocks.filter(function (b) { return b.id !== sel; }); sel = null; alles(); };
@@ -714,7 +772,9 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     };
 
     /* ── Knöpfe ── */
-    function hint() { $("hint").textContent = "Block ziehen: verschieben. Kante ziehen: Länge. Freie Fläche: neuer Block." + (window.matchMedia("(pointer: coarse)").matches ? " Am Handy erst antippen, dann ziehen." : ""); }
+    function hint() { $("hint").textContent = uebersicht() ? "Tag antippen zum Bearbeiten." :
+        window.matchMedia("(pointer: coarse)").matches ? "Freie Fläche antippen: neuer Block. Block antippen, dann ziehen." :
+        "Freie Fläche klicken: neuer Block. Block oder Kante ziehen: ändern."; }
     $("btnFill").onclick = fuellen;
     $("btnUndo").onclick = function () { if (!undo.length) return; S = JSON.parse(undo.pop()); sel = null; hint(); alles(); einst(); };
     $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; hint(); alles(); };
@@ -765,6 +825,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     $("setBreak").onchange = function () { merk(); S.brk = this.checked; alles(); };
     $("btnCopy").onclick = function () { merk(); for (var i = 1; i < 5; i++) S.open[i] = JSON.parse(JSON.stringify(S.open[0])); alles(); einst(); };
 
+    MQ.addEventListener("change", function () { sel = null; hint(); alles(); });
     var breite = 0;
     window.addEventListener("resize", function () { if (drag) return; var w = $("area").clientWidth; if (w !== breite) { breite = w; alles(); } });
     hint(); alles(); einst();
