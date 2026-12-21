@@ -14,6 +14,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── elektroauto-nachtfahrt.html        Ratgeber: Langstrecke – Tipps für Nachtfahrten
 ├── zendure-simulation.html            Simulation: Zendure-Speicher im Verbund
 ├── waermepumpe-heizkurve.html         Rechner: Heizkurve Wolf (BM-2), Wirkung der Temperaturanpassung
+├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
 │   ├── site.css                       Design-System (Tokens) + Basis + Navigation
@@ -48,7 +49,7 @@ Look & Feel passt ohne zusätzliches Styling.
 
 Links liegt eine feste Navigationsleiste (mobil als ausklappbares Menü),
 die die Themen gruppiert: **Elektromobilität** (inkl. Nachtfahrt-Ratgeber und Kostenvergleich Elektroauto),
-**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
+**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Dienstplan Apotheke), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
 „App installieren" und „Nach Updates suchen".
 
 ## PWA & Update-Erkennung
@@ -93,6 +94,22 @@ Pfeiltasten), Tabelle, Umrechnung „gleiche Kurve mit Anpassung 0“. Werte ble
 lokal gespeichert (`ew-heizkurve-v1`). Annahmen stehen auf der Seite selbst
 (Kurvenform als Gerade, Sockel als Untergrenze, Sparfaktor mit gleicher Formel).
 Beispielwerte A = Smartset-Stand meiner Anlage vom 15.11.2026.
+
+## Dashboard: Dienstplan Apotheke
+
+`dienstplan-apotheke.html` (seit 21.12.2026, Cache `ew-cache-v30`) verteilt die Wochenstunden
+mehrerer Apotheker als verschiebbare Blöcke auf die Öffnungszeiten. Standard: M und A je 15 h,
+F 30 h, geöffnet Mo–Fr 08:00–13:30 und 14:30–18:00 (45 h), Samstag vorbereitet, aber aus.
+Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbesetzung, Raster).
+
+- **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, in eine freie Spur klicken
+  legt einen Block an. Auf Touch-Geräten erst antippen, dann ziehen (sonst scrollt die Seite).
+  Tastatur: Pfeile verschieben, Umschalt + Pfeil ändert das Ende, Entf löscht.
+- **Rechnung:** Stunden = Blocklänge minus Schließzeit zwischen zwei Öffnungsblöcken (abschaltbar).
+  Zeit vor und nach der Öffnung zählt als Arbeitszeit. Besetzung wird nur in der Öffnungszeit geprüft.
+- **Hinweise:** mehr als 6 h ohne Pause, mehr als 10 h am Tag (Arbeitszeitgesetz).
+- Alles bleibt im Browser (`ew-dienstplan-v1`). Die Seite ist öffentlich: im Code keine echten
+  Namen von Betrieben oder Personen hinterlegen.
 
 ## Ratgeber: Langstrecke – Nachtfahrt mit dem Elektroauto
 

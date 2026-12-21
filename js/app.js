@@ -6,7 +6,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "2026.10.29e";
+    var APP_VERSION = "2026.12.21";
     var $ = function (id) { return document.getElementById(id); };
 
     /* ── Immer oben starten (keine Wiederherstellung alter Scrollposition) ──

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dienstplan Apotheke: Stunden über die Woche verteilen</title>
+<meta name="description" content="Wochenstunden mehrerer Apotheker als Blöcke auf die Öffnungszeiten verteilen: Stundenkonto, Lücken und Doppelbesetzung auf einen Blick.">
+<meta name="theme-color" content="#0a0e13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tools.css">
+<style>
+/* Nur diese Seite: Wochenraster mit verschiebbaren Blöcken */
+.tool { max-width: 1180px; }
+.readout .r-sub, .footnote { color: var(--muted); }
+.btn-row .btn, .dp-edit .btn { min-height: 44px; }
+.btn.small { min-height: 36px; }
+
+/* Stundenkonten */
+.dp-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dp-person { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+.dp-person-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.dp-name { font-weight: 700; overflow-wrap: anywhere; }
+.dp-name i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--c); margin-right: 8px; }
+.dp-hrs { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.dp-bar { height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; margin: 9px 0 6px; }
+.dp-bar span { display: block; height: 100%; background: var(--c); border-radius: 4px; }
+.dp-state { font-size: var(--fs-sm); color: var(--muted); }
+.is-ok { color: var(--pos); }
+.is-bad { color: var(--neg); }
+
+/* Raster */
+.dp-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.dp-hint { font-size: var(--fs-sm); color: var(--muted); }
+.dp-scroll { overflow-x: auto; }
+.dp-week { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding-bottom: 10px; }
+input[type=time], input[type=number], select { color-scheme: dark; }
+#table td:first-child { white-space: nowrap; }
+.dp-heads { grid-column: 2; display: flex; }
+.dp-head { flex: 1 1 0; min-width: 0; text-align: center; padding: 0 4px 8px; }
+.dp-head b { display: block; }
+.dp-head small { display: block; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
+.dp-lanes { display: flex; margin: 4px 0 0 12px; }
+.dp-lanes span { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: var(--fs-xs); font-weight: 700; color: var(--c); white-space: nowrap; }
+.dp-axis { position: relative; }
+.dp-axis span { position: absolute; right: 8px; transform: translateY(-50%); font: 12px var(--mono); color: var(--muted); }
+.dp-area { position: relative; cursor: copy; user-select: none; -webkit-user-select: none; }
+.dp-area > .bg { position: absolute; pointer-events: none; }
+.dp-day { top: 0; bottom: 0; border-left: 1px solid var(--line); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(147,162,173,0.07) 6px 8px); }
+.dp-open { background: var(--panel-2); }
+.dp-hour { left: 0; right: 0; border-top: 1px solid var(--line); opacity: 0.6; }
+.dp-cov { width: 6px; border-radius: 3px; background: var(--muted); }
+.dp-cov.c2 { background: var(--pos); }
+.dp-gap { background: repeating-linear-gradient(135deg, rgba(232,106,92,0.30) 0 7px, rgba(232,106,92,0.12) 7px 14px); border: 1px solid var(--neg); border-radius: 4px; }
+.dp-block {
+    position: absolute; z-index: 2; overflow: hidden; text-align: left;
+    background: var(--panel); background: color-mix(in srgb, var(--c) 34%, var(--panel));
+    color: #fff; border: 1px solid var(--c); border-radius: 6px;
+    padding: 5px 6px; font: inherit; font-size: var(--fs-xs); line-height: 1.35; cursor: grab;
+}
+.dp-block b { display: block; font-size: var(--fs-sm); }
+.dp-block span { display: block; font-family: var(--mono); }
+.dp-block .n { display: none; }
+.dp-block.sel { z-index: 3; box-shadow: 0 0 0 2px #fff; touch-action: none; }
+.dp-block.drag { cursor: grabbing; opacity: 0.88; }
+.dp-block:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+.dp-block .h { position: absolute; left: 0; right: 0; height: 9px; cursor: ns-resize; }
+.dp-block .h.t { top: 0; }
+.dp-block .h.b { bottom: 0; }
+.dp-block.sel .h::after { content: ""; position: absolute; left: 50%; width: 16px; height: 3px; margin-left: -8px; top: 3px; border-radius: 2px; background: #fff; }
+.dp-area.narrow .dp-block { padding: 10px 0; text-align: center; }
+.dp-area.narrow .dp-block .w { display: none; }
+.dp-area.narrow .dp-block .n { display: block; }
+.dp-area.narrow .dp-block b.n { font-size: var(--fs-xs); }
+/* schmale Spur: Stunden senkrecht, sonst abgeschnitten */
+.dp-area.narrow .dp-block span.n { writing-mode: vertical-rl; margin: 2px auto 0; line-height: 1; white-space: nowrap; }
+.dp-area.narrow .dp-block.sel .h { height: 18px; }
+
+/* Bearbeiten-Leiste bleibt am unteren Rand sichtbar */
+.dp-edit { position: sticky; bottom: 8px; z-index: 10; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.dp-edit[hidden] { display: none; }
+.dp-edit label { flex: 1 1 105px; font-size: var(--fs-xs); color: var(--muted); }
+.dp-edit .tool-input { min-height: 44px; padding: 6px 8px; font-size: 16px; }
+.dp-edit .msg { flex: 1 1 100%; font-size: var(--fs-sm); color: var(--muted); }
+
+.dp-list { list-style: none; }
+.dp-list li { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.dp-list li:first-child { border-top: none; }
+
+/* Einstellungen */
+.dp-set { display: grid; grid-template-columns: minmax(0, 1fr) 84px 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.dp-set .btn { min-height: 44px; padding: 0; }
+.dp-times { display: grid; grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 8px; }
+.dp-times .tool-input { padding: 8px 4px; min-height: 44px; font-size: var(--fs-sm); text-align: center; }
+.dp-times .check-row { margin: 0; gap: 6px; min-height: 44px; color: var(--text); }
+.dp-times .cap { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+@media (max-width: 620px) {
+    .dp-times { grid-template-columns: 54px repeat(2, minmax(0, 1fr)); }
+    .dp-times.caps { display: none; }
+    .dp-times input:nth-of-type(3) { grid-column: 2; }
+    .panel { padding: 12px 8px; }
+    .dp-week { grid-template-columns: 36px minmax(0, 1fr); }
+    .dp-axis span { right: 4px; font-size: 10px; }
+    #table th, #table td { padding: 6px 4px; font-size: 13px; }
+    .dp-head small { display: none; }
+    .dp-edit label { flex-basis: 40%; font-size: 0; }   /* Beschriftung nur für Screenreader, spart Höhe */
+    .dp-edit .msg { order: 1; }
+    .dp-edit .btn { flex: 1 1 auto; }
+}
+@media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    .readouts, .tool-sub, .tool-kicker, .dp-tools, .dp-edit, .dp-settings, .dp-people, .backlink, .btn { display: none !important; }
+    .dp-block { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    .dp-cov, .dp-gap, .legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .panel { break-inside: avoid; zoom: 0.85; }   /* Plan samt Titel auf eine A4-Seite */
+}
+</style>
+</head>
+<body>
+
+<!-- Diffuse Leiterplatten-Textur im Hintergrund -->
+<div class="tech-bg" aria-hidden="true"></div>
+
+<!-- ═══════════════ NAVIGATION (identisch zur Startseite) ═══════════════ -->
+<button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">&#9776;</button>
+<div class="nav-backdrop"></div>
+
+<nav class="sidebar" id="sidebar" aria-label="Hauptnavigation">
+    <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+            <span class="brand-name">etechnik3rs Welt</span>
+            <span class="brand-role">Erfinder &middot; Ingenieur</span>
+        </a>
+        <ul class="nav-list">
+            <li><a href="index.html#start">Start</a></li>
+            <li><a href="index.html#themen">Themen im &Uuml;berblick</a></li>
+
+            <li class="nav-group">Elektromobilit&auml;t</li>
+            <li><a href="index.html#elektrofahrzeuge">Elektrofahrzeuge</a></li>
+            <li><a href="index.html#laden">Laden &amp; Ladeinfrastruktur</a></li>
+            <li><a href="index.html#nachtfahrt">Langstrecke: Nachtfahrt</a></li>
+            <li><a href="index.html#batterie">Batteriediagnose</a></li>
+            <li><a href="index.html#kostenrechner">Kostenvergleich Elektroauto</a></li>
+
+            <li class="nav-group">Energie &amp; W&auml;rme</li>
+            <li><a href="index.html#waermepumpen">W&auml;rmepumpen</a></li>
+            <li><a href="index.html#heizkurve">Heizkurve Wolf</a></li>
+            <li><a href="index.html#photovoltaik">Photovoltaik &amp; Speicher</a></li>
+            <li><a href="zendure-simulation.html">Speicher-Simulation Zendure</a></li>
+            <li><a href="index.html#thermografie">Thermografie</a></li>
+
+            <li class="nav-group">Smart Home &amp; Automation</li>
+            <li><a href="index.html#homeassistant">Home Assistant</a></li>
+            <li><a href="index.html#homematic">Homematic</a></li>
+
+            <li class="nav-group">Werkstatt &amp; Making</li>
+            <li><a href="index.html#druck3d">3D-Druck</a></li>
+            <li><a href="index.html#drohnen">Modellflug &amp; Drohnen</a></li>
+            <li><a href="index.html#elektronik">Elektronik &amp; Embedded</a></li>
+
+            <li class="nav-group">Planung</li>
+            <li><a class="active" href="index.html#dienstplan">Dienstplan Apotheke</a></li>
+
+            <li class="nav-group">Erfindungen</li>
+            <li><a href="index.html#erfindungen">Erfindungen &amp; Patente</a></li>
+
+            <li class="nav-group">Kontakt</li>
+            <li><a href="index.html#kontakt">Kontakt</a></li>
+        </ul>
+
+        <!-- Fußbereich: Einstellungen / App installieren -->
+        <div class="sidebar-foot">
+            <button class="gear-btn" id="gearBtn" aria-expanded="false" aria-haspopup="true">
+                <span class="gear-ico" aria-hidden="true">&#9881;</span> Einstellungen
+            </button>
+            <div class="gear-menu" id="gearMenu" hidden>
+                <button class="gear-item" id="installBtn" hidden>App installieren</button>
+                <button class="gear-item" id="updateCheck">Nach Updates suchen</button>
+                <div class="gear-version" id="appVersion"></div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Update-Hinweis -->
+<div class="update-banner" id="updateBanner" role="alert" aria-live="polite">
+    <span>Neue Version verf&uuml;gbar.</span>
+    <button class="ub-reload" id="ubReload">Neu laden</button>
+    <button class="ub-close" id="ubClose" aria-label="Hinweis schlie&szlig;en">&times;</button>
+</div>
+
+
+<div class="page">
+    <div class="tool">
+
+        <a class="backlink" href="index.html#dienstplan">&#8592; Zur&uuml;ck zur &Uuml;bersicht</a>
+
+        <div class="tool-kicker">Dashboard &middot; Planung</div>
+        <h1 class="tool-title">Dienstplan Apotheke</h1>
+        <div class="tool-sub">
+            Verteile die Wochenstunden der Apotheker auf die &Ouml;ffnungszeiten. Rot schraffiert ist,
+            wo noch jemand fehlt.
+        </div>
+
+        <div class="readouts">
+            <div class="readout"><div class="r-label">&Ouml;ffnungszeit besetzt</div><div class="r-value" id="roCov"></div><div class="r-sub" id="roCovSub"></div></div>
+            <div class="readout"><div class="r-label">Es fehlen</div><div class="r-value" id="roGap"></div><div class="r-sub" id="roGapSub"></div></div>
+            <div class="readout"><div class="r-label">Zu zweit oder mehr</div><div class="r-value" id="roDbl"></div><div class="r-sub">innerhalb der &Ouml;ffnungszeit</div></div>
+            <div class="readout"><div class="r-label">Stunden verplant</div><div class="r-value" id="roSum"></div><div class="r-sub" id="roSumSub"></div></div>
+        </div>
+
+        <div class="dp-people" id="people"></div>
+
+        <div class="panel">
+            <div class="dp-tools">
+                <div class="btn-row">
+                    <button class="btn primary" id="btnFill">L&uuml;cken automatisch f&uuml;llen</button>
+                    <button class="btn" id="btnUndo">R&uuml;ckg&auml;ngig</button>
+                    <button class="btn" id="btnClear">Plan leeren</button>
+                    <button class="btn" id="btnPrint">Drucken</button>
+                </div>
+                <div class="dp-hint" id="hint"></div>
+            </div>
+            <div class="dp-scroll">
+                <div class="dp-week" id="week">
+                    <div class="dp-heads" id="heads"></div>
+                    <div class="dp-axis" id="axis"></div>
+                    <div class="dp-area" id="area"></div>
+                </div>
+            </div>
+            <div class="legend">
+                <span><i style="background:var(--muted);width:6px;height:14px"></i>einer da</span>
+                <span><i style="background:var(--pos);width:6px;height:14px"></i>zwei oder mehr da</span>
+                <span><i style="background:var(--neg);height:14px"></i>Besetzung fehlt</span>
+            </div>
+            <div class="dp-edit" id="edit" hidden>
+                <label>Wer<select class="tool-input" id="edWho"></select></label>
+                <label>Tag<select class="tool-input" id="edDay"></select></label>
+                <label>Von<input class="tool-input" type="time" id="edFrom"></label>
+                <label>Bis<input class="tool-input" type="time" id="edTo"></label>
+                <button class="btn" id="edSplit">Teilen</button>
+                <button class="btn" id="edDel">L&ouml;schen</button>
+                <button class="btn" id="edClose">Fertig</button>
+                <div class="msg" id="edMsg" role="status"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="ctrl-card">
+                <div class="ctrl-head">Was noch fehlt</div>
+                <ul class="dp-list" id="gaps"></ul>
+            </div>
+            <div class="ctrl-card">
+                <div class="ctrl-head">Stunden je Tag</div>
+                <div class="table-scroll" style="padding:0"><table class="data" id="table"></table></div>
+            </div>
+        </div>
+
+        <div class="controls dp-settings">
+            <div class="ctrl-card">
+                <div class="ctrl-head">Apotheker und Wochenstunden</div>
+                <div id="setPeople"></div>
+                <button class="btn" id="btnAdd">Person hinzuf&uuml;gen</button>
+                <div class="sub-divider" style="margin-top:18px">Regeln</div>
+                <div class="field-row"><label class="s-label" for="setMin">Mindestens gleichzeitig anwesend</label>
+                    <select class="tool-input" id="setMin"><option>1</option><option>2</option><option>3</option></select></div>
+                <div class="field-row"><label class="s-label" for="setSnap">Raster beim Verschieben</label>
+                    <select class="tool-input" id="setSnap"><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select></div>
+                <label class="check-row"><input type="checkbox" id="setBreak"> Mittagspause nicht als Arbeitszeit z&auml;hlen</label>
+            </div>
+            <div class="ctrl-card">
+                <div class="ctrl-head">&Ouml;ffnungszeiten</div>
+                <div class="dp-times caps"><span></span><span class="cap">von</span><span class="cap">bis</span><span class="cap">von</span><span class="cap">bis</span></div>
+                <div id="setOpen"></div>
+                <div class="hk-err is-bad" id="openErr" role="alert"></div>
+                <button class="btn" id="btnCopy">Montag f&uuml;r Di bis Fr &uuml;bernehmen</button>
+                <p class="footnote">Ohne Mittagspause: das zweite Zeitpaar leer lassen und beim ersten das Tagesende eintragen.</p>
+            </div>
+        </div>
+        <div class="btn-row dp-settings"><button class="btn" id="btnReset">Alles auf Standard zur&uuml;cksetzen</button></div>
+
+        <p class="footnote">
+            Zeit vor und nach der &Ouml;ffnung z&auml;hlt als Arbeitszeit, aber nicht als Besetzung. Die Hinweise zu Pausen
+            (mehr als 6 Stunden am St&uuml;ck) und Tagesl&auml;nge (mehr als 10 Stunden) folgen dem Arbeitszeitgesetz; Tarifvertrag
+            und Ausnahmen sind nicht ber&uuml;cksichtigt. Der Plan wird nur in diesem Browser gespeichert und nicht &uuml;bertragen.
+        </p>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+(function () {
+    "use strict";
+    var KEY = "ew-dienstplan-v1", PXH = 46;
+    var TAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    var LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+    var FARBEN = ["--series-a", "--series-b", "--series-d", "--series-c", "--series-e", "--series-f"];
+    var $ = function (id) { return document.getElementById(id); };
+
+    function standard() {
+        var open = [], i;
+        for (i = 0; i < 5; i++) open.push({ on: true, t: [480, 810, 870, 1080] });
+        open.push({ on: false, t: [540, 780, null, null] });
+        var s = { people: [
+            { id: 1, name: "Apotheker M", h: 15, col: 0 },
+            { id: 2, name: "Apotheker A", h: 15, col: 1 },
+            { id: 3, name: "Apotheker F", h: 30, col: 2 }
+        ], open: open, min: 1, snap: 30, brk: true, blocks: [], next: 100 };
+        // Beispiel: jeder Tag voll besetzt, 10–13 Uhr zu zweit
+        [[3, 0, 480, 810], [3, 0, 870, 1080], [1, 0, 600, 780],
+         [3, 1, 480, 810], [3, 1, 870, 1080], [2, 1, 600, 780],
+         [1, 2, 480, 810], [1, 2, 870, 1080], [2, 2, 600, 780],
+         [3, 3, 480, 810], [3, 3, 870, 1080], [1, 3, 600, 780],
+         [2, 4, 480, 810], [2, 4, 870, 1080], [3, 4, 600, 780]
+        ].forEach(function (b) { s.blocks.push({ id: s.next++, p: b[0], d: b[1], s: b[2], e: b[3] }); });
+        return s;
+    }
+
+    function gueltig(s) {
+        var z = function (v) { return typeof v === "number" && isFinite(v); };
+        return s && Array.isArray(s.people) && s.people.length > 0 && s.people.length <= 6 &&
+            s.people.every(function (p) { return p && z(p.id) && typeof p.name === "string" && z(p.h) && z(p.col); }) &&
+            Array.isArray(s.open) && s.open.length === 6 &&
+            s.open.every(function (o) { return o && Array.isArray(o.t) && o.t.length === 4 && o.t.every(function (v) { return v === null || z(v); }) && !zeitFehler(o); }) &&
+            z(s.next) && [1, 2, 3].indexOf(s.min) >= 0 && [15, 30, 60].indexOf(s.snap) >= 0 &&
+            Array.isArray(s.blocks) && s.blocks.every(function (b) {
+                return b && z(b.id) && TAGE[b.d] && z(b.s) && z(b.e) && b.s >= 0 && b.e > b.s && b.e <= 1440 &&
+                    s.people.some(function (p) { return p.id === b.p; });
+            });
+    }
+    var S, undo = [], sel = null, view = null, drag = null;
+    try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+    if (!gueltig(S)) S = standard();
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ohne Speicher weiter */ } }
+    function merk() { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); }
+
+    /* ── Hilfen ── */
+    function hm(m) { return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
+    function mh(v) { var a = /^(\d\d):(\d\d)/.exec(v); return a ? +a[1] * 60 + +a[2] : null; }
+    function std(min) { return (Math.round(min / 60 * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " h"; }
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function person(id) { return S.people.filter(function (p) { return p.id === id; })[0]; }
+    function block(id) { return S.blocks.filter(function (b) { return b.id === id; })[0]; }
+    function kurz(p) { return p.name.replace(/^Apotheker(in)?\s+/i, "") || p.name; }
+    function farbe(p) { return "var(" + FARBEN[p.col % 6] + ")"; }
+
+    /* ── Rechnung (alles in Minuten) ── */
+    function zeitFehler(o) {
+        var t = o.t;
+        if (t[0] === null || t[1] === null || t[1] <= t[0]) return true;
+        if (t[2] === null && t[3] === null) return false;
+        return t[2] === null || t[3] === null || t[2] < t[1] || t[3] <= t[2];
+    }
+    function offen(d) {
+        var o = S.open[d], r = [];
+        if (!o.on) return r;
+        r.push([o.t[0], o.t[1]]);
+        if (o.t[2] !== null) r.push([o.t[2], o.t[3]]);
+        return r;
+    }
+    function pauseIn(d, s, e) {
+        var o = offen(d);
+        return S.brk && o.length === 2 ? Math.max(0, Math.min(e, o[1][0]) - Math.max(s, o[0][1])) : 0;
+    }
+    function dauer(b) { return b.e - b.s - pauseIn(b.d, b.s, b.e); }
+    function summe(pid, d) {
+        return S.blocks.reduce(function (a, b) { return a + (b.p === pid && (d === undefined || b.d === d) ? dauer(b) : 0); }, 0);
+    }
+    // Öffnungszeit in Abschnitte gleicher Besetzung zerlegen: [von, bis, Anzahl]
+    function besetzung(d) {
+        var bl = S.blocks.filter(function (b) { return b.d === d; }), out = [];
+        offen(d).forEach(function (seg) {
+            var c = [seg[0], seg[1]];
+            bl.forEach(function (b) { [b.s, b.e].forEach(function (x) { if (x > seg[0] && x < seg[1]) c.push(x); }); });
+            c.sort(function (a, b) { return a - b; });
+            var last = null;
+            for (var i = 0; i < c.length - 1; i++) {
+                if (c[i] === c[i + 1]) continue;
+                var n = bl.filter(function (b) { return b.s <= c[i] && b.e >= c[i + 1]; }).length;
+                if (last && last[2] === n) last[1] = c[i + 1];
+                else out.push(last = [c[i], c[i + 1], n]);
+            }
+        });
+        return out;
+    }
+    function luecken() {
+        var r = [];
+        TAGE.forEach(function (_, d) {
+            besetzung(d).forEach(function (a) { if (a[2] < S.min) r.push({ d: d, s: a[0], e: a[1], n: S.min - a[2] }); });
+        });
+        return r;
+    }
+    function hinweise() {
+        var r = [];
+        S.people.forEach(function (p) {
+            TAGE.forEach(function (t, d) {
+                var tag = summe(p.id, d), run = 0, max = 0, end = null;
+                S.blocks.filter(function (b) { return b.p === p.id && b.d === d; })
+                    .sort(function (a, b) { return a.s - b.s; }).forEach(function (b) {
+                        var o = offen(d), teile = [[b.s, b.e]];
+                        if (pauseIn(d, b.s, b.e) >= 30) teile = [[b.s, o[0][1]], [o[1][0], b.e]];
+                        teile.forEach(function (x) {
+                            if (x[1] <= x[0]) return;
+                            // Unterbrechungen unter 15 min gelten nicht als Pause
+                            run = end !== null && x[0] - end < 15 ? run + x[1] - x[0] : x[1] - x[0];
+                            end = x[1]; max = Math.max(max, run);
+                        });
+                    });
+                if (tag > 600) r.push(t + ": " + p.name + " arbeitet " + std(tag) + ", mehr als 10 h.");
+                if (max > 360) r.push(t + ": " + p.name + " arbeitet " + std(max) + " am Stück ohne Pause.");
+            });
+        });
+        return r;
+    }
+
+    /* ── Platzieren: Blöcke derselben Person dürfen sich nicht überschneiden ── */
+    function frei(id, pid, d, s, e) {
+        return s >= 0 && e <= 1440 && !S.blocks.some(function (b) {
+            return b.id !== id && b.p === pid && b.d === d && b.s < e && b.e > s;
+        });
+    }
+    function naechster(b, d, s, lo, hi) {
+        var len = b.e - b.s;
+        s = Math.max(lo, Math.min(hi - len, s));
+        for (var k = 0; k <= 1440; k += S.snap) {
+            if (s - k >= lo && frei(b.id, b.p, d, s - k, s - k + len)) return s - k;
+            if (s + k + len <= hi && frei(b.id, b.p, d, s + k, s + k + len)) return s + k;
+        }
+        return null;
+    }
+    function anlegen(pid, d, m) {
+        var s, e, rest = person(pid).h * 60 - summe(pid);
+        var seg = offen(d).filter(function (o) { return m >= o[0] && m < o[1]; })[0];
+        if (seg) {
+            s = seg[0]; e = seg[1];
+            besetzung(d).forEach(function (a) { if (a[2] < S.min && m >= a[0] && m < a[1]) { s = a[0]; e = a[1]; } });
+        } else {
+            s = Math.floor(m / S.snap) * S.snap; e = Math.min(1440, s + 60);
+        }
+        S.blocks.forEach(function (b) {
+            if (b.p !== pid || b.d !== d) return;
+            if (b.e <= m) s = Math.max(s, b.e); else e = Math.min(e, b.s);
+        });
+        if (rest >= S.snap) e = Math.min(e, s + rest);
+        if (e - s < 5) return;
+        merk();
+        var b = { id: S.next++, p: pid, d: d, s: s, e: e };
+        S.blocks.push(b); sel = b.id; alles();
+    }
+    function fuellen() {
+        var skip = {}, neu = 0, alt = JSON.stringify(S);
+        for (var n = 0; n < 500; n++) {
+            var g = luecken().filter(function (x) { return !skip[x.d + "-" + x.s]; })[0];
+            if (!g) break;
+            var best = null;
+            S.people.forEach(function (p) {
+                var rest = p.h * 60 - summe(p.id), e = Math.min(g.e, g.s + rest, g.s + 600 - summe(p.id, g.d));
+                S.blocks.forEach(function (b) { if (b.p === p.id && b.d === g.d && b.e > g.s) e = Math.min(e, Math.max(g.s, b.s)); });
+                if (e - g.s >= Math.min(S.snap, g.e - g.s) && (!best || rest > best.rest)) best = { p: p.id, e: e, rest: rest };
+            });
+            if (!best) { skip[g.d + "-" + g.s] = 1; continue; }
+            var vor = S.blocks.filter(function (b) { return b.p === best.p && b.d === g.d && b.e === g.s; })[0];
+            if (vor) vor.e = best.e;
+            else S.blocks.push({ id: S.next++, p: best.p, d: g.d, s: g.s, e: best.e });
+            neu++;
+        }
+        if (neu) undo.push(alt);
+        sel = null; alles();
+        var rest = luecken().length;
+        $("hint").textContent = !neu && !rest ? "Es gibt keine Lücken." :
+            rest ? "Nicht alles lässt sich füllen: Dafür fehlen freie Stunden." : "Alle Lücken gefüllt.";
+    }
+
+    /* ── Anzeige ── */
+    function sicht() {
+        var days = [], lo = 1440, hi = 0;
+        TAGE.forEach(function (_, d) {
+            var o = offen(d), bl = S.blocks.filter(function (b) { return b.d === d; });
+            if (!o.length && !bl.length) return;
+            days.push(d);
+            o.forEach(function (x) { lo = Math.min(lo, x[0] - 30); hi = Math.max(hi, x[1] + 30); });
+            bl.forEach(function (b) { lo = Math.min(lo, b.s); hi = Math.max(hi, b.e); });
+        });
+        if (!days.length) { days = [0, 1, 2, 3, 4]; lo = 480; hi = 1080; }
+        return { days: days, lo: Math.max(0, Math.floor(lo / 60) * 60), hi: Math.min(1440, Math.ceil(hi / 60) * 60) };
+    }
+    function y(m) { return (m - view.lo) / 60 * PXH; }
+    function bg(cls, left, width, s, e) {
+        var x = el("div", "bg " + cls);
+        if (left !== null) x.style.left = left;
+        if (width) x.style.width = width;
+        if (s !== null) { x.style.top = y(s) + "px"; if (e !== null) x.style.height = (y(e) - y(s)) + "px"; }
+        return x;
+    }
+    function grund() {
+        var area = $("area"), W = 100 / view.days.length, m;
+        area.querySelectorAll(".bg").forEach(function (x) { x.remove(); });
+        view.days.forEach(function (d, i) {
+            area.appendChild(bg("dp-day", i * W + "%", W + "%", null, null));
+            offen(d).forEach(function (o) { area.appendChild(bg("dp-open", "calc(" + i * W + "% + 1px)", "calc(" + W + "% - 1px)", o[0], o[1])); });
+        });
+        for (m = view.lo; m <= view.hi; m += 60) area.appendChild(bg("dp-hour", null, null, m, null));
+        view.days.forEach(function (d, i) {
+            besetzung(d).forEach(function (a) {
+                if (a[2] < S.min) area.appendChild(bg("dp-gap", "calc(" + i * W + "% + 2px)", "calc(" + W + "% - 4px)", a[0], a[1]));
+                if (a[2] > 0) area.appendChild(bg("dp-cov" + (a[2] > 1 ? " c2" : ""), "calc(" + i * W + "% + 3px)", null, a[0], a[1]));
+            });
+        });
+    }
+    // Block-Elemente bleiben beim Ziehen bestehen, sonst reißt die Touch-Geste ab
+    function bloecke() {
+        var area = $("area"), W = 100 / view.days.length, np = S.people.length, da = {};
+        area.querySelectorAll(".dp-block").forEach(function (x) { if (block(+x.dataset.id)) da[x.dataset.id] = x; else x.remove(); });
+        S.blocks.forEach(function (b) {
+            var p = person(b.p), i = view.days.indexOf(b.d), lane = S.people.indexOf(p), x = da[b.id];
+            if (!x) {
+                x = el("button", "dp-block"); x.type = "button"; x.dataset.id = b.id;
+                ["w1", "w2", "w3", "n1", "n2"].forEach(function (k) { x.appendChild(el(k[1] === "1" ? "b" : "span", k[0])); });
+                x.appendChild(el("i", "h t")); x.appendChild(el("i", "h b"));
+                area.appendChild(x);
+            }
+            var c = x.children;
+            c[0].textContent = kurz(p); c[1].textContent = std(dauer(b)); c[2].textContent = hm(b.s) + "–\u200b" + hm(b.e);
+            c[3].textContent = kurz(p).charAt(0); c[4].textContent = std(dauer(b));
+            x.style.setProperty("--c", farbe(p));
+            x.style.left = "calc(" + i * W + "% + 12px + (" + W + "% - 15px) * " + lane / np + ")";
+            x.style.width = "calc((" + W + "% - 15px) / " + np + " - 2px)";
+            x.style.top = y(b.s) + 1 + "px"; x.style.height = Math.max(12, y(b.e) - y(b.s) - 2) + "px";
+            x.classList.toggle("sel", sel === b.id);
+            x.classList.toggle("drag", !!drag && drag.moved && drag.id === b.id);
+            x.setAttribute("aria-pressed", sel === b.id);
+            x.setAttribute("aria-label", p.name + ", " + LANG[b.d] + " " + hm(b.s) + " bis " + hm(b.e) + ", " + std(dauer(b)));
+        });
+    }
+    function rahmen() {
+        view = sicht();
+        var np = S.people.length, H = y(view.hi) + "px", m;
+        $("week").style.minWidth = 40 + view.days.length * Math.max(56, 15 + np * 14) + "px";
+        $("area").style.height = $("axis").style.height = H;
+        $("axis").textContent = "";
+        for (m = view.lo; m <= view.hi; m += 60) { var a = el("span", "", hm(m)); a.style.top = y(m) + "px"; $("axis").appendChild(a); }
+        $("heads").textContent = "";
+        var schmal = ($("area").clientWidth / view.days.length - 15) / np < 56;
+        $("area").classList.toggle("narrow", schmal);
+        view.days.forEach(function (d) {
+            var h = el("div", "dp-head"), l = el("div", "dp-lanes"), o = offen(d);
+            h.appendChild(el("b", "", $("area").clientWidth / view.days.length < 105 ? TAGE[d] : LANG[d]));
+            h.appendChild(el("small", "", o.length ? std(o.reduce(function (a, x) { return a + x[1] - x[0]; }, 0)) + " geöffnet" : "geschlossen"));
+            S.people.forEach(function (p) { var s = el("span", "", schmal ? kurz(p).charAt(0) : kurz(p)); s.style.setProperty("--c", farbe(p)); l.appendChild(s); });
+            h.appendChild(l); $("heads").appendChild(h);
+        });
+    }
+    function zahlen() {
+        var auf = 0, voll = 0, dbl = 0, fehl = 0, soll = 0, ist = 0, lk = luecken(), hw = hinweise();
+        TAGE.forEach(function (_, d) {
+            besetzung(d).forEach(function (a) {
+                var l = a[1] - a[0]; auf += l;
+                if (a[2] >= S.min) voll += l; else fehl += l * (S.min - a[2]);
+                if (a[2] > 1) dbl += l;
+            });
+        });
+        S.people.forEach(function (p) { soll += p.h * 60; ist += summe(p.id); });
+        // abrunden: 100 % nur, wenn wirklich alles besetzt ist
+        $("roCov").textContent = auf ? Math.floor(voll / auf * 100) + " %" : "–";
+        $("roCovSub").textContent = std(voll) + " von " + std(auf) + (S.min > 1 ? ", mit mindestens " + S.min : "");
+        $("roGap").textContent = std(fehl); $("roGap").className = "r-value " + (fehl ? "is-bad" : "is-ok");
+        $("roGapSub").textContent = fehl ? "in " + lk.length + (lk.length === 1 ? " Lücke" : " Lücken") : "alles besetzt";
+        $("roDbl").textContent = std(dbl);
+        $("roSum").textContent = std(ist); $("roSumSub").textContent = "von " + std(soll) + " Wochenstunden";
+
+        var box = $("people"); box.textContent = "";
+        S.people.forEach(function (p) {
+            var i = summe(p.id), diff = p.h * 60 - i, k = el("div", "dp-person"), t = el("div", "dp-person-top"), n = el("div", "dp-name");
+            k.style.setProperty("--c", farbe(p));
+            n.appendChild(el("i")); n.appendChild(document.createTextNode(p.name));
+            t.appendChild(n); t.appendChild(el("div", "dp-hrs", std(i).replace(" h", "") + " / " + std(p.h * 60))); k.appendChild(t);
+            var bar = el("div", "dp-bar"), f = el("span"); f.style.width = (p.h ? Math.min(100, i / p.h / 0.6) : 0) + "%"; bar.appendChild(f); k.appendChild(bar);
+            k.appendChild(el("div", "dp-state " + (!diff ? "is-ok" : diff < 0 ? "is-bad" : ""), !diff ? "✓ genau verplant" : diff > 0 ? "noch " + std(diff) + " zu verteilen" : std(-diff) + " zu viel"));
+            box.appendChild(k);
+        });
+
+        var ul = $("gaps"); ul.textContent = "";
+        lk.forEach(function (g) {
+            var li = el("li");
+            li.appendChild(el("span", "is-bad", LANG[g.d] + " " + hm(g.s) + "–" + hm(g.e) + ": " + (g.n === 1 ? "einer fehlt" : g.n + " fehlen") + " (" + std(g.e - g.s) + ")"));
+            ul.appendChild(li);
+        });
+        if (!lk.length) ul.appendChild(el("li", "is-ok", auf ? "✓ Die Öffnungszeit ist komplett besetzt." : "Keine Öffnungszeiten eingetragen."));
+        S.people.forEach(function (p) {
+            var r = p.h * 60 - summe(p.id);
+            if (r) ul.appendChild(el("li", "", p.name + ": " + (r > 0 ? "noch " + std(r) + " nicht verplant" : std(-r) + " über der Wochenarbeitszeit")));
+        });
+        hw.forEach(function (h) { ul.appendChild(el("li", "", "Achtung, " + h)); });
+
+        var tb = $("table"); tb.textContent = "";
+        function zeile(kopf, werte, tag) { var r = el("tr"); r.appendChild(el(tag || "td", "", kopf)); werte.forEach(function (w) { r.appendChild(el(tag || "td", "", w)); }); tb.appendChild(r); }
+        function z(m) { return m ? std(m).replace(" h", "") : "–"; }
+        zeile("Stunden", view.days.map(function (d) { return TAGE[d]; }).concat("Woche"), "th");
+        S.people.forEach(function (p) { zeile(kurz(p), view.days.map(function (d) { return z(summe(p.id, d)); }).concat(z(summe(p.id)))); });
+        zeile("Es fehlen", view.days.map(function (d) {
+            return z(lk.reduce(function (a, g) { return a + (g.d === d ? (g.e - g.s) * g.n : 0); }, 0));
+        }).concat(z(fehl)));
+        $("btnUndo").disabled = !undo.length;
+    }
+    function editor() {
+        var b = block(sel); $("edit").hidden = !b;
+        if (!b) return;
+        $("edWho").textContent = ""; $("edDay").textContent = "";
+        S.people.forEach(function (p) { var o = el("option", "", p.name); o.value = p.id; $("edWho").appendChild(o); });
+        TAGE.forEach(function (_, d) { if (offen(d).length || d === b.d) { var o = el("option", "", LANG[d]); o.value = d; $("edDay").appendChild(o); } });
+        $("edWho").value = b.p; $("edDay").value = b.d; $("edFrom").value = hm(b.s); $("edTo").value = b.e === 1440 ? "23:59" : hm(b.e);
+        var pa = pauseIn(b.d, b.s, b.e);
+        $("edMsg").textContent = std(dauer(b)) + " Arbeitszeit" + (pa ? " (ohne " + std(pa) + " Mittagspause)" : "");
+    }
+    function alles() { rahmen(); grund(); bloecke(); zahlen(); editor(); save(); }
+
+    /* ── Ziehen mit Maus oder Finger ── */
+    var area = $("area");
+    function ort(ev) {
+        var r = area.getBoundingClientRect(), w = r.width / view.days.length;
+        var i = Math.max(0, Math.min(view.days.length - 1, Math.floor((ev.clientX - r.left) / w)));
+        return { d: view.days[i], x: ev.clientX - r.left - i * w - 12, w: w - 15, m: view.lo + (ev.clientY - r.top) / PXH * 60 };
+    }
+    area.addEventListener("pointerdown", function (ev) {
+        var x = ev.target.closest(".dp-block");
+        if (!x || ev.button || drag) return;
+        var b = block(+x.dataset.id);
+        // Finger: erst antippen (auswählen), dann ziehen; sonst scrollt die Seite
+        if (ev.pointerType !== "mouse" && sel !== b.id) return;
+        var o = ort(ev);
+        drag = { id: b.id, ptr: ev.pointerId, x: ev.clientX, y: ev.clientY, d0: view.days.indexOf(o.d), day0: view.days.indexOf(b.d), s: b.s, e: b.e,
+            mode: ev.target.classList.contains("t") ? "t" : ev.target.classList.contains("b") && ev.target.classList.contains("h") ? "b" : "m", moved: false, alt: JSON.stringify(S) };
+        area.setPointerCapture(ev.pointerId);
+    });
+    area.addEventListener("pointermove", function (ev) {
+        if (!drag || ev.pointerId !== drag.ptr) return;
+        if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 5) return;
+        drag.moved = true; sel = drag.id;
+        var b = block(drag.id), dm = (ev.clientY - drag.y) / PXH * 60, sn = function (v) { return Math.round(v / S.snap) * S.snap; }, v;
+        if (drag.mode === "m") {
+            var i = Math.max(0, Math.min(view.days.length - 1, drag.day0 + view.days.indexOf(ort(ev).d) - drag.d0)), d = view.days[i];
+            // ohne senkrechte Bewegung die genaue Uhrzeit behalten
+            v = naechster(b, d, Math.abs(dm) < S.snap / 2 ? drag.s : sn(drag.s + dm), view.lo, view.hi);
+            if (v !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; }
+        } else if (drag.mode === "t") {
+            v = Math.max(view.lo, Math.min(b.e - 15, sn(drag.s + dm)));
+            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.e <= b.e && o.e <= drag.s) v = Math.max(v, o.e); });
+            b.s = v;
+        } else {
+            v = Math.min(view.hi, Math.max(b.s + 15, sn(drag.e + dm)));
+            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.s >= drag.e) v = Math.min(v, o.s); });
+            b.e = v;
+        }
+        grund(); bloecke(); zahlen();
+    });
+    var keinKlick = false;
+    function ende(ev) {
+        if (!drag || ev.pointerId !== drag.ptr) return;
+        var g = drag; drag = null; keinKlick = true;
+        setTimeout(function () { keinKlick = false; }, 0);
+        if (ev.type === "pointercancel") S = JSON.parse(g.alt);
+        else if (g.moved && JSON.stringify(S) !== g.alt) undo.push(g.alt);
+        else if (!g.moved) sel = sel === g.id && ev.pointerType !== "mouse" ? null : g.id;
+        alles();
+    }
+    area.addEventListener("pointerup", ende);
+    area.addEventListener("pointercancel", ende);
+    area.addEventListener("click", function (ev) {
+        if (keinKlick) return;
+        var x = ev.target.closest(".dp-block");
+        if (x) { sel = +x.dataset.id; alles(); return; }
+        if (sel !== null) { sel = null; alles(); return; }
+        var o = ort(ev), i = Math.max(0, Math.min(S.people.length - 1, Math.floor(o.x / o.w * S.people.length)));
+        anlegen(S.people[i].id, o.d, Math.max(0, Math.min(1439, o.m)));
+    });
+    area.addEventListener("keydown", function (ev) {
+        var x = ev.target.closest(".dp-block"); if (!x) return;
+        var b = block(+x.dataset.id), k = ev.key, alt = JSON.stringify(S), v;
+        if (k === "Delete" || k === "Backspace") { S.blocks.splice(S.blocks.indexOf(b), 1); sel = null; }
+        else if (k === "Escape") sel = null;
+        else if (k === "ArrowUp" || k === "ArrowDown") {
+            var n = k === "ArrowUp" ? -S.snap : S.snap;
+            if (ev.shiftKey) { if (b.e + n - b.s >= 15 && frei(b.id, b.p, b.d, b.s, b.e + n)) b.e += n; }
+            else if (frei(b.id, b.p, b.d, b.s + n, b.e + n)) { b.s += n; b.e += n; }
+        } else if (k === "ArrowLeft" || k === "ArrowRight") {
+            var d = view.days[view.days.indexOf(b.d) + (k === "ArrowLeft" ? -1 : 1)];
+            if (d !== undefined && (v = naechster(b, d, b.s, 0, 1440)) !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; }
+        } else return;
+        ev.preventDefault();
+        if (JSON.stringify(S) !== alt) undo.push(alt);
+        if (block(b.id) && k !== "Escape") sel = b.id;
+        alles();
+    });
+
+    /* ── Bearbeiten-Leiste ── */
+    function aendern() {
+        var b = block(sel), p = +$("edWho").value, d = +$("edDay").value, s = mh($("edFrom").value), e = mh($("edTo").value);
+        if (!b || s === null || e === null) return;
+        if (e === 1439) e = 1440;
+        if (e <= s) { $("edMsg").textContent = "„Bis“ muss nach „Von“ liegen."; return; }
+        if (!frei(b.id, p, d, s, e)) { $("edMsg").textContent = person(p).name + " hat da schon einen Block. Nicht übernommen."; return; }
+        merk(); b.p = p; b.d = d; b.s = s; b.e = e; alles();
+    }
+    ["edWho", "edDay", "edFrom", "edTo"].forEach(function (i) { $(i).addEventListener("change", aendern); });
+    $("edDel").onclick = function () { merk(); S.blocks = S.blocks.filter(function (b) { return b.id !== sel; }); sel = null; alles(); };
+    $("edClose").onclick = function () { sel = null; alles(); };
+    $("edSplit").onclick = function () {
+        var b = block(sel), o = offen(b.d), a = Math.round((b.s + b.e) / 2 / 15) * 15, c = a;
+        if (o.length === 2 && b.s < o[0][1] && b.e > o[1][0]) { a = o[0][1]; c = o[1][0]; }
+        if (a - b.s < 15 || b.e - c < 15) { $("edMsg").textContent = "Der Block ist zu kurz zum Teilen."; return; }
+        merk(); S.blocks.push({ id: S.next++, p: b.p, d: b.d, s: c, e: b.e }); b.e = a; alles();
+    };
+
+    /* ── Knöpfe ── */
+    function hint() { $("hint").textContent = "Block ziehen: verschieben. Kante ziehen: Länge. Freie Fläche: neuer Block." + (window.matchMedia("(pointer: coarse)").matches ? " Am Handy erst antippen, dann ziehen." : ""); }
+    $("btnFill").onclick = fuellen;
+    $("btnUndo").onclick = function () { if (!undo.length) return; S = JSON.parse(undo.pop()); sel = null; hint(); alles(); einst(); };
+    $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; hint(); alles(); };
+    $("btnPrint").onclick = function () { sel = null; alles(); window.print(); };
+    $("btnReset").onclick = function () { merk(); S = standard(); sel = null; hint(); alles(); einst(); };
+
+    /* ── Einstellungen ── */
+    function einst() {
+        var box = $("setPeople"); box.textContent = "";
+        S.people.forEach(function (p) {
+            var r = el("div", "dp-set"), n = el("input", "tool-input"), h = el("input", "tool-input"), x = el("button", "btn", "×");
+            n.value = p.name; n.maxLength = 30; n.setAttribute("aria-label", "Name");
+            h.type = "number"; h.min = 0; h.max = 60; h.step = 0.5; h.value = p.h; h.setAttribute("aria-label", "Wochenstunden " + p.name);
+            x.type = "button"; x.setAttribute("aria-label", p.name + " entfernen"); x.disabled = S.people.length === 1;
+            n.onchange = function () { var v = n.value.trim(); if (!v) { n.value = p.name; return; } merk(); person(p.id).name = v; alles(); einst(); };
+            h.onchange = function () { var v = parseFloat(h.value); if (!(v >= 0 && v <= 60)) { h.value = p.h; return; } merk(); person(p.id).h = Math.round(v * 4) / 4; alles(); einst(); };
+            x.onclick = function () { merk(); S.people = S.people.filter(function (q) { return q.id !== p.id; }); S.blocks = S.blocks.filter(function (b) { return b.p !== p.id; }); sel = null; alles(); einst(); };
+            r.appendChild(n); r.appendChild(h); r.appendChild(x); box.appendChild(r);
+        });
+        $("btnAdd").disabled = S.people.length >= 6;
+        $("setMin").value = S.min; $("setSnap").value = S.snap; $("setBreak").checked = S.brk;
+        box = $("setOpen"); box.textContent = ""; $("openErr").textContent = "";
+        S.open.forEach(function (o, d) {
+            var r = el("div", "dp-times"), l = el("label", "check-row"), c = el("input"), f = [];
+            c.type = "checkbox"; c.checked = o.on; c.setAttribute("aria-label", LANG[d] + " geöffnet");
+            l.appendChild(c); l.appendChild(document.createTextNode(TAGE[d])); r.appendChild(l);
+            c.onchange = function () { merk(); S.open[d].on = c.checked; sel = null; alles(); einst(); };
+            o.t.forEach(function (v, i) {
+                var t = el("input", "tool-input"); t.type = "time"; t.step = 300; t.value = v === null ? "" : hm(v); t.disabled = !o.on;
+                t.setAttribute("aria-label", LANG[d] + (i < 2 ? " erster Block " : " zweiter Block ") + (i % 2 ? "bis" : "von"));
+                t.onchange = function () {
+                    var neu = { on: true, t: f.map(function (x) { return mh(x.value); }) };
+                    if (zeitFehler(neu)) { $("openErr").textContent = LANG[d] + ": Zeiten unvollständig oder nicht aufsteigend, noch nicht übernommen."; return; }
+                    $("openErr").textContent = ""; merk(); S.open[d] = neu; alles();
+                };
+                f.push(t); r.appendChild(t);
+            });
+            box.appendChild(r);
+        });
+    }
+    $("btnAdd").onclick = function () {
+        merk();
+        var col = 0; while (S.people.some(function (p) { return p.col === col; })) col++;
+        S.people.push({ id: S.next++, name: "Apotheker " + (S.people.length + 1), h: 15, col: col }); alles(); einst();
+    };
+    $("setMin").onchange = function () { merk(); S.min = +this.value; alles(); };
+    $("setSnap").onchange = function () { merk(); S.snap = +this.value; alles(); };
+    $("setBreak").onchange = function () { merk(); S.brk = this.checked; alles(); };
+    $("btnCopy").onclick = function () { merk(); for (var i = 1; i < 5; i++) S.open[i] = JSON.parse(JSON.stringify(S.open[0])); alles(); einst(); };
+
+    var breite = 0;
+    window.addEventListener("resize", function () { if (drag) return; var w = $("area").clientWidth; if (w !== breite) { breite = w; alles(); } });
+    hint(); alles(); einst();
+})();
+</script>
+
+</body>
+</html>
