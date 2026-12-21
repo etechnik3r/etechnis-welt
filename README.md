@@ -99,7 +99,7 @@ Beispielwerte A = Smartset-Stand meiner Anlage vom 15.11.2026.
 
 `dienstplan-apotheke.html` (seit 21.12.2026, Cache `ew-cache-v30`) verteilt die Wochenstunden
 mehrerer Apotheker als verschiebbare Blöcke auf die Öffnungszeiten. Standard: M und A je 15 h,
-F 30 h, geöffnet Mo–Fr 08:00–13:30 und 14:30–18:00 (45 h), Samstag vorbereitet, aber aus.
+F 30 h, geöffnet Mo–Fr 08:00–13:30 und 14:30–18:00, Sa 09:00–13:00 (49 h).
 Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbesetzung, Raster).
 
 - **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, in eine freie Spur klicken
