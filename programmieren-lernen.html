@@ -135,6 +135,8 @@ svg.i { width: 26px; height: 26px; flex: 0 0 auto; fill: none; stroke: currentCo
 .here { animation: here 1.1s ease-in-out infinite; }
 @keyframes here { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--hint); } 50% { box-shadow: 0 0 0 5px #fff, 0 0 0 12px var(--hint); } }
 
+.num .here { animation: none; box-shadow: inset 0 0 0 4px var(--hint); }
+
 /* Fenster */
 dialog { margin: auto; border: 0; border-radius: 28px; padding: 28px 34px 30px; max-width: min(560px, 94vw); text-align: center; color: var(--text); background: #fff; }
 dialog::backdrop { background: rgba(25, 70, 105, 0.55); }
@@ -324,7 +326,8 @@ var LEVELS = [
 { title: "Zwei Schleifen", map: ["S....", "####.", "####.", "####Z"], pal: ["f", "r", "n"], sol: [["n", 4, ["f"]], "r", ["n", 3, ["f"]]], max: 5,
   text: "Erst ein langer Weg, dann eine Ecke, dann wieder ein langer Weg. Dafür brauchst du zwei Schleifen, also zweimal „Wiederhole“.",
   steps: [
-    ["Baue die erste Schleife. Sie bringt Funki bis zur Ecke.", function (p) { return p[0] && p[0].t === "n" && p[0].n === 4 && p[0].b.length > 0; }, null],
+    ["Baue die erste Schleife: „Wiederhole“ und darin „Geh vor“.", function (p) { return p[0] && p[0].t === "n" && p[0].b.length > 0; }, null],
+    ["Wie viele Schritte sind es bis zur Ecke? Stelle die Zahl ein.", function (p) { return p[0] && p[0].n === 4; }, function (p) { return p[0] && p[0].b ? '#scroll [data-n="' + (p[0].n > 4 ? -1 : 1) + '"]' : "#none"; }],
     ["Klicke unter der Schleife auf „Hier weiterbauen“.", function (p, s) { return p.length > 1 || (s.cur.list === 0 && s.cur.i > 0); }, '#scroll > .list > .slot'],
     ["Klicke auf „Dreh dich nach rechts“.", function (p) { return has(p, "r"); }, P("r")],
     ["Baue die zweite Schleife bis zur Ladestation. Dann „Start“.", function (p, s) { return s.won; }, null]],
@@ -443,7 +446,10 @@ function simulate(list, w) {
             var i, seen;
             if (b.b && !b.b.length) fail("leer", b.id);
             if (b.t === "f") {
-                if (at(x + DX[d], y + DY[d]) === "#") { push(b.id, { bump: true }); fail("wand", b.id); }
+                if (at(x + DX[d], y + DY[d]) === "#") {
+                    push(b.id, { bump: true });
+                    fail((w.station ? home() : w.lamps.length) && Object.keys(lit).length === w.lamps.length ? "zuviel" : "wand", b.id);
+                }
                 if (home()) passed = true;
                 x += DX[d]; y += DY[d]; push(b.id, { move: true });
             } else if (b.t === "l" || b.t === "r") {
@@ -479,6 +485,7 @@ function simulate(list, w) {
 var SAY = {
     leer: "In dieser Klammer ist noch nichts drin. Setze einen Baustein hinein.",
     wand: "Autsch, eine Wand! Beim roten Baustein bin ich angestoßen. Der Fehler kann auch schon davor sein.",
+    zuviel: "Ich war schon am Ziel! Das war ein Schritt zu viel.",
     keinelampe: "Hier ist keine Lampe. Ich muss genau auf der Lampe stehen.",
     kreis: "Ich mache immer das Gleiche und komme nie an! Ändere etwas in der Klammer.",
     keinestation: "Ich finde keine Ladestation. Stelle eine in deine Welt!",
@@ -590,21 +597,28 @@ function misfit(l, sol) {
     }
     return null;
 }
-// Falsch abgebogen? Dann sagt der Schritt-Hinweis, wie man zurückkommt.
-function detour() {
-    var L = LEVELS[lv];
-    if (!L.steps || won) return null;
-    if (L.pre) return has(prog, "r") && prog.length < L.pre.length ? ["Dieser Baustein war richtig. Klicke auf „Rückgängig“.", "#undo"] : null;
-    var m = misfit(prog, L.sol);
-    if (!m || (L.alt && !misfit(prog, L.alt))) return null;
-    // Fehlt nur an der Einfügestelle ein Baustein, ist nichts falsch gesetzt.
-    var l = listOf(cur.list), gap = L.pal.some(function (t) {
+// Fehlt nur an der Einfügestelle ein Baustein, ist nichts falsch gesetzt.
+function gapHere(L) {
+    var l = listOf(cur.list);
+    return L.pal.some(function (t) {
         l.splice(cur.i, 0, isBox(t) ? { t: t, b: [] } : { t: t });
         var ok = !misfit(prog, L.sol) || (L.alt && !misfit(prog, L.alt));
         l.splice(cur.i, 1);
         return ok;
     });
-    if (gap) return null;
+}
+// Falsch abgebogen? Dann sagt der Schritt-Hinweis, wie man zurückkommt.
+function detour() {
+    var L = LEVELS[lv];
+    if (!L.steps || won) return null;
+    var m = misfit(prog, L.sol);
+    if (L.pre) {
+        if (!undo.length) return null;
+        if (has(prog, "r")) return prog.length < L.pre.length ? ["Dieser Baustein war richtig. Klicke auf „Rückgängig“.", "#undo"] : null;
+        return (m || prog.length !== L.sol.length) && !gapHere(L) ? ["Hier stimmt noch etwas nicht. Klicke auf „Rückgängig“.", "#undo"] : null;
+    }
+    if (!m || (L.alt && !misfit(prog, L.alt))) return null;
+    if (gapHere(L)) return null;
     return ["Dieser Baustein passt hier nicht. Klicke auf sein weißes Kreuz.", '.pb[data-id="' + m.id + '"] > .row > .x'];
 }
 function drawSteps() {
@@ -679,7 +693,9 @@ function changed() {
     errId = 0; won = false;
     if (dirty) resetBot();
     drawProg(); save();
-    say(prog.length ? "Fertig gebaut? Dann klicke auf „Start“." : "Ich warte auf dein Programm!");
+    var empty = false;
+    walk(prog, function (b) { if (b.b && !b.b.length) empty = true; });
+    say(empty ? "Was soll in die Klammer?" : prog.length ? "Fertig gebaut? Dann klicke auf „Start“." : "Ich warte auf dein Programm!");
 }
 function full(extra) {
     var m = LEVELS[lv].max;
@@ -875,10 +891,14 @@ function finish(res) {
         errId = res.id || 0;
         drawProg();
         if (errId) { var el = document.querySelector(".pb.err > .row"); if (el && innerWidth > 940) el.scrollIntoView({ block: "nearest" }); }
-        var t = SAY[res.kind], loop = false;
+        var t = SAY[res.kind], loop = false, L = LEVELS[lv];
+        // Bausteine stimmen schon, nur die Zahl nicht?
+        var same = L.sol && !misfit(prog, L.sol) && count(prog) === count(L.sol.map(make));
         walk(prog, function (b) { if (b.t === "n") loop = true; });
-        if (loop && res.kind === "nichtda") t = "Ich bin noch nicht da. Ist die Zahl bei „Wiederhole“ groß genug?";
-        if (loop && res.kind === "dunkel") t = "Da ist noch eine Lampe aus. Ist die Zahl bei „Wiederhole“ groß genug?";
+        if (loop && same && res.kind === "nichtda") t = "Ich bin noch nicht da. Ist die Zahl bei „Wiederhole“ groß genug?";
+        if (loop && same && res.kind === "dunkel") t = "Da ist noch eine Lampe aus. Ist die Zahl bei „Wiederhole“ groß genug?";
+        if (loop && res.kind === "zuviel") t = "Ich war schon am Ziel! Ist die Zahl bei „Wiederhole“ zu groß?";
+        if (res.kind === "leer" && L.max && count(prog) >= L.max) t = "Die Klammer ist leer. Lösche zuerst den Baustein, der nicht in der Klammer steckt.";
         say(t, res.kind === "frei" ? "" : "bad");
         return;
     }
@@ -925,7 +945,8 @@ $("dots").addEventListener("click", function (e) { var b = e.target.closest("[da
 /* ── Tipps ───────────────────────────────────────────────── */
 $("tip").onclick = function () {
     if (running || demo) return;
-    var T = LEVELS[lv].tips;
+    var T = LEVELS[lv].tips, off = detour();
+    if (off) { say(off[0], "tip"); return; }
     var solve = function () {
         demo = { prog: prog, cur: cur };
         prog = LEVELS[lv].sol.map(make); cur = { list: 0, i: prog.length };
