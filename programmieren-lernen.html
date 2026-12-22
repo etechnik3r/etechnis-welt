@@ -311,7 +311,7 @@ var LEVELS = [
   steps: [
     ["Klicke auf „Wiederhole“.", function (p) { return has(p, "n"); }, P("n")],
     ["Klicke auf „Geh vor“. Er kommt in die Klammer.", function (p) { var b = first(p, "n"); return b && b.b.length > 0; }, P("f")],
-    ["Zähle die Felder. Stelle mit + die Zahl ein.", function (p) { var b = first(p, "n"); return b && b.n === 6; }, '#scroll [data-n="1"]'],
+    ["Zähle die Felder. Stelle mit + und − die Zahl ein.", function (p) { var b = first(p, "n"); return b && b.n === 6; }, function (p) { return '#scroll [data-n="' + (first(p, "n").n > 6 ? -1 : 1) + '"]'; }],
     startStep],
   tips: ["Zähle die Felder. Fange bei dem Feld vor Funki an.", "Bis zur Ladestation sind es sechs Schritte."],
   learn: "Das ist eine <b>Schleife</b>. Der Computer wiederholt für dich, und du musst weniger bauen." },
@@ -597,6 +597,14 @@ function detour() {
     if (L.pre) return has(prog, "r") && prog.length < L.pre.length ? ["Dieser Baustein war richtig. Klicke auf „Rückgängig“.", "#undo"] : null;
     var m = misfit(prog, L.sol);
     if (!m || (L.alt && !misfit(prog, L.alt))) return null;
+    // Fehlt nur an der Einfügestelle ein Baustein, ist nichts falsch gesetzt.
+    var l = listOf(cur.list), gap = L.pal.some(function (t) {
+        l.splice(cur.i, 0, isBox(t) ? { t: t, b: [] } : { t: t });
+        var ok = !misfit(prog, L.sol) || (L.alt && !misfit(prog, L.alt));
+        l.splice(cur.i, 1);
+        return ok;
+    });
+    if (gap) return null;
     return ["Dieser Baustein passt hier nicht. Klicke auf sein weißes Kreuz.", '.pb[data-id="' + m.id + '"] > .row > .x'];
 }
 function drawSteps() {
@@ -604,6 +612,7 @@ function drawSteps() {
     var ok = steps.map(function (s) { return !!s[1](prog, st); });
     if (won) ok = ok.map(function () { return true; });
     ok.forEach(function (o, i) { if (!o && now < 0) now = i; });
+    $("steps").hidden = !!demo;
     var off = detour(), target = off ? off[1] : now >= 0 && steps[now][2];
     if (off && now < 0) now = steps.length - 1;
     $("steps").innerHTML = steps.map(function (s, i) {
@@ -611,6 +620,7 @@ function drawSteps() {
         return '<li class="' + (ok[i] ? "ok" : i === now ? "now" : "") + '"><i>' + (ok[i] ? ico("ok") : i + 1) + "</i><span>" + s[0] + "</span></li>";
     }).join("");
     document.querySelectorAll(".here").forEach(function (e) { e.classList.remove("here"); });
+    if (typeof target === "function") target = target(prog);
     if (target && !running && !demo) {
         var t = document.querySelector(target);
         if (t) t.classList.add("here");
@@ -648,8 +658,10 @@ function open(i) {
     hush();
     lv = i;
     var L = LEVELS[lv];
-    prog = (saved[lv] && saved[lv].length ? saved[lv] : L.pre || []).map(make);
+    // Die Fehlersuche beginnt immer mit dem vollständigen Programm, bis sie gelöst ist.
+    prog = (L.pre && !(done[lv] && saved[lv] && saved[lv].length) ? L.pre : saved[lv] || []).map(make);
     cur = { list: 0, i: prog.length };
+    toEmptyBox();
     undo = []; tipNo = 0; ran = false; won = false; errId = 0;
     $("title").textContent = L.title;
     $("text").innerHTML = L.text;
@@ -684,14 +696,15 @@ function add(t, list, i) {
     cur = b.b ? { list: b.id, i: 0 } : { list: list, i: i + 1 };
     changed(); showCursor();
 }
+// Wartet noch eine leere Klammer, geht es dort weiter.
+function toEmptyBox() { walk(prog, function (b) { if (b.b && !b.b.length) cur = { list: b.id, i: 0 }; }); }
 function del(id) {
     if (running || demo) return;
     var f = find(id); if (!f) return;
     before();
     f.l.splice(f.i, 1);
     cur = { list: f.p, i: f.i };
-    // Wartet noch eine leere Klammer, geht es dort weiter.
-    walk(prog, function (b) { if (b.b && !b.b.length) cur = { list: b.id, i: 0 }; });
+    toEmptyBox();
     changed();
 }
 function move(id, list, i) {
@@ -781,6 +794,8 @@ function dropAt(x, y) {
         var R = l.getBoundingClientRect();
         for (var i = 0; i <= kids.length; i++) {
             var py = i < kids.length ? kids[i].getBoundingClientRect().top : kids.length ? kids[i - 1].getBoundingClientRect().bottom : R.top;
+            var mark = l.querySelector(":scope > .slot.on");
+            if (mark && +l.dataset.list === cur.list && i === cur.i) py = mark.getBoundingClientRect().top;
             var score = Math.abs(py - gy) + 0.25 * Math.abs(R.left - gx);
             if (!best || score < best.s) best = { s: score, l: l, i: i, ref: kids[i] || (kids.length ? kids[i - 1].nextSibling : l.firstChild) };
         }
@@ -820,7 +835,7 @@ function mark(id) {
 // Nach dem Vorführen der Lösung kommt das eigene Programm zurück.
 function endDemo() {
     if (!demo) return;
-    prog = demo.prog; cur = demo.cur; demo = null; errId = 0;
+    prog = demo.prog; cur = demo.cur; demo = null; errId = 0; t0 = Date.now();
     resetBot(); drawGo(); drawProg();
     say("Jetzt bist du dran. Baue es selbst!", "tip");
 }
