@@ -3,20 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dienstplan Apotheke: Stunden über die Woche verteilen</title>
+<title>Apotheken-Dienstplaner: Stunden über die Woche verteilen</title>
 <meta name="description" content="Wochenstunden mehrerer Apotheker als Blöcke auf die Öffnungszeiten verteilen: Stundenkonto, Lücken und Doppelbesetzung auf einen Blick.">
-<meta name="theme-color" content="#0a0e13">
+<meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='white'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/tools.css">
 <style>
 /* Nur diese Seite: Wochenraster mit verschiebbaren Blöcken */
-.tool { max-width: 1180px; }
-/* Hintergrund ruhig: keine laufenden Pulse, feste Höhe auch bei ein-/ausfahrender Adressleiste */
-.tech-pulses { display: none; }
-.tech-bg { bottom: auto; height: 100vh; height: 100lvh; }
+/* Apothekenfarben nur hier: Weiß und Rot statt der dunklen Seitenfarben */
+:root {
+    color-scheme: light;
+    --bg: #ffffff; --nav-bg: #ffffff; --nav-bg2: #ffffff; --panel: #ffffff; --panel-2: #faf7f6; --line: #e3dcda;
+    --text: #1f1d1d; --muted: #5f5a59; --faint: #6f6967;
+    --accent: #c8102e; --accent-2: #a00c24; --accent-weak: #fdecee;
+    --series-a: #2266b3; --series-b: #7d4bb8; --series-d: #0d7d78; --series-c: #8a5a2b; --series-e: #b8367a; --series-f: #5d7414;
+    --pos: #23803c; --neg: #a84b00;   /* Lücke bernsteinfarben, Rot ist hier Markenfarbe */
+}
+.brand-name, .nav-group, .nav-list a.active { color: var(--text); }
+.nav-list a.active { color: var(--accent-2); font-weight: 600; }
+.nav-toggle { background: #fff; }
+.btn.primary, .tab.active, .dp-tabs .tab.active, .update-banner .ub-reload { color: #fff; }
+.btn.primary:hover, .update-banner .ub-reload:hover { background: var(--accent-2); }
+.dp-top { background: var(--accent); color: #fff; }
+.dp-top-in { max-width: 1180px; margin: 0 auto; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+.dp-top .tool-title { color: #fff; }
+.dp-top .backlink { margin: 0 0 0 auto; color: #fff; }
+.dp-top .backlink:hover { color: #fff; text-decoration: underline; }
+.dp-cross { flex: 0 0 auto; width: 44px; height: 44px; }
+.tool { max-width: 1180px; padding-top: 6px; }
+/* Hintergrund ruhig: schlicht weiß */
+.tech-pulses, .tech-bg { display: none; }
 .readouts { margin: 16px 0; }
 .dp-tabs { display: none; }
 .dp-settings > summary { cursor: pointer; min-height: 48px; padding: 12px 16px; margin-bottom: 14px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
@@ -51,7 +70,6 @@
 .dp-hint { font-size: var(--fs-sm); color: var(--muted); }
 .dp-scroll { overflow-x: auto; }
 .dp-week { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding-bottom: 10px; }
-input[type=time], input[type=number], select { color-scheme: dark; }
 #table td:first-child { white-space: nowrap; }
 .dp-heads { grid-column: 2; display: flex; }
 .dp-head { flex: 1 1 0; min-width: 0; text-align: center; padding: 0 4px 8px; }
@@ -63,29 +81,29 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 .dp-axis span { position: absolute; right: 8px; transform: translateY(-50%); font: 12px var(--mono); color: var(--muted); }
 .dp-area { position: relative; cursor: copy; user-select: none; -webkit-user-select: none; }
 .dp-area > .bg { position: absolute; pointer-events: none; }
-.dp-day { top: 0; bottom: 0; border-left: 1px solid var(--line); background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(147,162,173,0.07) 6px 8px); }
-.dp-open { background: var(--panel-2); }
+.dp-day { top: 0; bottom: 0; border-left: 1px solid var(--line); background: repeating-linear-gradient(135deg, #f4f0ef 0 6px, #ebe5e3 6px 8px); }
+.dp-open { background: #fff; }
 .dp-hour { left: 0; right: 0; border-top: 1px solid var(--line); opacity: 0.6; }
 .dp-cov { width: 6px; border-radius: 3px; background: var(--muted); }
 .dp-cov.c2 { background: var(--pos); }
-.dp-gap { background: repeating-linear-gradient(135deg, rgba(232,106,92,0.30) 0 7px, rgba(232,106,92,0.12) 7px 14px); border: 1px solid var(--neg); border-radius: 4px; }
+.dp-gap { background: repeating-linear-gradient(135deg, #ffd98a 0 7px, #fff1cf 7px 14px); border: 1px solid var(--neg); border-radius: 4px; }
 .dp-block {
     position: absolute; z-index: 2; overflow: hidden; text-align: left;
-    background: var(--panel); background: color-mix(in srgb, var(--c) 34%, var(--panel));
-    color: #fff; border: 1px solid var(--c); border-radius: 6px;
+    background: var(--panel); background: color-mix(in srgb, var(--c) 18%, var(--panel));
+    color: var(--text); border: 1px solid var(--c); border-radius: 6px;
     padding: 5px 6px; font: inherit; font-size: var(--fs-xs); line-height: 1.35; cursor: grab;
 }
 .dp-week.multi .dp-block { padding: 5px 3px; font-size: 11px; }
 .dp-block b { display: block; font-size: var(--fs-sm); }
 .dp-block span { display: block; font-family: var(--mono); }
 .dp-block .n { display: none; }
-.dp-block.sel { z-index: 3; box-shadow: 0 0 0 2px #fff; touch-action: none; }
+.dp-block.sel { z-index: 3; box-shadow: 0 0 0 2px var(--text); touch-action: none; }
 .dp-block.drag { cursor: grabbing; opacity: 0.88; }
 .dp-block:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
 .dp-block .h { position: absolute; left: 0; right: 0; height: 9px; cursor: ns-resize; }
 .dp-block .h.t { top: 0; }
 .dp-block .h.b { bottom: 0; }
-.dp-block.sel .h::after { content: ""; position: absolute; left: 50%; width: 16px; height: 3px; margin-left: -8px; top: 3px; border-radius: 2px; background: #fff; }
+.dp-block.sel .h::after { content: ""; position: absolute; left: 50%; width: 16px; height: 3px; margin-left: -8px; top: 3px; border-radius: 2px; background: var(--text); }
 .dp-area.narrow .dp-block { padding: 10px 0; text-align: center; }
 .dp-area.narrow .dp-block .w { display: none; }
 .dp-area.narrow .dp-block .n { display: block; }
@@ -113,8 +131,10 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 .dp-times .cap { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
 @media (max-width: 700px) {
     .nav-toggle { position: absolute; }   /* scrollt mit, verdeckt sonst den Plan */
-    .tool { padding: 14px 10px 40px; }
-    .tool-title { margin-left: 58px; min-height: 44px; line-height: 44px; font-size: 22px; white-space: nowrap; }   /* neben dem Menüknopf */
+    .tool { padding: 4px 10px 40px; }
+    .dp-top-in { padding: 14px 10px 14px 68px; gap: 8px; }   /* links sitzt der Menüknopf */
+    .dp-cross { width: 32px; height: 44px; }
+    .tool-title { font-size: clamp(17px, 5.4vw, 22px); white-space: nowrap; }
     .backlink { display: none; }
     .readouts { flex-wrap: nowrap; gap: 8px; margin: 12px 0; }
     .readout { flex: 1 1 0; min-width: 0; padding: 10px; }
@@ -134,8 +154,9 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     .dp-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: nowrap; }
     .dp-tabs .tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0; font-size: 15px; color: var(--text); }
     .dp-tabs .tab:first-child { flex: 0 0 56px; }
-    .dp-tabs .tab.active { color: #06101c; }
-    .dp-tabs .tab.gap::after { content: "!"; position: absolute; top: -5px; right: -2px; width: 18px; height: 18px; border-radius: 9px; background: var(--neg); color: #1a0502; font-size: 13px; line-height: 18px; font-weight: 800; }
+    .dp-tabs .tab.active { color: #fff; }
+    body:not(.nav-open) .sidebar { box-shadow: none; }
+    .dp-tabs .tab.gap::after { content: "!"; position: absolute; top: -5px; right: -2px; width: 18px; height: 18px; border-radius: 9px; background: var(--neg); color: #fff; font-size: 13px; line-height: 18px; font-weight: 800; }
     .dp-week { grid-template-columns: 42px minmax(0, 1fr); }
     .dp-axis span { right: 5px; font-size: 12px; }
     .dp-head small, .dp-week.single .dp-head > b { display: none; }
@@ -144,7 +165,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
     .dp-week.single .dp-block b { font-size: 17px; }
     .dp-week.multi .dp-area { cursor: pointer; }
     .dp-week.multi .dp-block { pointer-events: none; }
-    .dp-week.multi .dp-block { border-radius: 3px; }
+    .dp-week.multi .dp-block { border-radius: 3px; background: var(--c); color: #fff; }
     .dp-week.multi .dp-block span.n, .dp-week.multi .dp-lanes { display: none; }
     .dp-week.multi .dp-block b.n { font-size: 10px; margin: 0 -2px; }
     .dp-edit:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 8px; margin-top: 8px; }
@@ -163,6 +184,9 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 @media print {
     @page { size: A4 landscape; margin: 10mm; }
     .readouts, .dp-tabs, .dp-tools, .dp-edit, .dp-settings, .dp-people, .backlink, .btn { display: none !important; }
+    .dp-top, .dp-top .tool-title { background: none; color: #000; }
+    .dp-top-in { padding: 0 0 8px; }
+    .dp-cross { display: none; }
     .dp-block { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
     .dp-cov, .dp-gap, .legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .panel { break-inside: avoid; zoom: 0.85; }   /* Plan samt Titel auf eine A4-Seite */
@@ -212,7 +236,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
             <li><a href="index.html#elektronik">Elektronik &amp; Embedded</a></li>
 
             <li class="nav-group">Planung</li>
-            <li><a class="active" href="index.html#dienstplan">Dienstplan Apotheke</a></li>
+            <li><a class="active" href="index.html#dienstplan">Apotheken-Dienstplaner</a></li>
 
             <li class="nav-group">Erfindungen</li>
             <li><a href="index.html#erfindungen">Erfindungen &amp; Patente</a></li>
@@ -244,11 +268,12 @@ input[type=time], input[type=number], select { color-scheme: dark; }
 
 
 <div class="page">
+    <header class="dp-top"><div class="dp-top-in">
+        <svg class="dp-cross" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#c8102e"/></svg>
+        <h1 class="tool-title">Apotheken-Dienstplaner</h1>
+        <a class="backlink" href="index.html#dienstplan">&#8592; &Uuml;bersicht</a>
+    </div></header>
     <div class="tool">
-
-        <a class="backlink" href="index.html#dienstplan">&#8592; Zur&uuml;ck zur &Uuml;bersicht</a>
-
-        <h1 class="tool-title">Dienstplan Apotheke</h1>
 
         <div class="readouts">
             <div class="readout"><div class="r-label">Besetzt</div><div class="r-value" id="roCov"></div></div>
@@ -279,7 +304,7 @@ input[type=time], input[type=number], select { color-scheme: dark; }
             <div class="legend">
                 <span><i style="background:var(--muted);width:6px;height:14px"></i>einer</span>
                 <span><i style="background:var(--pos);width:6px;height:14px"></i>zwei+</span>
-                <span><i style="background:var(--neg);height:14px"></i>fehlt</span>
+                <span><i style="background:#ffd98a;border:1px solid var(--neg);height:14px"></i>fehlt</span>
             </div>
             <div class="dp-edit" id="edit" hidden>
                 <label>Wer<select class="tool-input" id="edWho"></select></label>

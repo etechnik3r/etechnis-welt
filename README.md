@@ -49,7 +49,7 @@ Look & Feel passt ohne zusätzliches Styling.
 
 Links liegt eine feste Navigationsleiste (mobil als ausklappbares Menü),
 die die Themen gruppiert: **Elektromobilität** (inkl. Nachtfahrt-Ratgeber und Kostenvergleich Elektroauto),
-**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Dienstplan Apotheke), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
+**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Apotheken-Dienstplaner), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
 „App installieren" und „Nach Updates suchen".
 
 ## PWA & Update-Erkennung
@@ -95,7 +95,7 @@ lokal gespeichert (`ew-heizkurve-v1`). Annahmen stehen auf der Seite selbst
 (Kurvenform als Gerade, Sockel als Untergrenze, Sparfaktor mit gleicher Formel).
 Beispielwerte A = Smartset-Stand meiner Anlage vom 15.11.2026.
 
-## Dashboard: Dienstplan Apotheke
+## Dashboard: Apotheken-Dienstplaner
 
 `dienstplan-apotheke.html` (seit 21.12.2026, Cache `ew-cache-v30`) verteilt die Wochenstunden
 mehrerer Apotheker als verschiebbare Blöcke auf die Öffnungszeiten. Standard: M und A je 15 h,
@@ -105,8 +105,11 @@ Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbese
 - **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, in eine freie Spur klicken
   legt einen Block an. Auf Touch-Geräten erst antippen, dann ziehen (sonst scrollt die Seite).
   Tastatur: Pfeile verschieben, Umschalt + Pfeil ändert das Ende, Entf löscht.
-- **Handy (bis 700 px):** ein Tag groß, Tage als Reiter (rotes „!“ = Lücke), „Woche“ als Übersicht zum
+- **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht zum
   Antippen. Hintergrund auf dieser Seite ohne Animation.
+- **Farben:** nur diese Seite ist hell mit Apothekenrot; dazu überschreibt sie die Tokens aus `site.css`
+  im eigenen `<style>`. Lücken sind bernsteinfarben, damit sie sich vom Rot abheben. Das Apotheken-A ist
+  eine geschützte Marke, deshalb nur ein neutrales Kreuz.
 - **Rechnung:** Stunden = Blocklänge minus Schließzeit zwischen zwei Öffnungsblöcken (abschaltbar).
   Zeit vor und nach der Öffnung zählt als Arbeitszeit. Besetzung wird nur in der Öffnungszeit geprüft.
 - **Hinweise:** mehr als 6 h ohne Pause, mehr als 10 h am Tag (Arbeitszeitgesetz).
