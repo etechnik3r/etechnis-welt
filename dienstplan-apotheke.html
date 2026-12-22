@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apotheken-Dienstplaner: Stunden über die Woche verteilen</title>
-<meta name="description" content="Wochenstunden mehrerer Apotheker als Blöcke auf die Öffnungszeiten verteilen: Stundenkonto, Lücken und Doppelbesetzung auf einen Blick.">
+<title>Dienstplaner: Stunden über die Woche verteilen</title>
+<meta name="description" content="Wochenstunden im Team als Blöcke auf die Öffnungszeiten verteilen: Stundenkonto, Lücken und Doppelbesetzung auf einen Blick.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='white'/%3E%3C/svg%3E">
@@ -19,7 +19,6 @@
     --bg: #ffffff; --nav-bg: #ffffff; --nav-bg2: #ffffff; --panel: #ffffff; --panel-2: #faf7f6; --line: #e3dcda;
     --text: #1f1d1d; --muted: #5f5a59; --faint: #6f6967;
     --accent: #c8102e; --accent-2: #a00c24; --accent-weak: #fdecee;
-    --series-a: #2266b3; --series-b: #7d4bb8; --series-d: #0d7d78; --series-c: #8a5a2b; --series-e: #b8367a; --series-f: #5d7414;
     --pos: #23803c; --neg: #a84b00;   /* Lücke bernsteinfarben, Rot ist hier Markenfarbe */
 }
 .brand-name, .nav-group, .nav-list a.active { color: var(--text); }
@@ -43,7 +42,12 @@
 .io-menu[hidden] { display: none; }
 .io-menu button { display: block; width: 100%; min-height: 46px; padding: 0 12px; border: none; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .io-menu button:hover, .io-menu button:focus-visible { background: var(--accent-weak); outline: none; }
-.io-menu hr { border: none; border-top: 1px solid var(--line); margin: 6px 0; }
+.io-menu { max-height: calc(100vh - 80px); overflow-y: auto; }
+.io-menu button[hidden] { display: none; }
+.io-kopf { margin: 6px 0 2px; padding: 8px 12px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.io-dlg p.msg.is-bad { color: var(--neg); }
+.io-dlg p.msg.is-ok { color: var(--pos); }
+#nmDlg .tool-input { margin: 10px 0 14px; min-height: 44px; font-family: var(--font); }
 .io-dlg { margin: auto; width: min(560px, calc(100vw - 24px)); border: none; border-radius: var(--r-lg); padding: 20px; color: var(--text); background: #fff; box-shadow: 0 30px 80px rgba(40,0,8,0.4); }
 .io-dlg::backdrop { background: rgba(30,10,14,0.55); }
 .io-dlg h2 { font-size: 20px; margin-bottom: 6px; }
@@ -56,9 +60,28 @@
 .tech-pulses, .tech-bg { display: none; }
 .readouts { margin: 16px 0; }
 .dp-tabs { display: none; }
+/* Pläne, Hinweise, Rückmeldung */
+.dp-plans { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.dp-plans button { min-height: 44px; max-width: 240px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--text); font: inherit; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.dp-plans .active { border-color: var(--accent); color: var(--accent-2); font-weight: 700; background: var(--accent-weak); }
+.dp-plans .plan-neu { border-style: dashed; color: var(--muted); }
+.dp-plans button:focus-visible, .dp-off:focus-visible, .dp-jump:focus-visible, .dp-mehr summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dp-start, .dp-warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: var(--r-md); background: var(--panel-2); border: 1px solid var(--line); font-size: 15px; }
+.dp-warn { background: #fff1cf; border-color: var(--neg); font-weight: 600; }
+.dp-start[hidden], .dp-warn[hidden], .btn[hidden] { display: none; }
+.dp-start .btn, .dp-warn .btn { min-height: 44px; background: #fff; }
+.dp-toast { position: fixed; left: 50%; bottom: 16px; z-index: 80; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 20px); padding: 8px 8px 8px 16px; min-height: 52px; border-radius: 12px; background: #1f1d1d; color: #fff; font-size: 15px; box-shadow: 0 12px 34px rgba(0,0,0,0.35); transform: translate(-50%, 140%); visibility: hidden; transition: transform 0.2s ease, visibility 0.2s; }
+.dp-toast.auf { transform: translate(-50%, 0); visibility: visible; }
+.dp-toast button { min-height: 40px; padding: 0 14px; border: none; border-radius: 8px; background: #fff; color: #1f1d1d; font: inherit; font-weight: 700; cursor: pointer; }
+.dp-toast button[hidden] { display: none; }
+.dp-toast button:focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dp-toast { transition: none; } }
+#druck { display: none; }
 .dp-settings > summary { cursor: pointer; min-height: 48px; padding: 12px 16px; margin-bottom: 14px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
 .dp-settings > summary:focus-visible, .dp-tabs .tab:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.dp-jump { width: 100%; min-height: 44px; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dp-list li { flex-wrap: nowrap; }
+.dp-list .btn { min-height: 44px; }
+.dp-jump { flex: 1 1 auto; min-width: 0; min-height: 44px; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .dp-edit .msg:empty { display: none; }
 @media (pointer: coarse) { .dp-block .h { height: 22px; } .dp-block.sel .h::after { top: 5px; width: 28px; height: 4px; margin-left: -14px; } }
 .readout .r-sub, .footnote { color: var(--muted); }
@@ -75,7 +98,12 @@
 .dp-person { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
 .dp-person-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .dp-name { font-weight: 700; overflow-wrap: anywhere; }
-.dp-name i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--c); margin-right: 8px; }
+.dp-name i { display: inline-block; min-width: 26px; padding: 0 5px; border-radius: 5px; background: var(--c); color: #fff; font-style: normal; font-size: 13px; line-height: 22px; text-align: center; margin-right: 8px; }
+.dp-fix { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.dp-unten { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dp-off { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.dp-off[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #fff; }
+.dp-person.off .dp-name, .dp-person.off .dp-hrs { opacity: 0.6; }
 .dp-hrs { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
 .dp-bar { height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; margin: 9px 0 6px; }
 .dp-bar span { display: block; height: 100%; background: var(--c); border-radius: 4px; }
@@ -94,7 +122,8 @@
 .dp-head b { display: block; }
 .dp-head small { display: block; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
 .dp-lanes { display: flex; margin: 4px 0 0 12px; }
-.dp-lanes span { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: var(--fs-xs); font-weight: 700; color: var(--c); white-space: nowrap; }
+.dp-lanes .off { opacity: 0.5; text-decoration: line-through; }
+.dp-lanes span { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; font-size: var(--fs-xs); font-weight: 700; color: var(--c); white-space: nowrap; }
 .dp-axis { position: relative; }
 .dp-axis span { position: absolute; right: 8px; transform: translateY(-50%); font: 12px var(--mono); color: var(--muted); }
 .dp-area { position: relative; cursor: copy; user-select: none; -webkit-user-select: none; }
@@ -114,6 +143,8 @@
 .dp-week.multi .dp-block { padding: 5px 3px; font-size: 11px; }
 .dp-block b { display: block; font-size: var(--fs-sm); }
 .dp-block span { display: block; font-family: var(--mono); }
+.dp-block b { overflow: hidden; text-overflow: ellipsis; }
+.dp-block.off { opacity: 0.5; border-style: dashed; background: #fff; text-decoration: line-through; }
 .dp-block .n { display: none; }
 .dp-block.sel { z-index: 3; box-shadow: 0 0 0 2px var(--text); touch-action: none; }
 .dp-block.drag { cursor: grabbing; opacity: 0.88; }
@@ -128,6 +159,9 @@
 .dp-area.narrow .dp-block b.n { font-size: var(--fs-xs); }
 .dp-area.narrow .dp-block span.n { font-size: 11px; }
 .dp-area.narrow .dp-block.sel .h { height: 18px; }
+.dp-area.mini .dp-block b, .dp-area.mini .dp-block span { visibility: hidden; }
+#quer { margin-top: 6px; text-align: center; }
+.dp-edit label:first-child { flex: 2 1 170px; }
 
 /* Bearbeiten-Leiste bleibt am unteren Rand sichtbar */
 .dp-edit { position: sticky; bottom: 8px; z-index: 10; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
@@ -135,23 +169,38 @@
 .dp-edit label { flex: 1 1 105px; font-size: var(--fs-xs); color: var(--muted); }
 .dp-edit .tool-input { min-height: 44px; padding: 6px 8px; font-size: 16px; }
 .dp-edit .msg { flex: 1 1 100%; font-size: var(--fs-sm); color: var(--muted); }
+.dp-edit .msg.is-bad { color: var(--neg); font-weight: 600; }
 
 .dp-list { list-style: none; }
 .dp-list li { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
 .dp-list li:first-child { border-top: none; }
 
 /* Einstellungen */
-.dp-set { display: grid; grid-template-columns: minmax(0, 1fr) 84px 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.dp-set .check-row { margin: 0; min-height: 44px; gap: 6px; }
+.dp-mehr { margin: 0 0 12px; }
+.dp-mehr summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-size: var(--fs-sm); color: var(--accent-2); }
+.dp-mint { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 6px; align-items: center; margin-bottom: 6px; font-size: var(--fs-sm); }
+.dp-mint.caps { color: var(--muted); }
+.dp-times .err { grid-column: 1 / -1; font-size: var(--fs-sm); font-weight: 600; }
+.dp-times .err:empty { display: none; }
+.dp-times .tool-input:disabled { opacity: 0.4; }
+.dp-set { display: grid; grid-template-columns: minmax(0, 1fr) 76px auto 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
 .dp-set .btn { min-height: 44px; padding: 0; }
-.dp-times { display: grid; grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 8px; }
+.dp-times { display: grid; grid-template-columns: 50px repeat(2, minmax(0, 1fr)) 74px repeat(2, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 8px; }
 .dp-times .tool-input { padding: 8px 4px; min-height: 44px; font-size: var(--fs-sm); text-align: center; }
 .dp-times .check-row { margin: 0; gap: 6px; min-height: 44px; color: var(--text); }
 .dp-times .cap { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+/* Seitenleiste eingeklappt (site.css): Menüknopf im Kopf, scrollt mit */
+@media (max-width: 900px) {
+    .nav-toggle { position: absolute; }
+    .tool { padding-top: 4px; }
+    .dp-top-in { padding-left: 68px; }
+    body:not(.nav-open) .sidebar { box-shadow: none; }
+    .controls { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
 @media (max-width: 700px) {
-    .nav-toggle { position: absolute; }   /* scrollt mit, verdeckt sonst den Plan */
     .tool { padding: 4px 10px 40px; }
     .dp-top-in { padding: 14px 10px 14px 68px; gap: 8px; }
-    .dp-top .lang { display: none; }
     .io { margin-left: auto; }   /* links sitzt der Menüknopf */
     .dp-cross { width: 32px; height: 44px; }
     .tool-title { font-size: 20px; white-space: nowrap; }
@@ -161,21 +210,22 @@
     .readout .r-label { font-size: 12px; letter-spacing: 0; text-transform: none; margin-bottom: 4px; }
     .readout .r-value { font-size: 20px; white-space: nowrap; }
     .dp-people { grid-template-columns: 1fr; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px 12px; margin-bottom: 12px; }
-    .dp-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; background: none; border: none; border-radius: 0; padding: 8px 0; }
+    .dp-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; background: none; border: none; border-radius: 0; padding: 8px 0; }
     .dp-person + .dp-person { border-top: 1px solid var(--line); }
     .dp-person-top { display: contents; }
     .dp-hrs { text-align: right; }
-    .dp-bar { margin: 8px 0; }
-    .dp-state { text-align: right; min-width: 92px; }
+    .dp-hrs { font-size: 15px; }
+    .dp-bar { margin: 4px 0; }
+    .dp-unten { justify-content: flex-end; }
+    .dp-state { text-align: right; white-space: nowrap; }
     .panel { padding: 10px 8px; }
-    .dp-tools .btn-row { width: 100%; flex-wrap: nowrap; gap: 6px; }
-    .dp-tools .btn-row .btn { flex: 1 1 auto; padding: 0 6px; }
+    .dp-tools .btn-row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .dp-tools .btn-row .btn { padding: 0 6px; }
     #btnPrint { display: none; }
     .dp-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: nowrap; }
     .dp-tabs .tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0; font-size: 15px; color: var(--text); }
     .dp-tabs .tab:first-child { flex: 0 0 56px; }
     .dp-tabs .tab.active { color: #fff; }
-    body:not(.nav-open) .sidebar { box-shadow: none; }
     .dp-tabs .tab.gap::after { content: "!"; position: absolute; top: -5px; right: -2px; width: 18px; height: 18px; border-radius: 9px; background: var(--neg); color: #fff; font-size: 13px; line-height: 18px; font-weight: 800; }
     .dp-week { grid-template-columns: 42px minmax(0, 1fr); }
     .dp-axis span { right: 5px; font-size: 12px; }
@@ -190,26 +240,32 @@
     .dp-week.multi .dp-block b.n { font-size: 10px; margin: 0 -2px; }
     .dp-edit:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 8px; margin-top: 8px; }
     .dp-edit .tool-input { font-family: var(--font); padding: 6px 2px 6px 6px; }
-    .dp-edit label { grid-column: span 3; font-size: 0; }   /* Beschriftung nur für Screenreader, spart Höhe */
+    .dp-edit label { grid-column: span 3; line-height: 1.25; }
+    .dp-toast { width: calc(100vw - 20px); justify-content: space-between; }
     .dp-edit .btn { grid-column: span 2; }
     .dp-edit .msg { grid-column: 1 / -1; }
-    .controls { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .ctrl-card { padding: 14px 12px; }
     #table th, #table td { padding: 8px 4px; }
-    .dp-times { grid-template-columns: 58px repeat(2, minmax(0, 1fr)); }
+    .dp-set { grid-template-columns: 76px minmax(0, 1fr) 44px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .dp-set > input:first-child { grid-column: 1 / -1; }
+    .dp-times { grid-template-columns: 74px repeat(2, minmax(0, 1fr)); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
     .dp-times.caps { display: none; }
     .dp-times .tool-input { font-size: 16px; }
-    .dp-times input:nth-of-type(3) { grid-column: 2; }
 }
 @media print {
     @page { size: A4 landscape; margin: 10mm; }
-    .readouts, .dp-tabs, .dp-tools, .dp-edit, .dp-settings, .dp-people, .backlink, .btn { display: none !important; }
-    .dp-top, .dp-top .tool-title { background: none; color: #000; }
-    .dp-top-in { padding: 0 0 8px; }
-    .dp-cross, .io { display: none; }
-    .dp-block { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
-    .dp-cov, .dp-gap, .legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .panel { break-inside: avoid; zoom: 0.85; }   /* Plan samt Titel auf eine A4-Seite */
+    /* Gedruckt wird nur der Aushang (#druck), nicht die Bedienoberfläche */
+    body > *:not(#druck) { display: none !important; }
+    #druck { display: block; color: #000; font-size: 11pt; }
+    #druck h1 { font-size: 20pt; margin-bottom: 4mm; }
+    #druck table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    #druck th, #druck td { border: 1px solid #888; padding: 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    #druck td div { white-space: nowrap; }
+    #druck .eng th, #druck .eng td { padding: 1mm 2mm; font-size: 10pt; }
+    #druck tr { break-inside: avoid; }
+    #druck .auf, #druck .leer { color: #444; font-size: 9.5pt; font-weight: 400; }
+    #druck p { margin-top: 3mm; font-size: 10pt; }
+    #druck th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -256,7 +312,7 @@
             <li><a href="index.html#elektronik">Elektronik &amp; Embedded</a></li>
 
             <li class="nav-group">Planung</li>
-            <li><a class="active" href="index.html#dienstplan">Apotheken-Dienstplaner</a></li>
+            <li><a class="active" href="index.html#dienstplan">Dienstplaner</a></li>
 
             <li class="nav-group">Erfindungen</li>
             <li><a href="index.html#erfindungen">Erfindungen &amp; Patente</a></li>
@@ -290,21 +346,30 @@
 <div class="page">
     <header class="dp-top"><div class="dp-top-in">
         <svg class="dp-cross" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#c8102e"/></svg>
-        <h1 class="tool-title"><span class="lang">Apotheken-</span>Dienstplaner</h1>
+        <h1 class="tool-title">Dienstplaner</h1>
         <a class="backlink" href="dienstplaner.html">&#8592; Startseite</a>
         <div class="io">
-            <button class="io-btn" id="ioBtn" type="button" aria-label="Plan sichern und laden" aria-expanded="false" aria-controls="ioMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.4 5.0L10.5 2.5L13.5 2.5L13.6 5.0L15.8 5.9L17.6 4.2L19.8 6.4L18.1 8.2L19.0 10.4L21.5 10.5L21.5 13.5L19.0 13.6L18.1 15.8L19.8 17.6L17.6 19.8L15.8 18.1L13.6 19.0L13.5 21.5L10.5 21.5L10.4 19.0L8.2 18.1L6.4 19.8L4.2 17.6L5.9 15.8L5.0 13.6L2.5 13.5L2.5 10.5L5.0 10.4L5.9 8.2L4.2 6.4L6.4 4.2L8.2 5.9z"/></svg></button>
+            <button class="io-btn" id="ioBtn" type="button" aria-label="Menü: Team, Plan, Weitergeben" aria-expanded="false" aria-controls="ioMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.4 5.0L10.5 2.5L13.5 2.5L13.6 5.0L15.8 5.9L17.6 4.2L19.8 6.4L18.1 8.2L19.0 10.4L21.5 10.5L21.5 13.5L19.0 13.6L18.1 15.8L19.8 17.6L17.6 19.8L15.8 18.1L13.6 19.0L13.5 21.5L10.5 21.5L10.4 19.0L8.2 18.1L6.4 19.8L4.2 17.6L5.9 15.8L5.0 13.6L2.5 13.5L2.5 10.5L5.0 10.4L5.9 8.2L4.2 6.4L6.4 4.2L8.2 5.9z"/></svg></button>
             <div class="io-menu" id="ioMenu" hidden>
+                <button type="button" id="ioTeam">Team und &Ouml;ffnungszeiten</button>
+                <div class="io-kopf">Plan</div>
+                <button type="button" id="ioName">Umbenennen</button>
+                <button type="button" id="ioKopie">Kopie anlegen</button>
+                <button type="button" id="ioWeg">L&ouml;schen</button>
+                <button type="button" id="ioPrint">Drucken</button>
+                <div class="io-kopf">Sichern und weitergeben</div>
                 <button type="button" id="ioCode">Code kopieren</button>
-                <button type="button" id="ioFile">Als Textdatei speichern</button>
-                <hr>
                 <button type="button" id="ioPaste">Code einf&uuml;gen</button>
+                <button type="button" id="ioFile">Als Textdatei speichern</button>
                 <button type="button" id="ioLoad">Textdatei laden</button>
             </div>
             <input type="file" id="ioInput" accept=".txt,text/plain" hidden>
         </div>
     </div></header>
     <div class="tool">
+        <div class="dp-warn" id="warn" role="alert" hidden><span id="warnTxt"></span><button class="btn" id="warnBtn" type="button">Als Textdatei sichern</button></div>
+        <div class="dp-plans" id="plans" role="group" aria-label="Pl&auml;ne"></div>
+        <div class="dp-start" id="start"><span>Das ist ein Beispiel.</span><button class="btn" id="startBtn" type="button">Eigenes Team eintragen</button></div>
 
         <div class="readouts">
             <div class="readout"><div class="r-label">Besetzt</div><div class="r-value" id="roCov"></div></div>
@@ -318,33 +383,35 @@
             <div class="dp-tools">
                 <div class="btn-row">
                     <button class="btn primary" id="btnFill">L&uuml;cken f&uuml;llen</button>
+                    <button class="btn" id="btnNeu">+ Einsatz</button>
                     <button class="btn" id="btnUndo">R&uuml;ckg&auml;ngig</button>
                     <button class="btn" id="btnClear">Leeren</button>
                     <button class="btn" id="btnPrint">Drucken</button>
                 </div>
-                <div class="dp-hint" id="hint" role="status"></div>
+                <div class="dp-hint" id="hint"></div>
             </div>
             <div class="tabs dp-tabs" id="tabs"></div>
             <div class="dp-scroll">
                 <div class="dp-week" id="week">
                     <div class="dp-heads" id="heads"></div>
                     <div class="dp-axis" id="axis"></div>
-                    <div class="dp-area" id="area"></div>
+                    <div class="dp-area" id="area" role="group" aria-label="Wochenplan. Neue Eins&auml;tze mit dem Knopf Einsatz anlegen, Pfeiltasten verschieben."></div>
                 </div>
             </div>
+            <p class="dp-hint" id="quer" hidden>&harr; Seitlich scrollen f&uuml;r weitere Tage</p>
             <div class="legend">
                 <span><i style="background:var(--muted);width:6px;height:14px"></i>einer</span>
                 <span><i style="background:var(--pos);width:6px;height:14px"></i>zwei+</span>
                 <span><i style="background:#ffd98a;border:1px solid var(--neg);height:14px"></i>fehlt</span>
             </div>
-            <div class="dp-edit" id="edit" hidden>
+            <div class="dp-edit" id="edit" role="group" aria-label="Einsatz bearbeiten" hidden>
                 <label>Wer<select class="tool-input" id="edWho"></select></label>
                 <label>Tag<select class="tool-input" id="edDay"></select></label>
                 <label>Von<input class="tool-input" type="time" id="edFrom"></label>
                 <label>Bis<input class="tool-input" type="time" id="edTo"></label>
                 <button class="btn" id="edSplit">Teilen</button>
                 <button class="btn" id="edDel">L&ouml;schen</button>
-                <button class="btn" id="edClose">OK</button>
+                <button class="btn primary" id="edClose">OK</button>
                 <div class="msg" id="edMsg" role="status"></div>
             </div>
         </div>
@@ -360,34 +427,40 @@
             </div>
         </div>
 
-        <details class="dp-settings"><summary>Einstellungen</summary>
+        <details class="dp-settings" id="settings"><summary>Team und &Ouml;ffnungszeiten</summary>
         <div class="controls">
             <div class="ctrl-card">
-                <div class="ctrl-head">Wochenstunden</div>
+                <div class="ctrl-head">Team und Wochenstunden</div>
                 <div id="setPeople"></div>
                 <button class="btn" id="btnAdd">Person hinzuf&uuml;gen</button>
+                <p class="footnote">Verantwortlich: Mindestens eine dieser Personen muss immer da sein, z.&nbsp;B. eine approbierte. Kein Haken: keine Pr&uuml;fung.</p>
                 <div class="sub-divider" style="margin-top:18px">Regeln</div>
                 <div class="field-row"><label class="s-label" for="setMin">Mindestbesetzung</label>
-                    <select class="tool-input" id="setMin"><option>1</option><option>2</option><option>3</option></select></div>
-                <div class="field-row"><label class="s-label" for="setSnap">Raster</label>
+                    <select class="tool-input" id="setMin"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+                <details class="dp-mehr"><summary>Je Tageszeit abweichend</summary>
+                    <div class="dp-mint caps"><span></span><span>vormittags</span><span>nachmittags</span></div>
+                    <div id="setMinTag"></div>
+                    <p class="footnote">Ohne Mittagspause gilt 13 Uhr als Grenze.</p>
+                </details>
+                <div class="field-row"><label class="s-label" for="setSnap">Schrittweite beim Verschieben</label>
                     <select class="tool-input" id="setSnap"><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select></div>
                 <label class="check-row"><input type="checkbox" id="setBreak"> Mittagspause abziehen</label>
             </div>
             <div class="ctrl-card">
                 <div class="ctrl-head">&Ouml;ffnungszeiten</div>
-                <div class="dp-times caps"><span></span><span class="cap">von</span><span class="cap">bis</span><span class="cap">von</span><span class="cap">bis</span></div>
+                <div class="dp-times caps"><span></span><span class="cap">von</span><span class="cap">bis</span><span></span><span class="cap">von</span><span class="cap">bis</span></div>
                 <div id="setOpen"></div>
-                <div class="hk-err is-bad" id="openErr" role="alert"></div>
                 <button class="btn" id="btnCopy">Montag auf Di&ndash;Fr kopieren</button>
-                <p class="footnote">Keine Mittagspause? Zweites Zeitpaar leeren.</p>
             </div>
         </div>
-        <div class="btn-row"><button class="btn" id="btnReset">Alles zur&uuml;cksetzen</button></div>
+        <div class="btn-row"><button class="btn" id="btnReset">Auf Beispiel zur&uuml;cksetzen</button></div>
         </details>
 
-        <p class="footnote">Der Plan bleibt nur in diesem Browser gespeichert. Pausenhinweise nach Arbeitszeitgesetz, ohne Tarifregeln.</p>
+        <p class="footnote">Der Plan bleibt nur in diesem Browser gespeichert. Gepr&uuml;ft werden Pausen, 10 Stunden am Tag, 11 Stunden Ruhe und 48 Stunden pro Woche nach Arbeitszeitgesetz, keine Tarifregeln.</p>
     </div>
 </div>
+
+<div class="dp-toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="toastBtn" hidden>R&uuml;ckg&auml;ngig</button></div>
 
 <dialog class="io-dlg" id="ioDlg" aria-labelledby="ioTitle">
     <h2 id="ioTitle"></h2>
@@ -396,25 +469,38 @@
     <p class="msg" id="ioMsg" role="status"></p>
     <div class="btn-row"><button class="btn primary" type="button" id="ioGo"></button><button class="btn" type="button" id="ioClose">Schlie&szlig;en</button></div>
 </dialog>
+<dialog class="io-dlg" id="nmDlg" aria-labelledby="nmTitle">
+    <form id="nmForm">
+        <h2 id="nmTitle"></h2>
+        <input class="tool-input" id="nmText" maxlength="40" aria-labelledby="nmTitle">
+        <div class="btn-row"><button class="btn primary">OK</button><button class="btn" type="button" id="nmClose">Abbrechen</button></div>
+    </form>
+</dialog>
+
+<section id="druck" aria-hidden="true"></section>
 
 <script src="js/app.js"></script>
 <script>
 (function () {
     "use strict";
-    var KEY = "ew-dienstplan-v1", PXH = 46;
-    var TAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-    var LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-    var FARBEN = ["--series-a", "--series-b", "--series-d", "--series-c", "--series-e", "--series-f"];
+    var KEY = "ew-dienstplan-v3", ALT = "ew-dienstplan-v1", UKEY = "ew-dienstplan-undo", PXH = 46;
+    var TAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    var LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+    var FARBEN = ["#2266b3", "#7d4bb8", "#0d7d78", "#8a5a2b", "#b8367a", "#5d7414", "#3b3f8f", "#0a7ea4", "#666666", "#94402f"];
+    var RASTER = [15, 30, 60], MAXP = 10, MAXPLAN = 3, MAXMIN = 5;
     var $ = function (id) { return document.getElementById(id); };
 
+    /* ── Datenmodell ──
+       D = { v, akt, plaene: [S, …] }, S = aktueller Plan.
+       open[Tag] = { on, t: [von, bis, von, bis] in Minuten (2. Paar null = keine Mittagspause), m: [vormittags, nachmittags] Mindestbesetzung, 0 = allgemeine } */
     function standard() {
         var open = [], i;
-        for (i = 0; i < 5; i++) open.push({ on: true, t: [480, 810, 870, 1080] });
-        open.push({ on: true, t: [540, 780, null, null] });
-        var s = { v: 2, people: [
-            { id: 1, name: "Apotheker M", h: 15, col: 0 },
-            { id: 2, name: "Apotheker A", h: 15, col: 1 },
-            { id: 3, name: "Apotheker F", h: 30, col: 2 }
+        for (i = 0; i < 5; i++) open.push({ on: true, t: [480, 810, 870, 1080], m: [0, 0] });
+        open.push({ on: true, t: [540, 780, null, null], m: [0, 0] }, sonntag());
+        var s = { title: "Normalplan", people: [
+            { id: 1, name: "Apotheker M", h: 15, col: 0, fix: false, off: false },
+            { id: 2, name: "Apotheker A", h: 15, col: 1, fix: false, off: false },
+            { id: 3, name: "Apotheker F", h: 30, col: 2, fix: false, off: false }
         ], open: open, min: 1, snap: 30, brk: true, blocks: [], next: 100 };
         // Beispiel: alles besetzt, 11 h zu zweit, Samstag A
         [[3, 0, 480, 810], [3, 0, 870, 1080], [1, 0, 600, 780],
@@ -426,44 +512,111 @@
         ].forEach(function (b) { s.blocks.push({ id: s.next++, p: b[0], d: b[1], s: b[2], e: b[3] }); });
         return s;
     }
-
+    function sonntag() { return { on: false, t: [540, 780, null, null], m: [0, 0] }; }
     function gueltig(s) {
-        var z = function (v) { return typeof v === "number" && isFinite(v); };
-        return s && Array.isArray(s.people) && s.people.length > 0 && s.people.length <= 6 &&
-            s.people.every(function (p) { return p && z(p.id) && typeof p.name === "string" && z(p.h) && z(p.col); }) &&
-            Array.isArray(s.open) && s.open.length === 6 &&
-            s.open.every(function (o) { return o && Array.isArray(o.t) && o.t.length === 4 && o.t.every(function (v) { return v === null || z(v); }) && !zeitFehler(o); }) &&
-            z(s.next) && [1, 2, 3].indexOf(s.min) >= 0 && [15, 30, 60].indexOf(s.snap) >= 0 &&
-            Array.isArray(s.blocks) && s.blocks.every(function (b) {
-                return b && z(b.id) && TAGE[b.d] && z(b.s) && z(b.e) && b.s >= 0 && b.e > b.s && b.e <= 1440 &&
+        var z = function (v) { return typeof v === "number" && isFinite(v); }, ganz = function (v, a, b) { return z(v) && v % 1 === 0 && v >= a && v <= b; };
+        return !!s && typeof s.title === "string" && Array.isArray(s.people) && s.people.length > 0 && s.people.length <= MAXP &&
+            s.people.every(function (p) { return p && z(p.id) && typeof p.name === "string" && z(p.h) && p.h >= 0 && p.h <= 60 && ganz(p.col, 0, 9) && typeof p.fix === "boolean" && typeof p.off === "boolean"; }) &&
+            Array.isArray(s.open) && s.open.length === 7 &&
+            s.open.every(function (o) {
+                return o && Array.isArray(o.t) && o.t.length === 4 && o.t.every(function (v) { return v === null || ganz(v, 0, 1440); }) && !zeitFehler(o) &&
+                    Array.isArray(o.m) && o.m.length === 2 && o.m.every(function (v) { return ganz(v, 0, MAXMIN); });
+            }) &&
+            z(s.next) && ganz(s.min, 1, MAXMIN) && RASTER.indexOf(s.snap) >= 0 && typeof s.brk === "boolean" &&
+            Array.isArray(s.blocks) && s.blocks.length <= 1000 && s.blocks.every(function (b) {
+                return b && z(b.id) && TAGE[b.d] && ganz(b.s, 0, 1439) && ganz(b.e, 1, 1440) && b.e > b.s &&
                     s.people.some(function (p) { return p.id === b.p; });
             });
     }
-    var S, undo = [], sel = null, view = null, drag = null;
+    // Pläne aus der ersten Fassung (Mo–Sa, ohne Titel, verantwortlich, abwesend)
+    function migrieren(s) {
+        s.title = "Normalplan";
+        s.people.forEach(function (p) { p.fix = false; p.off = false; });
+        s.open.forEach(function (o) { o.m = [0, 0]; });
+        if (s.v !== 2) s.open[5].on = true;
+        s.open.push(sonntag()); delete s.v;
+        return s;
+    }
+    function speicherOk(d) { return !!d && d.v === 3 && Array.isArray(d.plaene) && d.plaene.length > 0 && d.plaene.length <= MAXPLAN && d.akt % 1 === 0 && !!d.plaene[d.akt] && d.plaene.every(gueltig); }
+
+    var D, S, undo = [], sel = null, view = null, drag = null, gesichert = "", KZ = {};
     // Handy: tag = gezeigter Wochentag, null = ganze Woche als Übersicht
     var MQ = window.matchMedia("(max-width: 700px)"), tag = 0;
     function uebersicht() { return MQ.matches && tag === null; }
-    try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-    if (!gueltig(S)) S = standard();
-    if (S.v !== 2) {
-        // Einmalig: Samstag kam später dazu. Unberührter alter Beispielplan → neuer, sonst nur Samstag öffnen
-        var alt = "3,0,480,810;3,0,870,1080;1,0,600,780;3,1,480,810;3,1,870,1080;2,1,600,780;1,2,480,810;1,2,870,1080;2,2,600,780;3,3,480,810;3,3,870,1080;1,3,600,780;2,4,480,810;2,4,870,1080;3,4,600,780";
-        var neu = standard();
-        if (S.blocks.map(function (b) { return [b.p, b.d, b.s, b.e].join(); }).join(";") === alt && JSON.stringify(S.people) === JSON.stringify(neu.people)) S.blocks = neu.blocks, S.next = neu.next;
-        S.open[5].on = true; S.v = 2;
+    function setD(d) { D = d; S = D.plaene[D.akt]; }
+
+    /* ── Laden und Speichern ── */
+    function start() {
+        var roh = null, d = null, s;
+        try { roh = localStorage.getItem(KEY); } catch (e) { warnung(); }
+        if (roh) {
+            try { d = JSON.parse(roh); } catch (e) { d = null; }
+            if (speicherOk(d)) {
+                setD(d); gesichert = roh;
+                try { var u = JSON.parse(sessionStorage.getItem(UKEY)); if (u && u.cur === roh) undo = u.u; } catch (e) { /* ohne Rückgängig weiter */ }
+                return;
+            }
+            try { localStorage.setItem(KEY + "-defekt", roh); } catch (e) { /* nichts zu retten */ }
+            warnung("Der gespeicherte Plan war beschädigt. Angezeigt wird das Beispiel.");
+        } else {
+            try { s = JSON.parse(localStorage.getItem(ALT)); if (s && s.open.length === 6) { s = migrieren(s); if (!gueltig(s)) s = null; } else s = null; } catch (e) { s = null; }
+        }
+        setD({ v: 3, akt: 0, plaene: [s || standard()] });
+        gesichert = JSON.stringify(D);   // erst speichern, wenn sich etwas ändert
     }
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ohne Speicher weiter */ } }
-    function merk() { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); }
+    function save() {
+        var j = JSON.stringify(D);
+        if (j === gesichert) return;
+        try { localStorage.setItem(KEY, j); gesichert = j; if ($("warn").dataset.art === "voll") $("warn").hidden = true; } catch (e) { warnung(); }
+        try { sessionStorage.setItem(UKEY, JSON.stringify({ cur: j, u: undo.slice(-15) })); } catch (e) { /* Rückgängig dann nur bis zum Neuladen */ }
+    }
+    function warnung(t) {
+        $("warnTxt").textContent = t || "Nicht gespeichert: Der Browserspeicher ist voll oder gesperrt.";
+        $("warnBtn").hidden = !!t; $("warn").dataset.art = t ? "" : "voll"; $("warn").hidden = false;
+    }
+    window.addEventListener("storage", function (e) {
+        if (e.key !== KEY || !e.newValue || e.newValue === gesichert) return;
+        var d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
+        if (!speicherOk(d)) return;
+        drag = null; sel = null; undo = []; setD(d); gesichert = e.newValue; alles(); einst();
+        toast("Änderung aus einem anderen Fenster übernommen.");
+    });
+    function merk() { undo.push(JSON.stringify(D)); if (undo.length > 60) undo.shift(); }
+    function zurueck() {
+        if (!undo.length) return;
+        setD(JSON.parse(undo.pop())); sel = null; alles(); einst(); toast("Rückgängig gemacht.");
+    }
+    var tTimer;
+    function toast(t, mitUndo) {
+        clearTimeout(tTimer); $("toastTxt").textContent = t; $("toastBtn").hidden = !mitUndo; $("toast").classList.add("auf");
+        tTimer = setTimeout(function () { $("toast").classList.remove("auf"); }, mitUndo ? 9000 : 4500);
+    }
 
     /* ── Hilfen ── */
     function hm(m) { return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
     function mh(v) { var a = /^(\d\d):(\d\d)/.exec(v); return a ? +a[1] * 60 + +a[2] : null; }
     function std(min) { return (Math.round(min / 60 * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " h"; }
-    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function knopf(cls, txt, fn, label) { var b = el("button", cls, txt); b.type = "button"; b.onclick = fn; if (label) b.setAttribute("aria-label", label); return b; }
     function person(id) { return S.people.filter(function (p) { return p.id === id; })[0]; }
     function block(id) { return S.blocks.filter(function (b) { return b.id === id; })[0]; }
     function kurz(p) { return p.name.replace(/^Apotheker(in)?\s+/i, "") || p.name; }
-    function farbe(p) { return "var(" + FARBEN[p.col % 6] + ")"; }
+    function farbe(p) { return FARBEN[p.col]; }
+    // Eindeutige Kürzel: A – bei gleichem Anfang AM/AS – dann AMÜ/AME – sonst A1, A2
+    function kuerzel() {
+        KZ = {};
+        var wahl = [
+            function (w) { return w[0][0]; },
+            function (w) { var z = w[w.length - 1]; return w[0][0] + (w.length < 2 ? w[0][1] || "" : /^\d{1,2}$/.test(z.join("")) ? z.join("") : z[0]); },
+            function (w) { return w[0][0] + (w.length > 1 ? w[w.length - 1].slice(0, 2) : w[0].slice(1, 3)).join(""); }
+        ], offen = S.people.slice(), belegt = {};
+        wahl.forEach(function (f) {
+            var z = {}, k = {};
+            offen.forEach(function (p) { k[p.id] = f(kurz(p).trim().split(/[\s-]+/).filter(Boolean).map(function (w) { return Array.from(w); })).toUpperCase(); z[k[p.id]] = (z[k[p.id]] || 0) + 1; });
+            offen = offen.filter(function (p) { var x = k[p.id]; if (z[x] > 1 || belegt[x]) return true; KZ[p.id] = x; belegt[x] = 1; return false; });
+        });
+        offen.forEach(function (p) { var n = 1, a = Array.from(kurz(p))[0].toUpperCase(); while (belegt[a + n]) n++; belegt[a + n] = 1; KZ[p.id] = a + n; });
+    }
 
     /* ── Rechnung (alles in Minuten) ── */
     function zeitFehler(o) {
@@ -479,66 +632,77 @@
         if (o.t[2] !== null) r.push([o.t[2], o.t[3]]);
         return r;
     }
+    // Mittagspause zählt nur als Pause, wenn der Einsatz davor beginnt und danach endet
     function pauseIn(d, s, e) {
-        var o = offen(d);
-        return S.brk && o.length === 2 ? Math.max(0, Math.min(e, o[1][0]) - Math.max(s, o[0][1])) : 0;
+        var o = S.open[d];
+        return S.brk && o.on && o.t[2] !== null && s < o.t[1] && e > o.t[2] ? o.t[2] - o.t[1] : 0;
     }
     function dauer(b) { return b.e - b.s - pauseIn(b.d, b.s, b.e); }
     function summe(pid, d) {
+        if (person(pid).off) return 0;
         return S.blocks.reduce(function (a, b) { return a + (b.p === pid && (d === undefined || b.d === d) ? dauer(b) : 0); }, 0);
     }
-    // Öffnungszeit in Abschnitte gleicher Besetzung zerlegen: [von, bis, Anzahl]
+    function rest(p) { return p.h * 60 - summe(p.id); }
+    // Grenze vormittags/nachmittags: Mittagspause, sonst 13 Uhr
+    function grenze(d) { var t = S.open[d].t; return t[2] === null ? 780 : t[2]; }
+    function minBei(d, m) { return S.open[d].m[m < grenze(d) ? 0 : 1] || S.min; }
+    // Öffnungszeit in Abschnitte gleicher Lage zerlegen: n da, f fehlen, r = verantwortliche Person fehlt
     function besetzung(d) {
-        var bl = S.blocks.filter(function (b) { return b.d === d; }), out = [];
+        var bl = S.blocks.filter(function (b) { return b.d === d && !person(b.p).off; }), out = [], fix = S.people.some(function (p) { return p.fix; });
         offen(d).forEach(function (seg) {
-            var c = [seg[0], seg[1]];
-            bl.forEach(function (b) { [b.s, b.e].forEach(function (x) { if (x > seg[0] && x < seg[1]) c.push(x); }); });
-            c.sort(function (a, b) { return a - b; });
-            var last = null;
+            var c = [seg[0], seg[1]], last = null;
+            bl.forEach(function (b) { c.push(b.s, b.e); }); c.push(grenze(d));
+            c = c.filter(function (x) { return x >= seg[0] && x <= seg[1]; }).sort(function (a, b) { return a - b; });
             for (var i = 0; i < c.length - 1; i++) {
                 if (c[i] === c[i + 1]) continue;
-                var n = bl.filter(function (b) { return b.s <= c[i] && b.e >= c[i + 1]; }).length;
-                if (last && last[2] === n) last[1] = c[i + 1];
-                else out.push(last = [c[i], c[i + 1], n]);
+                var da = bl.filter(function (b) { return b.s <= c[i] && b.e >= c[i + 1]; });
+                var r = fix && !da.some(function (b) { return person(b.p).fix; }), f = Math.max(0, minBei(d, c[i]) - da.length, r ? 1 : 0);
+                if (last && last.n === da.length && last.f === f && last.r === r) last.e = c[i + 1];
+                else out.push(last = { d: d, s: c[i], e: c[i + 1], n: da.length, f: f, r: r });
             }
         });
         return out;
     }
     function luecken() {
         var r = [];
-        TAGE.forEach(function (_, d) {
-            besetzung(d).forEach(function (a) { if (a[2] < S.min) r.push({ d: d, s: a[0], e: a[1], n: S.min - a[2] }); });
-        });
+        TAGE.forEach(function (_, d) { r = r.concat(besetzung(d).filter(function (a) { return a.f > 0; })); });
         return r;
+    }
+    // Arbeitszeitgesetz §§ 3, 4, 5. mass = Summe der Überschreitungen, damit „füllen“ nichts verschlimmert
+    function regeln(p) {
+        var texte = [], mass = 0, vorher = null, woche = 0;
+        function hin(d, t, m) { texte.push({ d: d, t: t }); mass += m; }
+        if (p.off) return { texte: texte, mass: 0 };
+        TAGE.forEach(function (t, d) {
+            var teile = [], tagSumme = 0, run = 0, max = 0, pause = 0, end = null;
+            S.blocks.filter(function (b) { return b.p === p.id && b.d === d; }).sort(function (a, b) { return a.s - b.s; }).forEach(function (b) {
+                if (pauseIn(d, b.s, b.e)) teile.push([b.s, S.open[d].t[1]], [S.open[d].t[2], b.e]); else teile.push([b.s, b.e]);
+            });
+            if (!teile.length) { vorher = null; return; }
+            teile.forEach(function (x) {
+                var luft = end === null ? 0 : x[0] - end;
+                if (luft >= 15) { pause += luft; run = 0; }   // kürzere Unterbrechungen gelten nicht als Pause
+                run += x[1] - x[0]; tagSumme += x[1] - x[0]; end = x[1]; max = Math.max(max, run);
+            });
+            var soll = tagSumme > 540 ? 45 : tagSumme > 360 ? 30 : 0;
+            if (vorher !== null && 1440 - vorher + teile[0][0] < 660) hin(d, "nur " + std(1440 - vorher + teile[0][0]) + " Ruhe seit dem Vortag (mind. 11 h)", 660 - (1440 - vorher + teile[0][0]));
+            if (tagSumme > 600) hin(d, std(tagSumme) + " am Tag (max. 10 h)", tagSumme - 600);
+            if (max > 360) hin(d, std(max) + " ohne Pause (max. 6 h)", max - 360);
+            else if (pause < soll) hin(d, pause + " min Pause (mind. " + soll + " min)", soll - pause);
+            vorher = end; woche += tagSumme;
+        });
+        if (woche > 2880) hin(null, std(woche) + " in der Woche (im Schnitt max. 48 h)", woche - 2880);
+        return { texte: texte, mass: mass };
     }
     function hinweise() {
         var r = [];
-        S.people.forEach(function (p) {
-            TAGE.forEach(function (t, d) {
-                var tag = summe(p.id, d), run = 0, max = 0, end = null;
-                S.blocks.filter(function (b) { return b.p === p.id && b.d === d; })
-                    .sort(function (a, b) { return a.s - b.s; }).forEach(function (b) {
-                        var o = offen(d), teile = [[b.s, b.e]];
-                        if (pauseIn(d, b.s, b.e) >= 30) teile = [[b.s, o[0][1]], [o[1][0], b.e]];
-                        teile.forEach(function (x) {
-                            if (x[1] <= x[0]) return;
-                            // Unterbrechungen unter 15 min gelten nicht als Pause
-                            run = end !== null && x[0] - end < 15 ? run + x[1] - x[0] : x[1] - x[0];
-                            end = x[1]; max = Math.max(max, run);
-                        });
-                    });
-                if (tag > 600) r.push(t + ": " + p.name + " " + std(tag) + " am Tag (max. 10 h)");
-                if (max > 360) r.push(t + ": " + p.name + " " + std(max) + " ohne Pause (max. 6 h)");
-            });
-        });
+        S.people.forEach(function (p) { regeln(p).texte.forEach(function (x) { r.push((x.d === null ? "" : TAGE[x.d] + ": ") + p.name + " " + x.t); }); });
         return r;
     }
 
     /* ── Platzieren: Blöcke derselben Person dürfen sich nicht überschneiden ── */
     function frei(id, pid, d, s, e) {
-        return s >= 0 && e <= 1440 && !S.blocks.some(function (b) {
-            return b.id !== id && b.p === pid && b.d === d && b.s < e && b.e > s;
-        });
+        return s >= 0 && e <= 1440 && !S.blocks.some(function (b) { return b.id !== id && b.p === pid && b.d === d && b.s < e && b.e > s; });
     }
     function naechster(b, d, s, lo, hi) {
         var len = b.e - b.s;
@@ -549,48 +713,104 @@
         }
         return null;
     }
+    function neuBlock(pid, d, s, e) { var b = { id: S.next++, p: pid, d: d, s: s, e: e }; S.blocks.push(b); return b; }
     function anlegen(pid, d, m) {
-        var s, e, rest = person(pid).h * 60 - summe(pid);
+        var p = person(pid), s, e, r = rest(p);
+        if (p.off) { toast(p.name + " ist als abwesend markiert."); return; }
         var seg = offen(d).filter(function (o) { return m >= o[0] && m < o[1]; })[0];
         if (seg) {
             s = seg[0]; e = seg[1];
-            besetzung(d).forEach(function (a) { if (a[2] < S.min && m >= a[0] && m < a[1]) { s = a[0]; e = a[1]; } });
-        } else {
-            s = Math.floor(m / S.snap) * S.snap; e = Math.min(1440, s + 60);
-        }
+            besetzung(d).forEach(function (a) { if (a.f && m >= a.s && m < a.e) { s = a.s; e = a.e; } });
+        } else { s = Math.floor(m / S.snap) * S.snap; e = Math.min(1440, s + 60); }
         S.blocks.forEach(function (b) {
             if (b.p !== pid || b.d !== d) return;
             if (b.e <= m) s = Math.max(s, b.e); else e = Math.min(e, b.s);
         });
-        if (rest >= S.snap) e = Math.min(e, s + rest);
+        if (r >= S.snap) e = Math.min(e, s + r);
         if (e - s < 5) return;
-        merk();
-        var b = { id: S.next++, p: pid, d: d, s: s, e: e };
-        S.blocks.push(b); sel = b.id; alles();
+        merk(); sel = neuBlock(pid, d, s, e).id; if (MQ.matches) tag = d; alles();
+    }
+
+    /* ── Lücken füllen: höchstens 6 h am Stück, keine neuen Regelverstöße, möglichst gleichmäßig ── */
+    function kandidat(g, spaeter) {
+        var best = null;
+        S.people.forEach(function (p) {
+            var r = rest(p);
+            if (p.off || r <= 0 || g.r && !p.fix) return;
+            var eigene = S.blocks.filter(function (b) { return b.p === p.id && b.d === g.d; }).sort(function (a, b) { return a.s - b.s; });
+            var stuecke = [], a = g.s, vor = regeln(p).mass;
+            eigene.forEach(function (b) { if (b.e <= a || b.s >= g.e) return; if (b.s > a) stuecke.push([a, b.s]); a = Math.max(a, b.e); });
+            if (a < g.e) stuecke.push([a, g.e]);
+            stuecke.forEach(function (q) {
+                for (var s = q[0]; s < q[1]; s += S.snap) {
+                    var ganz = q[1] - s, ziel = ganz, n = Math.ceil(ganz / 360);
+                    if (n > 1) ziel = Math.min(360, Math.ceil(ganz / n / S.snap) * S.snap);
+                    var an = eigene.some(function (b) { return b.e === s; }), zu = eigene.some(function (b) { return b.s === q[1]; });
+                    for (var L = Math.min(ziel, r); L > 0; L = L % S.snap ? L - L % S.snap : L - S.snap) {
+                        var bleibt = ganz - L; an = an || zu && !bleibt;
+                        if (L < 120 && !an && (bleibt || !g.kurz)) break;             // keine Kurzeinsätze
+                        if (bleibt > 0 && bleibt < 120 && L - (120 - bleibt) >= 120) continue;   // keinen kleinen Rest lassen
+                        S.blocks.push({ id: -1, p: p.id, d: g.d, s: s, e: s + L });
+                        var gut = regeln(p).mass <= vor; S.blocks.pop();
+                        if (!gut) continue;
+                        var wert = L / Math.min(ganz, 360) + r / Math.max(60, p.h * 60) + (an ? 0.3 : 0);
+                        if (!best || wert > best.wert) best = { p: p.id, d: g.d, s: s, e: s + L, wert: wert };
+                        break;
+                    }
+                    if (!spaeter) break;
+                }
+            });
+        });
+        return best;
+    }
+    function einsetzen(k) {
+        var a = S.blocks.filter(function (b) { return b.p === k.p && b.d === k.d && b.e === k.s; })[0], z = S.blocks.filter(function (b) { return b.p === k.p && b.d === k.d && b.s === k.e; })[0];
+        if (a) { a.e = k.e; return a; }
+        if (z) { z.s = k.s; return z; }
+        return neuBlock(k.p, k.d, k.s, k.e);
     }
     function fuellen() {
-        var skip = {}, neu = 0, alt = JSON.stringify(S);
-        for (var n = 0; n < 500; n++) {
-            var g = luecken().filter(function (x) { return !skip[x.d + "-" + x.s]; })[0];
-            if (!g) break;
-            var best = null;
-            S.people.forEach(function (p) {
-                var rest = p.h * 60 - summe(p.id), e = Math.min(g.e, g.s + rest, g.s + 600 - summe(p.id, g.d));
-                S.blocks.forEach(function (b) { if (b.p === p.id && b.d === g.d && b.e > g.s) e = Math.min(e, Math.max(g.s, b.s)); });
-                if (e - g.s >= Math.min(S.snap, g.e - g.s) && (!best || rest > best.rest)) best = { p: p.id, e: e, rest: rest };
-            });
-            if (!best) { skip[g.d + "-" + g.s] = 1; continue; }
-            var vor = S.blocks.filter(function (b) { return b.p === best.p && b.d === g.d && b.e === g.s; })[0];
-            if (vor) vor.e = best.e;
-            else S.blocks.push({ id: S.next++, p: best.p, d: g.d, s: g.s, e: best.e });
-            neu++;
+        var tot = [], neu = 0, alt = JSON.stringify(D), vorher = luecken();
+        for (var n = 0; n < 400; n++) {
+            var alle = luecken().filter(function (x) { return !tot.some(function (t) { return t.d === x.d && t.r === x.r && t.s <= x.s && t.e >= x.e; }); });
+            if (!alle.length) break;
+            // zusammenhängende Lücken als Ganzes betrachten
+            var g = { d: alle[0].d, s: alle[0].s, e: alle[0].e, r: alle[0].r };
+            alle.forEach(function (x) { if (x.d === g.d && x.s === g.e && x.r === g.r) g.e = x.e; });
+            // kurze Einsätze nur, wenn die Lücke von Anfang an so kurz war
+            g.kurz = vorher.some(function (x) { return x.d === g.d && x.s === g.s && x.e === g.e; });
+            var k = kandidat(g) || kandidat(g, true);
+            if (k) { einsetzen(k); neu++; } else tot.push(g);
         }
         if (neu) undo.push(alt);
         sel = null; alles();
-        var rest = luecken().length;
-        $("hint").textContent = !neu && !rest ? "Keine Lücken." :
-            rest ? "Es fehlen freie Stunden." : "Alle Lücken gefüllt.";
+        var lk = luecken(), da = S.people.filter(function (p) { return !p.off; });
+        if (!lk.length) { toast(neu ? "Alle Lücken gefüllt." : "Keine Lücken.", !!neu); return; }
+        var grund = !da.some(function (p) { return rest(p) > 0; }) ? "Es fehlen freie Stunden." :
+            lk.every(function (g) { return g.r; }) && !da.some(function (p) { return p.fix && rest(p) > 0; }) ? "Verantwortliche Personen haben keine Stunden frei." :
+            "Für den Rest ist ohne Regelverstoß oder Kurzeinsatz niemand frei.";
+        toast((neu ? "Teilweise gefüllt. " : "Nichts gefüllt. ") + grund, !!neu);
     }
+    function besetzen(g) {
+        g.kurz = true;
+        var k = kandidat(g) || kandidat(g, true);
+        if (!k) S.people.some(function (p) { if (p.off || g.r && !p.fix || !frei(null, p.id, g.d, g.s, g.e)) return false; k = { p: p.id, d: g.d, s: g.s, e: g.e }; return true; });
+        if (!k) { toast("Dafür ist niemand frei."); return; }
+        merk(); sel = einsetzen(k).id; if (MQ.matches) tag = k.d; alles(); zumEditor();
+    }
+    function neuerEinsatz() {
+        var tage = uebersicht() ? view.alle : view.days, g = luecken().filter(function (x) { return tage.indexOf(x.d) >= 0; })[0];
+        if (g) { besetzen(g); return; }
+        var leute = S.people.filter(function (p) { return !p.off; }).sort(function (a, b) { return rest(b) - rest(a); });
+        var ok = leute.some(function (p) {
+            return tage.some(function (d) { return offen(d).some(function (o) {
+                for (var s = o[0]; s + S.snap <= o[1]; s += S.snap) if (frei(null, p.id, d, s, s + S.snap)) { anlegen(p.id, d, s); return true; }
+                return false;
+            }); });
+        });
+        if (ok) zumEditor(); else toast("Hier ist niemand mehr frei.");
+    }
+    function zumEditor() { $("edWho").focus({ preventScroll: true }); if (!MQ.matches) $("edit").scrollIntoView({ block: "nearest" }); }
 
     /* ── Anzeige ── */
     function sicht() {
@@ -625,14 +845,15 @@
         for (m = view.lo; m <= view.hi; m += 60) area.appendChild(bg("dp-hour", null, null, m, null));
         view.days.forEach(function (d, i) {
             besetzung(d).forEach(function (a) {
-                if (a[2] < S.min) area.appendChild(bg("dp-gap", "calc(" + i * W + "% + 2px)", "calc(" + W + "% - 4px)", a[0], a[1]));
-                if (a[2] > 0) area.appendChild(bg("dp-cov" + (a[2] > 1 ? " c2" : ""), "calc(" + i * W + "% + 3px)", null, a[0], a[1]));
+                if (a.f) area.appendChild(bg("dp-gap", "calc(" + i * W + "% + 2px)", "calc(" + W + "% - 4px)", a.s, a.e));
+                if (a.n) area.appendChild(bg("dp-cov" + (a.n > 1 ? " c2" : ""), "calc(" + i * W + "% + 3px)", null, a.s, a.e));
             });
         });
     }
+    function spur() { return ($("area").clientWidth / view.days.length - 15) / S.people.length; }
     // Block-Elemente bleiben beim Ziehen bestehen, sonst reißt die Touch-Geste ab
     function bloecke() {
-        var area = $("area"), W = 100 / view.days.length, np = S.people.length, da = {};
+        var area = $("area"), W = 100 / view.days.length, np = S.people.length, da = {}, lang = spur() >= 88;
         area.querySelectorAll(".dp-block").forEach(function (x) { var b = block(+x.dataset.id); if (b && view.days.indexOf(b.d) >= 0) da[b.id] = x; else x.remove(); });
         S.blocks.forEach(function (b) {
             var p = person(b.p), i = view.days.indexOf(b.d), lane = S.people.indexOf(p), x = da[b.id];
@@ -644,54 +865,69 @@
                 area.appendChild(x);
             }
             var c = x.children;
-            c[0].textContent = kurz(p); c[1].textContent = std(dauer(b)); c[2].textContent = hm(b.s) + "–\u200b" + hm(b.e);
-            c[3].textContent = kurz(p).charAt(0); c[4].textContent = std(dauer(b));
+            c[0].textContent = lang ? kurz(p) : KZ[p.id]; c[1].textContent = std(dauer(b)); c[2].textContent = hm(b.s) + "–\u200b" + hm(b.e);
+            c[3].textContent = KZ[p.id]; c[4].textContent = std(dauer(b)).replace(" h", "");
             x.style.setProperty("--c", farbe(p));
             x.style.left = "calc(" + i * W + "% + 12px + (" + W + "% - 15px) * " + lane / np + ")";
             x.style.width = "calc((" + W + "% - 15px) / " + np + " - 2px)";
             x.style.top = y(b.s) + 1 + "px"; x.style.height = Math.max(12, y(b.e) - y(b.s) - 2) + "px";
             x.classList.toggle("short", y(b.e) - y(b.s) < 75);
+            x.classList.toggle("off", p.off);
             x.classList.toggle("sel", sel === b.id);
             x.classList.toggle("drag", !!drag && drag.moved && drag.id === b.id);
             x.setAttribute("aria-pressed", sel === b.id);
-            x.setAttribute("aria-label", p.name + ", " + LANG[b.d] + " " + hm(b.s) + " bis " + hm(b.e) + ", " + std(dauer(b)));
+            x.setAttribute("aria-label", p.name + ", " + LANG[b.d] + " " + hm(b.s) + " bis " + hm(b.e) + ", " + std(dauer(b)) + (p.off ? ", abwesend" : ""));
         });
     }
-    function rahmen() {
-        view = sicht();
-        $("week").className = "dp-week " + (view.days.length === 1 ? "single" : "multi");
-        var tabs = $("tabs"), lk = luecken(); tabs.textContent = "";
+    function reiter() {
+        var box = $("tabs"), lk = luecken(), fokus = box.contains(document.activeElement); box.textContent = "";
         [null].concat(view.alle).forEach(function (d) {
             var fehlt = d !== null && lk.some(function (g) { return g.d === d; });
-            var b = el("button", "tab" + (d === tag ? " active" : "") + (fehlt ? " gap" : ""), d === null ? "Woche" : TAGE[d]);
-            b.type = "button"; b.setAttribute("aria-pressed", d === tag);
-            if (d !== null) b.setAttribute("aria-label", LANG[d] + (fehlt ? ", Besetzung fehlt" : ""));
-            b.onclick = function () { zeigTag(d); };
-            tabs.appendChild(b);
+            var b = knopf("tab" + (d === tag ? " active" : "") + (fehlt ? " gap" : ""), d === null ? "Woche" : TAGE[d], function () { zeigTag(d); }, d === null ? "" : LANG[d] + (fehlt ? ", Besetzung fehlt" : ""));
+            b.setAttribute("aria-pressed", d === tag); box.appendChild(b);
         });
-        var np = S.people.length, H = y(view.hi) + "px", m;
-        $("week").style.minWidth = 40 + view.days.length * (uebersicht() ? 15 + np * 8 : Math.max(56, 15 + np * 14)) + "px";
+        if (fokus) box.querySelector(".active").focus({ preventScroll: true });
+    }
+    function planleiste() {
+        var box = $("plans"), fokus = box.contains(document.activeElement); box.textContent = "";
+        D.plaene.forEach(function (p, i) {
+            var b = knopf("plan-tab" + (i === D.akt ? " active" : ""), p.title, function () { if (i === D.akt) { umbenennen(); return; } setD({ v: 3, akt: i, plaene: D.plaene }); sel = null; alles(); einst(); }, i === D.akt ? p.title + ", umbenennen" : p.title + " öffnen");
+            if (i === D.akt) b.setAttribute("aria-current", "true");
+            box.appendChild(b);
+        });
+        if (D.plaene.length < MAXPLAN) box.appendChild(knopf("plan-neu", "+ Kopie", kopie, "Plan kopieren, zum Beispiel für eine Urlaubswoche"));
+        if (fokus) box.querySelector(".active").focus({ preventScroll: true });
+    }
+    function rahmen() {
+        view = sicht(); kuerzel();
+        var np = S.people.length, H = y(view.hi) + "px", m, start = standard().people;
+        $("week").className = "dp-week " + (view.days.length === 1 && MQ.matches ? "single" : "multi");
+        $("start").hidden = S.people.length !== 3 || !S.people.every(function (p, i) { return p.name === start[i].name; });
+        planleiste(); reiter();
+        $("week").style.minWidth = 40 + view.days.length * (uebersicht() ? 15 + np * 4 : MQ.matches ? 60 : Math.max(56, 15 + np * (S.people.some(function (p) { return KZ[p.id].length > 2; }) ? 36 : 24))) + "px";
         $("area").style.height = $("axis").style.height = H;
         $("axis").textContent = "";
         for (m = view.lo; m <= view.hi; m += 60) { var a = el("span", "", hm(m)); a.style.top = y(m) + "px"; $("axis").appendChild(a); }
         $("heads").textContent = "";
-        var schmal = ($("area").clientWidth / view.days.length - 15) / np < 50;
-        $("area").classList.toggle("narrow", schmal);
+        var sp = spur(), schmal = sp < 50;
+        $("area").classList.toggle("narrow", schmal); $("area").classList.toggle("mini", sp < 13);
+        $("quer").hidden = $("week").parentNode.scrollWidth <= $("week").parentNode.clientWidth + 1;
         view.days.forEach(function (d) {
             var h = el("div", "dp-head"), l = el("div", "dp-lanes"), o = offen(d);
             h.appendChild(el("b", "", $("area").clientWidth / view.days.length < 105 ? TAGE[d] : LANG[d]));
             h.appendChild(el("small", "", o.length ? std(o.reduce(function (a, x) { return a + x[1] - x[0]; }, 0)) + " geöffnet" : "geschlossen"));
-            S.people.forEach(function (p) { var s = el("span", "", schmal ? kurz(p).charAt(0) : kurz(p)); s.style.setProperty("--c", farbe(p)); l.appendChild(s); });
+            S.people.forEach(function (p) { var s = el("span", p.off ? "off" : "", sp >= 88 ? kurz(p) : KZ[p.id]); s.title = p.name; s.style.setProperty("--c", farbe(p)); l.appendChild(s); });
             h.appendChild(l); $("heads").appendChild(h);
         });
     }
+    function lueckeText(g) { return TAGE[g.d] + " " + hm(g.s) + "–" + hm(g.e) + (g.r ? " · verantwortliche Person fehlt" : g.f > 1 ? " · " + g.f + " Personen" : "") + " · " + std(g.e - g.s); }
     function zahlen() {
-        var auf = 0, voll = 0, dbl = 0, fehl = 0, lk = luecken(), hw = hinweise();
+        var auf = 0, voll = 0, dbl = 0, fehl = 0, lk = luecken(), hw = hinweise(), aktivP = document.activeElement && document.activeElement.dataset.p;
         TAGE.forEach(function (_, d) {
             besetzung(d).forEach(function (a) {
-                var l = a[1] - a[0]; auf += l;
-                if (a[2] >= S.min) voll += l; else fehl += l * (S.min - a[2]);
-                if (a[2] > 1) dbl += l;
+                var l = a.e - a.s; auf += l; fehl += l * a.f;
+                if (!a.f) voll += l;
+                if (a.n > 1) dbl += l;
             });
         });
         // abrunden: 100 % nur, wenn wirklich alles besetzt ist
@@ -701,47 +937,65 @@
 
         var box = $("people"); box.textContent = "";
         S.people.forEach(function (p) {
-            var i = summe(p.id), diff = p.h * 60 - i, k = el("div", "dp-person"), t = el("div", "dp-person-top"), n = el("div", "dp-name");
+            var i = summe(p.id), diff = p.h * 60 - i, k = el("div", "dp-person" + (p.off ? " off" : "")), t = el("div", "dp-person-top"), n = el("div", "dp-name");
             k.style.setProperty("--c", farbe(p));
-            n.appendChild(el("i")); n.appendChild(document.createTextNode(p.name));
+            n.appendChild(el("i", "", KZ[p.id])); n.appendChild(document.createTextNode(p.name));
+            if (p.fix) { var st = el("span", "dp-fix", "verantwortlich"); n.appendChild(st); }
             t.appendChild(n); t.appendChild(el("div", "dp-hrs", std(i).replace(" h", "") + " / " + std(p.h * 60))); k.appendChild(t);
             var bar = el("div", "dp-bar"), f = el("span"); f.style.width = (p.h ? Math.min(100, i / p.h / 0.6) : 0) + "%"; bar.appendChild(f); k.appendChild(bar);
-            k.appendChild(el("div", "dp-state " + (!diff ? "is-ok" : diff < 0 ? "is-bad" : ""), !diff ? "✓ passt" : diff > 0 ? "noch " + std(diff) : std(-diff) + " zu viel"));
-            box.appendChild(k);
+            var u = el("div", "dp-unten");
+            u.appendChild(el("div", "dp-state " + (p.off ? "" : !diff ? "is-ok" : diff < 0 ? "is-bad" : ""), p.off ? "abwesend" : !diff ? "✓ passt" : diff > 0 ? "noch " + std(diff) : std(-diff) + " zu viel"));
+            var o = knopf("dp-off", "Abwesend", function () {
+                merk(); person(p.id).off = !p.off; alles();
+                toast(p.name + (p.off ? " ist abwesend. Die Einsätze bleiben gemerkt." : " ist wieder da."), true);
+            }, p.name + " abwesend"); o.setAttribute("aria-pressed", p.off); o.dataset.p = p.id;
+            u.appendChild(o); k.appendChild(u); box.appendChild(k);
         });
+        if (aktivP) { var fo = box.querySelector('[data-p="' + aktivP + '"]'); if (fo) fo.focus({ preventScroll: true }); }
 
         var ul = $("gaps"); ul.textContent = "";
         lk.forEach(function (g) {
-            var li = el("li"), b = el("button", "dp-jump is-bad", TAGE[g.d] + " " + hm(g.s) + "–" + hm(g.e) + " · " + std(g.e - g.s) + (g.n > 1 ? " · " + g.n + " Personen" : ""));
-            b.type = "button";
-            b.onclick = function () { zeigTag(g.d); $("week").scrollIntoView({ block: "center" }); };
-            li.appendChild(b); ul.appendChild(li);
+            var li = el("li"), t = lueckeText(g);
+            li.appendChild(knopf("dp-jump is-bad", t, function () { zeigTag(g.d); $("week").scrollIntoView({ block: "center" }); }, t + ", im Plan zeigen"));
+            li.appendChild(knopf("btn", "Besetzen", function () { besetzen(g); }, t + " besetzen"));
+            ul.appendChild(li);
         });
         if (!lk.length) ul.appendChild(el("li", "is-ok", auf ? "✓ Alles besetzt" : "Keine Öffnungszeiten eingetragen."));
-        hw.forEach(function (h) { ul.appendChild(el("li", "", "⚠ " + h)); });
+        hw.forEach(function (h) { ul.appendChild(el("li", "hw", "⚠ " + h)); });
 
         var tb = $("table"); tb.textContent = "";
-        function zeile(kopf, werte, tag) { var r = el("tr"); r.appendChild(el(tag || "td", "", kopf)); werte.forEach(function (w) { r.appendChild(el(tag || "td", "", w)); }); tb.appendChild(r); }
+        function zeile(kopf, werte, t) { var r = el("tr"); r.appendChild(el(t || "td", "", kopf)); werte.forEach(function (w) { r.appendChild(el(t || "td", "", w)); }); tb.appendChild(r); }
         function z(m) { return m ? std(m).replace(" h", "") : "–"; }
         zeile("Stunden", view.alle.map(function (d) { return TAGE[d]; }).concat("Woche"), "th");
         S.people.forEach(function (p) { zeile(kurz(p), view.alle.map(function (d) { return z(summe(p.id, d)); }).concat(z(summe(p.id)))); });
         zeile("Fehlt", view.alle.map(function (d) {
-            return z(lk.reduce(function (a, g) { return a + (g.d === d ? (g.e - g.s) * g.n : 0); }, 0));
+            return z(lk.reduce(function (a, g) { return a + (g.d === d ? (g.e - g.s) * g.f : 0); }, 0));
         }).concat(z(fehl)));
         $("btnUndo").disabled = !undo.length;
     }
+    function edMeldung(t, schlecht) { $("edMsg").textContent = t; $("edMsg").className = "msg" + (schlecht ? " is-bad" : ""); }
     function editor() {
         var b = block(sel); $("edit").hidden = !b;
         if (!b) return;
+        var p = person(b.p), t = [], schlecht = false, r = rest(p), pa = pauseIn(b.d, b.s, b.e);
         $("edWho").textContent = ""; $("edDay").textContent = "";
-        S.people.forEach(function (p) { var o = el("option", "", p.name); o.value = p.id; $("edWho").appendChild(o); });
+        S.people.forEach(function (q) { var o = el("option", "", q.name); o.value = q.id; $("edWho").appendChild(o); });
         TAGE.forEach(function (_, d) { if (offen(d).length || d === b.d) { var o = el("option", "", LANG[d]); o.value = d; $("edDay").appendChild(o); } });
         $("edWho").value = b.p; $("edDay").value = b.d; $("edFrom").value = hm(b.s); $("edTo").value = b.e === 1440 ? "23:59" : hm(b.e);
-        var pa = pauseIn(b.d, b.s, b.e);
-        $("edMsg").textContent = pa ? std(pa) + " Mittagspause abgezogen" : "";
+        if (p.off) { t.push(p.name + " ist abwesend"); schlecht = true; }
+        if (r < 0) { t.push(p.name + ": " + std(-r) + " zu viel"); schlecht = true; }
+        regeln(p).texte.forEach(function (x) { if (x.d === b.d) { t.push(x.t); schlecht = true; } });
+        if (!offen(b.d).some(function (o) { return b.s < o[1] && b.e > o[0]; })) t.push("außerhalb der Öffnungszeit");
+        if (pa) t.push(std(pa) + " Mittagspause abgezogen");
+        edMeldung(t.join(" · "), schlecht);
     }
     function zeigTag(d) { tag = d; sel = null; hint(); alles(); }
     function alles() { rahmen(); grund(); bloecke(); zahlen(); editor(); save(); }
+    function hint() {
+        $("hint").textContent = uebersicht() ? "Tag antippen zum Bearbeiten." :
+            window.matchMedia("(pointer: coarse)").matches ? "Freie Fläche antippen: neuer Block. Block antippen, dann ziehen." :
+            "Freie Fläche klicken: neuer Block. Block oder Kante ziehen: ändern.";
+    }
 
     /* ── Ziehen mit Maus oder Finger ── */
     var area = $("area");
@@ -758,7 +1012,7 @@
         if (ev.pointerType !== "mouse" && sel !== b.id) return;
         var o = ort(ev);
         drag = { id: b.id, ptr: ev.pointerId, x: ev.clientX, y: ev.clientY, d0: view.days.indexOf(o.d), day0: view.days.indexOf(b.d), s: b.s, e: b.e,
-            mode: ev.target.classList.contains("t") ? "t" : ev.target.classList.contains("b") && ev.target.classList.contains("h") ? "b" : "m", moved: false, alt: JSON.stringify(S) };
+            mode: ev.target.classList.contains("t") ? "t" : ev.target.classList.contains("h") ? "b" : "m", moved: false, alt: JSON.stringify(D) };
         area.setPointerCapture(ev.pointerId);
     });
     area.addEventListener("pointermove", function (ev) {
@@ -766,17 +1020,18 @@
         if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 5) return;
         drag.moved = true; sel = drag.id;
         var b = block(drag.id), dm = (ev.clientY - drag.y) / PXH * 60, sn = function (v) { return Math.round(v / S.snap) * S.snap; }, v;
+        var kl = Math.min(S.snap, drag.e - drag.s);   // kürzeste Länge
         if (drag.mode === "m") {
             var i = Math.max(0, Math.min(view.days.length - 1, drag.day0 + view.days.indexOf(ort(ev).d) - drag.d0)), d = view.days[i];
             // ohne senkrechte Bewegung die genaue Uhrzeit behalten
             v = naechster(b, d, Math.abs(dm) < S.snap / 2 ? drag.s : sn(drag.s + dm), view.lo, view.hi);
             if (v !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; }
         } else if (drag.mode === "t") {
-            v = Math.max(view.lo, Math.min(b.e - 15, sn(drag.s + dm)));
-            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.e <= b.e && o.e <= drag.s) v = Math.max(v, o.e); });
+            v = Math.max(view.lo, Math.min(b.e - kl, sn(drag.s + dm)));
+            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.e <= drag.s) v = Math.max(v, o.e); });
             b.s = v;
         } else {
-            v = Math.min(view.hi, Math.max(b.s + 15, sn(drag.e + dm)));
+            v = Math.min(view.hi, Math.max(b.s + kl, sn(drag.e + dm)));
             S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.s >= drag.e) v = Math.min(v, o.s); });
             b.e = v;
         }
@@ -787,8 +1042,8 @@
         if (!drag || ev.pointerId !== drag.ptr) return;
         var g = drag; drag = null; keinKlick = true;
         setTimeout(function () { keinKlick = false; }, 0);
-        if (ev.type === "pointercancel") S = JSON.parse(g.alt);
-        else if (g.moved && JSON.stringify(S) !== g.alt) undo.push(g.alt);
+        if (ev.type === "pointercancel") setD(JSON.parse(g.alt));
+        else if (g.moved && JSON.stringify(D) !== g.alt) undo.push(g.alt);
         else if (!g.moved) sel = sel === g.id && ev.pointerType !== "mouse" ? null : g.id;
         alles();
     }
@@ -796,112 +1051,217 @@
     area.addEventListener("pointercancel", ende);
     area.addEventListener("click", function (ev) {
         if (keinKlick) return;
-        if (uebersicht()) { zeigTag(ort(ev).d); return; }
-        var x = ev.target.closest(".dp-block");
-        if (x) { sel = +x.dataset.id; alles(); return; }
-        if (sel !== null) { sel = null; alles(); return; }
+        var x = ev.target.closest(".dp-block"), b = x && block(+x.dataset.id);
+        if (uebersicht()) { zeigTag(b ? b.d : ort(ev).d); if (b) $("tabs").querySelector(".active").focus({ preventScroll: true }); return; }
+        if (b) { sel = b.id; alles(); if (ev.detail === 0) zumEditor(); return; }   // detail 0 = Tastatur
         var o = ort(ev), i = Math.max(0, Math.min(S.people.length - 1, Math.floor(o.x / o.w * S.people.length)));
         anlegen(S.people[i].id, o.d, Math.max(0, Math.min(1439, o.m)));
     });
+    function loeschen() {
+        var b = block(sel); if (!b) return;
+        merk(); S.blocks.splice(S.blocks.indexOf(b), 1); sel = null; alles();
+        toast("Einsatz gelöscht.", true); $("btnNeu").focus({ preventScroll: true });
+    }
     area.addEventListener("keydown", function (ev) {
         var x = ev.target.closest(".dp-block"); if (!x || uebersicht()) return;
-        var b = block(+x.dataset.id), k = ev.key, alt = JSON.stringify(S), v;
-        if (k === "Delete" || k === "Backspace") { S.blocks.splice(S.blocks.indexOf(b), 1); sel = null; }
-        else if (k === "Escape") sel = null;
+        var b = block(+x.dataset.id), k = ev.key, alt = JSON.stringify(D), v;
+        if (k === "Delete" || k === "Backspace") { ev.preventDefault(); sel = b.id; loeschen(); return; }
+        if (k === "Escape") sel = null;
         else if (k === "ArrowUp" || k === "ArrowDown") {
             var n = k === "ArrowUp" ? -S.snap : S.snap;
             if (ev.shiftKey) { if (b.e + n - b.s >= 15 && frei(b.id, b.p, b.d, b.s, b.e + n)) b.e += n; }
             else if (frei(b.id, b.p, b.d, b.s + n, b.e + n)) { b.s += n; b.e += n; }
         } else if (k === "ArrowLeft" || k === "ArrowRight") {
-            var d = view.days[view.days.indexOf(b.d) + (k === "ArrowLeft" ? -1 : 1)];
-            if (d !== undefined && (v = naechster(b, d, b.s, 0, 1440)) !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; }
+            var d = view.alle[view.alle.indexOf(b.d) + (k === "ArrowLeft" ? -1 : 1)];
+            if (d !== undefined && (v = naechster(b, d, b.s, 0, 1440)) !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; if (MQ.matches) tag = d; }
         } else return;
         ev.preventDefault();
-        if (JSON.stringify(S) !== alt) undo.push(alt);
-        if (block(b.id) && k !== "Escape") sel = b.id;
-        alles();
+        if (JSON.stringify(D) !== alt) undo.push(alt);
+        if (k !== "Escape") sel = b.id;
+        alles(); zumBlock(b.id);
     });
+    function zumBlock(id) { var x = area.querySelector('[data-id="' + id + '"]'); if (x) x.focus({ preventScroll: true }); }
+
+    /* ── Zeitfelder: getippte Ziffern erst bei Enter oder Verlassen übernehmen, Auswahl aus der Uhr sofort ── */
+    function zeitfeld(i, fertig) {
+        var tippt = false;
+        i.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); tippt = false; fertig(); }
+            else if (e.key !== "Tab" && e.key !== "Shift" && e.key !== "Escape") tippt = true;
+        });
+        i.addEventListener("change", function () { if (!tippt) fertig(); });
+        i.addEventListener("blur", function () { if (tippt) { tippt = false; fertig(); } });
+    }
 
     /* ── Bearbeiten-Leiste ── */
-    function aendern() {
-        var b = block(sel), p = +$("edWho").value, d = +$("edDay").value, s = mh($("edFrom").value), e = mh($("edTo").value);
-        if (!b || s === null || e === null) return;
-        if (e === 1439) e = 1440;
-        if (e <= s) { $("edMsg").textContent = "„Bis“ muss nach „Von“ liegen."; return; }
+    function aendern(quelle) {
+        var b = block(sel); if (!b) return true;
+        var p = +$("edWho").value, d = +$("edDay").value, s = mh($("edFrom").value), e = mh($("edTo").value);
+        if (s === null || e === null) { edMeldung("Bitte „Von“ und „Bis“ ausfüllen.", true); return false; }
+        if (e === 1439 || e === 0) e = 1440;
+        if (e <= s && quelle === "von") e = Math.min(1440, s + b.e - b.s);   // Ende wandert mit
+        if (e <= s) { edMeldung("„Bis“ muss nach „Von“ liegen.", true); return false; }
         if (d !== b.d && !frei(b.id, p, d, s, e)) {   // anderer Tag: nächster freier Platz
             var v = naechster({ id: b.id, p: p, s: s, e: e }, d, s, view.lo, view.hi);
             if (v !== null) { e = v + e - s; s = v; }
         }
-        if (!frei(b.id, p, d, s, e)) {
-            editor(); $("edMsg").textContent = person(p).name + " ist da schon eingeteilt."; return; }
-        merk(); b.p = p; b.d = d; b.s = s; b.e = e; if (MQ.matches) tag = d; alles();
+        if (!frei(b.id, p, d, s, e)) { edMeldung(person(p).name + " ist da schon eingeteilt.", true); return false; }
+        if (p === b.p && d === b.d && s === b.s && e === b.e) return true;
+        merk(); b.p = p; b.d = d; b.s = s; b.e = e; if (MQ.matches) tag = d; alles(); return true;
     }
-    ["edWho", "edDay", "edFrom", "edTo"].forEach(function (i) { $(i).addEventListener("change", aendern); });
-    $("edDel").onclick = function () { merk(); S.blocks = S.blocks.filter(function (b) { return b.id !== sel; }); sel = null; alles(); };
-    $("edClose").onclick = function () { sel = null; alles(); };
+    zeitfeld($("edFrom"), function () { aendern("von"); });
+    zeitfeld($("edTo"), function () { aendern("bis"); });
+    ["edWho", "edDay"].forEach(function (i) { $(i).addEventListener("change", function () { if (!aendern(i)) { var t = $("edMsg").textContent; editor(); edMeldung(t, true); } }); });
+    $("edDel").onclick = loeschen;
+    $("edClose").onclick = function () { if (!aendern("ok")) return; var id = sel; sel = null; alles(); zumBlock(id); };
+    $("edit").addEventListener("keydown", function (e) { if (e.key === "Escape") { var id = sel; sel = null; alles(); zumBlock(id); } });
     $("edSplit").onclick = function () {
-        var b = block(sel), o = offen(b.d), a = Math.round((b.s + b.e) / 2 / 15) * 15, c = a;
-        if (o.length === 2 && b.s < o[0][1] && b.e > o[1][0]) { a = o[0][1]; c = o[1][0]; }
-        if (a - b.s < 15 || b.e - c < 15) { $("edMsg").textContent = "Der Block ist zu kurz zum Teilen."; return; }
-        merk(); S.blocks.push({ id: S.next++, p: b.p, d: b.d, s: c, e: b.e }); b.e = a; alles();
+        var b = block(sel), o = S.open[b.d], a = Math.round((b.s + b.e) / 2 / 15) * 15, c = a;
+        if (pauseIn(b.d, b.s, b.e)) { a = o.t[1]; c = o.t[2]; }
+        if (a - b.s < 15 || b.e - c < 15) { edMeldung("Der Einsatz ist zu kurz zum Teilen.", true); return; }
+        merk(); neuBlock(b.p, b.d, c, b.e); b.e = a; alles();
     };
 
     /* ── Knöpfe ── */
-    function hint() { $("hint").textContent = uebersicht() ? "Tag antippen zum Bearbeiten." :
-        window.matchMedia("(pointer: coarse)").matches ? "Freie Fläche antippen: neuer Block. Block antippen, dann ziehen." :
-        "Freie Fläche klicken: neuer Block. Block oder Kante ziehen: ändern."; }
     $("btnFill").onclick = fuellen;
-    $("btnUndo").onclick = function () { if (!undo.length) return; S = JSON.parse(undo.pop()); sel = null; hint(); alles(); einst(); };
-    $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; hint(); alles(); };
-    $("btnPrint").onclick = function () { sel = null; alles(); window.print(); };
-    $("btnReset").onclick = function () { merk(); S = standard(); sel = null; hint(); alles(); einst(); };
+    $("btnNeu").onclick = neuerEinsatz;
+    $("btnUndo").onclick = zurueck;
+    $("toastBtn").onclick = zurueck;
+    $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; alles(); toast("Alle Einsätze gelöscht.", true); };
+    $("btnPrint").onclick = function () { druck(); window.print(); };
+    $("btnReset").onclick = function () { merk(); var t = S.title; S = D.plaene[D.akt] = standard(); S.title = t; sel = null; alles(); einst(); toast("Plan auf das Beispiel zurückgesetzt.", true); };
+    $("startBtn").onclick = zuEinstellungen;
+    function zuEinstellungen() {
+        $("settings").open = true; $("settings").scrollIntoView({ block: "start" });
+        $("setPeople").querySelector("input").focus({ preventScroll: true });
+    }
+
+    /* ── Pläne: Kopie, Name, Löschen ── */
+    var nmFertig = null;
+    function name(titel, wert, fertig) { $("nmTitle").textContent = titel; $("nmText").value = wert; nmFertig = fertig; $("nmDlg").showModal(); $("nmText").select(); }
+    $("nmForm").onsubmit = function (e) { e.preventDefault(); var v = $("nmText").value.trim(); if (!v) return; $("nmDlg").close(); nmFertig(v); };
+    $("nmClose").onclick = function () { $("nmDlg").close(); };
+    function umbenennen() { name("Plan umbenennen", S.title, function (v) { if (v === S.title) return; merk(); S.title = v; alles(); }); }
+    function kopie() {
+        if (D.plaene.length >= MAXPLAN) { toast("Mehr als " + MAXPLAN + " Pläne gehen nicht. Sichere einen als Textdatei."); return; }
+        name("Name der Kopie", "Urlaubswoche", function (v) {
+            merk(); var s = JSON.parse(JSON.stringify(S)); s.title = v; D.plaene.push(s); D.akt = D.plaene.length - 1; S = s; sel = null; alles(); einst();
+            toast("Kopie angelegt. Der andere Plan bleibt unverändert.");
+        });
+    }
+    function planWeg() { merk(); var t = S.title; D.plaene.splice(D.akt, 1); D.akt = 0; S = D.plaene[0]; sel = null; alles(); einst(); toast("„" + t + "“ gelöscht.", true); }
+
+    /* ── Aushang: Person × Tag mit vollen Namen ── */
+    function druck() {
+        var box = $("druck"), t = el("table", S.people.length > 6 ? "eng" : ""), r = el("tr"), lk = luecken(); box.textContent = "";
+        box.appendChild(el("h1", "", S.title));
+        r.appendChild(el("th", "", "")); view.alle.forEach(function (d) { r.appendChild(el("th", "", LANG[d])); }); r.appendChild(el("th", "", "Woche")); t.appendChild(r);
+        S.people.forEach(function (p) {
+            r = el("tr"); var n = el("th", "", p.name); n.style.borderLeft = "5px solid " + farbe(p); r.appendChild(n);
+            view.alle.forEach(function (d) {
+                var c = el("td", p.off ? "leer" : "");
+                if (p.off) c.textContent = "abwesend";
+                else S.blocks.filter(function (b) { return b.p === p.id && b.d === d; }).sort(function (a, b) { return a.s - b.s; }).forEach(function (b) { c.appendChild(el("div", "", hm(b.s) + "–" + hm(b.e))); });
+                r.appendChild(c);
+            });
+            r.appendChild(el("td", "leer", p.off ? "–" : std(summe(p.id)))); t.appendChild(r);
+        });
+        r = el("tr", "auf"); r.appendChild(el("th", "", "Geöffnet"));
+        view.alle.forEach(function (d) { var c = el("td"); offen(d).forEach(function (o) { c.appendChild(el("div", "", hm(o[0]) + "–" + hm(o[1]))); }); if (!offen(d).length) c.textContent = "geschlossen"; r.appendChild(c); });
+        r.appendChild(el("td")); t.appendChild(r); box.appendChild(t);
+        if (lk.length) box.appendChild(el("p", "", "Noch offen: " + lk.slice(0, 8).map(lueckeText).join("; ") + (lk.length > 8 ? " und " + (lk.length - 8) + " weitere" : "")));
+        box.appendChild(el("p", "leer", "Stand " + new Date().toLocaleDateString("de-DE")));
+    }
+    window.addEventListener("beforeprint", druck);
 
     /* ── Einstellungen ── */
+    function wahl(werte, wert, label, fn) {
+        var s = el("select", "tool-input"); s.setAttribute("aria-label", label);
+        werte.forEach(function (w) { var o = el("option", "", w[1]); o.value = w[0]; s.appendChild(o); });
+        s.value = wert; s.onchange = function () { fn(+s.value); }; return s;
+    }
     function einst() {
+        // Fokus nach dem Neuaufbau an dieselbe Stelle setzen
+        var q = "input, select, button", alt = Array.prototype.indexOf.call($("settings").querySelectorAll(q), document.activeElement);
         var box = $("setPeople"); box.textContent = "";
         S.people.forEach(function (p) {
-            var r = el("div", "dp-set"), n = el("input", "tool-input"), h = el("input", "tool-input"), x = el("button", "btn", "×");
+            var r = el("div", "dp-set"), n = el("input", "tool-input"), h = el("input", "tool-input"), v = el("label", "check-row"), c = el("input");
             n.value = p.name; n.maxLength = 30; n.setAttribute("aria-label", "Name");
-            h.type = "number"; h.min = 0; h.max = 60; h.step = 0.5; h.value = p.h; h.setAttribute("aria-label", "Wochenstunden " + p.name);
-            x.type = "button"; x.setAttribute("aria-label", p.name + " entfernen"); x.disabled = S.people.length === 1;
-            n.onchange = function () { var v = n.value.trim(); if (!v) { n.value = p.name; return; } merk(); person(p.id).name = v; alles(); einst(); };
-            h.onchange = function () { var v = parseFloat(h.value); if (!(v >= 0 && v <= 60)) { h.value = p.h; return; } merk(); person(p.id).h = Math.round(v * 4) / 4; alles(); einst(); };
-            x.onclick = function () { merk(); S.people = S.people.filter(function (q) { return q.id !== p.id; }); S.blocks = S.blocks.filter(function (b) { return b.p !== p.id; }); sel = null; alles(); einst(); };
-            r.appendChild(n); r.appendChild(h); r.appendChild(x); box.appendChild(r);
+            h.type = "number"; h.min = 0; h.max = 60; h.step = 0.25; h.value = p.h; h.setAttribute("aria-label", "Wochenstunden " + p.name);
+            c.type = "checkbox"; c.checked = p.fix; v.appendChild(c); v.appendChild(document.createTextNode("verantwortlich"));
+            n.onchange = function () { var w = n.value.trim(); if (!w) { n.value = p.name; return; } merk(); person(p.id).name = w; alles(); setTimeout(einst, 0); };
+            h.onchange = function () { var w = parseFloat(h.value); if (!(w >= 0 && w <= 60)) { h.value = p.h; toast("Wochenstunden: 0 bis 60."); return; } merk(); person(p.id).h = Math.round(w * 4) / 4; h.value = person(p.id).h; alles(); };
+            c.onchange = function () { merk(); person(p.id).fix = c.checked; alles(); };
+            var x = knopf("btn", "×", function () {
+                var k = S.blocks.filter(function (b) { return b.p === p.id; }).length;
+                merk(); S.people = S.people.filter(function (o) { return o.id !== p.id; }); S.blocks = S.blocks.filter(function (b) { return b.p !== p.id; }); sel = null; alles(); einst();
+                toast(p.name + (k ? " und " + k + (k > 1 ? " Einsätze" : " Einsatz") : "") + " entfernt.", true);
+            }, p.name + " entfernen"); x.disabled = S.people.length === 1;
+            [n, h, v, x].forEach(function (e) { r.appendChild(e); }); box.appendChild(r);
         });
-        $("btnAdd").disabled = S.people.length >= 6;
+        $("btnAdd").disabled = S.people.length >= MAXP;
         $("setMin").value = S.min; $("setSnap").value = S.snap; $("setBreak").checked = S.brk;
-        box = $("setOpen"); box.textContent = ""; $("openErr").textContent = "";
+
+        box = $("setMinTag"); box.textContent = "";
+        var werte = [[0, "wie oben"]]; for (var k = 1; k <= MAXMIN; k++) werte.push([k, String(k)]);
         S.open.forEach(function (o, d) {
-            var r = el("div", "dp-times"), l = el("label", "check-row"), c = el("input"), f = [];
-            c.type = "checkbox"; c.checked = o.on; c.setAttribute("aria-label", LANG[d] + " geöffnet");
-            l.appendChild(c); l.appendChild(document.createTextNode(TAGE[d])); r.appendChild(l);
-            c.onchange = function () { merk(); S.open[d].on = c.checked; sel = null; alles(); einst(); };
-            o.t.forEach(function (v, i) {
-                var t = el("input", "tool-input"); t.type = "time"; t.step = 300; t.value = v === null ? "" : hm(v); t.disabled = !o.on;
-                t.setAttribute("aria-label", LANG[d] + (i < 2 ? " erster Block " : " zweiter Block ") + (i % 2 ? "bis" : "von"));
-                t.onchange = function () {
-                    var neu = { on: true, t: f.map(function (x) { return mh(x.value); }) };
-                    if (zeitFehler(neu)) { $("openErr").textContent = LANG[d] + ": Zeiten unvollständig oder nicht aufsteigend, noch nicht übernommen."; return; }
-                    $("openErr").textContent = ""; merk(); S.open[d] = neu; alles();
-                };
-                f.push(t); r.appendChild(t);
-            });
+            if (!o.on) return;
+            var r = el("div", "dp-mint"); r.appendChild(el("span", "", TAGE[d]));
+            ["vormittags", "nachmittags"].forEach(function (n, i) { r.appendChild(wahl(werte, o.m[i], LANG[d] + " " + n, function (w) { merk(); S.open[d].m[i] = w; alles(); })); });
             box.appendChild(r);
         });
+
+        box = $("setOpen"); box.textContent = "";
+        S.open.forEach(function (o, d) {
+            var r = el("div", "dp-times"), l = el("label", "check-row"), c = el("input"), pl = el("label", "check-row"), pc = el("input"), err = el("div", "err is-bad"), f = [];
+            err.setAttribute("role", "alert");
+            c.type = pc.type = "checkbox"; c.checked = o.on; c.setAttribute("aria-label", LANG[d] + " geöffnet");
+            pc.checked = o.t[2] !== null; pc.disabled = !o.on; pc.setAttribute("aria-label", LANG[d] + " Mittagspause");
+            l.appendChild(c); l.appendChild(document.createTextNode(TAGE[d])); pl.appendChild(pc); pl.appendChild(document.createTextNode("Pause"));
+            c.onchange = function () { merk(); S.open[d].on = c.checked; sel = null; alles(); einst(); };
+            pc.onchange = function () {
+                var t = S.open[d].t, m, a;
+                if (!pc.checked) t = [t[0], t[3], null, null];
+                else {
+                    a = Math.min(60, Math.floor((t[1] - t[0]) / 3)); m = Math.max(t[0] + 5, Math.min(t[1] - a - 5, t[0] < 780 && t[1] > 780 + a ? 780 : Math.round((t[0] + t[1] - a) / 30) * 15));
+                    t = [t[0], m, m + a, t[1]];
+                }
+                if (zeitFehler({ t: t })) { pc.checked = !pc.checked; return; }
+                merk(); S.open[d].t = t; alles(); einst();
+            };
+            function fertig() {
+                var w = f.map(function (x) { return mh(x.value); }), t = S.open[d].t[2] === null ? [w[0], w[1], null, null] : [w[0], w[2], w[3], w[1]];
+                if (w[1] === 0 || w[1] === 1439) t[t[2] === null ? 1 : 3] = 1440;
+                if (zeitFehler({ t: t })) { err.textContent = t[2] === null ? "„Bis“ muss nach „Von“ liegen." : "Die Pause muss innerhalb der Öffnungszeit liegen."; return; }
+                err.textContent = "";
+                if (t.join() === S.open[d].t.join()) return;
+                merk(); S.open[d].t = t; alles();
+            }
+            // Anzeige: von, bis, Pause von, Pause bis
+            [o.t[0], o.t[2] === null ? o.t[1] : o.t[3], o.t[2] === null ? null : o.t[1], o.t[2]].forEach(function (v, i) {
+                var t = el("input", "tool-input"); t.type = "time"; t.value = v === null ? "" : v === 1440 ? "23:59" : hm(v); t.disabled = !o.on || i > 1 && v === null;
+                t.setAttribute("aria-label", LANG[d] + ["", "", " Pause", " Pause"][i] + (i % 2 ? " bis" : " von"));
+                zeitfeld(t, fertig); f.push(t);
+            });
+            [l, f[0], f[1], pl, f[2], f[3], err].forEach(function (e) { r.appendChild(e); }); box.appendChild(r);
+        });
+        if (alt >= 0) { var ziel = $("settings").querySelectorAll(q)[alt]; if (ziel) ziel.focus({ preventScroll: true }); }
     }
     $("btnAdd").onclick = function () {
         merk();
-        var col = 0; while (S.people.some(function (p) { return p.col === col; })) col++;
-        S.people.push({ id: S.next++, name: "Apotheker " + (S.people.length + 1), h: 15, col: col }); alles(); einst();
+        var col = 0, n = S.people.length + 1; while (S.people.some(function (p) { return p.col === col; })) col++;
+        while (S.people.some(function (p) { return p.name === "Person " + n; })) n++;
+        S.people.push({ id: S.next++, name: "Person " + n, h: 15, col: col % 10, fix: false, off: false }); alles(); einst();
+        var i = $("setPeople").lastChild.querySelector("input"); i.focus(); i.select();
     };
     $("setMin").onchange = function () { merk(); S.min = +this.value; alles(); };
     $("setSnap").onchange = function () { merk(); S.snap = +this.value; alles(); };
     $("setBreak").onchange = function () { merk(); S.brk = this.checked; alles(); };
-    $("btnCopy").onclick = function () { merk(); for (var i = 1; i < 5; i++) S.open[i] = JSON.parse(JSON.stringify(S.open[0])); alles(); einst(); };
+    $("btnCopy").onclick = function () { merk(); for (var i = 1; i < 5; i++) S.open[i] = JSON.parse(JSON.stringify(S.open[0])); alles(); einst(); toast("Montag auf Dienstag bis Freitag übertragen.", true); };
 
-    /* ── Plan als Code: Bits packen, Prüfsumme, Base32 (nur A–Z und 2–7, übersteht jeden Messenger) ── */
-    var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", RASTER = [15, 30, 60];
+    /* ── Plan als Code: Bits packen, Prüfsumme, Base32 (nur A–Z und 2–7, übersteht jeden Messenger) ──
+       DP1 = Mo–Sa ohne Titel, DP2 = aktuelles Modell. Alte Codes müssen lesbar bleiben. */
+    var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     function crc(bytes) {
         var c = 0xFFFF;
         bytes.forEach(function (b) { c ^= b << 8; for (var i = 0; i < 8; i++) c = (c & 0x8000 ? c << 1 ^ 0x1021 : c << 1) & 0xFFFF; });
@@ -910,41 +1270,51 @@
     function alsCode() {
         var bits = [], bytes = [], out = "", i;
         function w(v, n) { while (n--) bits.push(v >> n & 1); }
-        w(S.people.length, 3);
-        S.people.forEach(function (p) {
-            var u = new TextEncoder().encode(p.name);
-            w(u.length, 7); u.forEach(function (x) { w(x, 8); }); w(Math.round(p.h * 4), 8); w(p.col, 3);
-        });
-        S.open.forEach(function (o) { w(o.on ? 1 : 0, 1); w(o.t[0], 11); w(o.t[1], 11); w(o.t[2] === null ? 0 : 1, 1); if (o.t[2] !== null) { w(o.t[2], 11); w(o.t[3], 11); } });
-        w(S.min, 2); w(RASTER.indexOf(S.snap), 2); w(S.brk ? 1 : 0, 1); w(S.blocks.length, 10);
-        S.blocks.forEach(function (b) { w(S.people.indexOf(person(b.p)), 3); w(b.d, 3); w(b.s, 11); w(b.e, 11); });
+        function text(t) { var u = new TextEncoder().encode(t); w(u.length, 8); u.forEach(function (x) { w(x, 8); }); }
+        text(S.title); w(S.people.length, 4);
+        S.people.forEach(function (p) { text(p.name); w(Math.round(p.h * 4), 8); w(p.col, 4); w(p.fix ? 1 : 0, 1); w(p.off ? 1 : 0, 1); });
+        S.open.forEach(function (o) { w(o.on ? 1 : 0, 1); w(o.t[0], 11); w(o.t[1], 11); w(o.t[2] === null ? 0 : 1, 1); if (o.t[2] !== null) { w(o.t[2], 11); w(o.t[3], 11); } w(o.m[0], 3); w(o.m[1], 3); });
+        w(S.min, 3); w(RASTER.indexOf(S.snap), 2); w(S.brk ? 1 : 0, 1); w(S.blocks.length, 10);
+        S.blocks.forEach(function (b) { w(S.people.indexOf(person(b.p)), 4); w(b.d, 3); w(b.s, 11); w(b.e, 11); });
         while (bits.length % 8) bits.push(0);
         for (i = 0; i < bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2));
         w(crc(bytes), 16);
         while (bits.length % 5) bits.push(0);
         for (i = 0; i < bits.length; i += 5) out += ABC[parseInt(bits.slice(i, i + 5).join(""), 2)];
-        return "DP1" + out;
+        return "DP2" + out;
     }
-    function ausCode(txt) {
-        var m = /\bDP1[A-Z2-7]{20,}\b/i.exec(txt), c = m ? m[0] : "", kompakt = txt.replace(/[\s\u200b-]+/g, "");
-        // per Zeilenumbruch zerteilter Code
-        if (/^DP1[A-Z2-7]+$/i.test(kompakt)) c = kompakt;
-        if (!c) throw Error("Das ist kein Dienstplan-Code. Er beginnt mit DP1.");
-        var bits = [], bytes = [], pos = 0, i, kaputt = "Der Code ist unvollständig oder verändert.";
-        c.toUpperCase().slice(3).split("").forEach(function (z) { var v = ABC.indexOf(z); for (var n = 4; n >= 0; n--) bits.push(v >> n & 1); });
+    function entpacken(c) {
+        var bits = [], bytes = [], pos = 0, i, neu = c[2] === "2", kaputt = "Der Code ist unvollständig oder verändert.";
+        c.slice(3).split("").forEach(function (z) { var v = ABC.indexOf(z); for (var n = 4; n >= 0; n--) bits.push(v >> n & 1); });
         for (i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2));
         var ende = bytes.length - 2;
         if (ende < 1 || crc(bytes.slice(0, ende)) !== bytes[ende] * 256 + bytes[ende + 1]) throw Error(kaputt);
         function r(n) { if (pos + n > ende * 8) throw Error(kaputt); var v = 0; while (n--) v = v * 2 + bits[pos++]; return v; }
-        var s = { v: 2, people: [], open: [], blocks: [], next: 100 }, n = r(3), k;
-        for (i = 0; i < n; i++) {
-            var u = []; k = r(7); while (k--) u.push(r(8));
-            s.people.push({ id: i + 1, name: new TextDecoder().decode(new Uint8Array(u)), h: r(8) / 4, col: r(3) });
+        function text(n) { var u = [], k = r(n); while (k--) u.push(r(8)); return new TextDecoder().decode(new Uint8Array(u)); }
+        var s = { title: neu ? text(8) : "", people: [], open: [], blocks: [], next: 100 }, n = r(neu ? 4 : 3), o;
+        for (i = 0; i < n; i++) s.people.push({ id: i + 1, name: text(neu ? 8 : 7), h: r(8) / 4, col: r(neu ? 4 : 3), fix: neu && !!r(1), off: neu && !!r(1) });
+        for (i = 0; i < (neu ? 7 : 6); i++) {
+            o = { on: !!r(1), t: [r(11), r(11), null, null] }; if (r(1)) { o.t[2] = r(11); o.t[3] = r(11); }
+            if (neu) o.m = [r(3), r(3)];
+            s.open.push(o);
         }
-        for (i = 0; i < 6; i++) { var o = { on: !!r(1), t: [r(11), r(11), null, null] }; if (r(1)) { o.t[2] = r(11); o.t[3] = r(11); } s.open.push(o); }
-        s.min = r(2); s.snap = RASTER[r(2)]; s.brk = !!r(1); n = r(10);
-        for (i = 0; i < n; i++) s.blocks.push({ id: s.next++, p: r(3) + 1, d: r(3), s: r(11), e: r(11) });
+        s.min = r(neu ? 3 : 2); s.snap = RASTER[r(2)]; s.brk = !!r(1); n = r(10);
+        for (i = 0; i < n; i++) s.blocks.push({ id: s.next++, p: r(neu ? 4 : 3) + 1, d: r(3), s: r(11), e: r(11) });
+        if (!neu) { s.v = 2; migrieren(s); }
         return s;
+    }
+    function ausCode(txt) {
+        // Text davor und danach sowie Zeilenumbrüche im Code sind erlaubt: so viele Stücke anhängen, bis die Prüfsumme passt
+        var m = /\bDP[12][A-Z2-7]/i.exec(txt), fehler;
+        if (!m) throw Error("Das ist kein Dienstplan-Code. Er beginnt mit DP1 oder DP2.");
+        var st = txt.slice(m.index).toUpperCase().split(/[\s\u200b-]+/), c = "";
+        for (var i = 0; i < st.length; i++) {
+            var x = /^[A-Z1-7]*/.exec(st[i])[0]; c += x;
+            if (!/^DP[12][A-Z2-7]+$/.test(c)) break;
+            try { return entpacken(c); } catch (e) { fehler = e; }
+            if (x !== st[i]) break;
+        }
+        throw fehler || Error("Der Code ist unvollständig oder verändert.");
     }
 
     /* ── Plan als Textdatei: lesbar, von Hand änderbar, wieder einlesbar ── */
@@ -953,26 +1323,26 @@
         function zt(a, b) { return hm(a) + "-" + hm(b); }
         var z = ["DIENSTPLAN", "Gespeichert am " + new Date().toLocaleDateString("de-DE"),
             "Diese Datei lässt sich im Dienstplaner über das Zahnrad wieder laden.",
-            "Personen, Öffnungszeiten, Regeln und Einsätze dürfen hier von Hand geändert werden.", "", "[Personen]"];
-        S.people.forEach(function (p, i) { z.push(namen[i] + " = " + std(p.h * 60) + ", Farbe " + (p.col + 1)); });
+            "Alles bis zur Auswertung darf hier von Hand geändert werden.", "", "[Plan]", "Titel = " + S.title, "", "[Personen]"];
+        S.people.forEach(function (p, i) { z.push(namen[i] + " = " + std(p.h * 60) + ", Farbe " + (p.col + 1) + (p.fix ? ", verantwortlich" : "") + (p.off ? ", abwesend" : "")); });
         z.push("", "[Öffnungszeiten]");
         S.open.forEach(function (o, d) {
             var t = zt(o.t[0], o.t[1]) + (o.t[2] === null ? "" : ", " + zt(o.t[2], o.t[3]));
-            z.push(LANG[d] + " = " + (o.on ? t : "geschlossen (sonst " + t + ")"));
+            z.push(LANG[d] + " = " + (o.on ? t : "geschlossen (sonst " + t + ")") + (o.m[0] ? " | vormittags mindestens " + o.m[0] : "") + (o.m[1] ? " | nachmittags mindestens " + o.m[1] : ""));
         });
         z.push("", "[Regeln]", "Mindestbesetzung = " + S.min, "Raster = " + S.snap + " Minuten", "Mittagspause abziehen = " + (S.brk ? "ja" : "nein"), "", "[Einsätze]");
         S.blocks.slice().sort(function (a, b) { return a.d - b.d || a.s - b.s; }).forEach(function (b) { z.push(LANG[b.d] + " | " + zt(b.s, b.e) + " | " + namen[S.people.indexOf(person(b.p))]); });
         z.push("", "[Auswertung]", "(nur zur Information, wird beim Laden neu berechnet)");
-        S.people.forEach(function (p, i) { z.push(namen[i] + ": " + std(summe(p.id)) + " von " + std(p.h * 60)); });
+        S.people.forEach(function (p, i) { z.push(namen[i] + ": " + (p.off ? "abwesend" : std(summe(p.id)) + " von " + std(p.h * 60))); });
         var lk = luecken();
-        z.push(lk.length ? "Unbesetzt:" : "Alle Öffnungszeiten sind besetzt.");
-        lk.forEach(function (g) { z.push("  " + LANG[g.d] + " " + zt(g.s, g.e) + (g.n > 1 ? ", es fehlen " + g.n : "")); });
+        z.push(lk.length ? "Offen:" : "Alle Öffnungszeiten sind besetzt.");
+        lk.forEach(function (g) { z.push("  " + lueckeText(g)); });
         hinweise().forEach(function (h) { z.push("Hinweis: " + h); });
         z.push("", "[Code]", "(Stand beim Speichern, zum Kopieren)", alsCode(), "");
         return z.join("\r\n");
     }
     function ausText(txt) {
-        var s = standard(), teil = "", da = {}; s.people = []; s.blocks = [];
+        var s = standard(), teil = "", da = {}, tage = {}, regel = {}; s.people = []; s.blocks = [];
         txt.replace(/^\ufeff/, "").split(/\r\n|\n|\r/).forEach(function (roh, i) {
             var l = roh.trim(), m;
             function nein(w) { throw Error("Zeile " + (i + 1) + ": " + w + " („" + l.slice(0, 50) + "“)"); }
@@ -981,24 +1351,29 @@
             }
             function tagNr(x) { var d = LANG.map(function (q) { return q.toLowerCase(); }).indexOf(x.trim().toLowerCase()); if (d < 0) nein("Wochentag unbekannt"); return d; }
             if (!l) return;
-            if ((m = /^\[(Personen|Öffnungszeiten|Regeln|Einsätze|Auswertung|Code)\]$/i.exec(l))) { teil = m[1].toLowerCase(); da[teil] = 1; return; }
-            if (teil === "personen") {
-                m = /^(.+?)\s*=\s*(\d+(?:[.,]\d+)?)\s*h(?:\s*,\s*Farbe\s*([1-6]))?$/i.exec(l);
+            if ((m = /^\[(Plan|Personen|Öffnungszeiten|Regeln|Einsätze|Auswertung|Code)\]$/i.exec(l))) { teil = m[1].toLowerCase(); da[teil] = 1; return; }
+            if (teil === "plan") {
+                m = /^Titel\s*=\s*(.+)$/i.exec(l); if (!m) nein("erwartet „Titel = Normalplan“"); s.title = m[1];
+            } else if (teil === "personen") {
+                m = /^(.+?)\s*=\s*(\d+(?:[.,]\d+)?)\s*h((?:\s*,\s*(?:Farbe\s*\d+|verantwortlich|abwesend))*)$/i.exec(l);
                 if (!m) nein("erwartet „Name = 15 h“");
                 if (s.people.some(function (p) { return p.name === m[1]; })) nein("Name doppelt");
-                s.people.push({ id: s.people.length + 1, name: m[1], h: parseFloat(m[2].replace(",", ".")), col: m[3] ? m[3] - 1 : s.people.length % 6 });
+                var fa = /Farbe\s*(\d+)/i.exec(m[3]);
+                if (fa && (fa[1] < 1 || fa[1] > 10)) nein("Farbe 1 bis 10");
+                s.people.push({ id: s.people.length + 1, name: m[1], h: parseFloat(m[2].replace(",", ".")), col: fa ? fa[1] - 1 : s.people.length % 10, fix: /verantwortlich/i.test(m[3]), off: /abwesend/i.test(m[3]) });
             } else if (teil === "öffnungszeiten") {
                 m = l.split("="); if (m.length !== 2) nein("erwartet „Montag = 08:00-18:00“");
-                var d = tagNr(m[0]), t = zeiten(m[1]), on = !/geschlossen/i.test(m[1]);
-                if (!t.length && !on) t = [s.open[d].t[0], s.open[d].t[1]];
+                var d = tagNr(m[0]), t = zeiten(m[1]), on = !/geschlossen/i.test(m[1]), mi = [0, 0];
+                if (!t.length && !on) t = [540, 780];
                 if (t.length !== 2 && t.length !== 4) nein("Zeiten unvollständig");
-                var o = { on: on, t: [t[0], t[1], t.length > 2 ? t[2] : null, t.length > 2 ? t[3] : null] };
+                ["vormittags", "nachmittags"].forEach(function (w, k) { var q = new RegExp(w + "\\s+mindestens\\s+(\\d+)", "i").exec(m[1]); if (q) { if (q[1] < 1 || q[1] > MAXMIN) nein("Mindestbesetzung 1 bis " + MAXMIN); mi[k] = +q[1]; } });
+                var o = { on: on, t: [t[0], t[1], t.length > 2 ? t[2] : null, t.length > 2 ? t[3] : null], m: mi };
                 if (zeitFehler(o)) nein("Zeiten nicht aufsteigend");
-                s.open[d] = o;
+                s.open[d] = o; tage[d] = 1;
             } else if (teil === "regeln") {
-                if ((m = /^Mindestbesetzung\s*=\s*([1-3])$/i.exec(l))) s.min = +m[1];
-                else if ((m = /^Raster\s*=\s*(15|30|60)(\s*Minuten)?$/i.exec(l))) s.snap = +m[1];
-                else if ((m = /^Mittagspause abziehen\s*=\s*(ja|nein)$/i.exec(l))) s.brk = m[1].toLowerCase() === "ja";
+                if ((m = /^Mindestbesetzung\s*=\s*([1-5])$/i.exec(l))) { s.min = +m[1]; regel.a = 1; }
+                else if ((m = /^Raster\s*=\s*(15|30|60)(\s*Minuten)?$/i.exec(l))) { s.snap = +m[1]; regel.b = 1; }
+                else if ((m = /^Mittagspause abziehen\s*=\s*(ja|nein)$/i.exec(l))) { s.brk = m[1].toLowerCase() === "ja"; regel.c = 1; }
                 else nein("Regel nicht verstanden");
             } else if (teil === "einsätze") {
                 m = /^([^|]+)\|([^|]+)\|(.+)$/.exec(l); if (!m) nein("erwartet „Montag | 08:00-13:30 | Name“");
@@ -1008,28 +1383,35 @@
                 s.blocks.push({ id: s.next++, p: wer.id, d: tagNr(m[1]), s: z[0], e: z[1] });
             }
         });
-        if (!da.personen) return ausCode(txt);
+        // Nur ein Code ohne Klartext: Code lesen
+        if (!da.plan && !da.personen && !da["öffnungszeiten"] && !da.regeln && !da["einsätze"]) return ausCode(txt);
+        ["Personen", "Öffnungszeiten", "Regeln", "Einsätze"].forEach(function (a) { if (!da[a.toLowerCase()]) throw Error("Der Abschnitt [" + a + "] fehlt."); });
+        LANG.slice(0, 6).forEach(function (t, d) { if (!tage[d]) throw Error(t + " fehlt unter [Öffnungszeiten]. Freier Tag: „" + t + " = geschlossen“."); });
+        if (!regel.a || !regel.b || !regel.c) throw Error("Unter [Regeln] fehlt eine Zeile.");
         return s;
     }
     function uebernehmen(s) {
-        if (s.people.length > 6) throw Error("Mehr als sechs Personen gehen nicht.");
+        if (s.people.length > MAXP) throw Error("Mehr als " + MAXP + " Personen gehen nicht.");
         if (s.people.some(function (p) { return !p.name.trim() || p.name.length > 36 || p.h > 60; })) throw Error("Name fehlt, ist zu lang oder die Wochenstunden liegen über 60.");
-        if (!gueltig(s) || s.people.some(function (p) { return p.col > 5; })) throw Error("Der Plan ist unvollständig oder enthält ungültige Werte.");
+        s.title = s.title.trim().slice(0, 40) || "Normalplan";
+        if (!gueltig(s)) throw Error("Der Plan ist unvollständig oder enthält ungültige Werte.");
         s.blocks.forEach(function (a, i) {
             s.blocks.slice(i + 1).forEach(function (b) {
                 if (a.p === b.p && a.d === b.d && a.s < b.e && a.e > b.s) throw Error(LANG[a.d] + ": " + s.people[a.p - 1].name + " ist doppelt eingeteilt.");
             });
         });
-        merk(); S = s; sel = null; alles(); einst();
-        $("hint").textContent = "Plan geladen. „Rückgängig“ holt den alten zurück.";
+        merk(); S = D.plaene[D.akt] = s; sel = null; alles(); einst(); toast("Plan geladen.", true);
     }
 
     /* ── Zahnrad-Menü und Dialog ── */
     var modus = "";
-    function menue(auf) { $("ioMenu").hidden = !auf; $("ioBtn").setAttribute("aria-expanded", auf); }
-    function dialog(m, titel, info, text, knopf) {
+    function menue(auf) {
+        $("ioMenu").hidden = !auf; $("ioBtn").setAttribute("aria-expanded", auf);
+        $("ioWeg").hidden = D.plaene.length < 2; $("ioKopie").hidden = D.plaene.length >= MAXPLAN;
+    }
+    function dialog(m, titel, info, text, kn) {
         modus = m; $("ioTitle").textContent = titel; $("ioInfo").textContent = info; $("ioText").value = text; $("ioText").readOnly = m === "raus";
-        $("ioGo").textContent = knopf; meld("", false); if (!$("ioDlg").open) $("ioDlg").showModal();
+        $("ioGo").textContent = kn; meld("", false); if (!$("ioDlg").open) $("ioDlg").showModal();
         if (m === "rein") $("ioText").focus();
     }
     function meld(t, schlecht) { $("ioMsg").textContent = t; $("ioMsg").className = "msg " + (schlecht ? "is-bad" : "is-ok"); }
@@ -1038,39 +1420,45 @@
         function alt() { t.focus(); t.select(); if (document.execCommand("copy")) ok(); else meld("Bitte markieren und von Hand kopieren.", true); }
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(ok, alt); else alt();
     }
+    function sichern() {
+        var a = document.createElement("a"), d = new Date(), z = function (v) { return ("0" + v).slice(-2); };
+        var n = S.title.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "plan";
+        a.href = URL.createObjectURL(new Blob(["\ufeff" + alsText()], { type: "text/plain;charset=utf-8" }));
+        a.download = "dienstplan-" + n + "-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+        toast("Textdatei gespeichert.");
+    }
     $("ioBtn").onclick = function (e) { e.stopPropagation(); menue($("ioMenu").hidden); };
     document.addEventListener("click", function (e) { if (!$("ioMenu").contains(e.target)) menue(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("ioMenu").hidden) { menue(false); $("ioBtn").focus(); } });
-    $("ioCode").onclick = function () { menue(false); dialog("raus", "Ihr Plan als Code", "Auf dem anderen Rechner über das Zahnrad einfügen. Der Code enthält auch die Namen und ist nicht verschlüsselt.", alsCode(), "Kopieren"); kopieren(); };
-    $("ioPaste").onclick = function () { menue(false); dialog("rein", "Code einfügen", "Der aktuelle Plan wird ersetzt.", "", "Plan laden"); };
+    function punkt(id, fn) { $(id).onclick = function () { menue(false); fn(); }; }
+    punkt("ioTeam", zuEinstellungen); punkt("ioName", umbenennen); punkt("ioKopie", kopie); punkt("ioWeg", planWeg);
+    punkt("ioPrint", function () { druck(); window.print(); });
+    punkt("ioCode", function () { dialog("raus", "Plan als Code", "Auf dem anderen Rechner über das Zahnrad einfügen. Der Code enthält auch die Namen und ist nicht verschlüsselt.", alsCode(), "Kopieren"); kopieren(); });
+    punkt("ioPaste", function () { dialog("rein", "Code einfügen", "Ersetzt den Plan „" + S.title + "“.", "", "Plan laden"); });
+    punkt("ioFile", sichern); $("warnBtn").onclick = sichern;
+    punkt("ioLoad", function () { $("ioInput").value = ""; $("ioInput").click(); });
     $("ioGo").onclick = function () {
         if (modus === "raus") { kopieren(); return; }
         try { uebernehmen(ausText($("ioText").value)); $("ioDlg").close(); } catch (e) { meld(e.message, true); }
     };
     $("ioClose").onclick = function () { $("ioDlg").close(); };
-    $("ioFile").onclick = function () {
-        menue(false);
-        var a = document.createElement("a"), d = new Date(), z = function (v) { return ("0" + v).slice(-2); };
-        a.href = URL.createObjectURL(new Blob(["\ufeff" + alsText()], { type: "text/plain;charset=utf-8" }));
-        a.download = "dienstplan-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".txt";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
-        $("hint").textContent = "Textdatei gespeichert.";
-    };
-    $("ioLoad").onclick = function () { menue(false); $("ioInput").value = ""; $("ioInput").click(); };
+    $("ioDlg").addEventListener("close", function () { $("ioBtn").focus({ preventScroll: true }); });
     $("ioInput").onchange = function () {
         var f = this.files[0]; if (!f) return;
         if (f.size > 200000) { dialog("rein", "Datei nicht geladen", "", "", "Plan laden"); meld("Die Datei ist zu groß für einen Dienstplan.", true); return; }
-        f.text().then(function (t) {
+        f.arrayBuffer().then(function (buf) {
+            var t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder("windows-1252").decode(buf); }   // alter Windows-Editor
             // Bei Fehlern steht der Text im Dialog und lässt sich gleich korrigieren
-            try { uebernehmen(ausText(t)); } catch (e) { dialog("rein", "Datei nicht geladen", "Sie können den Text hier korrigieren.", t, "Plan laden"); meld(e.message, true); }
+            try { uebernehmen(ausText(t)); } catch (e) { dialog("rein", "Datei nicht geladen", "Der Text lässt sich hier direkt korrigieren.", t, "Plan laden"); meld(e.message, true); }
         });
     };
 
     MQ.addEventListener("change", function () { sel = null; hint(); alles(); });
     var breite = 0;
-    window.addEventListener("resize", function () { if (drag) return; var w = $("area").clientWidth; if (w !== breite) { breite = w; alles(); } });
-    hint(); alles(); einst();
+    window.addEventListener("resize", function () { if (drag) return; var w = $("area").parentNode.parentNode.clientWidth; if (w !== breite) { breite = w; alles(); } });
+    start(); hint(); alles(); einst();
 })();
 </script>
 
