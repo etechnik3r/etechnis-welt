@@ -127,12 +127,13 @@ Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbese
 `programmieren-lernen.html` (seit 22.12.2026, Cache `ew-cache-v32`) bringt Kindern ab der 3. Klasse
 Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, ohne Abhängigkeiten, alles in einer Datei.
 
-- **Aufbau:** 13 Aufgaben (Befehle → Reihenfolge → Fehlersuche → Schleifen → Bedingungen), danach „Deine eigene Welt“.
+- **Aufbau:** 14 Aufgaben (Befehle → Reihenfolge → Fehlersuche → Schleifen → Bedingungen), danach „Deine eigene Welt“.
   Zurück / Weiter und die Punktreihe oben zeigen, wo man steht. Bei neuen Bausteinen führt ein pinker Schritt-Hinweis.
 - **Bedienung:** Anklicken reicht immer; der Baustein landet an der gestrichelten Stelle. Ziehen mit der Maus geht zusätzlich
   (ab 12 px, damit wackelige Klicks Klicks bleiben). Gemacht für PC/Laptop ab etwa 1280 × 620.
 - **Neue Aufgabe:** Eintrag in `LEVELS` (Karte als Text, Bausteine `pal`, Musterlösung `sol`, Tipps, Lernsatz).
-  Die Musterlösung kann das Kind sich nach den Tipps zeigen lassen; sie muss also stimmen.
+  Die Musterlösung wird nach den Tipps auf Wunsch vorgeführt und dient bei Aufgaben mit `steps` dazu, falsch gesetzte
+  Bausteine zu erkennen (weitere richtige Reihenfolge in `alt`).
 - **Ablauf:** `simulate()` rechnet das Programm komplett durch und erkennt Endlosschleifen, erst danach wird es abgespielt.
 - Fortschritt bleibt im Browser (`ew-funki-v1`). „Vorlesen“ erscheint nur, wenn der Rechner eine deutsche Stimme hat.
 

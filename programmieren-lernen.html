@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Programmieren mit Funki</title>
-<meta name="description" content="Programmieren lernen für Kinder ab der 3. Klasse: Mit bunten Bausteinen den Roboter Funki steuern. 13 Aufgaben mit Anleitung, ohne Anmeldung, direkt im Browser.">
+<meta name="description" content="Programmieren lernen für Kinder ab der 3. Klasse: Mit bunten Bausteinen den Roboter Funki steuern. 14 Aufgaben mit Anleitung, ohne Anmeldung, direkt im Browser.">
 <meta name="theme-color" content="#dff1fb">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='3' y='7' width='26' height='21' rx='7' fill='%232468c9'/%3E%3Crect x='7' y='11' width='18' height='12' rx='5' fill='white'/%3E%3Ccircle cx='12.500' cy='17' r='2.500' fill='%23173a63'/%3E%3Ccircle cx='19.500' cy='17' r='2.500' fill='%23173a63'/%3E%3Cpath d='M16 7V3' stroke='%232468c9' stroke-width='3'/%3E%3C/svg%3E">
 <style>
@@ -171,6 +171,10 @@ dialog .face { width: 120px; height: 120px; }
     .here { animation: none; box-shadow: 0 0 0 3px #fff, 0 0 0 9px var(--hint); }
     .conf { display: none; }
 }
+.t-n > .row .lab svg { display: none; }
+.t-n > .row .lab { font-size: 16px; padding-left: 9px; }
+.mal { padding-left: 5px; font-weight: 700; font-size: 16px; }
+@media (max-width: 1240px) and (min-width: 941px) { .mal { display: none; } }
 </style>
 </head>
 <body>
@@ -269,17 +273,17 @@ var LEVELS = [
 
 { title: "Schritt für Schritt", map: ["#####", "S..Z#", "#####"], pal: ["f"], sol: ["f", "f", "f"],
   text: "Jetzt ist der Weg länger. Mit einem „Geh vor“ geht Funki genau <b>ein Feld</b> weit. Wie oft brauchst du den Baustein? Baue dein Programm und klicke dann auf „Start“.",
-  tips: ["Zeige mit dem Finger auf die Felder und zähle: Wie viele Schritte sind es bis zur Ladestation?", "Du brauchst drei Mal „Geh vor“."],
+  tips: ["Zeige mit dem Finger auf die Felder und zähle: Wie viele Schritte sind es bis zur Ladestation?", "Du brauchst dreimal „Geh vor“."],
   learn: "Viele Befehle nacheinander sind ein <b>Programm</b>. Funki macht sie von oben nach unten." },
 
 { title: "Um die Ecke", map: ["S..#", "##.#", "##Z#"], pal: ["f", "r"], sol: ["f", "f", "r", "f", "f"],
-  text: "Funki muss abbiegen. Sein gelbes Licht zeigt, wohin er schaut. Beim Drehen bleibt er auf seinem Feld stehen.",
+  text: "Funki muss abbiegen. Sein gelbes Licht zeigt, wohin er schaut. „Rechts“ heißt: <b>Funkis</b> rechte Seite. Beim Drehen bleibt er auf seinem Feld stehen.",
   steps: [
-    ["Lass Funki bis zur Ecke gehen: zwei Mal „Geh vor“.", function (p) { return p.length > 1 && p[0].t === "f" && p[1].t === "f"; }, P("f")],
+    ["Lass Funki bis zur Ecke gehen: zweimal „Geh vor“.", function (p) { return p.length > 1 && p[0].t === "f" && p[1].t === "f"; }, P("f")],
     ["Klicke auf „Dreh dich nach rechts“.", function (p) { return has(p, "r"); }, P("r")],
-    ["Lass Funki noch zwei Mal vorgehen.", function (p) { return p.length > 4; }, P("f")],
+    ["Lass Funki noch zweimal vorgehen.", function (p) { return p.length > 4; }, P("f")],
     startStep],
-  tips: ["Nach dem Drehen muss Funki weitergehen. Er braucht dann noch zwei Mal „Geh vor“."],
+  tips: ["Nach dem Drehen muss Funki weitergehen. Er braucht dann noch zweimal „Geh vor“."],
   learn: "Drehen und Gehen sind <b>zwei verschiedene Befehle</b>." },
 
 { title: "Links oder rechts?", map: ["##.Z", "##.#", "S..#"], pal: ["f", "l", "r"], sol: ["f", "f", "l", "f", "f", "r", "f"],
@@ -291,7 +295,7 @@ var LEVELS = [
   text: "Dieses Programm ist schon fertig. Aber ein Baustein ist falsch! Kannst du es reparieren?",
   steps: [
     ["Klicke auf „Start“ und schau genau zu.", function (p, s) { return s.ran; }, "#go"],
-    ["Lösche den falschen Baustein. Klicke auf sein weißes Kreuz.", function (p) { return !has(p, "r"); }, null],
+    ["Wo ist Funki falsch abgebogen? Lösche diesen Baustein mit dem weißen Kreuz.", function (p) { return !has(p, "r"); }, null],
     ["Setze den richtigen Baustein in die Lücke.", function (p) { return has(p, "l"); }, null],
     startStep],
   tips: ["An der Ecke dreht sich Funki in die falsche Richtung.", "Lösche „Dreh dich nach rechts“ und klicke dann auf „Dreh dich nach links“."],
@@ -303,22 +307,22 @@ var LEVELS = [
   learn: "Die <b>Reihenfolge</b> ist wichtig: erst hingehen, dann Licht an." },
 
 { title: "Wiederholen", map: ["#######", "S.....Z", "#######"], pal: ["f", "n"], sol: [["n", 6, ["f"]]], max: 2,
-  text: "So ein langer Weg! Du darfst aber nur <b>zwei Bausteine</b> benutzen. Der orange Baustein hilft dir: Er macht alles in seiner Klammer mehrmals.",
+  text: "So ein langer Weg! Du darfst aber nur <b>zwei Bausteine</b> benutzen. Der orange Baustein hilft dir: Er macht alles mehrmals, was in seiner orangen Klammer steckt.",
   steps: [
     ["Klicke auf „Wiederhole“.", function (p) { return has(p, "n"); }, P("n")],
     ["Klicke auf „Geh vor“. Er kommt in die Klammer.", function (p) { var b = first(p, "n"); return b && b.b.length > 0; }, P("f")],
     ["Zähle die Felder. Stelle mit + die Zahl ein.", function (p) { var b = first(p, "n"); return b && b.n === 6; }, '#scroll [data-n="1"]'],
     startStep],
-  tips: ["Bis zur Ladestation sind es sechs Schritte."],
+  tips: ["Zähle die Felder. Fange bei dem Feld vor Funki an.", "Bis zur Ladestation sind es sechs Schritte."],
   learn: "Das ist eine <b>Schleife</b>. Der Computer wiederholt für dich, und du musst weniger bauen." },
 
 { title: "Die Lichterkette", map: ["#####", "SLLLL", "#####"], pal: ["f", "a", "n"], sol: [["n", 4, ["f", "a"]]], max: 3,
-  text: "Mach <b>alle vier Lampen</b> an. Du hast nur drei Bausteine. Überlege: Was macht Funki immer wieder? Das kommt in die Klammer.",
-  tips: ["Funki macht immer wieder das Gleiche: vorgehen, Lampe an, vorgehen, Lampe an …", "In die Klammer kommen „Geh vor“ und „Lampe an“. Das wiederholst du vier Mal."],
+  text: "Mach <b>alle vier Lampen</b> an. Eine Ladestation gibt es hier nicht. Du hast nur drei Bausteine. Überlege: Was macht Funki immer wieder? Das kommt in die Klammer.",
+  tips: ["Funki macht immer wieder das Gleiche: vorgehen, Lampe an, vorgehen, Lampe an …", "In die Klammer kommen „Geh vor“ und „Lampe an“. Das wiederholst du viermal."],
   learn: "Du hast ein <b>Muster</b> gefunden. In eine Schleife passen auch mehrere Befehle." },
 
 { title: "Zwei Schleifen", map: ["S....", "####.", "####.", "####Z"], pal: ["f", "r", "n"], sol: [["n", 4, ["f"]], "r", ["n", 3, ["f"]]], max: 5,
-  text: "Erst ein langer Weg, dann eine Ecke, dann wieder ein langer Weg. Dafür brauchst du zwei Schleifen.",
+  text: "Erst ein langer Weg, dann eine Ecke, dann wieder ein langer Weg. Dafür brauchst du zwei Schleifen, also zweimal „Wiederhole“.",
   steps: [
     ["Baue die erste Schleife. Sie bringt Funki bis zur Ecke.", function (p) { return p[0] && p[0].t === "n" && p[0].n === 4 && p[0].b.length > 0; }, null],
     ["Klicke unter der Schleife auf „Hier weiterbauen“.", function (p, s) { return p.length > 1 || (s.cur.list === 0 && s.cur.i > 0); }, '#scroll > .list > .slot'],
@@ -329,7 +333,7 @@ var LEVELS = [
 
 { title: "Die Treppe", map: ["S.##", "#..#", "##..", "###Z"], pal: ["f", "l", "r", "n"], sol: [["n", 3, ["f", "r", "f", "l"]]], max: 5,
   text: "Hier geht es eine Treppe hinunter. Jede Stufe ist gleich! Baue <b>eine Stufe</b> und wiederhole sie.",
-  tips: ["Eine Stufe geht so: vorgehen, drehen, vorgehen, zurückdrehen.", "In die Klammer kommen: „Geh vor“, „Dreh dich nach rechts“, „Geh vor“, „Dreh dich nach links“. Es sind drei Stufen."],
+  tips: ["Nach der ersten Drehung schaut Funki nach unten. Drehe dich wie er: Wo ist dann links?", "Eine Stufe geht so: vorgehen, drehen, vorgehen, zurückdrehen.", "In die Klammer kommen: „Geh vor“, „Dreh dich nach rechts“, „Geh vor“, „Dreh dich nach links“. Es sind drei Stufen."],
   learn: "Große Aufgaben kannst du in <b>kleine Teile</b> zerlegen." },
 
 { title: "Durch den Tunnel", map: ["########", "S======Z", "########"], pal: ["f", "u"], sol: [["u", 0, ["f"]]], max: 2,
@@ -338,11 +342,11 @@ var LEVELS = [
     ["Klicke auf „Wiederhole bis zur Ladestation“.", function (p) { return has(p, "u"); }, P("u")],
     ["Klicke auf „Geh vor“.", function (p) { var b = first(p, "u"); return b && b.b.length > 0; }, P("f")],
     startStep],
-  tips: ["Du brauchst nur zwei Bausteine: „Wiederhole bis zur Ladestation“ und darin „Geh vor“."],
+  tips: ["Was macht Funki im Tunnel immer wieder?", "Du brauchst nur zwei Bausteine: „Wiederhole bis zur Ladestation“ und darin „Geh vor“."],
   learn: "Funki schaut jetzt <b>selbst nach</b>, ob er schon da ist. Du musst nicht mehr zählen." },
 
-{ title: "Wenn da eine Wand ist", map: ["S.....", "#####.", "..Z##.", ".####.", "......"], pal: ["f", "r", "u", "w"], sol: [["u", 0, [["w", 0, ["r"]], "f"]]], max: 4,
-  text: "So viele Ecken! Funki soll selbst entscheiden: <b>Wenn</b> vor ihm eine Wand ist, <b>dann</b> dreht er sich. Sonst geht er einfach weiter.",
+{ title: "Wenn da eine Wand ist", map: ["S.....", "#####.", "..Z##.", ".####.", "......"], pal: ["f", "r", "u", "w"], sol: [["u", 0, [["w", 0, ["r"]], "f"]]], alt: [["u", 0, ["f", ["w", 0, ["r"]]]]], max: 4,
+  text: "So viele Ecken! Funki soll selbst entscheiden: <b>Wenn</b> vor ihm eine Wand ist, dreht er sich. Danach geht er ein Feld vor. Das wiederholt er bis zur Ladestation.",
   steps: [
     ["Klicke auf „Wiederhole bis zur Ladestation“.", function (p) { return has(p, "u"); }, P("u")],
     ["Klicke auf „Wenn vor mir eine Wand ist“.", function (p) { var b = first(p, "u"); return b && has(b.b, "w"); }, P("w")],
@@ -350,25 +354,30 @@ var LEVELS = [
     ["Klicke unter der lila Klammer auf „Hier weiterbauen“.", function (p, s) { var b = first(p, "u"); return b && (has(b.b, "f") || s.cur.list === b.id); }, '#scroll .t-u > .list > .slot'],
     ["Klicke auf „Geh vor“.", function (p) { var b = first(p, "u"); return b && has(b.b, "f"); }, P("f")],
     startStep],
-  tips: ["In der lila Klammer steht nur das Drehen. „Geh vor“ steht darunter, aber noch in der orangen Klammer."],
+  tips: ["Was soll Funki nur an der Wand tun? Und was tut er immer?", "In der lila Klammer steht nur das Drehen. „Geh vor“ steht darunter, aber noch in der orangen Klammer."],
   learn: "Das ist eine <b>Bedingung</b>: Wenn etwas stimmt, dann mach etwas. So treffen Computer Entscheidungen." },
 
+{ title: "Jetzt links herum", map: ["......", ".####.", "..Z.#.", "#####.", "S....."], pal: ["f", "l", "r", "u", "w"], sol: [["u", 0, [["w", 0, ["l"]], "f"]]], max: 4,
+  text: "Diesmal geht es <b>links herum</b>. Funki soll wieder selbst merken, wann eine Wand kommt. Baue das Programm ganz allein!",
+  tips: ["Es geht fast wie in Aufgabe 12. Was ist diesmal anders?", "Zuerst kommt „Wiederhole bis zur Ladestation“. Darin stehen „Wenn vor mir eine Wand ist“ und „Geh vor“."],
+  learn: "Ein kleines Programm findet einen <b>langen Weg</b>. Das hast du allein geschafft!" },
+
 { title: "Die Meisterprüfung", map: ["L....L", ".####.", "L.Z.#.", "#####.", "S....L"], pal: ["f", "l", "r", "a", "u", "w"], sol: [["u", 0, ["f", ["w", 0, ["a", "l"]]]]], max: 5,
-  text: "Zeig, was du kannst! In <b>jeder Ecke</b> steht eine Lampe. Mach alle an und bring Funki zur Ladestation. Du hast fünf Bausteine.",
-  tips: ["Es geht fast wie in Aufgabe 12. Aber Funki muss sich diesmal nach links drehen.", "Vor jeder Wand macht Funki zwei Dinge: „Lampe an“ und „Dreh dich nach links“. Beides kommt in die lila Klammer."],
-  learn: "Befehle, Schleifen und Bedingungen: Daraus sind <b>alle Programme</b> der Welt gebaut. Du kannst jetzt programmieren!" },
+  text: "Zeig, was du kannst! <b>Überall, wo der Weg abbiegt</b>, steht eine Lampe. Mach alle an und bring Funki zur Ladestation. Du hast fünf Bausteine.",
+  tips: ["Es geht fast wie in Aufgabe 13. Aber an jeder Wand kommt noch etwas dazu.", "Vor jeder Wand macht Funki zwei Dinge: „Lampe an“ und „Dreh dich nach links“. Beides kommt in die lila Klammer."],
+  learn: "Befehle, Schleifen und Bedingungen: Die stecken in <b>fast allen Programmen</b>. Du kannst jetzt programmieren!" },
 
 { title: "Deine eigene Welt", free: true, map: ["S.......", "........", "........", "........", "........", ".......Z"], pal: ["f", "l", "r", "a", "n", "u", "w"],
   text: "Hier bist du der Chef! Wähle etwas aus und klicke damit auf ein Feld. Dann baue ein Programm für deine Welt.",
   learn: "Dein Programm hat in deiner eigenen Welt funktioniert. Baue sie um und probiere etwas Neues!" }
 ];
 var TASKS = LEVELS.length - 1;
-var W = 8, H = 6;
+var W = 8, H = 6, WORLD = LEVELS[TASKS].map;
 
 /* ── Zustand ─────────────────────────────────────────────── */
 var uid = 1, lv = 0, prog = [], cur = { list: 0, i: 0 }, undo = [];
-var done = {}, saved = {}, tipNo = 0, ran = false, won = false, running = false, dirty = false;
-var errId = 0, token = 0, world = null, tool = "#";
+var done = {}, saved = {}, tipNo = 0, ran = false, won = false, running = false, dirty = false, demo = null;
+var t0 = 0, errId = 0, token = 0, world = null, tool = "#";
 
 function make(s) {
     if (typeof s === "string") return isBox(s) ? { id: uid++, t: s, n: 2, b: [] } : { id: uid++, t: s };
@@ -389,7 +398,7 @@ function load() {
     try {
         var d = JSON.parse(localStorage.getItem(KEY) || "null");
         if (!d) return false;
-        done = d.done || {};
+        done = d.done && typeof d.done === "object" ? d.done : {};
         LEVELS.forEach(function (L, i) {
             var s = d.progs && d.progs[i];
             if (Array.isArray(s) && s.every(function (c) { return valid(c, L.pal); })) saved[i] = s;
@@ -469,7 +478,7 @@ function simulate(list, w) {
 }
 var SAY = {
     leer: "In dieser Klammer ist noch nichts drin. Setze einen Baustein hinein.",
-    wand: "Autsch! Da ist eine Wand. Schau dir den rot umrandeten Baustein an.",
+    wand: "Autsch, eine Wand! Beim roten Baustein bin ich angestoßen. Der Fehler kann auch schon davor sein.",
     keinelampe: "Hier ist keine Lampe. Ich muss genau auf der Lampe stehen.",
     kreis: "Ich mache immer das Gleiche und komme nie an! Ändere etwas in der Klammer.",
     keinestation: "Ich finde keine Ladestation. Stelle eine in deine Welt!",
@@ -532,7 +541,7 @@ function say(t, cls, btn, fn) {
 }
 function blockHtml(b) {
     var name = NAMES[b.t], h = '<div class="pb t-' + b.t + (b.b ? " box" : "") + (b.id === errId ? " err" : "") + '" data-id="' + b.id + '"><div class="row"><button class="lab" data-sel="' + b.id + '">' + ico(b.t) + "<span>" + name + "</span></button>";
-    if (b.t === "n") h += '<div class="num"><button data-n="-1" aria-label="weniger">−</button><span>' + b.n + '</span><button data-n="1" aria-label="mehr">+</button></div><span style="padding-left:6px;font-weight:700">mal</span>';
+    if (b.t === "n") h += '<div class="num"><button data-n="-1" aria-label="weniger">−</button><span>' + b.n + '</span><button data-n="1" aria-label="mehr">+</button></div><span class="mal">mal</span>';
     h += '<button class="x" data-del="' + b.id + '" aria-label="' + name + ' löschen" title="Löschen">' + ico("x") + "</button></div>";
     if (b.b) h += listHtml(b.b, b.id) + '<div class="foot"></div>';
     return h + "</div>";
@@ -540,44 +549,81 @@ function blockHtml(b) {
 function listHtml(l, id) {
     var h = '<div class="list" data-list="' + id + '">', on = cur.list === id;
     var m = LEVELS[lv].max, voll = m && count(prog) >= m;
-    var mark = '<button class="slot on" data-slot="' + id + '">' + (voll ? "Voll! Mehr passt nicht" : "Hier kommt der nächste hin") + "</button>";
+    var mark = '<button class="slot on" data-slot="' + id + '">' + (voll ? "Alle Bausteine benutzt" : "Hier kommt der nächste hin") + "</button>";
     l.forEach(function (b, i) { if (on && cur.i === i) h += mark; h += blockHtml(b); });
     if (on && cur.i >= l.length) h += mark;
-    else h += '<button class="slot" data-slot="' + id + '">Hier weiterbauen</button>';
+    else if (!voll) h += '<button class="slot" data-slot="' + id + '">Hier weiterbauen</button>';
     return h + "</div>";
 }
+function focusKey() {
+    var a = document.activeElement, box = a && a.closest && a.closest("#scroll, #tools, #dots");
+    if (!box) return null;
+    var pb = a.closest(".pb"), at = Array.prototype.filter.call(a.attributes, function (t) { return t.name.indexOf("data-") === 0; })[0];
+    return at && "#" + box.id + " " + (pb ? '.pb[data-id="' + pb.dataset.id + '"] ' : "") + "[" + at.name + '="' + at.value + '"]';
+}
+function refocus(k) {
+    if (!k) return;
+    var e = document.querySelector(k) || document.querySelector(".slot.on");
+    if (e) e.focus({ preventScroll: true });
+}
 function drawProg() {
+    var fk = focusKey();
     var L = LEVELS[lv], sc = $("scroll"), top = sc.scrollTop;
     sc.innerHTML = listHtml(prog, 0);
     sc.scrollTop = top;
     var n = count(prog);
     $("limit").hidden = !L.max;
     if (L.max) $("limit").textContent = "Bausteine: " + n + " von " + L.max;
+    if (!undo.length && document.activeElement === $("undo")) fk = "#scroll .slot.on";
     $("undo").disabled = !undo.length;
+    refocus(fk);
     drawSteps();
 }
 function showCursor() { var m = document.querySelector(".slot.on"); if (m && m.scrollIntoView && innerWidth > 940) m.scrollIntoView({ block: "nearest" }); }
+// Erster Baustein, der nicht zum Lösungsweg passt (Reihenfolge und Klammern, nicht die Zahl).
+function misfit(l, sol) {
+    for (var i = 0; i < l.length; i++) {
+        var w = sol[i], box = Array.isArray(w);
+        if (!w || l[i].t !== (box ? w[0] : w)) return l[i];
+        var m = box && misfit(l[i].b, w[2]);
+        if (m) return m;
+    }
+    return null;
+}
+// Falsch abgebogen? Dann sagt der Schritt-Hinweis, wie man zurückkommt.
+function detour() {
+    var L = LEVELS[lv];
+    if (!L.steps || won) return null;
+    if (L.pre) return has(prog, "r") && prog.length < L.pre.length ? ["Dieser Baustein war richtig. Klicke auf „Rückgängig“.", "#undo"] : null;
+    var m = misfit(prog, L.sol);
+    if (!m || (L.alt && !misfit(prog, L.alt))) return null;
+    return ["Dieser Baustein passt hier nicht. Klicke auf sein weißes Kreuz.", '.pb[data-id="' + m.id + '"] > .row > .x'];
+}
 function drawSteps() {
     var steps = LEVELS[lv].steps || [], st = { ran: ran, won: won, cur: cur }, now = -1;
     var ok = steps.map(function (s) { return !!s[1](prog, st); });
     if (won) ok = ok.map(function () { return true; });
     ok.forEach(function (o, i) { if (!o && now < 0) now = i; });
+    var off = detour(), target = off ? off[1] : now >= 0 && steps[now][2];
+    if (off && now < 0) now = steps.length - 1;
     $("steps").innerHTML = steps.map(function (s, i) {
+        if (off && i === now) return '<li class="now"><i>!</i><span>' + off[0] + "</span></li>";
         return '<li class="' + (ok[i] ? "ok" : i === now ? "now" : "") + '"><i>' + (ok[i] ? ico("ok") : i + 1) + "</i><span>" + s[0] + "</span></li>";
     }).join("");
     document.querySelectorAll(".here").forEach(function (e) { e.classList.remove("here"); });
-    if (now >= 0 && steps[now][2] && !running) {
-        var t = document.querySelector(steps[now][2]);
+    if (target && !running && !demo) {
+        var t = document.querySelector(target);
         if (t) t.classList.add("here");
     }
 }
 function drawGo() {
-    $("go").innerHTML = running ? ico("stop") + "Stopp" : ico("play") + "Start";
+    $("go").innerHTML = running ? ico("stop") + "Stopp" : ico("play") + (demo ? "Jetzt du" : "Start");
     $("go").classList.toggle("stop", running);
-    $("pal").classList.toggle("off", running);
-    $("prog").classList.toggle("run", running);
+    $("pal").classList.toggle("off", running || !!demo);
+    $("prog").classList.toggle("run", running || !!demo);
 }
 function drawNav() {
+    var fk = focusKey();
     var free = LEVELS[lv].free;
     $("prev").disabled = lv === 0;
     $("next").disabled = !!free;
@@ -586,19 +632,23 @@ function drawNav() {
     $("dots").innerHTML = LEVELS.map(function (L, i) {
         return '<button data-go="' + i + '" class="' + (i === lv ? "now" : done[i] ? "done" : "") + '" title="' + L.title + '" aria-label="' + (L.free ? L.title : "Aufgabe " + (i + 1) + ": " + L.title) + (done[i] ? ", geschafft" : "") + '"' + (i === lv ? ' aria-current="step"' : "") + ">" + (L.free ? ico("star") : done[i] && i !== lv ? ico("ok") : i + 1) + "</button>";
     }).join("");
+    refocus(fk);
 }
 function drawTools() {
+    var fk = focusKey();
     var L = LEVELS[lv], T = [["#", "Wand"], ["L", "Lampe"], ["Z", "Ladestation"], ["S", "Funki"], [".", "Leeres Feld"]];
     $("tools").hidden = !L.free;
     $("tip").hidden = !!L.free;
     $("tools").innerHTML = T.map(function (t) { return '<button class="soft" data-tool="' + t[0] + '" aria-pressed="' + (t[0] === tool) + '">' + t[1] + "</button>"; }).join("");
+    refocus(fk);
 }
 function open(i) {
     stop();
+    demo = null;
     hush();
     lv = i;
     var L = LEVELS[lv];
-    prog = (saved[lv] || L.pre || []).map(make);
+    prog = (saved[lv] && saved[lv].length ? saved[lv] : L.pre || []).map(make);
     cur = { list: 0, i: prog.length };
     undo = []; tipNo = 0; ran = false; won = false; errId = 0;
     $("title").textContent = L.title;
@@ -626,7 +676,7 @@ function full(extra) {
     return true;
 }
 function add(t, list, i) {
-    if (running || full(1)) return;
+    if (running || demo || full(1)) return;
     before();
     var b = make(t);
     if (list === undefined) { list = cur.list; i = cur.i; }
@@ -635,11 +685,13 @@ function add(t, list, i) {
     changed(); showCursor();
 }
 function del(id) {
-    if (running) return;
+    if (running || demo) return;
     var f = find(id); if (!f) return;
     before();
     f.l.splice(f.i, 1);
     cur = { list: f.p, i: f.i };
+    // Wartet noch eine leere Klammer, geht es dort weiter.
+    walk(prog, function (b) { if (b.b && !b.b.length) cur = { list: b.id, i: 0 }; });
     changed();
 }
 function move(id, list, i) {
@@ -653,7 +705,7 @@ function move(id, list, i) {
     changed();
 }
 $("undo").onclick = function () {
-    if (running || !undo.length) return;
+    if (running || demo || !undo.length) return;
     var s = JSON.parse(undo.pop());
     prog = s[0]; cur = s[1];
     changed();
@@ -666,7 +718,7 @@ document.addEventListener("click", function (e) {
 }, true);
 $("pal").addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (b) add(b.dataset.t); });
 $("scroll").addEventListener("click", function (e) {
-    if (running) return;
+    if (running || demo) return;
     var b = e.target.closest("button"), f;
     if (!b) return;
     if (b.dataset.del) del(+b.dataset.del);
@@ -688,7 +740,7 @@ $("scroll").addEventListener("click", function (e) {
 var drag = null;
 document.addEventListener("pointerdown", function (e) {
     noClick = false;
-    if (running || e.button || e.pointerType === "touch") return;
+    if (running || demo || e.button || e.pointerType === "touch") return;
     var p = e.target.closest("#pal [data-t]"), l = e.target.closest("#scroll [data-sel]");
     if (!p && !l) return;
     drag = { el: p || l.closest(".pb"), t: p ? p.dataset.t : null, id: l ? +l.dataset.sel : 0, x: e.clientX, y: e.clientY, g: null, to: null };
@@ -716,7 +768,11 @@ document.addEventListener("pointermove", function (e) {
 function dropAt(x, y) {
     var old = document.querySelector(".drop"); if (old) old.remove();
     drag.to = null;
-    var box = $("prog").getBoundingClientRect();
+    var sc = $("scroll"), box = sc.getBoundingClientRect();
+    if (x > box.left && x < box.right) {
+        if (y < box.top + 30) sc.scrollTop -= 12;
+        if (y > box.bottom - 30) sc.scrollTop += 12;
+    }
     if (x < box.left - 20 || x > box.right + 20 || y < box.top - 20 || y > box.bottom + 20) return;
     var best = null, gx = x - drag.dx, gy = y - drag.dy;
     document.querySelectorAll("#scroll .list").forEach(function (l) {
@@ -736,7 +792,13 @@ function dropAt(x, y) {
 }
 function endDrag(drop, x, y) {
     var d = drag; drag = null;
-    if (!d || !d.g) return;
+    if (!d) return;
+    if (!d.g) {
+        // Beim Klicken vom Knopf gerutscht: zählt trotzdem als Klick.
+        var u = drop && document.elementFromPoint(x, y);
+        if (drop && !d.el.contains(u)) { if (d.t) add(d.t); else d.el.querySelector("[data-sel]").click(); }
+        return;
+    }
     noClick = true;
     setTimeout(function () { noClick = false; }, 0);
     d.g.remove(); d.el.classList.remove("lift");
@@ -744,7 +806,7 @@ function endDrag(drop, x, y) {
     if (!drop) return;
     if (d.to) { if (d.t) add(d.t, d.to.list, d.to.i); else move(d.id, d.to.list, d.to.i); return; }
     var p = $("pal").getBoundingClientRect();
-    if (d.id && x > p.left && x < p.right && y > p.top && y < p.bottom) del(d.id);
+    if (x > p.left && x < p.right && y > p.top && y < p.bottom) { if (d.id) del(d.id); else add(d.t); }
 }
 document.addEventListener("pointerup", function (e) { endDrag(true, e.clientX, e.clientY); });
 document.addEventListener("pointercancel", function () { endDrag(false); });
@@ -755,6 +817,13 @@ function mark(id) {
     var el = id && document.querySelector('.pb[data-id="' + id + '"]');
     if (el) { el.classList.add("active"); if (innerWidth > 940) el.firstChild.scrollIntoView({ block: "nearest" }); }
 }
+// Nach dem Vorführen der Lösung kommt das eigene Programm zurück.
+function endDemo() {
+    if (!demo) return;
+    prog = demo.prog; cur = demo.cur; demo = null; errId = 0;
+    resetBot(); drawGo(); drawProg();
+    say("Jetzt bist du dran. Baue es selbst!", "tip");
+}
 function stop() { token++; running = false; mark(0); drawGo(); }
 function start() {
     if (!prog.length) { say("Ich habe noch keinen Befehl. Klicke zuerst auf einen Baustein.", "bad"); return; }
@@ -762,10 +831,11 @@ function start() {
     errId = 0; ran = false; won = false;
     resetBot(); drawProg();
     var res = simulate(prog, world), me = ++token, k = 0;
-    running = true; dirty = true;
+    running = true; dirty = true; t0 = Date.now();
+    if (res.kind === "kreis" || res.kind === "lang") res.trace.length = Math.min(res.trace.length, 60);
     drawGo(); drawSteps(); say("Ich laufe los!");
     if (innerWidth <= 940) $("stage").scrollIntoView({ block: "center", behavior: "smooth" });
-    var ms = res.trace.length > 24 ? 300 : 420;
+    var ms = res.trace.length > 80 ? 160 : res.trace.length > 24 ? 300 : 420;
     function next() {
         if (me !== token) return;
         var e = res.trace[k++];
@@ -778,27 +848,35 @@ function start() {
             setTimeout(function () { if (me === token) place(e.x, e.y, angle, 160); }, 140);
         } else place(e.x, e.y, angle, ms - 60);
         lights(e.lit);
-        setTimeout(next, e.quick ? 220 : ms + 60);
+        setTimeout(next, e.quick ? Math.min(220, ms) : ms + 60);
     }
     setTimeout(next, 350);
 }
 function finish(res) {
-    stop(); ran = true;
+    stop();
+    if (demo) { say("So geht es! Klicke auf „Jetzt du“ und baue es selbst.", "tip"); return; }
+    ran = true;
     if (!res.ok) {
         errId = res.id || 0;
         drawProg();
         if (errId) { var el = document.querySelector(".pb.err > .row"); if (el && innerWidth > 940) el.scrollIntoView({ block: "nearest" }); }
-        say(SAY[res.kind], res.kind === "frei" ? "" : "bad");
+        var t = SAY[res.kind], loop = false;
+        walk(prog, function (b) { if (b.t === "n") loop = true; });
+        if (loop && res.kind === "nichtda") t = "Ich bin noch nicht da. Ist die Zahl bei „Wiederhole“ groß genug?";
+        if (loop && res.kind === "dunkel") t = "Da ist noch eine Lampe aus. Ist die Zahl bei „Wiederhole“ groß genug?";
+        say(t, res.kind === "frei" ? "" : "bad");
         return;
     }
     won = true; done[lv] = 1;
     drawProg(); drawNav(); save();
     say("Hurra, geschafft!");
     var me = token;
-    setTimeout(function () { if (me === token) party(); }, 500);
+    setTimeout(function () { if (me === token && won && !drag) party(); }, 500);
 }
 $("go").onclick = function () {
-    if (running) { stop(); resetBot(); drawSteps(); say("Angehalten. Ich stehe wieder am Anfang."); }
+    if (Date.now() - t0 < 700) return; // Doppelklick auf Start soll nicht gleich anhalten
+    if (demo) { stop(); endDemo(); }
+    else if (running) { stop(); resetBot(); drawSteps(); say("Angehalten. Ich stehe wieder am Anfang."); }
     else start();
 };
 
@@ -831,13 +909,13 @@ $("dots").addEventListener("click", function (e) { var b = e.target.closest("[da
 
 /* ── Tipps ───────────────────────────────────────────────── */
 $("tip").onclick = function () {
-    if (running) return;
+    if (running || demo) return;
     var T = LEVELS[lv].tips;
     var solve = function () {
-        before();
+        demo = { prog: prog, cur: cur };
         prog = LEVELS[lv].sol.map(make); cur = { list: 0, i: prog.length };
-        changed();
-        say("So geht es. Klicke auf „Start“ und schau genau zu!", "tip");
+        start();
+        say("Schau genau zu! Ich zeige dir, wie es geht.", "tip");
     };
     var t = T[Math.min(tipNo, T.length - 1)];
     tipNo++;
@@ -883,7 +961,7 @@ var back = load(), any = Object.keys(done).length > 0;
 open(lv);
 var d = dialog("<h2>Hallo, ich bin Funki!</h2><p>Ich bin ein Roboter. Ich mache genau das, was du mir sagst.</p><p>Willst du mich <b>programmieren</b>?</p>",
     back && (any || lv) ? [["Weiterspielen"], ["Ganz von vorne anfangen", function () {
-        done = {}; saved = {}; open(0);
+        done = {}; saved = {}; LEVELS[TASKS].map = WORLD; open(0);
     }]] : [["Los geht’s!"]]);
 d.insertAdjacentHTML("beforeend", '<a class="home" href="index.html">Zurück zur Startseite von etechnik3r</a>');
 
