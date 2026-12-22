@@ -16,6 +16,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── waermepumpe-heizkurve.html         Rechner: Heizkurve Wolf (BM-2), Wirkung der Temperaturanpassung
 ├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
+├── programmieren-lernen.html          Lernspiel: Programmieren mit Funki für Kinder ab der 3. Klasse (eigenständig, hell)
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
 │   ├── site.css                       Design-System (Tokens) + Basis + Navigation
@@ -50,7 +51,7 @@ Look & Feel passt ohne zusätzliches Styling.
 
 Links liegt eine feste Navigationsleiste (mobil als ausklappbares Menü),
 die die Themen gruppiert: **Elektromobilität** (inkl. Nachtfahrt-Ratgeber und Kostenvergleich Elektroauto),
-**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Apotheken-Dienstplaner), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
+**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Apotheken-Dienstplaner, Programmieren für Kinder), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
 „App installieren" und „Nach Updates suchen".
 
 ## PWA & Update-Erkennung
@@ -120,6 +121,20 @@ Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbese
 - **Hinweise:** mehr als 6 h ohne Pause, mehr als 10 h am Tag (Arbeitszeitgesetz).
 - Alles bleibt im Browser (`ew-dienstplan-v1`). Die Seite ist öffentlich: im Code keine echten
   Namen von Betrieben oder Personen hinterlegen.
+
+## Lernspiel: Programmieren mit Funki
+
+`programmieren-lernen.html` (seit 22.12.2026, Cache `ew-cache-v32`) bringt Kindern ab der 3. Klasse
+Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, ohne Abhängigkeiten, alles in einer Datei.
+
+- **Aufbau:** 13 Aufgaben (Befehle → Reihenfolge → Fehlersuche → Schleifen → Bedingungen), danach „Deine eigene Welt“.
+  Zurück / Weiter und die Punktreihe oben zeigen, wo man steht. Bei neuen Bausteinen führt ein pinker Schritt-Hinweis.
+- **Bedienung:** Anklicken reicht immer; der Baustein landet an der gestrichelten Stelle. Ziehen mit der Maus geht zusätzlich
+  (ab 12 px, damit wackelige Klicks Klicks bleiben). Gemacht für PC/Laptop ab etwa 1280 × 620.
+- **Neue Aufgabe:** Eintrag in `LEVELS` (Karte als Text, Bausteine `pal`, Musterlösung `sol`, Tipps, Lernsatz).
+  Die Musterlösung kann das Kind sich nach den Tipps zeigen lassen; sie muss also stimmen.
+- **Ablauf:** `simulate()` rechnet das Programm komplett durch und erkennt Endlosschleifen, erst danach wird es abgespielt.
+- Fortschritt bleibt im Browser (`ew-funki-v1`). „Vorlesen“ erscheint nur, wenn der Rechner eine deutsche Stimme hat.
 
 ## Ratgeber: Langstrecke – Nachtfahrt mit dem Elektroauto
 
