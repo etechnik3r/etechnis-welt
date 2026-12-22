@@ -33,6 +33,24 @@
 .dp-top .backlink { margin: 0 0 0 auto; color: #fff; }
 .dp-top .backlink:hover { color: #fff; text-decoration: underline; }
 .dp-cross { flex: 0 0 auto; width: 44px; height: 44px; }
+/* Zahnrad: Plan sichern und laden */
+.io { position: relative; }
+.io-btn { -webkit-tap-highlight-color: transparent; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.55); border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+.io-btn:hover, .io-btn[aria-expanded=true] { background: var(--accent-2); }
+.io-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.io-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.io-menu { position: absolute; right: 0; top: 52px; z-index: 60; width: 250px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 16px 40px rgba(40,0,8,0.28); padding: 6px; }
+.io-menu[hidden] { display: none; }
+.io-menu button { display: block; width: 100%; min-height: 46px; padding: 0 12px; border: none; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.io-menu button:hover, .io-menu button:focus-visible { background: var(--accent-weak); outline: none; }
+.io-menu hr { border: none; border-top: 1px solid var(--line); margin: 6px 0; }
+.io-dlg { margin: auto; width: min(560px, calc(100vw - 24px)); border: none; border-radius: var(--r-lg); padding: 20px; color: var(--text); background: #fff; box-shadow: 0 30px 80px rgba(40,0,8,0.4); }
+.io-dlg::backdrop { background: rgba(30,10,14,0.55); }
+.io-dlg h2 { font-size: 20px; margin-bottom: 6px; }
+.io-dlg p { font-size: var(--fs-sm); color: var(--muted); }
+.io-dlg textarea { width: 100%; height: 150px; margin: 12px 0 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); font: 16px/1.45 var(--mono); color: var(--text); background: var(--panel-2); resize: vertical; word-break: break-all; }
+.io-dlg .msg { min-height: 22px; font-weight: 600; margin-bottom: 10px; }
+.io-dlg .btn { min-height: 44px; }
 .tool { max-width: 1180px; padding-top: 6px; }
 /* Hintergrund ruhig: schlicht weiß */
 .tech-pulses, .tech-bg { display: none; }
@@ -132,9 +150,11 @@
 @media (max-width: 700px) {
     .nav-toggle { position: absolute; }   /* scrollt mit, verdeckt sonst den Plan */
     .tool { padding: 4px 10px 40px; }
-    .dp-top-in { padding: 14px 10px 14px 68px; gap: 8px; }   /* links sitzt der Menüknopf */
+    .dp-top-in { padding: 14px 10px 14px 68px; gap: 8px; }
+    .dp-top .lang { display: none; }
+    .io { margin-left: auto; }   /* links sitzt der Menüknopf */
     .dp-cross { width: 32px; height: 44px; }
-    .tool-title { font-size: clamp(17px, 5.4vw, 22px); white-space: nowrap; }
+    .tool-title { font-size: 20px; white-space: nowrap; }
     .backlink { display: none; }
     .readouts { flex-wrap: nowrap; gap: 8px; margin: 12px 0; }
     .readout { flex: 1 1 0; min-width: 0; padding: 10px; }
@@ -186,7 +206,7 @@
     .readouts, .dp-tabs, .dp-tools, .dp-edit, .dp-settings, .dp-people, .backlink, .btn { display: none !important; }
     .dp-top, .dp-top .tool-title { background: none; color: #000; }
     .dp-top-in { padding: 0 0 8px; }
-    .dp-cross { display: none; }
+    .dp-cross, .io { display: none; }
     .dp-block { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
     .dp-cov, .dp-gap, .legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .panel { break-inside: avoid; zoom: 0.85; }   /* Plan samt Titel auf eine A4-Seite */
@@ -270,8 +290,19 @@
 <div class="page">
     <header class="dp-top"><div class="dp-top-in">
         <svg class="dp-cross" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#c8102e"/></svg>
-        <h1 class="tool-title">Apotheken-Dienstplaner</h1>
-        <a class="backlink" href="index.html#dienstplan">&#8592; &Uuml;bersicht</a>
+        <h1 class="tool-title"><span class="lang">Apotheken-</span>Dienstplaner</h1>
+        <a class="backlink" href="dienstplaner.html">&#8592; Startseite</a>
+        <div class="io">
+            <button class="io-btn" id="ioBtn" type="button" aria-label="Plan sichern und laden" aria-expanded="false" aria-controls="ioMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.4 5.0L10.5 2.5L13.5 2.5L13.6 5.0L15.8 5.9L17.6 4.2L19.8 6.4L18.1 8.2L19.0 10.4L21.5 10.5L21.5 13.5L19.0 13.6L18.1 15.8L19.8 17.6L17.6 19.8L15.8 18.1L13.6 19.0L13.5 21.5L10.5 21.5L10.4 19.0L8.2 18.1L6.4 19.8L4.2 17.6L5.9 15.8L5.0 13.6L2.5 13.5L2.5 10.5L5.0 10.4L5.9 8.2L4.2 6.4L6.4 4.2L8.2 5.9z"/></svg></button>
+            <div class="io-menu" id="ioMenu" hidden>
+                <button type="button" id="ioCode">Code kopieren</button>
+                <button type="button" id="ioFile">Als Textdatei speichern</button>
+                <hr>
+                <button type="button" id="ioPaste">Code einf&uuml;gen</button>
+                <button type="button" id="ioLoad">Textdatei laden</button>
+            </div>
+            <input type="file" id="ioInput" accept=".txt,text/plain" hidden>
+        </div>
     </div></header>
     <div class="tool">
 
@@ -357,6 +388,14 @@
         <p class="footnote">Der Plan bleibt nur in diesem Browser gespeichert. Pausenhinweise nach Arbeitszeitgesetz, ohne Tarifregeln.</p>
     </div>
 </div>
+
+<dialog class="io-dlg" id="ioDlg" aria-labelledby="ioTitle">
+    <h2 id="ioTitle"></h2>
+    <p id="ioInfo"></p>
+    <textarea id="ioText" spellcheck="false" autocomplete="off" autocapitalize="off" aria-labelledby="ioTitle"></textarea>
+    <p class="msg" id="ioMsg" role="status"></p>
+    <div class="btn-row"><button class="btn primary" type="button" id="ioGo"></button><button class="btn" type="button" id="ioClose">Schlie&szlig;en</button></div>
+</dialog>
 
 <script src="js/app.js"></script>
 <script>
@@ -860,6 +899,173 @@
     $("setSnap").onchange = function () { merk(); S.snap = +this.value; alles(); };
     $("setBreak").onchange = function () { merk(); S.brk = this.checked; alles(); };
     $("btnCopy").onclick = function () { merk(); for (var i = 1; i < 5; i++) S.open[i] = JSON.parse(JSON.stringify(S.open[0])); alles(); einst(); };
+
+    /* ── Plan als Code: Bits packen, Prüfsumme, Base32 (nur A–Z und 2–7, übersteht jeden Messenger) ── */
+    var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", RASTER = [15, 30, 60];
+    function crc(bytes) {
+        var c = 0xFFFF;
+        bytes.forEach(function (b) { c ^= b << 8; for (var i = 0; i < 8; i++) c = (c & 0x8000 ? c << 1 ^ 0x1021 : c << 1) & 0xFFFF; });
+        return c;
+    }
+    function alsCode() {
+        var bits = [], bytes = [], out = "", i;
+        function w(v, n) { while (n--) bits.push(v >> n & 1); }
+        w(S.people.length, 3);
+        S.people.forEach(function (p) {
+            var u = new TextEncoder().encode(p.name);
+            w(u.length, 7); u.forEach(function (x) { w(x, 8); }); w(Math.round(p.h * 4), 8); w(p.col, 3);
+        });
+        S.open.forEach(function (o) { w(o.on ? 1 : 0, 1); w(o.t[0], 11); w(o.t[1], 11); w(o.t[2] === null ? 0 : 1, 1); if (o.t[2] !== null) { w(o.t[2], 11); w(o.t[3], 11); } });
+        w(S.min, 2); w(RASTER.indexOf(S.snap), 2); w(S.brk ? 1 : 0, 1); w(S.blocks.length, 10);
+        S.blocks.forEach(function (b) { w(S.people.indexOf(person(b.p)), 3); w(b.d, 3); w(b.s, 11); w(b.e, 11); });
+        while (bits.length % 8) bits.push(0);
+        for (i = 0; i < bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+        w(crc(bytes), 16);
+        while (bits.length % 5) bits.push(0);
+        for (i = 0; i < bits.length; i += 5) out += ABC[parseInt(bits.slice(i, i + 5).join(""), 2)];
+        return "DP1" + out;
+    }
+    function ausCode(txt) {
+        var m = /\bDP1[A-Z2-7]{20,}\b/i.exec(txt), c = m ? m[0] : "", kompakt = txt.replace(/[\s\u200b-]+/g, "");
+        // per Zeilenumbruch zerteilter Code
+        if (/^DP1[A-Z2-7]+$/i.test(kompakt)) c = kompakt;
+        if (!c) throw Error("Das ist kein Dienstplan-Code. Er beginnt mit DP1.");
+        var bits = [], bytes = [], pos = 0, i, kaputt = "Der Code ist unvollständig oder verändert.";
+        c.toUpperCase().slice(3).split("").forEach(function (z) { var v = ABC.indexOf(z); for (var n = 4; n >= 0; n--) bits.push(v >> n & 1); });
+        for (i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+        var ende = bytes.length - 2;
+        if (ende < 1 || crc(bytes.slice(0, ende)) !== bytes[ende] * 256 + bytes[ende + 1]) throw Error(kaputt);
+        function r(n) { if (pos + n > ende * 8) throw Error(kaputt); var v = 0; while (n--) v = v * 2 + bits[pos++]; return v; }
+        var s = { v: 2, people: [], open: [], blocks: [], next: 100 }, n = r(3), k;
+        for (i = 0; i < n; i++) {
+            var u = []; k = r(7); while (k--) u.push(r(8));
+            s.people.push({ id: i + 1, name: new TextDecoder().decode(new Uint8Array(u)), h: r(8) / 4, col: r(3) });
+        }
+        for (i = 0; i < 6; i++) { var o = { on: !!r(1), t: [r(11), r(11), null, null] }; if (r(1)) { o.t[2] = r(11); o.t[3] = r(11); } s.open.push(o); }
+        s.min = r(2); s.snap = RASTER[r(2)]; s.brk = !!r(1); n = r(10);
+        for (i = 0; i < n; i++) s.blocks.push({ id: s.next++, p: r(3) + 1, d: r(3), s: r(11), e: r(11) });
+        return s;
+    }
+
+    /* ── Plan als Textdatei: lesbar, von Hand änderbar, wieder einlesbar ── */
+    function alsText() {
+        var n = {}, namen = S.people.map(function (p) { var x = p.name, k = 2; while (n[x]) x = p.name + " (" + k++ + ")"; n[x] = 1; return x; });
+        function zt(a, b) { return hm(a) + "-" + hm(b); }
+        var z = ["DIENSTPLAN", "Gespeichert am " + new Date().toLocaleDateString("de-DE"),
+            "Diese Datei lässt sich im Dienstplaner über das Zahnrad wieder laden.",
+            "Personen, Öffnungszeiten, Regeln und Einsätze dürfen hier von Hand geändert werden.", "", "[Personen]"];
+        S.people.forEach(function (p, i) { z.push(namen[i] + " = " + std(p.h * 60) + ", Farbe " + (p.col + 1)); });
+        z.push("", "[Öffnungszeiten]");
+        S.open.forEach(function (o, d) {
+            var t = zt(o.t[0], o.t[1]) + (o.t[2] === null ? "" : ", " + zt(o.t[2], o.t[3]));
+            z.push(LANG[d] + " = " + (o.on ? t : "geschlossen (sonst " + t + ")"));
+        });
+        z.push("", "[Regeln]", "Mindestbesetzung = " + S.min, "Raster = " + S.snap + " Minuten", "Mittagspause abziehen = " + (S.brk ? "ja" : "nein"), "", "[Einsätze]");
+        S.blocks.slice().sort(function (a, b) { return a.d - b.d || a.s - b.s; }).forEach(function (b) { z.push(LANG[b.d] + " | " + zt(b.s, b.e) + " | " + namen[S.people.indexOf(person(b.p))]); });
+        z.push("", "[Auswertung]", "(nur zur Information, wird beim Laden neu berechnet)");
+        S.people.forEach(function (p, i) { z.push(namen[i] + ": " + std(summe(p.id)) + " von " + std(p.h * 60)); });
+        var lk = luecken();
+        z.push(lk.length ? "Unbesetzt:" : "Alle Öffnungszeiten sind besetzt.");
+        lk.forEach(function (g) { z.push("  " + LANG[g.d] + " " + zt(g.s, g.e) + (g.n > 1 ? ", es fehlen " + g.n : "")); });
+        hinweise().forEach(function (h) { z.push("Hinweis: " + h); });
+        z.push("", "[Code]", "(Stand beim Speichern, zum Kopieren)", alsCode(), "");
+        return z.join("\r\n");
+    }
+    function ausText(txt) {
+        var s = standard(), teil = "", da = {}; s.people = []; s.blocks = [];
+        txt.replace(/^\ufeff/, "").split(/\r\n|\n|\r/).forEach(function (roh, i) {
+            var l = roh.trim(), m;
+            function nein(w) { throw Error("Zeile " + (i + 1) + ": " + w + " („" + l.slice(0, 50) + "“)"); }
+            function zeiten(x) {
+                return (x.match(/\d{1,2}:\d\d/g) || []).map(function (q) { var a = q.split(":"), v = a[0] * 60 + +a[1]; if (a[1] > 59 || v > 1440) nein("Uhrzeit ungültig"); return v; });
+            }
+            function tagNr(x) { var d = LANG.map(function (q) { return q.toLowerCase(); }).indexOf(x.trim().toLowerCase()); if (d < 0) nein("Wochentag unbekannt"); return d; }
+            if (!l) return;
+            if ((m = /^\[(Personen|Öffnungszeiten|Regeln|Einsätze|Auswertung|Code)\]$/i.exec(l))) { teil = m[1].toLowerCase(); da[teil] = 1; return; }
+            if (teil === "personen") {
+                m = /^(.+?)\s*=\s*(\d+(?:[.,]\d+)?)\s*h(?:\s*,\s*Farbe\s*([1-6]))?$/i.exec(l);
+                if (!m) nein("erwartet „Name = 15 h“");
+                if (s.people.some(function (p) { return p.name === m[1]; })) nein("Name doppelt");
+                s.people.push({ id: s.people.length + 1, name: m[1], h: parseFloat(m[2].replace(",", ".")), col: m[3] ? m[3] - 1 : s.people.length % 6 });
+            } else if (teil === "öffnungszeiten") {
+                m = l.split("="); if (m.length !== 2) nein("erwartet „Montag = 08:00-18:00“");
+                var d = tagNr(m[0]), t = zeiten(m[1]), on = !/geschlossen/i.test(m[1]);
+                if (!t.length && !on) t = [s.open[d].t[0], s.open[d].t[1]];
+                if (t.length !== 2 && t.length !== 4) nein("Zeiten unvollständig");
+                var o = { on: on, t: [t[0], t[1], t.length > 2 ? t[2] : null, t.length > 2 ? t[3] : null] };
+                if (zeitFehler(o)) nein("Zeiten nicht aufsteigend");
+                s.open[d] = o;
+            } else if (teil === "regeln") {
+                if ((m = /^Mindestbesetzung\s*=\s*([1-3])$/i.exec(l))) s.min = +m[1];
+                else if ((m = /^Raster\s*=\s*(15|30|60)(\s*Minuten)?$/i.exec(l))) s.snap = +m[1];
+                else if ((m = /^Mittagspause abziehen\s*=\s*(ja|nein)$/i.exec(l))) s.brk = m[1].toLowerCase() === "ja";
+                else nein("Regel nicht verstanden");
+            } else if (teil === "einsätze") {
+                m = /^([^|]+)\|([^|]+)\|(.+)$/.exec(l); if (!m) nein("erwartet „Montag | 08:00-13:30 | Name“");
+                var z = zeiten(m[2]), wer = s.people.filter(function (p) { return p.name === m[3].trim(); })[0];
+                if (!wer) nein("Person steht nicht unter [Personen]");
+                if (z.length !== 2 || z[1] <= z[0]) nein("Zeiten ungültig");
+                s.blocks.push({ id: s.next++, p: wer.id, d: tagNr(m[1]), s: z[0], e: z[1] });
+            }
+        });
+        if (!da.personen) return ausCode(txt);
+        return s;
+    }
+    function uebernehmen(s) {
+        if (s.people.length > 6) throw Error("Mehr als sechs Personen gehen nicht.");
+        if (s.people.some(function (p) { return !p.name.trim() || p.name.length > 36 || p.h > 60; })) throw Error("Name fehlt, ist zu lang oder die Wochenstunden liegen über 60.");
+        if (!gueltig(s) || s.people.some(function (p) { return p.col > 5; })) throw Error("Der Plan ist unvollständig oder enthält ungültige Werte.");
+        s.blocks.forEach(function (a, i) {
+            s.blocks.slice(i + 1).forEach(function (b) {
+                if (a.p === b.p && a.d === b.d && a.s < b.e && a.e > b.s) throw Error(LANG[a.d] + ": " + s.people[a.p - 1].name + " ist doppelt eingeteilt.");
+            });
+        });
+        merk(); S = s; sel = null; alles(); einst();
+        $("hint").textContent = "Plan geladen. „Rückgängig“ holt den alten zurück.";
+    }
+
+    /* ── Zahnrad-Menü und Dialog ── */
+    var modus = "";
+    function menue(auf) { $("ioMenu").hidden = !auf; $("ioBtn").setAttribute("aria-expanded", auf); }
+    function dialog(m, titel, info, text, knopf) {
+        modus = m; $("ioTitle").textContent = titel; $("ioInfo").textContent = info; $("ioText").value = text; $("ioText").readOnly = m === "raus";
+        $("ioGo").textContent = knopf; meld("", false); if (!$("ioDlg").open) $("ioDlg").showModal();
+        if (m === "rein") $("ioText").focus();
+    }
+    function meld(t, schlecht) { $("ioMsg").textContent = t; $("ioMsg").className = "msg " + (schlecht ? "is-bad" : "is-ok"); }
+    function kopieren() {
+        var t = $("ioText"), ok = function () { meld("✓ Kopiert", false); };
+        function alt() { t.focus(); t.select(); if (document.execCommand("copy")) ok(); else meld("Bitte markieren und von Hand kopieren.", true); }
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(ok, alt); else alt();
+    }
+    $("ioBtn").onclick = function (e) { e.stopPropagation(); menue($("ioMenu").hidden); };
+    document.addEventListener("click", function (e) { if (!$("ioMenu").contains(e.target)) menue(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("ioMenu").hidden) { menue(false); $("ioBtn").focus(); } });
+    $("ioCode").onclick = function () { menue(false); dialog("raus", "Ihr Plan als Code", "Auf dem anderen Rechner über das Zahnrad einfügen. Der Code enthält auch die Namen und ist nicht verschlüsselt.", alsCode(), "Kopieren"); kopieren(); };
+    $("ioPaste").onclick = function () { menue(false); dialog("rein", "Code einfügen", "Der aktuelle Plan wird ersetzt.", "", "Plan laden"); };
+    $("ioGo").onclick = function () {
+        if (modus === "raus") { kopieren(); return; }
+        try { uebernehmen(ausText($("ioText").value)); $("ioDlg").close(); } catch (e) { meld(e.message, true); }
+    };
+    $("ioClose").onclick = function () { $("ioDlg").close(); };
+    $("ioFile").onclick = function () {
+        menue(false);
+        var a = document.createElement("a"), d = new Date(), z = function (v) { return ("0" + v).slice(-2); };
+        a.href = URL.createObjectURL(new Blob(["\ufeff" + alsText()], { type: "text/plain;charset=utf-8" }));
+        a.download = "dienstplan-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+        $("hint").textContent = "Textdatei gespeichert.";
+    };
+    $("ioLoad").onclick = function () { menue(false); $("ioInput").value = ""; $("ioInput").click(); };
+    $("ioInput").onchange = function () {
+        var f = this.files[0]; if (!f) return;
+        if (f.size > 200000) { dialog("rein", "Datei nicht geladen", "", "", "Plan laden"); meld("Die Datei ist zu groß für einen Dienstplan.", true); return; }
+        f.text().then(function (t) {
+            // Bei Fehlern steht der Text im Dialog und lässt sich gleich korrigieren
+            try { uebernehmen(ausText(t)); } catch (e) { dialog("rein", "Datei nicht geladen", "Sie können den Text hier korrigieren.", t, "Plan laden"); meld(e.message, true); }
+        });
+    };
 
     MQ.addEventListener("change", function () { sel = null; hint(); alles(); });
     var breite = 0;

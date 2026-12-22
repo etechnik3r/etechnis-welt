@@ -14,6 +14,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── elektroauto-nachtfahrt.html        Ratgeber: Langstrecke – Tipps für Nachtfahrten
 ├── zendure-simulation.html            Simulation: Zendure-Speicher im Verbund
 ├── waermepumpe-heizkurve.html         Rechner: Heizkurve Wolf (BM-2), Wirkung der Temperaturanpassung
+├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
@@ -107,6 +108,10 @@ Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbese
   Tastatur: Pfeile verschieben, Umschalt + Pfeil ändert das Ende, Entf löscht.
 - **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht zum
   Antippen. Hintergrund auf dieser Seite ohne Animation.
+- **Vorschaltseite:** `dienstplaner.html` erklärt das Tool für Unternehmen allgemein; Startseite → Vorschaltseite → Planer.
+- **Sichern und laden (Zahnrad im Kopf):** Code `DP1…` (Bits gepackt, CRC-16, Base32) oder Textdatei.
+  Die Textdatei ist von Hand änderbar; beim Laden gilt der Klartext, der Code darin nur ersatzweise.
+  Ändert sich das Datenmodell, braucht der Code eine neue Kennung (`DP2`), alte Codes müssen lesbar bleiben.
 - **Farben:** nur diese Seite ist hell mit Apothekenrot; dazu überschreibt sie die Tokens aus `site.css`
   im eigenen `<style>`. Lücken sind bernsteinfarben, damit sie sich vom Rot abheben. Das Apotheken-A ist
   eine geschützte Marke, deshalb nur ein neutrales Kreuz.

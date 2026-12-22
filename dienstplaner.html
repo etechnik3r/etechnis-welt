@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dienstplaner: Wer arbeitet wann?</title>
+<meta name="description" content="Einsatzzeiten im Team einfach planen: Schichten verschieben, Lücken sofort sehen, Wochenstunden automatisch auswerten. Ohne Anmeldung, direkt im Browser.">
+<meta name="theme-color" content="#a80d26">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='7' fill='%23c8102e'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; --red: #c8102e; --dark: #8f0a20; --text: #1f1d1d; --muted: #5f5a59; --line: #e8e0de; --soft: #faf7f6; --a: #2266b3; --b: #7d4bb8; --c: #0d7d78; --font: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font); color: var(--text); background: #fff; line-height: 1.55; font-size: 17px; overflow-x: hidden; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+a:focus-visible, button:focus-visible { outline: 3px solid #1f1d1d; outline-offset: 3px; }
+.hero a:focus-visible, .hero button:focus-visible, .end a:focus-visible { outline-color: #fff; }
+
+/* Kopf */
+.hero { background: radial-gradient(ellipse 70% 90% at 85% 20%, #e2324c 0%, transparent 65%), linear-gradient(150deg, var(--red), var(--dark)); color: #fff; padding-bottom: 76px; overflow: hidden; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.brand svg { width: 34px; height: 34px; }
+.top a { color: #fff; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.top a:hover { text-decoration: underline; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: center; padding-top: 44px; }
+h1 span { display: block; }
+h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.06; letter-spacing: -0.025em; font-weight: 800; text-wrap: balance; }
+.lead { font-size: clamp(18px, 2vw, 20px); margin: 20px 0 28px; max-width: 32em; color: #ffe9ec; }
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border-radius: 14px; background: #fff; color: var(--red); font-weight: 700; font-size: 18px; text-decoration: none; box-shadow: 0 10px 30px rgba(60, 0, 12, 0.35); transition: transform 0.2s ease; }
+.cta:hover { transform: translateY(-2px); }
+.small { margin-top: 16px; font-size: 15px; color: #ffe0e4; }
+
+/* Wochenplan, der sich zusammensetzt. Ohne JS oder Animation steht der Endzustand da. */
+.stage { perspective: 1400px; }
+.board { background: #fff; color: var(--text); border-radius: 20px; padding: 18px; box-shadow: 0 40px 80px -20px rgba(50, 0, 10, 0.6); transform: rotateY(-9deg) rotateX(5deg); transition: transform 0.35s ease-out; }
+.b-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.ring { width: 62px; height: 62px; flex: 0 0 auto; }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .t { stroke: #efe8e6; }
+.ring .v { stroke: #23803c; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; stroke-dasharray: 100; stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s ease, stroke 0.4s; }
+.b-num { font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.b-txt { font-size: 15px; color: var(--muted); }
+.again { margin-left: auto; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--text); font: inherit; font-size: 20px; cursor: pointer; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.plan { position: relative; height: 270px; border-radius: 10px; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--line) calc(20% - 1px) 20%), var(--soft); }
+.pause { position: absolute; left: 0; right: 0; top: 55%; height: 10%; background: repeating-linear-gradient(135deg, #f1eae8 0 6px, #e6dedb 6px 8px); }
+.s { position: absolute; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 700; padding: 6px 8px; overflow: hidden; }
+.gap { position: absolute; border-radius: 8px; border: 2px solid #a84b00; background: repeating-linear-gradient(135deg, #ffd98a 0 7px, #fff1cf 7px 14px); opacity: 0; }
+.run .s { animation: land 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.12) both; animation-delay: var(--d); }
+.run .gap { animation: blink 1.5s ease both 1.75s; }
+@keyframes land { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.15); } to { opacity: 1; transform: none; } }
+@keyframes blink { 0% { opacity: 0; } 25%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Inhalt */
+section { padding: 72px 0; }
+h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 32px; text-wrap: balance; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.three svg { width: 44px; height: 44px; margin-bottom: 14px; fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+h3 { font-size: 20px; margin-bottom: 6px; }
+.three p, .two p { color: var(--muted); }
+.soft { background: var(--soft); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+.two h2 { margin-bottom: 14px; }
+.end { background: linear-gradient(150deg, var(--red), var(--dark)); color: #fff; text-align: center; }
+.end h2 { margin-bottom: 24px; }
+@media (max-width: 860px) {
+    .hero-grid, .three, .two { grid-template-columns: minmax(0, 1fr); }
+    .hero-grid { gap: 36px; padding-top: 16px; }
+    .hero { padding-bottom: 48px; }
+    .three { gap: 28px; } .two { gap: 40px; }
+    section { padding: 52px 0; }
+    .board { transform: none; padding: 12px; }
+    .plan { height: 230px; }
+    .s { padding: 5px 6px; }
+    .cta { width: 100%; }
+}
+@media (max-width: 360px) { .wrap { padding: 0 14px; } h1 { font-size: 28px; } .top a { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .run .s, .run .gap { animation: none; } .board, .cta, .ring .v { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+    <div class="wrap top">
+        <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#c8102e"/></svg>Dienstplaner</div>
+        <a href="index.html#dienstplan">etechnik3rs Welt</a>
+    </div>
+    <div class="wrap hero-grid">
+        <div>
+            <h1><span>Wer arbeitet wann?</span> <span>In Minuten geplant.</span></h1>
+            <p class="lead">Verteilen Sie die Wochenstunden Ihres Teams per Ziehen auf Ihre &Ouml;ffnungszeiten. Sie sehen sofort, wo jemand fehlt und wer noch Stunden offen hat.</p>
+            <a class="cta" href="dienstplan-apotheke.html">Jetzt planen</a>
+            <p class="small">Ohne Anmeldung. Ihr Plan bleibt in Ihrem Browser.</p>
+        </div>
+        <div class="stage" id="stage">
+            <div class="board" id="board">
+                <div class="b-head">
+                    <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="t" cx="20" cy="20" r="15.9155"/><circle class="v" id="ring" cx="20" cy="20" r="15.9155"/></svg>
+                    <div><div class="b-num" id="num">100 %</div><div class="b-txt" id="txt">Alles besetzt</div></div>
+                    <button class="again" id="again" aria-label="Animation wiederholen">&#8635;</button>
+                </div>
+                <div class="days" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span></div>
+                <div class="plan" id="plan" role="img" aria-label="Beispiel: Wochenplan mit drei Personen, alle Zeiten besetzt"><div class="pause"></div></div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section>
+    <div class="wrap">
+        <h2>Weniger rechnen, schneller entscheiden</h2>
+        <div class="three">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="6" rx="1.5"/><rect x="13" y="13" width="8" height="6" rx="1.5"/><path d="M14 8h4v2M16.5 8.500 18 10l1.500-1.500"/></svg>
+                <h3>Schichten verschieben</h3><p>Bl&ouml;cke auf andere Zeiten oder Tage ziehen, am Computer und am Handy. L&uuml;cken f&uuml;llt das Tool auf Wunsch selbst.</p></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.500 20h19z"/><path d="M12 10v4M12 17v.1"/></svg>
+                <h3>L&uuml;cken sofort sehen</h3><p>Unbesetzte Zeiten sind markiert. Hinweise erscheinen bei zu langen Tagen und fehlenden Pausen.</p></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>
+                <h3>Statistik inklusive</h3><p>Soll und Ist je Person, Stunden je Tag, Besetzungsgrad und Zeiten zu zweit. Alles rechnet live mit.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="soft">
+    <div class="wrap two">
+        <div><h2>F&uuml;r jedes Team mit festen Zeiten</h2>
+            <p>Apotheke, Praxis, Laden, Empfang oder Werkstatt: Namen, Wochenstunden, &Ouml;ffnungszeiten und Mindestbesetzung stellen Sie selbst ein. Eine Apotheke mit drei Personen ist als Beispiel vorbereitet. M&ouml;glich sind bis zu sechs Personen.</p></div>
+        <div><h2>Mitnehmen und weitergeben</h2>
+            <p>Speichern Sie den Plan als lesbare Textdatei oder kopieren Sie ihn als Code. Auf einem anderen Rechner eingef&uuml;gt, ist derselbe Plan sofort wieder da. Zum Aushang gibt es eine Druckansicht.</p></div>
+    </div>
+</section>
+
+<section class="end">
+    <div class="wrap"><h2>Die n&auml;chste Woche steht gleich.</h2><a class="cta" href="dienstplan-apotheke.html">Jetzt planen</a></div>
+</section>
+
+<script>
+(function () {
+    "use strict";
+    // [Tag, oben %, Höhe %, Spur, Person]; der letzte Block schließt die Lücke
+    var B = [[0, 0, 55, 0, "a"], [0, 65, 35, 0, "a"], [1, 0, 55, 0, "b"], [2, 0, 55, 0, "c"], [1, 65, 35, 0, "b"], [4, 0, 55, 0, "a"],
+             [2, 65, 35, 0, "c"], [3, 0, 55, 0, "b"], [4, 65, 35, 0, "a"], [0, 20, 30, 1, "c"], [2, 20, 30, 1, "a"], [4, 20, 30, 1, "b"], [3, 65, 35, 0, "c"]];
+    var plan = document.getElementById("plan"), board = document.getElementById("board"), num = document.getElementById("num"),
+        txt = document.getElementById("txt"), ring = document.getElementById("ring"), timer = [];
+    var ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var g = document.createElement("div"); g.className = "gap"; g.style.cssText = "left:61%;width:18%;top:65%;height:35%"; plan.appendChild(g);
+    B.forEach(function (b, i) {
+        var e = document.createElement("div"), last = i === B.length - 1;
+        e.className = "s"; e.textContent = b[4].toUpperCase();
+        e.style.cssText = "left:" + (b[0] * 20 + 1 + b[3] * 9.2) + "%;width:8.8%;top:" + b[1] + "%;height:" + b[2] + "%;background:var(--" + b[4] + ")";
+        e.style.setProperty("--d", (last ? 3 : 0.25 + i * 0.11) + "s");
+        e.style.setProperty("--x", (i % 2 ? 1 : -1) * (60 + i * 17 % 90) + "px");
+        e.style.setProperty("--y", (last ? 160 : -120 - i * 31 % 100) + "px");
+        e.style.setProperty("--r", (i % 2 ? 1 : -1) * (12 + i * 7 % 25) + "deg");
+        plan.appendChild(e);
+    });
+    function wert(p, t) { num.textContent = p + " %"; ring.style.strokeDashoffset = 100 - p; ring.style.stroke = p < 100 ? "#a84b00" : "#23803c"; txt.textContent = t; }
+    function start() {
+        timer.forEach(clearTimeout); timer = [];
+        if (ruhig) return;
+        board.classList.remove("run"); void board.offsetWidth; board.classList.add("run");
+        wert(0, "Plan entsteht …");
+        // 45 h Öffnungszeit, 3,5 h fehlen kurz: 92 %
+        for (var i = 1; i <= 23; i++) (function (k) { timer.push(setTimeout(function () { wert(k * 4, k < 23 ? "Plan entsteht …" : "Do 14:30–18:00 fehlt"); }, 350 + k * 60)); })(i);
+        timer.push(setTimeout(function () { wert(100, "Alles besetzt"); }, 3500));
+    }
+    document.getElementById("again").onclick = start;
+    start();
+    // Brett neigt sich leicht zur Maus
+    if (!ruhig && window.matchMedia("(hover: hover) and (min-width: 861px)").matches) {
+        var st = document.getElementById("stage");
+        st.addEventListener("pointermove", function (e) {
+            var r = st.getBoundingClientRect();
+            board.style.transform = "rotateY(" + ((e.clientX - r.left) / r.width - 0.5) * 10 + "deg) rotateX(" + (0.5 - (e.clientY - r.top) / r.height) * 8 + "deg)";
+        });
+        st.addEventListener("pointerleave", function () { board.style.transform = ""; });
+    }
+})();
+</script>
+</body>
+</html>
