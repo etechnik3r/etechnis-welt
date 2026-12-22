@@ -51,7 +51,7 @@ Look & Feel passt ohne zusätzliches Styling.
 
 Links liegt eine feste Navigationsleiste (mobil als ausklappbares Menü),
 die die Themen gruppiert: **Elektromobilität** (inkl. Nachtfahrt-Ratgeber und Kostenvergleich Elektroauto),
-**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Apotheken-Dienstplaner, Programmieren für Kinder), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
+**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Dienstplaner, Programmieren für Kinder), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
 „App installieren" und „Nach Updates suchen".
 
 ## PWA & Update-Erkennung
@@ -97,34 +97,43 @@ lokal gespeichert (`ew-heizkurve-v1`). Annahmen stehen auf der Seite selbst
 (Kurvenform als Gerade, Sockel als Untergrenze, Sparfaktor mit gleicher Formel).
 Beispielwerte A = Smartset-Stand meiner Anlage vom 15.11.2026.
 
-## Dashboard: Apotheken-Dienstplaner
+## Dashboard: Dienstplaner
 
-`dienstplan-apotheke.html` (seit 21.12.2026, Cache `ew-cache-v30`) verteilt die Wochenstunden
-mehrerer Apotheker als verschiebbare Blöcke auf die Öffnungszeiten. Standard: M und A je 15 h,
-F 30 h, geöffnet Mo–Fr 08:00–13:30 und 14:30–18:00, Sa 09:00–13:00 (49 h).
-Alles ist auf der Seite änderbar (Personen, Stunden, Zeiten je Tag, Mindestbesetzung, Raster).
+`dienstplan-apotheke.html` (seit 21.12.2026, Fassung 3 seit Cache `ew-cache-v32`) verteilt die
+Wochenstunden eines Teams als verschiebbare Blöcke auf die Öffnungszeiten. Beispiel: Apotheke mit
+drei Personen (15, 15, 30 h), Mo–Fr 08:00–13:30 und 14:30–18:00, Sa 09:00–13:00 (49 h).
+Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schichten über Mitternacht.
 
-- **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, in eine freie Spur klicken
-  legt einen Block an. Auf Touch-Geräten erst antippen, dann ziehen (sonst scrollt die Seite).
-  Tastatur: Pfeile verschieben, Umschalt + Pfeil ändert das Ende, Entf löscht.
-- **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht zum
-  Antippen. Hintergrund auf dieser Seite ohne Animation.
-- **Vorschaltseite:** `dienstplaner.html` erklärt das Tool für Unternehmen allgemein; Startseite → Vorschaltseite → Planer.
-- **Sichern und laden (Zahnrad im Kopf):** Code `DP1…` (Bits gepackt, CRC-16, Base32) oder Textdatei.
-  Die Textdatei ist von Hand änderbar; beim Laden gilt der Klartext, der Code darin nur ersatzweise.
-  Ändert sich das Datenmodell, braucht der Code eine neue Kennung (`DP2`), alte Codes müssen lesbar bleiben.
-- **Farben:** nur diese Seite ist hell mit Apothekenrot; dazu überschreibt sie die Tokens aus `site.css`
-  im eigenen `<style>`. Lücken sind bernsteinfarben, damit sie sich vom Rot abheben. Das Apotheken-A ist
-  eine geschützte Marke, deshalb nur ein neutrales Kreuz.
-- **Rechnung:** Stunden = Blocklänge minus Schließzeit zwischen zwei Öffnungsblöcken (abschaltbar).
-  Zeit vor und nach der Öffnung zählt als Arbeitszeit. Besetzung wird nur in der Öffnungszeit geprüft.
-- **Hinweise:** mehr als 6 h ohne Pause, mehr als 10 h am Tag (Arbeitszeitgesetz).
-- Alles bleibt im Browser (`ew-dienstplan-v1`). Die Seite ist öffentlich: im Code keine echten
-  Namen von Betrieben oder Personen hinterlegen.
+- **Vorschaltseite:** `dienstplaner.html` erklärt das Tool; Startseite → Vorschaltseite → Planer.
+- **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, freie Fläche oder „+ Einsatz“
+  legt an. Touch: erst antippen, dann ziehen (sonst scrollt die Seite). Tastatur: Enter öffnet die
+  Leiste, Pfeile verschieben, Umschalt + Pfeil ändert das Ende, Entf löscht.
+- **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht.
+- **Zeitfelder:** Getipptes gilt erst bei Enter oder Verlassen (`zeitfeld()`), sonst würde schon die
+  erste Ziffer übernommen.
+- **Besetzung:** allgemeine Mindestbesetzung, je Tag vormittags/nachmittags abweichend. Sind Personen als
+  „verantwortlich“ markiert, muss in der Öffnungszeit immer eine davon da sein. „Abwesend“ zählt die
+  Einsätze einer Person nicht mit, löscht sie aber nicht.
+- **Rechnung:** Stunden = Blocklänge minus Mittagspause, wenn der Block davor beginnt und danach endet
+  (abschaltbar). Zeit vor und nach der Öffnung zählt als Arbeitszeit.
+- **Hinweise (ArbZG §§ 3–5):** über 6 h ohne Pause, 30/45 min Gesamtpause ab mehr als 6/9 h, über 10 h am
+  Tag, unter 11 h Ruhe, über 48 h pro Woche. Keine Tarifregeln, kein Jugendarbeitsschutz.
+- **„Lücken füllen“:** höchstens 6 h am Stück, keine neuen Verstöße, keine Einsätze unter 2 h; dann bleibt
+  lieber eine Lücke.
+- **Speicher:** `ew-dienstplan-v3` (alter Schlüssel `ew-dienstplan-v1` wird übernommen und bleibt liegen),
+  „Rückgängig“ in `sessionStorage`. Gespeichert wird nur bei Änderungen, offene Fenster gleichen sich ab.
+- **Sichern und laden (Zahnrad):** Code `DP2…` (Bits gepackt, CRC-16, Base32) oder Textdatei. `DP1` bleibt
+  lesbar. Die Textdatei ist von Hand änderbar; fehlende Abschnitte werden gemeldet. Ändert sich das
+  Datenmodell, braucht der Code eine neue Kennung (`DP3`).
+- **Druck:** Aushang als Tabelle Person × Tag (`druck()`), nicht das Raster.
+- **Farben:** nur diese Seite ist hell mit Apothekenrot; sie überschreibt die Tokens aus `site.css` im
+  eigenen `<style>`. Lücken sind bernsteinfarben. Das Apotheken-A ist eine geschützte Marke, deshalb
+  nur ein neutrales Kreuz.
+- Die Seite ist öffentlich: im Code keine echten Namen von Betrieben oder Personen hinterlegen.
 
 ## Lernspiel: Programmieren mit Funki
 
-`programmieren-lernen.html` (seit 22.12.2026, Cache `ew-cache-v32`) bringt Kindern ab der 3. Klasse
+`programmieren-lernen.html` (seit 22.12.2026, Cache `ew-cache-v33`) bringt Kindern ab der 3. Klasse
 Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, ohne Abhängigkeiten, alles in einer Datei.
 
 - **Aufbau:** 14 Aufgaben (Befehle → Reihenfolge → Fehlersuche → Schleifen → Bedingungen), danach „Deine eigene Welt“.
