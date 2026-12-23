@@ -147,7 +147,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Flaches Handy: Alle Teile beim freien Bauen erreichbar, die hinteren über „Mehr“", async () => {
         const p = await seite(667, 375); await H.oeffne(p, basis, FREI); const alle = async () => p.locator(".stueck[data-typ]").evaluateAll((b) => b.map((x) => x.dataset.typ));
-        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 14);
+        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 18);
         await H.setze(p, { typ: "aufzug", x: 400, y: 200, dreh: 0 }, 0); assert.equal((await H.zustand(p)).teile[0].typ, "aufzug"); await p.screenshot({ path: process.env.BILD || "/dev/null", type: "png" }); await zu(p);
     });
     pruefe("Alter Spielstand: Hinweis-Stufen werden übernommen", async () => {
@@ -238,7 +238,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(p)).lupe, true);
         await p.getByText("Fortschritt löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, FREI);
         await p.getByText("Ja, löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 0);
-        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 36); await zu(p);
+        await p.waitForFunction((n) => document.querySelectorAll(".feld.zu").length === n, FREI - 2); await zu(p);
     });
     pruefe("Bedienflächen und Schrift groß genug, auch auf dem kleinen Handy", async () => {
         const p = await seite(667, 375); for (const nr of [0, 7, 17, 21, 27, FREI]) {
@@ -355,7 +355,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         return !r.width || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > Math.min(k.bottom, innerHeight) + 1 || !o || !e.contains(o);
     }).map((e) => e.dataset.typ || e.id));
     const LANG = "Eine Glocke klingelt schon, die andere noch nicht. Schau auf die roten Punkte: Der Ballon trifft deinen Dominostein nicht. Soll ich dir helfen? Drück auf Tipp!";
-    for (const [von, bis] of [[0, 19], [19, 38]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
+    for (const [von, bis] of [[0, 16], [16, 32], [32, 48]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
         const p = await seite(412, 700, { touch: true }), schlecht = [];
         for (let i = von; i < bis; i++) {
             await p.setViewportSize({ width: 412, height: 700 }); await H.oeffne(p, basis, i);

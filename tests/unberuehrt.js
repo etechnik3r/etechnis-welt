@@ -16,8 +16,8 @@ module.exports = function (grund) {
     }
     const alle = [...orte.values()];
     return (t) => {
-        if (!P.TYPEN[t.typ].fest || t.typ === "feder") return false;
-        const c = Math.cos((t.dreh || 0) * Math.PI / 180), s = Math.sin((t.dreh || 0) * Math.PI / 180), luft = t.typ === "ventilator", b = (luft ? 30 : 95) + 60, h = (luft ? 46 : 7) + 60;
+        if (!P.TYPEN[t.typ].fest || t.typ === "feder" || P.TYPEN[t.typ].zahn && grund.some((o) => P.TYPEN[o.typ].zahn)) return false;      // Zahnräder wirken auch ohne Kugel
+        const c = Math.cos((t.dreh || 0) * Math.PI / 180), s = Math.sin((t.dreh || 0) * Math.PI / 180), luft = t.typ === "ventilator", b = (luft ? 30 : 95) + 60, h = ({ ventilator: 46, rohr: 60, zahnrad: 52, muehlrad: 82, band: 14 }[t.typ] || 7) + 60;
         return !alle.some(([x, y]) => { const dx = x - t.x, dy = y - t.y, l = dx * c + dy * s, q = Math.abs(dy * c - dx * s); return l > -b && l < b + (luft ? 330 : 0) && q < h + (luft ? 30 : 0); });
     };
 };

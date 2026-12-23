@@ -8,7 +8,7 @@ test("Nur auf Fips hören", { concurrency: 9 }, async (t) => {
         const p = await seite(1024, 768), text = () => p.locator("#text").textContent(), z = () => H.zustand(p);
         for (let i = teil; i < H.LEVEL.length; i += 9) {
             const l = H.LEVEL[i]; let starts = 0, tipps = 0; await H.oeffne(p, basis(), i);
-            const drehe = async (satz) => { if (/Kipp .* auf die andere Seite/.test(satz)) await p.locator("#griffe [data-g=kipp]").click(); const m = /Dreh .*?(\S+mal) nach (rechts|links)/.exec(satz); for (let n = m ? MAL.indexOf(m[1]) : 0; n > 0; n--) await p.locator(`#griffe [data-g=${m[2]}]`).click(); };
+            const drehe = async (satz) => { if (/Kipp .* auf die andere Seite|andersherum laufen/.test(satz)) await p.locator("#griffe [data-g=kipp]").click(); const m = /Dreh .*?(\S+mal) nach (rechts|links)/.exec(satz); for (let n = m ? MAL.indexOf(m[1]) : 0; n > 0; n--) await p.locator(`#griffe [data-g=${m[2]}]`).click(); };
             // Tippt bis zur dritten Stufe und legt das Teil in den Kreis, so wie er zu sehen ist
             const nachTipp = async () => {
                 let s; do { await p.locator("#tipp").click(); tipps++; s = (await z()).tipp; } while (s.stufe < 3);

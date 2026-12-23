@@ -305,3 +305,14 @@ Alle sieben gelöst: 16 (4 Starts), 17 (erst im zweiten Anlauf, 12 Starts), 18 (
 **Ursache:** Der Vorrat links schnitt ab, was nicht in die Höhe passte. Mit sichtbarer Browserleiste bleiben quer nur etwa 280 bis 300 px, da fehlte in Level 8, 18 und 38 die Wippe. Die früheren Tests kannten nur größere Höhen und kein Drehen.
 **Behoben:** `ordne()` misst nach jedem Drehen, Levelwechsel und langen Satz nach: erst zweispaltig, dann „Rückgängig“ in die obere Leiste. Freies Bauen zeigt je Blatt nur so viele Teile, wie Platz haben. Hochkant verdeckte der gelbe Dreh-Hinweis Teile und Start lag unter dem Rand, beides behoben. Höhe kommt aus `innerHeight` (ältere Browser rechnen die Adressleiste sonst nicht ab).
 **Test:** alle 38 Level in sechs Fenstergrößen (bis 568 x 230), mit kurzem und langem Hinweis; Level 8 und 18 nach dem Drehen gelöst; alle Teile beim freien Bauen erreichbar.
+
+## Ausbau auf 48 Level: neue mechanische Teile und neue Reihenfolge
+**Auftrag:** zehn weitere Level, mehr mechanische Gegenstände (Zahnräder, falls machbar), Reihenfolge wirklich von leicht nach schwer. Danach nach `main`.
+**Neue Teile**
+- Laufband: trägt alles in Pfeilrichtung (Kontakt mit vorgegebener Bandgeschwindigkeit, 2,4 m/s).
+- Rohr: Viertelbogen aus Glas, lenkt um, frei drehbar.
+- Zahnrad: rastet beim Ablegen neben einem oder zwischen zwei Rädern genau ein. Räder eines Verbunds drehen gleich schnell, Nachbarn gegenläufig (Drehimpuls gemeinsam verteilt). Drei im Dreieck klemmen, wie in echt.
+- Mühlrad: Zahnrad mit vier Schaufeln, macht aus einer fallenden Kugel eine Drehung und umgekehrt.
+**Neue Level:** laufband, roehre, schaufel, zahnluecke (Einführung, ein Teil); leitung, zickzack, gegenlauf, muehlband (zwei); kraft (drei); finale4 (vier, zwei Glocken). Dazu der Auftrag „vier Räder“ beim freien Bauen.
+**Neue Reihenfolge:** Früher kam am Anfang jedes Kapitels wieder ein Level mit einem einzigen Teil (23 Pendel, 29 Trampolin, 31 Seilzug nach kniffligen Leveln). Jetzt stehen alle Einführungen in den ersten 20 Leveln, danach braucht jedes Level mindestens zwei Teile, die letzten vier brauchen je vier. Ein Test hält das fest. Kapitel ab 1, 11, 21, 33, 41. Sterne hängen an den Kennungen und bleiben erhalten.
+**Annahmen:** „Pedal“ meint das Pendel. Zahnräder und Laufband waren früher ausgeschlossen, der neue Auftrag wünscht sie. Magnete und Teilen bleiben draußen. Das Laufband wird im Text nur mit der Supermarktkasse erklärt.

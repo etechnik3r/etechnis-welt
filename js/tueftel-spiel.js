@@ -9,10 +9,10 @@ var P = TueftelPhysik, Bild = TueftelBild, Mission = TueftelMission, Ton = Tueft
 var $ = function (id) { return document.getElementById(id); };
 var FASSUNG = (/\?v=\w+/.exec(document.currentScript.src) || [""])[0];
 var KEY = "ew-tueftel-v1", LUPE = 0.25, MAX_FREI = 60, RASTER = 5;
-var WER = { rampe: "die Rampe", domino: "den Dominostein", feder: "die Feder", wippe: "die Wippe", ventilator: "den Ventilator", kugel: "die Kugel", glocke: "die Glocke", ballon: "den Luftballon", eisen: "die Eisenkugel", kiste: "die Kiste", eis: "die Eisbahn", pendel: "das Pendel", trampolin: "das Trampolin", aufzug: "den Seilzug" };
-var NOCH = { rampe: "eine Rampe", domino: "einen Dominostein", feder: "eine Feder", wippe: "eine Wippe", ventilator: "einen Ventilator", kugel: "eine Kugel", ballon: "einen Luftballon", eisen: "eine Eisenkugel", kiste: "eine Kiste", eis: "eine Eisbahn", pendel: "ein Pendel", trampolin: "ein Trampolin", aufzug: "einen Seilzug" };
+var WER = { rampe: "die Rampe", domino: "den Dominostein", feder: "die Feder", wippe: "die Wippe", ventilator: "den Ventilator", kugel: "die Kugel", glocke: "die Glocke", ballon: "den Luftballon", eisen: "die Eisenkugel", kiste: "die Kiste", eis: "die Eisbahn", pendel: "das Pendel", trampolin: "das Trampolin", aufzug: "den Seilzug", band: "das Laufband", rohr: "das Rohr", zahnrad: "das Zahnrad", muehlrad: "das Mühlrad" };
+var NOCH = { rampe: "eine Rampe", domino: "einen Dominostein", feder: "eine Feder", wippe: "eine Wippe", ventilator: "einen Ventilator", kugel: "eine Kugel", ballon: "einen Luftballon", eisen: "eine Eisenkugel", kiste: "eine Kiste", eis: "eine Eisbahn", pendel: "ein Pendel", trampolin: "ein Trampolin", aufzug: "einen Seilzug", band: "ein Laufband", rohr: "ein Rohr", zahnrad: "ein Zahnrad", muehlrad: "ein Mühlrad" };
 var MAL = ["", "einmal", "zweimal", "dreimal", "viermal", "fünfmal", "sechsmal", "siebenmal", "achtmal", "neunmal", "zehnmal", "elfmal", "zwölfmal"];
-var KURZ = { rampe: "Rampe", domino: "Domino", feder: "Feder", wippe: "Wippe", ventilator: "Ventilator", kugel: "Kugel", glocke: "Glocke", ballon: "Ballon", eisen: "Eisenkugel", kiste: "Kiste", eis: "Eisbahn", pendel: "Pendel", trampolin: "Trampolin", aufzug: "Seilzug" };
+var KURZ = { rampe: "Rampe", domino: "Domino", feder: "Feder", wippe: "Wippe", ventilator: "Ventilator", kugel: "Kugel", glocke: "Glocke", ballon: "Ballon", eisen: "Eisenkugel", kiste: "Kiste", eis: "Eisbahn", pendel: "Pendel", trampolin: "Trampolin", aufzug: "Seilzug", band: "Laufband", rohr: "Rohr", zahnrad: "Zahnrad", muehlrad: "Mühlrad" };
 // Wie viel Fips hilft (Einstellungen)
 var HILFE = {
     nie: ["Nie", "Fips sagt nur, ob es geklappt hat. Der Tipp-Knopf ist weg."],
@@ -21,7 +21,7 @@ var HILFE = {
     gleich: ["Sofort", "Fips sagt gleich, was noch fehlt, und gibt bald von selbst einen Tipp."]
 };
 var FRUEHER = { keine: "nie", wenige: "knopf", viele: "spaeter" };      // Namen aus alten Spielständen
-var KAPITEL = [[0, "Erste Erfindungen"], [8, "Große Abenteuer"], [18, "Neue Entdeckungen"], [28, "Meisterwerkstatt"]];
+var KAPITEL = [[0, "Erste Erfindungen"], [10, "Neue Werkzeuge"], [20, "Große Abenteuer"], [32, "Knifflige Maschinen"], [40, "Meisterwerkstatt"]];
 var FREI = { id: "frei", frei: true, name: "Freies Bauen", aufgabe: "", fest: [], vorrat: Object.keys(WER).map(function (t) { return { typ: t, dreh: 0, anzahl: MAX_FREI }; }) };
 
 var level = [], L = null;           // alle Aufgaben, aktuelle Aufgabe
@@ -416,7 +416,7 @@ bild.addEventListener("keydown", function (e) {
     if (w) {
         e.preventDefault(); merke();
         var i = teile.indexOf(wahl), t = Object.assign({}, wahl, { x: Math.max(0, Math.min(P.B, wahl.x + w[0])), y: Math.max(0, Math.min(P.BODEN, wahl.y + w[1])) });
-        teile[i] = wahl = P.stelleAb(t, alle()); geaendert();
+        teile[i] = wahl = P.TYPEN[t.typ].zahn ? t : P.stelleAb(t, alle()); geaendert();      // Zahnräder rasten nur beim Ziehen ein, sonst kämen die Pfeiltasten nicht davon los
         if (P.pruefe(wahl, alle())) sagUngueltig(wahl); else sag(L.aufgabe);
     } else if (e.key === "d" || e.key === "D") drehe(e.shiftKey ? -15 : 15);
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); nimmWeg(); }
@@ -553,7 +553,7 @@ function platzRat(z) {
     offen.forEach(function (x) { frei.forEach(function (o) { var m = Math.hypot(o.x - x.x, o.y - x.y); if (o.typ === x.typ && m < best) { best = m; s = x; t = o; } }); });
     if (t) {
         gemeint = t; if (dosis < 2) return "Schau dir " + welche(t) + " an. Ist das schon der richtige Platz?";
-        if (P.TYPEN[t.typ].dreh === "seite" && s.dreh < 0 !== t.dreh < 0) return "Kipp " + welche(t) + " auf die andere Seite.";
+        if (P.TYPEN[t.typ].dreh === "seite" && s.dreh < 0 !== t.dreh < 0) return kippsatz(t.typ, welche(t));
         return "Schieb " + welche(t) + (Math.max(Math.abs(s.x - t.x), P.TYPEN[t.typ].steht ? 0 : Math.abs(s.y - t.y)) > 150 ? " viel" : "") + " weiter nach " + richtung(s, t) + ".";
     }
     t = frei.filter(function (o) { return !offen.some(function (x) { return x.typ === o.typ; }); })[0]; s = offen[0];
@@ -564,10 +564,11 @@ function platzRat(z) {
 function schief() {
     var s, t; L.loesung.some(function (x) { return t = P.TYPEN[x.typ].dreh && !teile.some(function (y) { return passt(x, y); }) && teile.filter(function (y) { return nah(x, y, 40); })[0], s = x, t; });
     if (t) gemeint = t;
-    if (t && dosis < 2) return "Gute Stelle für " + WER[t.typ] + "! Aber " + (P.TYPEN[t.typ].dreh === "seite" ? "auf welche Seite muss " + werfall(t.typ) + " kippen?" : "die Drehung stimmt noch nicht.");
-    if (t && P.TYPEN[t.typ].dreh === "seite") return "Gute Stelle! Kipp " + WER[t.typ] + " auf die andere Seite.";
+    if (t && dosis < 2) return "Gute Stelle für " + WER[t.typ] + "! Aber " + (P.TYPEN[t.typ].dreh === "seite" ? t.typ === "band" ? "in welche Richtung muss es laufen?" : "auf welche Seite muss " + werfall(t.typ) + " kippen?" : "die Drehung stimmt noch nicht.");
+    if (t && P.TYPEN[t.typ].dreh === "seite") return "Gute Stelle! " + kippsatz(t.typ, WER[t.typ]);
     return t ? "Gute Stelle! Dreh " + WER[t.typ] + " " + drehwort(dreheNach(s, t.dreh)) + "." : "";
 }
+function kippsatz(typ, wen) { return typ === "band" ? "Lass " + wen + " andersherum laufen." : "Kipp " + wen + " auf die andere Seite."; }
 function drehwort(um) { return (MAL[Math.round(Math.abs(um) / 15)] || "") + " nach " + (um > 0 ? "rechts" : "links"); }
 function dreheNach(s, von) { var m = P.TYPEN[s.typ].spiegel ? 180 : 360; return (((s.dreh || 0) - von) % m + m * 1.5) % m - m / 2; }
 function gerade(w, typ) { return w.teile.some(function (o) { return o.typ === typ && o.benutzt && !o.teil.dreh && teile.indexOf(o.teil) >= 0; }); }
@@ -683,7 +684,7 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
         if (tipp.stufe === 2) sag(vor + ("Nimm " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : (L.loesung.filter(function (x, i) { return !erfuellt(i); }).length > 1 ? "zuerst " : "") + WER[s.typ]) + ". " + s.wozu), true);
         else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = tippTeil(), wer = da ? welche(da) : WER[s.typ], ihn = { die: "sie", den: "ihn", das: "es" }[wer.slice(0, 3)], was = da && nah(s, da, 40) ? wer : ihn,
                 ort = da ? (nah(s, da, 40) ? "Der Platz stimmt schon." : "Schieb " + wer + " in den Kreis.") : L.tipps.ort || "Zieh " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : wer) + " in den Kreis.",
-                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " Kipp " + was + " auf die andere Seite." : um ? " Dreh " + was + " " + drehwort(um) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) >= 90 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); if (da) { wahl = da; zeigGriffe(); } }
+                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " " + kippsatz(s.typ, was) : um ? " Dreh " + was + " " + drehwort(um) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) >= 90 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); if (da) { wahl = da; zeigGriffe(); } }
     }
     zeigVorrat(); neuMalen = true;
 }
@@ -867,6 +868,7 @@ function wegweiser(t, z) {
 }
 function male(jetzt) {
     ctx.setTransform(bild.skala, 0, 0, bild.skala, 0, 0); Bild.hintergrund(ctx, bild.width, bild.height); maleMission();
+    Bild.merkeZaehne(alle().concat(zug && zug.t && zug.drin ? [zug.zeig] : []));
     if (lauf) { maleLauf(); return; }
     if (spur) spur.forEach(function (s) {
         ctx.fillStyle = "#c2454a"; ctx.globalAlpha = 0.75;
@@ -886,10 +888,10 @@ function male(jetzt) {
     L.fest.concat(teile, zug && zug.t && zug.drin ? [zug.zeig] : []).forEach(function (t) { if (t.typ === "ventilator") Bild.wind(ctx, t, 0.35, 0.35); });
     hinten(L.fest).forEach(function (t) { Bild.teil(ctx, Object.assign({ fest: true }, t)); });
     var a = alle();
-    hinten(teile).filter(function (t) { return t.typ === "aufzug"; }).forEach(function (t) { if (t === wahl) rand(t, "#fff", 11), rand(t, "#2468c9", 6); Bild.teil(ctx, t); });
-    L.fest.forEach(function (t) { if (P.SPUR[t.typ]) Bild.teil(ctx, Object.assign({ fest: true }, t)); Bild.halter(ctx, t); });
-    teile.forEach(function (t) {
-        if (t.typ === "aufzug") return;
+    hinten(teile).filter(function (t) { return ebene(t.typ) < 0; }).forEach(function (t) { if (t === wahl) rand(t, "#fff", 11), rand(t, "#2468c9", 6); Bild.teil(ctx, t); });
+    L.fest.forEach(function (t) { if (P.SPUR[t.typ] || t.typ === "muehlrad") Bild.teil(ctx, Object.assign({ fest: true }, t)); Bild.halter(ctx, t); });
+    hinten(teile).forEach(function (t) {
+        if (ebene(t.typ) < 0) return;
         if (t === wahl) rand(t, "#fff", 11), rand(t, "#2468c9", 6);
         Bild.teil(ctx, t); Bild.halter(ctx, t);
     });
@@ -923,8 +925,9 @@ function maleMission() {      // Bullauge zeigt, was die Glocke auslöst
     Mission.fenster(ctx, m.x, m.y, 84, m.bild, w && w.gewonnen ? (performance.now() - lauf.sieg) / 900 : 0, performance.now() / 1000, g);
 }
 function rand(t, farbe, dick) { ctx.lineJoin = "round"; ctx.lineWidth = dick; ctx.strokeStyle = farbe; P.umriss(t).forEach(function (u) { ctx.beginPath(); u.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); }); }
-// Der Aufzug hängt hinten an der Wand, Kugeln fallen davor vorbei
-function hinten(liste) { return liste.slice().sort(function (a, b) { return (b.typ === "aufzug") - (a.typ === "aufzug"); }); }
+// Der Aufzug hängt hinten an der Wand, Kugeln fallen davor vorbei. Räder liegen dahinter, das Glasrohr liegt davor
+function ebene(typ) { return { aufzug: -2, zahnrad: -1.5, muehlrad: -1, rohr: 1 }[typ] || 0; }
+function hinten(liste) { return liste.slice().sort(function (a, b) { return ebene(a.typ) - ebene(b.typ); }); }
 function maleLauf() {
     var w = lauf.w, M = P.M;
     w.teile.forEach(function (o) { if (o.typ === "ventilator") Bild.wind(ctx, o.teil, w.zeit); });
@@ -936,6 +939,8 @@ function maleLauf() {
         if (o.typ === "feder") b.hub = o.hub;
         if (o.typ === "wippe") b.kipp = o.brett.getAngle();
         if (o.gewicht) b.pendel = o.gewicht.getAngle();
+        if (o.rad) b.rad = o.rad.getAngle();
+        if (o.laeuft) { b.laeuft = o.laeuft; b.zeit = w.zeit; }
         if (o.schaleL) b.links = o.schaleL.getPosition().y * P.M - b.y;
         if (o.typ === "ventilator") b.phase = w.zeit * 22;
         if (o.typ === "glocke") { b.pendel = o.glocke.getAngle(); if (o.klang !== undefined && w.zeit - o.klang < 1) klang(ctx, b.x, b.y + 40, w.zeit - o.klang); }

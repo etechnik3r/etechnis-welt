@@ -32,7 +32,11 @@ var MASS = {
     kiste: { b: 46 },
     pendel: { arm: 150, r: 22, winkel: 60 },                // winkel = Auslenkung vor dem Start
     trampolin: { b: 124, h: 30, tuch: 8 },
-    aufzug: { weit: 105, b: 92, h: 10, rand: 11, oben: 70, hub: 130 }      // weit = Rolle bis Mitte, oben = Seil bis zur oberen Schale
+    aufzug: { weit: 105, b: 92, h: 10, rand: 11, oben: 70, hub: 130 },     // weit = Rolle bis Mitte, oben = Seil bis zur oberen Schale
+    band: { b: 190, h: 28, tempo: 2.4 },                    // tempo in m/s
+    rohr: { mitte: 75, weit: 56, wand: 6, c: 50 },          // Viertelkreis: Radius der Mittellinie, lichte Weite, Kreismittelpunkt bei (c, −c)
+    zahnrad: { r: 45, zahn: 7, zaehne: 14 },                // r = Teilkreis: Zwei Räder greifen bei Abstand 2·r
+    muehlrad: { r: 45, reich: 82, dick: 9 }
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -70,10 +74,24 @@ function tiefe(a, b) {
     return min;
 }
 
+// Stück eines Kreisrings zwischen den Radien a und b, von Winkel w0 bis w1 (Grad), in n Vielecken
+function ring(cx, cy, a, b, w0, w1, n) {
+    var p = []; function q(r, w) { return [cx + r * Math.cos(w * RAD), cy + r * Math.sin(w * RAD)]; }
+    for (var i = 0; i < n; i++) { var u = w0 + (w1 - w0) * i / n, v = w0 + (w1 - w0) * (i + 1) / n; p.push([q(b, u), q(b, v), q(a, v), q(a, u)]); }
+    return p;
+}
 /* ── Hilfen für planck ───────────────────────────────────── */
 function V(x, y) { return new pl.Vec2(x / M, y / M); }
 function poly(punkte) { return new pl.Polygon(punkte.map(function (q) { return V(q[0], q[1]); })); }
 
+// Drehbares Rad auf fester Achse, für Zahnrad und Mühlrad
+function rad(w, t, formen) {
+    var achse = w.welt.createBody({ position: V(t.x, t.y) }), k = w.welt.createBody({ type: "dynamic", position: V(t.x, t.y), angularDamping: 0.5, gravityScale: 0, bullet: true });
+    formen(k); w.welt.createJoint(new pl.RevoluteJoint({}, achse, k, V(t.x, t.y)));
+    return { koerper: achse, rad: k, vorSchritt: function () { if (!this.gedreht && Math.abs(k.getAngle()) > 0.35) { this.gedreht = this.benutzt = true; w.melde("wippe", t); } } };
+}
+var SPIEL = 10;      // so ungenau (px) dürfen zwei Zahnräder stehen und greifen trotzdem
+function greift(a, b) { return Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - 2 * MASS.zahnrad.r) <= SPIEL; }
 /* ── Die Teile ───────────────────────────────────────────────
    form(t)   Vielecke um (0,0), ungedreht: Platzprüfung und Antippen
    dreh      "frei" (15°-Schritte), "seite" (nur spiegeln), "" (gar nicht)
@@ -295,6 +313,47 @@ var TYPEN = {
             };
         }
     },
+    band: {
+        // Waagerechtes Band auf Rollen. dreh > 0: läuft nach rechts
+        name: "Laufband", fest: true, dreh: "seite",
+        form: function () { return [kasten(0, 0, MASS.band.b, MASS.band.h)]; },
+        bau: function (w, t) {
+            var m = MASS.band, r = m.h / 2, k = w.welt.createBody({ position: V(t.x, t.y) }), o = { koerper: k, laeuft: (t.dreh < 0 ? -1 : 1) * m.tempo };
+            k.createFixture({ shape: poly(kasten(0, 0, m.b - 2 * r, m.h)), friction: 0.9 });
+            [-1, 1].forEach(function (s) { k.createFixture({ shape: new pl.Circle(V(s * (m.b / 2 - r), 0), r / M), friction: 0.9 }); });
+            return o;
+        }
+    },
+    rohr: {
+        // Viertelbogen. Ungedreht: oben offen und rechts offen, die Kugel fällt hinein und kommt seitlich heraus
+        name: "Rohr", fest: true, dreh: "frei",
+        form: function () { var m = MASS.rohr, a = m.mitte - m.weit / 2 - m.wand, b = m.mitte + m.weit / 2 + m.wand; return ring(m.c, -m.c, a, b, 90, 180, 4); },
+        bau: function (w, t) {
+            var m = MASS.rohr, i = m.mitte - m.weit / 2, a = m.mitte + m.weit / 2, k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD });
+            ring(m.c, -m.c, i - m.wand, i, 90, 180, 8).concat(ring(m.c, -m.c, a, a + m.wand, 90, 180, 8)).forEach(function (p) { k.createFixture({ shape: poly(p), friction: 0.05, restitution: 0 }); });
+            return { koerper: k };
+        }
+    },
+    zahnrad: {
+        // Dreht sich frei um die Mitte. Greift in jedes Rad daneben, das dreht sich dann andersherum
+        name: "Zahnrad", fest: true, dreh: "", zahn: true,
+        form: function () { return [kreis(MASS.zahnrad.r)]; },
+        bau: function (w, t) { return rad(w, t, function (k) { k.createFixture({ shape: new pl.Circle(MASS.zahnrad.r / M), density: 0.12, friction: 0.8, restitution: 0.05 }); }); }
+    },
+    muehlrad: {
+        // Zahnrad mit vier Schaufeln: Was darauf fällt, dreht es, und die Schaufeln schubsen
+        name: "Mühlrad", fest: true, dreh: "", zahn: true,
+        form: function () { var m = MASS.muehlrad; return [kreis(m.r), kasten(0, 0, 2 * m.reich, m.dick), kasten(0, 0, m.dick, 2 * m.reich)]; },
+        feld: function () { return [kreis(MASS.muehlrad.reich)]; },      // so viel Platz brauchen die Schaufeln beim Drehen
+        bau: function (w, t) {
+            var m = MASS.muehlrad;
+            return rad(w, t, function (k) {
+                var def = { density: 0.12, friction: 0.3, restitution: 0.05 };
+                k.createFixture(Object.assign({ shape: new pl.Circle((m.r - 6) / M) }, def));
+                k.createFixture(Object.assign({ shape: poly(kasten(0, 0, 2 * m.reich, m.dick)) }, def)); k.createFixture(Object.assign({ shape: poly(kasten(0, 0, m.dick, 2 * m.reich)) }, def));
+            });
+        }
+    },
     glocke: {
         // Mitte = Aufhängung, Glocke hängt darunter an einem echten Drehlager
         name: "Glocke", dreh: "",
@@ -315,9 +374,9 @@ var TYPEN = {
 };
 
 /* ── Platzprüfung ────────────────────────────────────────── */
-function umriss(t) {
+function umriss(t, dreht) {      // dreht: mit dem Platz, den Schaufeln beim Drehen brauchen
     var typ = TYPEN[t.typ], g = typ.dreh === "frei" || t.typ === "brett" ? t.dreh || 0 : 0;
-    return typ.form(t).map(function (p) { return lege(p, t.x, t.y, g); });
+    return (dreht && typ.feld || typ.form)(t).map(function (p) { return lege(p, t.x, t.y, g); });
 }
 function waagerecht(t) {
     return (t.typ === "brett" || t.typ === "rampe" || t.typ === "eis") && !((t.dreh || 0) % 180);
@@ -333,11 +392,23 @@ function flaecheUnter(x, abY, teile) {
     });
     return y;
 }
+// Zahnräder rasten ein: Liegt eins fast richtig neben einem oder zwei anderen, rückt es genau in die Zähne
+function raste(t, andere) {
+    var d = 2 * MASS.zahnrad.r, nah = andere.filter(function (o) { return TYPEN[o.typ].zahn && Math.abs(Math.hypot(o.x - t.x, o.y - t.y) - d) <= 30; }), best = null, weit = 34;
+    function nimm(x, y) { var m = Math.hypot(x - t.x, y - t.y); if (m < weit) { weit = m; best = [Math.round(x), Math.round(y)]; } }
+    nah.forEach(function (a, i) { nah.slice(i + 1).forEach(function (b) {
+        var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy), h = d * d - l * l / 4; if (!l || h < -900) return;
+        h = Math.sqrt(Math.max(0, h)) / l; [-1, 1].forEach(function (s) { nimm((a.x + b.x) / 2 - s * dy * h, (a.y + b.y) / 2 + s * dx * h); });
+    }); });
+    if (!best) nah.forEach(function (a) { var l = Math.hypot(t.x - a.x, t.y - a.y) || 1; nimm(a.x + (t.x - a.x) / l * d, a.y + (t.y - a.y) / l * d); });
+    return best ? Object.assign({}, t, { x: best[0], y: best[1] }) : t;
+}
 // Stellt stehende Teile auf die Fläche darunter
 function stelleAb(t, teile) {
     var typ = TYPEN[t.typ];
-    if (!typ.steht) return t;
     var andere = teile.filter(function (o) { return o !== t; });
+    if (typ.zahn) return raste(t, andere);
+    if (!typ.steht) return t;
     // Suche ab der Mitte, damit ein halb im Boden gehaltenes Teil hochspringt
     return Object.assign({}, t, { y: flaecheUnter(t.x, Math.min(t.y, BODEN - 1), andere) - typ.fuss });
 }
@@ -351,9 +422,10 @@ function pruefe(t, teile) {
     for (i = 0; i < teile.length; i++) {
         var o = teile[i];
         if (o === t) continue;
+        if (typ.zahn && TYPEN[o.typ].zahn) { if (Math.hypot(t.x - o.x, t.y - o.y) < 2 * MASS.zahnrad.r - SPIEL) return "belegt"; continue; }      // Schaufeln laufen hinter dem Nachbarrad
         // Starre Teile dürfen sich überlappen, bewegliche nur berühren (sonst drückt die Physik sie auseinander)
-        var starr = typ.fest && TYPEN[o.typ].fest && t.typ !== "feder" && o.typ !== "feder", tol = starr ? 12 : 0.6, v = umriss(o);
-        for (k = 0; k < u.length; k++) for (l = 0; l < v.length; l++) if (tiefe(u[k], v[l]) > tol) return "belegt";
+        var starr = typ.fest && TYPEN[o.typ].fest && t.typ !== "feder" && o.typ !== "feder", tol = starr ? 12 : 0.6, v = umriss(o, starr), a = starr ? umriss(t, true) : u;
+        for (k = 0; k < a.length; k++) for (l = 0; l < v.length; l++) if (tiefe(a[k], v[l]) > tol) return "belegt";
     }
     if (typ.steht) {
         var fuss = t.y + typ.fuss;
@@ -397,11 +469,34 @@ function starte(teile) {
         w.teile.push(o);
     });
     var zuordnung = new Map();
-    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+
+    // Zahnräder, die ineinandergreifen, drehen sich gemeinsam, Nachbarn gegenläufig. Drei im Dreieck klemmen.
+    var werke = [], raeder = w.teile.filter(function (o) { return o.rad; });
+    raeder.forEach(function (o) {
+        if (o.sinn) return;
+        var werk = { raeder: [], klemmt: false }, offen = [o]; o.sinn = 1;
+        while (offen.length) { var a = offen.pop(); werk.raeder.push(a); raeder.forEach(function (b) { if (b === a || !greift(a.teil, b.teil)) return; if (!b.sinn) { b.sinn = -a.sinn; offen.push(b); } else if (b.sinn === a.sinn) werk.klemmt = true; }); }
+        if (werk.raeder.length > 1) werke.push(werk);
+    });
+    function kopple() {
+        werke.forEach(function (g) {
+            var i = 0, l = 0; g.raeder.forEach(function (o) { var j = o.rad.getInertia(); i += j; l += j * o.sinn * o.rad.getAngularVelocity(); });
+            var v = g.klemmt ? 0 : l / i; g.winkel = (g.winkel || 0) + v * DT;      // selbst mitzählen: planck rechnet den Winkel nach setAngle auf eine Umdrehung zurück
+            g.raeder.forEach(function (o) { o.rad.setAngularVelocity(o.sinn * v); o.rad.setAngle(o.sinn * g.winkel); o.winkel = o.sinn * g.winkel; });
+        });
+    }
+    function egal(ka, kb) { var a = zuordnung.get(ka), b = zuordnung.get(kb), ra = a && a.rad === ka, rb = b && b.rad === kb; return ra && (rb || kb.isStatic()) || rb && ka.isStatic(); }      // Räder berühren nur, was sich bewegt
+    welt.on("pre-solve", function (c) {
+        var ka = c.getFixtureA().getBody(), kb = c.getFixtureB().getBody(), a = zuordnung.get(ka), b = zuordnung.get(kb);
+        if (egal(ka, kb)) c.setEnabled(false);
+        var l = a && a.laeuft || b && b.laeuft; if (l) c.setTangentSpeed(-l);
+    });
 
     var tmp = [];
     welt.on("begin-contact", function (c) {
         var a = c.getFixtureA(), b = c.getFixtureB(), ka = a.getBody(), kb = b.getBody();
+        if (egal(ka, kb)) return;
         var va = ka.getLinearVelocity(), vb = kb.getLinearVelocity();
         var v = Math.hypot(va.x - vb.x, va.y - vb.y);
         var oa = zuordnung.get(ka), ob = zuordnung.get(kb);
@@ -412,7 +507,7 @@ function starte(teile) {
         if (w.fertig) return;
         var i;
         for (i = 0; i < w.teile.length; i++) if (w.teile[i].vorSchritt) w.teile[i].vorSchritt(DT);
-        welt.step(DT, 8, 4);
+        welt.step(DT, 8, 4); kopple();
         w.schritte++; w.zeit = w.schritte * DT;
 
         tmp.forEach(function (k) {
@@ -435,7 +530,7 @@ function starte(teile) {
 
         var tempo = 0;
         w.teile.forEach(function (o) {
-            [o.beweglich && o.koerper, o.brett, o.schaleL, w.zeit < 6 && o.gewicht].forEach(function (k) {
+            [o.beweglich && o.koerper, o.brett, o.schaleL, o.rad, w.zeit < 6 && o.gewicht].forEach(function (k) {
                 if (!k) return;
                 var p = k.getPosition(), v = k.getLinearVelocity();
                 if (o.beweglich && (p.x < -0.6 || p.x > B / M + 0.6)) {
@@ -461,6 +556,7 @@ function starte(teile) {
             if (o.draussen || o.typ === "glocke") return true;
             if (o.brett) return Math.abs(o.brett.getAngularVelocity()) < 0.05;
             if (o.platte) return o.hub < 1;
+            if (o.rad) return Math.abs(o.rad.getAngularVelocity()) < 0.05;
             if (o.schaleL) return Math.abs(o.schaleL.getLinearVelocity().y) < 0.05;
             if (o.gewicht) return w.zeit > 6;      // das Pendel schwingt allein aus
             if (!o.beweglich) return o.typ !== "ventilator";
@@ -492,5 +588,5 @@ function rechne(teile, bisSieg, laengstens) {
     return w;
 }
 
-return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne };
+return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste };
 });

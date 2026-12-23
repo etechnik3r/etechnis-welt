@@ -84,6 +84,83 @@ var SZENEN = {
         weg(c, "M-110 110 V50 h28 v-22 h24 v30 h16 v-14 l16-16 l16 16 v14 h22 v-24 h26 v34 h30 V110Z", "#1b1f3f"); [[-74, 38], [-74, 56], [-22, 62], [6, 62], [46, 46], [46, 64], [80, 72], [-94, 70]].forEach(function (p) { c.fillStyle = f > 0.3 ? "#ffd84a" : "#40467a"; c.fillRect(p[0], p[1], 8, 9); });
         fips(c, 0, 82, 0.5, 1, t);
     },
+    monster: function (c, f, t) {      // Krümelmaul bekommt einen Keks
+        himmel(c, "#ffe3b8", "#ffc8a2"); weg(c, "M-110 66 H110 V110 H-110Z", "#b5703c"); weg(c, "M-110 66 H110", null, "#6b3f12", 4); var k = f > 0.5 ? Math.abs(Math.sin(t * 7)) * 8 : 0;
+        weg(c, "M-56 72 Q-66-52 0-56 Q66-52 56 72Z", "#8a6be0", "#3c2580", 4); [[-52, -26], [-30, -50], [0, -60], [30, -50], [52, -26]].forEach(function (p) { el(c, p[0], p[1], 10, 10, "#a98cf2"); });
+        [-1, 1].forEach(function (s) { el(c, s * 19, -26, 15, 16, "#fff"); el(c, s * 19 + mix(5, 0, f), mix(-18, -26, f), 6, 7, "#2b1a55"); weg(c, "M" + s * 54 + " 30 Q" + s * 78 + " " + mix(50, 10, f) + " " + s * 66 + " " + mix(66, -10, f), null, "#8a6be0", 13); });
+        if (f > 0.5) { weg(c, "M-34 8 Q0 -2 34 8 Q30 " + (52 - k) + " 0 " + (54 - k) + " Q-30 " + (52 - k) + "-34 8Z", "#5c1530", "#3c2580", 3); el(c, 0, 18, 20, 15, "#d9964e"); [[-8, 14], [6, 12], [2, 23], [-6, 24], [11, 21]].forEach(function (p) { el(c, p[0], p[1], 3, 3, "#5a2e10"); }); [[-70, 20], [66, 30], [-60, 44], [74, 6]].forEach(function (p, i) { el(c, p[0], p[1] + Math.sin(t * 6 + i) * 6, 4, 4, "#d9964e"); }); }
+        else { weg(c, "M-22 30 Q0 14 22 30", null, "#3c2580", 5); el(c, 0, 80, 40, 10, "#fff"); el(c, 0, 78, 30, 6, "#dfe8ef"); }
+    },
+    maulwurf: function (c, f, t) {      // Der Maulwurf kommt aus dem Hügel
+        himmel(c, "#9fdcff", "#eefbe0"); el(c, 58, -58, 18, 18, "#ffd84a"); el(c, -56, -54, 22, 9, "#fff"); el(c, 0, 112, 140, 62, "#63b957"); var y = mix(62, 0, f) + Math.sin(t * 3) * 2 * f;
+        el(c, 0, 58, 34, 10, "#3a200c"); c.save(); c.beginPath(); c.rect(-100, -100, 200, 160); c.clip();
+        weg(c, "M-32 " + (y + 80) + " Q-40 " + (y - 32) + " 0 " + (y - 34) + " Q40 " + (y - 32) + " 32 " + (y + 80) + "Z", "#54506b", "#26233a", 3.5); el(c, 0, y + 6, 20, 15, "#8d88a8"); el(c, 0, y - 2, 8, 6, "#ff8fa8");
+        [-1, 1].forEach(function (s) { c.beginPath(); c.arc(s * 14, y - 13, 10, 0, 7); c.fillStyle = "#e8f7ff"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#e5484d"; c.stroke(); el(c, s * 14, y - 12, 3.4, 4, "#17212e"); weg(c, "M" + s * 30 + " " + (y + 26) + " Q" + s * 52 + " " + (y + 20 - 20 * f) + " " + s * 54 + " " + (y + 8 - 24 * f + Math.sin(t * 6 + s) * 5 * f), null, "#54506b", 11); el(c, s * 54, y + 6 - 24 * f + Math.sin(t * 6 + s) * 5 * f, 9, 8, "#ffb3c0"); });
+        weg(c, "M-10 " + (y + 12) + " Q0 " + (y + 21) + " 10 " + (y + 12), null, "#26233a", 3); c.restore();
+        weg(c, "M-74 82 Q-52 52-30 60 Q0 74 30 60 Q52 52 74 82Z", "#8a5a30", "#4b2b10", 3.5); [[-46, 72], [-14, 76], [22, 74], [48, 72]].forEach(function (p) { el(c, p[0], p[1], 5, 3.5, "#6b431f"); }); [[-78, 70], [80, 74]].forEach(function (p, i) { weg(c, "M" + p[0] + " 90 V" + p[1], null, "#2f8a4a", 4); el(c, p[0], p[1], 9, 9, i ? "#ff7ac0" : "#ffc93c"); el(c, p[0], p[1], 4, 4, "#fff"); });
+    },
+    elefant: function (c, f, t) {      // Der Elefant duscht
+        himmel(c, "#8fd8f2", "#fff2cf"); el(c, 0, 116, 140, 48, "#e9c37a"); el(c, 6, 78, 66, 12, "#58b8e6"); var i, q;
+        if (f > 0.3) for (i = 0; i < 16; i++) { q = (t * 0.8 + i / 16) % 1; el(c, -52 + (i % 8 - 1.5) * 22 * q, -62 - Math.sin(q * 3.1) * 24 + q * q * 90, 5, 7, "#2f9ad6"); }
+        el(c, 26, 24, 46, 38, "#8fa2c4"); weg(c, "M-8 44 V80 H12 V54 M40 54 V80 H60 V40", "#8fa2c4", "#3d4c6b", 3); weg(c, "M70 14 Q86 22 82 42", null, "#3d4c6b", 5); el(c, -18, 0, 31, 30, "#9db0d1");
+        weg(c, f > 0.3 ? "M-40 8 Q-72 8-62-26 Q-58-44-52-58" : "M-40 8 Q-62 18-58 44 Q-56 58-66 66", null, "#3d4c6b", 21); weg(c, f > 0.3 ? "M-40 8 Q-72 8-62-26 Q-58-44-52-58" : "M-40 8 Q-62 18-58 44 Q-56 58-66 66", null, "#9db0d1", 15);
+        c.save(); c.translate(4, -4); c.rotate(Math.sin(t * 3) * 0.12 * f); weg(c, "M-10-22 Q34-34 32 4 Q26 34-4 22Z", "#7b8fb5", "#3d4c6b", 3); weg(c, "M0-12 Q22-18 21 4 Q16 20 2 13Z", "#ffb9c6"); c.restore();
+        el(c, -30, -8, 5, 6, "#17212e"); el(c, -31.500, -10, 1.8, 2, "#fff"); weg(c, f > 0.5 ? "M-34 18 Q-24 28-12 20" : "M-30 21 Q-23 18-16 21", null, "#3d4c6b", 3.5); [-6, 42].forEach(function (x) { [3, 9, 15].forEach(function (d) { el(c, x + d, 78, 2.6, 2.2, "#fff"); }); });
+    },
+    spieldose: function (c, f, t) {      // Die Tänzerin dreht sich
+        himmel(c, "#ffd7ea", "#fff3d6"); var w = t * 3 * f, s = Math.cos(w), o = f * 50;
+        if (f > 0.3) [[-66, -30], [-46, -66], [52, -64], [68, -24]].forEach(function (p, i) { c.save(); c.globalAlpha = f; c.translate(p[0], p[1] + Math.sin(t * 3 + i) * 7); el(c, -4, 9, 6, 4.500, ["#e5484d", "#3a6fe0", "#8a4fd0", "#1f8a52"][i], -0.3); weg(c, "M1 8 V-13 Q10-10 11-1", null, ["#e5484d", "#3a6fe0", "#8a4fd0", "#1f8a52"][i], 3.2); c.restore(); });
+        weg(c, "M-54 18 L-46 " + (18 - o * 0.9) + " H46 L54 18Z", "#b0305a", "#5f1021"); if (f > 0.15) { c.save(); c.translate(0, mix(36, -16, f)); c.scale(1.4, 1.4); weg(c, "M0 22 V34", null, "#7a5200", 5); weg(c, "M-3 8 L-5 24 M4 8 L" + 13 * s + " 16", null, "#f2c39b", 5); weg(c, "M" + (-30 * Math.abs(s) - 6) + " 9 Q0-12 " + (30 * Math.abs(s) + 6) + " 9 Q0 18 " + (-30 * Math.abs(s) - 6) + " 9Z", "#ff9ccc", "#a83270", 2.5); weg(c, "M-7-14 H7 L5 4 H-5Z", "#ff77b7", "#a83270", 2); weg(c, "M-6-12 Q" + -24 * s + "-24-4-46 M6-12 Q" + 24 * s + "-24 4-46", null, "#f2c39b", 4.500); el(c, 0, -23, 9, 9.5, "#f2c39b"); el(c, 0, -29, 9.5, 6, "#6b3a1c"); el(c, 0, -36, 5, 5, "#6b3a1c"); if (s > -0.2) { el(c, -3 + s * 2, -22, 1.4, 1.8, "#2b1708"); el(c, 3 + s * 2, -22, 1.4, 1.8, "#2b1708"); } c.restore(); }
+        weg(c, "M-56 18 H56 V74 H-56Z", root.TueftelBild.lin(c, 0, 18, 0, 74, ["#e2557f", "#a92b56"]), "#5f1021"); weg(c, "M-56 30 H56 M-56 62 H56", null, "#ffc93c", 4); stern(c, 0, 46, 12, "#ffe08a"); stern(c, -34, 46, 8, "#ffe08a"); stern(c, 34, 46, 8, "#ffe08a"); c.save(); c.translate(58, 46); c.rotate(w); weg(c, "M0 0 V-16", null, "#7a5200", 5); el(c, 0, -17, 5, 5, "#e5484d"); c.restore();
+        if (f <= 0.15) weg(c, "M-58 8 H58 V22 H-58Z", "#c93c68", "#5f1021");
+    },
+    aquarium: function (c, f, t) {      // Das Becken füllt sich, der Fisch schwimmt
+        himmel(c, "#fff0cf", "#ffdcb0"); weg(c, "M-110 72 H110 V110 H-110Z", "#b5793f"); var h = mix(56, -34, f), y = mix(58, 4, f) + Math.sin(t * 2) * 6 * f, x = Math.sin(t * 0.9) * 22 * f, r = Math.cos(t * 0.9) >= 0 ? 1 : -1;
+        weg(c, "M-68-48 H68 V72 H-68Z", "#f3fbff"); weg(c, "M-68 " + h + " q17-7 34 0 t34 0 t34 0 t34 0 V72 H-68Z", "#58bfe8"); weg(c, "M-68 60 Q-30 50 0 60 T68 58 V72 H-68Z", "#f2d38b");
+        weg(c, "M-46 62 Q-56 " + mix(52, 30, f) + "-46 " + mix(48, 12, f) + " Q-38 " + mix(40, 0, f) + "-46 " + mix(44, -14, f), null, "#2f9a4e", 6); weg(c, "M46 60 q-9-12 0-24 q9-12 0-22", null, f > 0.4 ? "#2f9a4e" : "rgba(47,154,78,.4)", 6);
+        c.save(); c.translate(x, y); c.scale(f > 0.5 ? r : 1, 1); c.rotate(f > 0.5 ? 0 : 0.1); weg(c, "M-20 0 L-40-15 Q-34 0-40 15Z", "#ff8b1f", "#8a3c00", 2.5); weg(c, "M-24 0 Q0-30 27 0 Q0 28-24 0Z", "#ffa63d", "#8a3c00", 3); weg(c, "M-4-14 Q3 0-4 13", null, "#fff", 5); el(c, 13, -4, 5, 5.500, "#fff"); el(c, 14, -4, 2.6, 3.2, "#17212e"); weg(c, f > 0.5 ? "M17 5 Q13 10 9 6" : "M17 8 Q13 4 9 8", null, "#8a3c00", 2.4); c.restore();
+        if (f > 0.5) [0, 1, 2].forEach(function (i) { var q = (t * 0.4 + i / 3) % 1; c.beginPath(); c.arc(x + r * 26 + Math.sin(q * 9) * 3, y - q * 36, 3 + i, 0, 7); c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke(); });
+        weg(c, "M-68-52 V72 H68 V-52", null, "#3d6d86", 6); weg(c, "M-56-36 V-8", null, "rgba(255,255,255,.9)", 5);
+    },
+    krokodil: function (c, f, t) {      // Das Krokodil lässt sich die Zähne putzen
+        himmel(c, "#c5ecff", "#e4f8dd"); el(c, 0, 116, 140, 48, "#7cc96a"); var a = -0.12 + 0.44 * f, i, s = Math.sin(t * 9) * 9 * f;
+        c.save(); c.translate(26, 24); c.rotate(a); weg(c, "M8 4 L-84 2 Q-96-6-86-17 Q-50-24-26-26 Q-22-44-8-42 Q4-44 10-28 Q34-24 34 4Z", "#55b04c", "#1f5a22"); for (i = 0; i < 7; i++) weg(c, "M" + (-80 + i * 11) + " 2 l5 11 l5-11Z", f > 0.5 ? "#fff" : "#e9d98a", "#1f5a22", 1.5); el(c, -9, -33, 8, 8.500, "#fff"); el(c, -11, -33, 3.6, 5, "#17212e"); el(c, -82, -14, 3, 2.4, "#1f5a22"); c.restore();
+        weg(c, "M30 26 L-60 32 Q-72 42-58 52 Q-10 62 34 72 Q78 78 90 52 Q92 20 40 14Z", "#55b04c", "#1f5a22"); if (f > 0.3) { weg(c, "M22 26 L-52 31 Q-20 36 22 34Z", "#ff8fa8"); } for (i = 0; i < 6; i++) weg(c, "M" + (-54 + i * 12) + " " + (32 - i * 0.8) + " l5-10 l5 10Z", f > 0.5 ? "#fff" : "#e9d98a", "#1f5a22", 1.5);
+        weg(c, "M-40 47 Q10 60 50 62", null, "#cdeeb0", 6); weg(c, "M20 66 V84 H36 V70 M62 70 V84 H78 V66", "#55b04c", "#1f5a22", 3);
+        if (f > 0.3) { c.save(); c.globalAlpha = f; c.translate(-34 + s, 14); c.rotate(-0.5); weg(c, "M0 0 L-46-44", null, "#1d4f9a", 9); weg(c, "M0 0 L-46-44", null, "#5b9bff", 5); weg(c, "M-6-13 L14 5 L7 12 L-13-6Z", "#fff", "#1d4f9a", 2); c.restore(); [[-46, 10], [-24, 4], [-8, 14], [-60, 18]].forEach(function (p, k) { el(c, p[0] + s * 0.4, p[1] + Math.sin(t * 4 + k) * 3, 6 + k % 2 * 2, 6 + k % 2 * 2, "rgba(255,255,255,.92)"); }); [[-70, -60], [60, -64], [-20, -80]].forEach(function (p, k) { stern(c, p[0], p[1], 7 + 3 * Math.sin(t * 5 + k), "#ffc93c"); }); }
+    },
+    schnecke: function (c, f, t) {      // Die Schnecke wacht auf
+        himmel(c, "#bfe9ff", "#f3ffdd"); el(c, 62, -60, 17, 17, "#ffd84a"); weg(c, "M-110 60 Q0 34 110 56 V110 H-110Z", "#5fb653"); var x = -26 - 34 * f, y = mix(46, 6, f) + Math.sin(t * 2.4) * 2 * f;
+        weg(c, "M62 58 Q20 66 " + (x + 16) + " 60 Q" + (x - 14) + " 58 " + (x - 10) + " " + y + " Q" + (x + 6) + " " + (y - 14) + " " + (x + 18) + " " + (y + 2) + " Q" + (x + 20) + " 40 30 38Z", "#ffd9a0", "#8a5a22", 3.5);
+        if (f > 0.35) { [-1, 1].forEach(function (s) { var hx = x + 2 + s * 11, hy = y - 32 + Math.sin(t * 3 + s) * 2; weg(c, "M" + (x + 3 + s * 5) + " " + (y - 4) + " L" + hx + " " + hy, null, "#8a5a22", 6); weg(c, "M" + (x + 3 + s * 5) + " " + (y - 4) + " L" + hx + " " + hy, null, "#ffd9a0", 3); el(c, hx, hy - 3, 7, 7.500, "#fff"); el(c, hx - 1.500, hy - 3, 3.4, 4, "#17212e"); }); weg(c, "M" + (x - 5) + " " + (y + 14) + " Q" + (x + 1) + " " + (y + 22) + " " + (x + 9) + " " + (y + 13), null, "#8a5a22", 3); el(c, x + 11, y + 6, 4.500, 3, "rgba(255,120,90,.5)"); }
+        el(c, 24, 14, 42, 41, "#7a2c55"); el(c, 24, 14, 38.500, 37.500, "#e0689a"); c.beginPath(); for (var i = 0; i < 60; i++) { var w = i * 0.27, r = 34 - i * 0.54; c.lineTo(24 + r * Math.cos(w), 14 + r * Math.sin(w)); } c.lineWidth = 7; c.strokeStyle = "#ffc4dc"; c.lineCap = "round"; c.stroke(); el(c, 10, -8, 7, 4, "rgba(255,255,255,.8)", -0.6);
+        if (f < 0.35) { c.fillStyle = "#3c6e78"; c.font = "800 24px sans-serif"; [0, 1, 2].forEach(function (k) { var q = (t * 0.4 + k / 3) % 1; c.globalAlpha = 1 - q; c.fillText("z", -46 + q * 14, 14 - q * 50); }); c.globalAlpha = 1; }
+        [[-72, 76, "#e5484d"], [-34, 84, "#ffc93c"], [70, 80, "#8a4fd0"]].forEach(function (b) { for (var i = 0; i < 5; i++) el(c, b[0] + Math.cos(i * 1.257) * 6, b[1] + Math.sin(i * 1.257) * 6, 4.500, 4.500, b[2]); el(c, b[0], b[1], 4, 4, "#fff"); });
+    },
+    disko: function (c, f, t) {      // Die Diskokugel dreht sich
+        himmel(c, f > 0.5 ? "#4a2a8a" : "#232845", f > 0.5 ? "#b04a9a" : "#3b4166"); var i, k, w = t * 1.6 * f, B = root.TueftelBild;
+        if (f > 0.2) for (i = 0; i < 7; i++) { c.save(); c.globalAlpha = 0.42 * f; c.translate(0, -36); c.rotate(w * 0.5 + i * 0.898); weg(c, "M0 0 L-17 170 H17Z", ["#ff6b8a", "#ffd84a", "#5fdbe0", "#a4f0c2", "#ff9d5c", "#b98bf5", "#7ba8ff"][i]); c.restore(); }
+        weg(c, "M0-110 V-66", null, "#cfd8e2", 4); c.beginPath(); c.arc(0, -36, 31, 0, 7); c.fillStyle = B.rad(c, -9, -48, 3, 44, f > 0.5 ? ["#fff", "#c9d7f4", "#6f7fb8"] : ["#aab3cc", "#6d7694", "#3f4764"]); c.fill(); c.lineWidth = 3; c.strokeStyle = "#1c2140"; c.stroke();
+        c.save(); c.clip(); c.lineWidth = 1.4; for (i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(-32, -36 + i * 9); c.lineTo(32, -36 + i * 9); c.stroke(); k = ((i * 0.45 + w) % 3.15 + 3.15) % 3.15; c.beginPath(); c.ellipse(0, -36, 31 * Math.abs(Math.cos(k)), 31, 0, 0, 7); c.stroke(); } c.restore();
+        weg(c, "M-110 72 H110 V110 H-110Z", f > 0.5 ? "#7a3f9a" : "#30365a");
+        [[-46, "#ffc93c", 0], [0, "#5cc4ea", 2], [46, "#7cc653", 4]].forEach(function (s) { var h = Math.abs(Math.sin(t * 5 + s[2])) * 13 * f, n = Math.sin(t * 5 + s[2]) * 0.16 * f; c.save(); c.translate(s[0], 74 - h); c.rotate(n); el(c, -8, 0, 7, 4, "#1c2140"); el(c, 8, 0, 7, 4, "#1c2140"); weg(c, "M-17 0 Q-20-40 0-42 Q20-40 17 0Z", s[1], "#1c2140", 3); if (f > 0.5) { [-1, 1].forEach(function (q) { el(c, q * 7, -26, 4, 5, "#17212e"); weg(c, "M" + q * 17 + "-18 L" + q * 29 + "-" + (32 + 6 * Math.sin(t * 8)), null, "#1c2140", 4); }); weg(c, "M-7-15 Q0-6 7-15", null, "#17212e", 3); } else weg(c, "M-11-25 H-3 M3-25 H11 M-4-14 H4", null, "#17212e", 3); c.restore(); });
+    },
+    stadt: function (c, f, t) {      // Die Lichter der Stadt gehen an
+        himmel(c, "#1f2b5c", f > 0.5 ? "#8a6bb0" : "#3f4a7c"); [[-70, -62], [-30, -80], [20, -72], [74, -50]].forEach(function (s, i) { stern(c, s[0], s[1], 4 + Math.sin(t * 3 + i), "#ffeaa8"); }); el(c, 56, -66, 13, 13, "#fff3c4");
+        [[-92, -4, 38, "#4b5788"], [-50, -40, 34, "#5d6a9e"], [-12, -14, 36, "#46527f"], [28, -52, 32, "#65719f"], [62, -10, 36, "#4e5a8a"]].forEach(function (h, n) {
+            weg(c, "M" + h[0] + " 78 V" + h[1] + " H" + (h[0] + h[2]) + " V78Z", h[3], "#161d3d", 3);
+            for (var y = h[1] + 9, k = 0; y < 62; y += 17) for (var x = h[0] + 6; x < h[0] + h[2] - 8; x += 13, k++) { var an = f > (n * 3 + k) % 11 / 13 + 0.05; c.fillStyle = an ? ["#ffe26b", "#ffd08a", "#fff3a0"][(n + k) % 3] : "#2a335c"; c.fillRect(x, y, 8, 10); }
+        });
+        weg(c, "M44-52 V-74", null, "#161d3d", 4); el(c, 44, -76, 4.500, 4.500, f > 0.5 && t % 1 < 0.6 ? "#ff5a5a" : "#7d1220"); weg(c, "M-110 76 H110 V110 H-110Z", "#2b3358"); weg(c, "M-90 88 H-66 M-46 88 H-22 M-2 88 H22 M42 88 H66", null, "#fff", 4);
+        [-68, 0, 68].forEach(function (x) { if (f > 0.5) el(c, x, 54, 17, 17, "rgba(255,240,150,.35)"); weg(c, "M" + x + " 78 V56", null, "#0f1530", 5); el(c, x, 54, 6.5, 6.5, f > 0.5 ? "#fff6b0" : "#6b7499"); });
+    },
+    zauberhut: function (c, f, t) {      // Ein Hase springt aus dem Hut
+        himmel(c, "#5a3a9a", "#c78be0"); weg(c, "M-110 66 H110 V110 H-110Z", "#e5484d"); weg(c, "M-110 66 q18 14 37 0 t37 0 t37 0 t37 0 t37 0 t37 0", "#ffc93c", "#7a5200", 2.5); var y = mix(58, -14, f) + Math.sin(t * 3) * 2.5 * f;
+        if (f > 0.2) [[-64, -40], [-44, -70], [0, -84], [48, -68], [68, -34], [-74, 4], [76, 6]].forEach(function (p, i) { c.save(); c.globalAlpha = f; stern(c, p[0], p[1], 8 + 3 * Math.sin(t * 5 + i), i % 2 ? "#fff" : "#ffd84a"); c.restore(); });
+        c.save(); c.beginPath(); c.rect(-100, -100, 200, 118); c.clip(); [-1, 1].forEach(function (s) { c.save(); c.translate(s * 10, y - 18); c.rotate(s * (0.16 + Math.sin(t * 4) * 0.08 * f)); el(c, 0, -20, 8.500, 25, "#40315c"); el(c, 0, -20, 6.5, 23, "#fff"); el(c, 0, -18, 3.4, 16, "#ffb3c0"); c.restore(); });
+        el(c, 0, y + 46, 25, 34, "#40315c"); el(c, 0, y + 46, 22.500, 32, "#fff"); el(c, 0, y, 25, 23, "#40315c"); el(c, 0, y, 22.500, 21, "#fff"); [-1, 1].forEach(function (s) { el(c, s * 9, y - 3, 3.6, 5, "#2b1a55"); el(c, s * 15, y + 6, 4.500, 3, "rgba(255,120,140,.5)"); weg(c, "M" + s * 20 + " " + (y + 32) + " L" + s * 38 + " " + (y + 18 + Math.sin(t * 7 + s) * 5), null, "#fff", 9); }); el(c, 0, y + 4, 4, 3, "#ff8fa8"); weg(c, "M-6 " + (y + 9) + " Q0 " + (y + 15) + " 6 " + (y + 9), null, "#40315c", 2.5); c.restore();
+        weg(c, "M-32 18 L-27 72 Q0 80 27 72 L32 18 Q0 28-32 18Z", "#2a2740", "#0f0d1f"); weg(c, "M-31 30 Q0 40 31 30 L30 42 Q0 52-30 42Z", "#e5484d"); weg(c, "M-48 18 Q0 34 48 18 Q0 4-48 18Z", f > 0.2 ? null : "#3b3757", "#0f0d1f", 4);
+    },
     kueken: function (c, f, t) {
         himmel(c, "#fff0b8", "#ffe08a"); el(c, 0, 110, 135, 52, "#7cc66b");
         for (var i = 0; i < 9; i++) weg(c, "M" + (-62 + i * 14) + " 74 q" + (i % 2 ? 14 : -10) + "-16 " + (i % 2 ? 26 : 8) + "-14", null, i % 2 ? "#b9853f" : "#d9a957", 6);
@@ -331,6 +408,7 @@ var AUFTRAEGE = [
     { id: "zwei", text: "Lass zwei Glocken mit nur einer Kugel klingeln.", geschafft: function (w) { return typen(w, "kugel").length === 1 && typen(w, "glocke").filter(function (o) { return o.klang !== undefined; }).length >= 2; } },
     { id: "alle", text: "Bau eine Maschine, in der Rampe, Domino, Feder, Wippe und Ventilator mitmachen.", geschafft: function (w) { return w.gewonnen && ["rampe", "domino", "feder", "wippe", "ventilator"].every(function (t) { return typen(w, t).some(function (o) { return o.benutzt; }); }); } },
     { id: "ballon", text: "Lass die Glocke klingeln. Ein Luftballon muss sie treffen!", geschafft: function (w) { return typen(w, "glocke").some(function (o) { return o.von === "ballon"; }); } },
+    { id: "raeder", text: "Lass vier Räder gemeinsam drehen. Ihre Zähne müssen sich berühren.", geschafft: function (w) { return typen(w, "zahnrad").concat(typen(w, "muehlrad")).filter(function (o) { return o.winkel && o.gedreht; }).length >= 4; } },
     { id: "ohne", text: "Lass die Glocke klingeln, ganz ohne Kugel und ohne Ballon.", geschafft: function (w) { return w.gewonnen && !typen(w, "kugel").length && !typen(w, "eisen").length && !typen(w, "ballon").length; } }
 ];
 var api = { szene: szene, fenster: fenster, fips: fips, AUFTRAEGE: AUFTRAEGE, BILDER: Object.keys(SZENEN) };
