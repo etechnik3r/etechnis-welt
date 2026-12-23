@@ -164,8 +164,8 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     dialog { padding: 12px 20px 14px; } dialog h2 { font-size: 23px; margin-bottom: 4px; } dialog p { font-size: 17px; margin: 5px 0; } dialog p.gross { font-size: 20px; }
     dialog .sterne .stern { width: 38px; height: 38px; } .btns { margin-top: 8px; } .btns .gross { min-height: 50px; }
 }
-@media (max-height: 520px) and (orientation: landscape) { .vorrat.voll .stueck { padding: 0; min-height: 40px; } .vorrat.voll canvas { zoom: 0.68; margin-bottom: -2px; } }
-@media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } .vorrat.voll { gap: 3px; padding: 5px 5px 3px; } .vorrat.voll canvas { zoom: 0.55; } }
+@media (max-height: 520px) and (orientation: landscape) { .vorrat.voll .stueck { padding: 0; min-height: 44px; } .vorrat.voll canvas { zoom: 0.68; margin-bottom: -2px; } }
+@media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } .vorrat.voll { gap: 3px; padding: 5px 5px 3px; } .vorrat.voll .stueck { min-height: 44px; } .vorrat.voll canvas { zoom: 0.55; } }
 @media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .spiel.frei { --rand: 106px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
 /* Hochkant: Vorrat und Knöpfe unter dem Bild */
 @media (orientation: portrait) {

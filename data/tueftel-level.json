@@ -277,7 +277,7 @@
     {
       "id": "steinfeder",
       "name": "Hin und zurück",
-      "aufgabe": "Die Steine sollen umfallen. Aber die Kugel rollt in die falsche Richtung!",
+      "aufgabe": "Wirf die Steine um! Die Kugel rollt aber von ihnen weg.",
       "fest": [
         {"typ": "kugel", "x": 560, "y": 80},
         {"typ": "rampe", "x": 500, "y": 170, "dreh": -30},
@@ -317,7 +317,7 @@
         {"typ": "ventilator", "x": 295, "y": 410, "dreh": -90, "wozu": "Er hebt die Kugel hoch."},
         {"typ": "ventilator", "x": 215, "y": 170, "dreh": 0, "wozu": "Er schiebt die Kugel über die Wand."}
       ],
-      "tipps": {"denk": "Ein Ventilator hebt die Kugel hoch, einer schiebt sie zur Seite. Fang mit dem Hochheben an!", "ort": "Zieh den Ventilator in den Kreis. Achte auf den Pfeil."},
+      "tipps": {"denk": "Die Kugel muss erst nach oben und dann zur Seite. Wohin muss jeder Pfeil zeigen?", "ort": "Zieh den Ventilator in den Kreis. Achte auf den Pfeil."},
       "warum": "Ein Wind drückt die Kugel nach oben, der andere drückt sie zur Seite. Beide zusammen tragen sie im Bogen über die Wand.",
       "mission": {"bild": "burg", "x": 820, "y": 190, "titel": "Öffne das Burgtor!", "text": "Fips steht vor der Burg. Die Glocke öffnet das Tor.", "erfolg": "Das Tor ist offen!"}
     },
@@ -469,7 +469,7 @@
         {"typ": "ventilator", "x": 150, "y": 360, "wozu": "Er schiebt den Ballon unter dem Brett hervor."},
         {"typ": "rampe", "x": 520, "y": 190, "dreh": 15, "wozu": "Sie lenkt den Ballon zurück nach links."}
       ],
-      "tipps": {"denk": "Der Ballon muss erst nach rechts und dann zurück nach links. Was kann ihn schieben?"},
+      "tipps": {"denk": "Das Brett hält den Ballon fest. Was schiebt ihn zur Seite, bis er daran vorbeikommt? Danach muss ihn etwas zurück nach links leiten."},
       "warum": "Der Wind schiebt den leichten Ballon zur Seite. Danach steigt er wieder und gleitet unter der Rampe bis zur Glocke.",
       "mission": {"bild": "eule", "x": 820, "y": 340, "titel": "Weck die Eule!", "text": "Die Eule verschläft die ganze Nacht. Weck sie mit der Glocke!", "erfolg": "Die Eule ist wach!"}
     },
@@ -548,9 +548,9 @@
       "aufgabe": "Der Ventilator bläst dir entgegen. Wie kommt eine Kugel trotzdem zur Glocke?",
       "fest": [
         {"typ": "brett", "x": 600, "y": 345, "b": 340, "h": 18},
-        {"typ": "brett", "x": 600, "y": 205, "b": 340, "h": 18},
+        {"typ": "brett", "x": 600, "y": 215, "b": 340, "h": 18},
         {"typ": "glocke", "x": 700, "y": 242},
-        {"typ": "ventilator", "x": 790, "y": 275, "dreh": 180}
+        {"typ": "ventilator", "x": 780, "y": 275, "dreh": 180}
       ],
       "vorrat": [
         {"typ": "kugel", "anzahl": 1, "nein": "Der Wind pustet diese Kugel zurück. Nimm eine andere!"},
@@ -700,8 +700,8 @@
       ],
       "par": 2,
       "loesung": [
-        {"typ": "trampolin", "x": 120, "y": 400, "dreh": 15, "wozu": "Es wirft die Kugel über die erste Wand."},
-        {"typ": "trampolin", "x": 470, "y": 480, "dreh": 0, "wozu": "Es wirft die Kugel über die zweite Wand."}
+        {"typ": "trampolin", "x": 120, "y": 480, "dreh": 15, "wozu": "Es wirft die Kugel über die erste Wand."},
+        {"typ": "trampolin", "x": 510, "y": 480, "dreh": 0, "wozu": "Es wirft die Kugel über die zweite Wand."}
       ],
       "tipps": {"denk": "Bau erst den ersten Sprung. Die roten Punkte zeigen dir, wo das zweite Trampolin hin muss."},
       "warum": "Bei jedem Sprung geht etwas Schwung verloren. Darum ist der zweite Sprung niedriger als der erste.",

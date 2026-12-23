@@ -486,9 +486,9 @@ function starte(teile) {
     return w;
 }
 // Ganzer Lauf ohne Bild, für Tests und zum Entwerfen von Leveln
-function rechne(teile, bisSieg) {
+function rechne(teile, bisSieg, laengstens) {
     var w = starte(teile);
-    while (!w.fertig && !(bisSieg && w.gewonnen)) w.schritt();
+    while (!w.fertig && !(bisSieg && w.gewonnen) && !(w.zeit > laengstens)) w.schritt();
     return w;
 }
 

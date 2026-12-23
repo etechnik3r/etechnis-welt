@@ -446,6 +446,7 @@ function fehlversuch(w) {
     if (text) { /* steht schon fest */ }
     else if (weiter) text = weiter;
     else if (dosis && (fehl > 1 || !gerade(w, "feder") && !gerade(w, "rampe")) && rat()) text = rat();
+    else if (!dosis && gerade(w, "feder") && a === "liegt" && laeufer(w) === "kugel") text = "Die Kugel hüpft auf deiner Feder nur auf der Stelle. Woran liegt das?";
     else if (dosis && gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt." + (dosis > 1 ? " Dreh sie!" : "");
     else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = !dosis ? "Schau dir deine Rampe an. Was macht die Kugel dort?" : "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis > 1 ? " Dreh sie schräg!" : "");
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
@@ -471,17 +472,27 @@ function fehlversuch(w) {
 // „Erst später“ zählt Versuche ohne Fortschritt: Sitzt ein Teil mehr als vorher, darf das Kind wieder in Ruhe tüfteln.
 var dosis = 2;
 function dosiere() {
-    var da = zuordnung().filter(Boolean).length, bau = JSON.stringify(teile), f = festJe[L.id] = festJe[L.id] || { n: 0, da: 0, bau: "" }, mehr = da > f.da;
+    // jetzt: welche Lösungsplätze sind mit einem Teil besetzt, mit dem es wirklich klappt
+    var z = zuordnung(), jetzt = z.map(function (t, i) { return !!t && traegt(t, i); }), da = jetzt.filter(Boolean).length;
+    var bau = JSON.stringify(teile), f = festJe[L.id] = festJe[L.id] || { n: 0, da: 0, bau: "", gut: [] }, mehr = da > f.da, gut = f.gut;
     if (mehr) f.n = 0; else f.n += teile.length && bau !== f.bau ? 1 : 0.5;      // Ratloses Wiederholen zählt halb
-    // Was ist neu richtig, was saß vorher schon richtig und ist jetzt weg?
-    var jetzt = zuordnung().map(Boolean), gut = f.gut || [], neu = jetzt.findIndex(function (x, i) { return x && !gut[i]; }), weg = da < f.da ? jetzt.findIndex(function (x, i) { return !x && gut[i]; }) : -1;
-    if (weg < 0) f.gut = jetzt;
-    f.da = Math.max(f.da, da); f.bau = bau;
+    var neu = jetzt.findIndex(function (x, i) { return x && !gut[i]; }), weg = da < f.da ? jetzt.findIndex(function (x, i) { return !x && gut[i]; }) : -1;
+    f.gut = jetzt; f.bau = bau;
+    f.da = weg >= 0 ? da : Math.max(f.da, da);      // „Vorher saß …“ kommt nur einmal, danach hilft Fips wieder mit Ort und Richtung
     dosis = stand.hilfe === "gleich" ? 2 : stand.hilfe !== "spaeter" ? 1 : f.n >= 5 ? 2 : f.n >= 3 ? 1 : 0;
-    if (stand.hilfe === "spaeter" && da === L.loesung.length) dosis = Math.max(dosis, f.n ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen
     if (stand.hilfe !== "spaeter") return "";
+    if (z.every(Boolean)) dosis = Math.max(dosis, f.n ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
     return mehr && neu >= 0 && da < L.loesung.length ? "Super, " + werfall(L.loesung[neu].typ) + " sitzt schon gut! Wie geht es weiter?" : "";
+}
+function wem(typ) { return WER[typ].replace(/^die /, "der ").replace(/^(den|das) /, "dem "); }
+function richtung(s, t) { var x = s.x - t.x, y = P.TYPEN[t.typ].steht ? 0 : s.y - t.y; return Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts" : "links" : y > 0 ? "unten" : "oben"; }
+// Klappt es mit diesem Teil genau hier, wenn alle anderen richtig liegen? (rechnet nach, merkt sich das Ergebnis)
+var geprueft = {};
+function traegt(t, i) {
+    var k = [L.id, i, t.x, t.y, t.dreh].join(); if (k in geprueft) return geprueft[k];
+    var a = L.fest.concat(L.loesung.map(function (s, j) { return j === i ? t : s; }));
+    return geprueft[k] = a.some(function (x) { return P.pruefe(x, a); }) || P.rechne(a, true, 8).gewonnen;
 }
 function werfall(typ) { return WER[typ].replace(/^den /, "der "); }
 // Was bewegt sich hier? raus: das Teil, das aus dem Bild verschwunden ist
@@ -494,6 +505,9 @@ function rat() {
     gemeint = null;
     var z = zuordnung(), da = z.filter(Boolean).length, i = z.findIndex(function (t, k) { return !t && rest(L.loesung[k].typ) > 0; }), weit = 5, text = schief();
     if (text) return text;
+    // Liegt ein Teil nah dran, aber noch nicht nah genug? Sonst würde Fips etwas loben, was nicht klappen kann.
+    var k = z.findIndex(function (t, j) { return t && !traegt(t, j); });
+    if (dosis && da < z.length && k >= 0) { gemeint = z[k]; return dosis < 2 ? "Fast! Bei " + wem(z[k].typ) + " fehlt nur ein kleines Stück." : "Schieb " + WER[z[k].typ] + " ein kleines Stück nach " + richtung(L.loesung[k], z[k]) + "."; }
     if (da < z.length && (text = platzRat(z))) return text;
     if (da && da < z.length) return i >= 0 && dosis > 1 ? (da > 1 ? da + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! Nimm noch " + NOCH[L.loesung[i].typ] + "." : "";
     if (da) z.forEach(function (t, k) {
@@ -509,7 +523,7 @@ function platzRat(z) {
     offen.forEach(function (x) { frei.forEach(function (o) { var m = Math.hypot(o.x - x.x, o.y - x.y); if (o.typ === x.typ && m < best) { best = m; s = x; t = o; } }); });
     if (t) {
         gemeint = t; if (dosis < 2) return "Schau dir " + WER[t.typ] + " an. Ist das schon der richtige Platz?";
-        var x = s.x - t.x, y = P.TYPEN[t.typ].steht ? 0 : s.y - t.y; return "Schieb " + WER[t.typ] + " weiter nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben.");
+        return "Schieb " + WER[t.typ] + " weiter nach " + richtung(s, t) + ".";
     }
     t = frei.filter(function (o) { return !offen.some(function (x) { return x.typ === o.typ; }); })[0]; s = offen[0];
     if (t && dosis > 1) { gemeint = t; return "Nimm " + WER[t.typ] + " weg, die Stelle passt nicht." + (rest(s.typ) > 0 ? " Probier dafür " + WER[s.typ] + "!" : ""); }
@@ -612,7 +626,7 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
     var fast = tipp.stufe && tipp.ziel < 0 && offenes() === undefined ? offenes(true) : -1;      // alles ungefähr richtig
     if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
     else if (falsches() && tipp.weg === falsches() && !vor) { var f = falsches(); merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Drück noch einmal auf Tipp!", true); }
-    else if (falsches()) { wahl = tipp.weg = falsches(); zeigGriffe(); sag(vor + "Nimm zuerst " + WER[wahl.typ] + " weg. " + (L.vorrat.filter(function (v) { return v.typ === wahl.typ; })[0].nein), true); }
+    else if (falsches()) { wahl = tipp.weg = falsches(); zeigGriffe(); sag(vor + "Nimm zuerst " + WER[wahl.typ] + " weg. " + (L.vorrat.filter(function (v) { return v.typ === wahl.typ; })[0].nein.replace(/ (Probier|Nimm) [^.!]*[.!]$/, "")) + " Drück noch einmal auf Tipp, dann nehme ich " + (/^den /.test(WER[wahl.typ]) ? "ihn" : /^das /.test(WER[wahl.typ]) ? "es" : "sie") + " weg.", true); }
     else if (fast === undefined) sag(vor + "Alles steht richtig, aber ein Teil ist zu viel. Nimm es weg.", true);
     else if (fast >= 0) { tipp = { stufe: 3, ziel: fast, genau: true, fehl: fehl }; sag(vor + "Es fehlt nicht viel! Schieb " + WER[L.loesung[fast].typ] + " genau auf das helle Bild.", true); }
     else {
