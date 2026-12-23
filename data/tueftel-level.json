@@ -377,7 +377,7 @@
     {
       "id": "kugelbahn",
       "name": "Lange Kugelbahn",
-      "aufgabe": "Drei Teile fehlen, eins bleibt übrig. Was passiert zuerst?",
+      "aufgabe": "Bring die Kugeln bis zur Glocke! Drei Teile brauchst du, eins bleibt übrig.",
       "fest": [
         {"typ": "kugel", "x": 70, "y": 50},
         {"typ": "brett", "x": 265, "y": 200, "b": 130, "h": 18},
@@ -404,7 +404,7 @@
     {
       "id": "finale",
       "name": "Die Riesenmaschine",
-      "aufgabe": "Das Meisterstück! Vier Teile fehlen, eins bleibt übrig.",
+      "aufgabe": "Das Meisterstück! Vier Teile brauchst du bis zur Glocke, eins bleibt übrig.",
       "fest": [
         {"typ": "kugel", "x": 50, "y": 55},
         {"typ": "brett", "x": 395, "y": 259, "b": 310, "h": 18},

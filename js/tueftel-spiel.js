@@ -53,6 +53,10 @@ function sichere() {
     catch (e) { return false; }
 }
 
+// Fehlversuche überstehen ein Neuladen, aber nicht das Schließen der Seite
+function merkeFehl() { try { sessionStorage.setItem(KEY, JSON.stringify(fehlJe)); } catch (e) {} }
+try { Object.assign(fehlJe, JSON.parse(sessionStorage.getItem(KEY))); } catch (e) {}
+
 /* ── Kleine Helfer ───────────────────────────────────────── */
 function el(tag, klasse, text) { var e = document.createElement(tag); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; }
 function icon(name) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); u.setAttribute("href", "#i-" + name); s.appendChild(u); return s; }
@@ -120,7 +124,7 @@ function karte() {
 function adresse(id) { history.replaceState(null, "", location.pathname + location.search + (id && "#" + id)); }
 function oeffne(l) {
     if (stand.lesen === null && Stimme.da()) { frageLesen(function () { oeffne(l); }); return; }
-    adresse(l.id); beende(); L = l; teile = sauber(stand.bau[l.id]); wahl = scharf = spur = null; verlauf = []; fehl = fehlJe[l.id] || 0; vermutung = "";
+    adresse(l.id); beende(); L = l; teile = sauber(stand.bau[l.id]); wahl = scharf = spur = null; verlauf = []; fehl = +fehlJe[l.id] || 0; vermutung = "";
     tipp = { stufe: 0, ziel: -1 };
     // Gespeicherter Bau muss noch zum Vorrat passen (falls sich das Level geändert hat)
     if (!l.frei) l.vorrat.forEach(function (v) { var n = 0; teile = teile.filter(function (t) { return t.typ !== v.typ || ++n <= v.anzahl; }); });
@@ -410,10 +414,10 @@ function tippAntwort(w) {
 }
 function fehlversuch(w) {
     var antwort = tippAntwort(w), n = teile.length, text, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang();
-    if (n) fehlJe[L.id] = ++fehl;
+    if (n) { fehlJe[L.id] = ++fehl; merkeFehl(); }
     if (stand.hilfe === "keine") text = "Noch nicht geschafft. Probier es nochmal!";
     else if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
-    else if (fehl > 1 && rat()) text = rat();
+    else if ((fehl > 1 || !gerade(w, "feder") && !gerade(w, "rampe")) && rat()) text = rat();
     else if (gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt. Dreh sie!";
     else if (gerade(w, "rampe") && a === "liegt") text = "Auf einer flachen Rampe rollt nichts von selbst los. Dreh sie schräg!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : "Schau auf die roten Punkte: Die Kugel trifft " + (ungenutzt.typ === "domino" ? "deinen Dominostein" : "deine " + KURZ[ungenutzt.typ]) + " nicht.";
@@ -426,7 +430,7 @@ function fehlversuch(w) {
     sag((antwort ? antwort + " " : "") + text, true);
     if (stand.hilfe !== "keine" && fehl >= 2) $("tipp").classList.add("ruf");
 }
-// Was ist als Nächstes dran? Drehen, noch ein Teil nehmen (nur bei „Viele“) oder ein Stück schieben
+// Woran liegt es? Drehung, fehlendes Teil oder ein kleines Stück. Was genau zu tun ist, sagt Fips nur bei „Viele“
 function rat() {
     var z = zuordnung(), da = z.filter(Boolean).length, i = z.findIndex(function (t, k) { return !t && rest(L.loesung[k].typ) > 0; }), weit = 5, text = schief();
     if (text) return text;
@@ -435,11 +439,12 @@ function rat() {
         var x = L.loesung[k].x - t.x, y = P.TYPEN[t.typ].steht ? 0 : L.loesung[k].y - t.y, m = Math.max(Math.abs(x), Math.abs(y));
         if (m > weit) { weit = m; text = "Fast geschafft! Schieb " + WER[t.typ] + " ein kleines Stück nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben."); }
     });
-    return text;
+    return text && stand.hilfe !== "viele" ? "Fast geschafft! Es fehlt nur ein kleines Stück." : text;
 }
 // Teil steht an der richtigen Stelle, ist aber falsch gedreht
 function schief() {
     var s, t; L.loesung.some(function (x) { return t = P.TYPEN[x.typ].dreh === "frei" && !teile.some(function (y) { return passt(x, y); }) && teile.filter(function (y) { return nah(x, y, 40); })[0], s = x, t; });
+    if (t && stand.hilfe !== "viele") return "Gute Stelle! Aber die Drehung stimmt noch nicht.";
     return t ? "Gute Stelle! Dreh " + WER[t.typ] + " ein Stück nach " + (dreheNach(s, t.dreh) > 0 ? "rechts." : "links.") : "";
 }
 function dreheNach(s, von) { var m = s.typ === "rampe" ? 180 : 360; return (((s.dreh || 0) - von) % m + m * 1.5) % m - m / 2; }
@@ -461,7 +466,7 @@ function buche() {
     stand.reihe++; stand.zuletzt = t; stand.sterne[L.id] = Math.max(stand.sterne[L.id] || 0, n); lauf.gebucht = true;
 }
 function geschafft(w) {
-    var l = L, i = level.indexOf(l), n = teile.length <= l.par ? 2 : 1, antwort = tippAntwort(w), behalten = sichere(); fehl = fehlJe[l.id] = 0; $("tipp").classList.remove("ruf");
+    var l = L, i = level.indexOf(l), n = teile.length <= l.par ? 2 : 1, antwort = tippAntwort(w), behalten = sichere(); fehl = fehlJe[l.id] = 0; merkeFehl(); $("tipp").classList.remove("ruf");
     Ton.spiele("sieg"); konfetti(); zeigVorrat(); sag(l.aufgabe);
     var d = fenster(l.mission.erfolg); d.id = "sieg"; d.insertBefore(lebendig(l.mission.bild, 1), d.firstChild); d.insertBefore(sterne(n), d.lastChild);
     if (antwort) d.appendChild(el("p", "", antwort));
@@ -469,7 +474,7 @@ function geschafft(w) {
     var ueblich = l.loesung.every(function (s) { return w.teile.some(function (o) { return o.typ === s.typ && o.benutzt && teile.indexOf(o.teil) >= 0; }); });
     d.appendChild(el("p", "warum", ueblich ? l.warum : "Du hast einen eigenen Weg gefunden! Auch hier gibt jedes Teil seine Bewegung an das nächste weiter."));
     if (n < 2) d.appendChild(el("p", "", "Den zweiten Stern gibt es mit " + (l.par === 1 ? "nur einem Teil." : "höchstens " + l.par + " Teilen.")));
-    if (!behalten) d.appendChild(el("p", "", "Achtung: Dieser Browser speichert deine Sterne gerade nicht."));
+    if (!behalten) d.appendChild(el("p", "achtung", "Achtung: Deine Sterne lassen sich gerade nicht speichern. Wenn du die Seite schließt, sind sie weg."));
     vorlesbar(d, [l.mission.erfolg, n === 2 ? "Du hast zwei Sterne!" : "Du hast einen Stern!"].concat([].map.call(d.querySelectorAll("p"), function (p) { return p.textContent; })), 900);
     var naechste = level[i + 1];
     reihe(d, [
@@ -591,7 +596,7 @@ $("merken").onclick = function () {
 /* ── Einstellungen ───────────────────────────────────────── */
 function setzeHilfe(h) {
     stand.hilfe = h; sichere(); if (!L || L.frei) return;
-    $("tipp").hidden = h === "keine"; $("tipp").classList.remove("ruf"); fehl = 0; fehlJe = {};
+    $("tipp").hidden = h === "keine"; $("tipp").classList.remove("ruf"); fehl = 0; fehlJe = {}; merkeFehl();
     if (h === "keine") { tipp = { stufe: 0, ziel: -1 }; if (!lauf) { sag(L.aufgabe); zeigVorrat(); } neuMalen = true; }
 }
 function setzeLupe(an) { stand.lupe = an; $("lupe").setAttribute("aria-pressed", an ? "true" : "false"); $("lupe").lastChild.textContent = an ? "Zeitlupe an" : "Zeitlupe"; sichere(); }

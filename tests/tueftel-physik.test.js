@@ -84,7 +84,7 @@ test("Zwei Winde: ein schräger Ventilator allein reicht nicht", () => {
 });
 test("Aufgabentext und Vorrat nennen dieselbe Zahl", () => {
     const zahl = { Drei: 3, Vier: 4 };
-    for (const l of LEVEL) { const m = /(Drei|Vier) Teile fehlen(, eins bleibt übrig)?/.exec(l.aufgabe); if (m) { assert.equal(l.par, zahl[m[1]]); assert.equal(l.vorrat.reduce((s, v) => s + v.anzahl, 0), l.par + (m[2] ? 1 : 0), l.id); } }
+    for (const l of LEVEL) { const m = /(Drei|Vier) Teile brauchst du(.*, eins bleibt übrig)?/.exec(l.aufgabe); if (m) { assert.equal(l.par, zahl[m[1]]); assert.equal(l.vorrat.reduce((s, v) => s + v.anzahl, 0), l.par + (m[2] ? 1 : 0), l.id); } }
 });
 test("angelehnte Feder läutet die Glocke nicht", () => {
     for (const f of [T("feder", 800, 440, 60), T("feder", 860, 440)]) assert.equal(gewinnt([T("glocke", 850, 340), f]), false);

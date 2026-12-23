@@ -72,8 +72,10 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Fehlversuch sagt, was als Nächstes dran ist: noch ein Teil, dann schieben", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 15); const [f, w] = H.LEVEL[15].loesung;
         const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return p.locator("#text").textContent(); };
-        await H.setze(p, f, 0); await lauf(); assert.equal(await lauf(), "Ein Teil sitzt schon gut! Nimm noch eine Wippe.");
-        await H.setze(p, { ...w, x: w.x + 35 }); await lauf(); assert.equal(await lauf(), "Fast geschafft! Schieb die Wippe ein kleines Stück nach links."); await zu(p);
+        await H.setze(p, f, 0); assert.equal(await lauf(), "Ein Teil sitzt schon gut! Nimm noch eine Wippe.");
+        await H.setze(p, { ...w, x: w.x + 35 }); assert.equal(await lauf(), "Fast geschafft! Schieb die Wippe ein kleines Stück nach links.");
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).fehl, 2);
+        await p.locator("[data-rad]:visible").click(); await p.locator("[data-h=wenige]").click(); await p.locator("#einstellungen .gross").click(); assert.equal(await lauf(), "Fast geschafft! Es fehlt nur ein kleines Stück."); await zu(p);
     });
     pruefe("Drehen dicht am Boden: Teil rückt hoch statt aus dem Bild zu ragen", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 2); await H.setze(p, { typ: "feder", x: 500, y: 498, dreh: 45 }, 0);
@@ -128,7 +130,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Voller Speicher wird gemeldet", async () => {
         const p = await seite(1024, 768, { neu: true }); await p.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error("voll"); }; });
-        await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.match(await p.locator("#sieg").textContent(), /speichert deine Sterne gerade nicht/); await zu(p);
+        await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.match(await p.locator("#sieg").textContent(), /Sterne lassen sich gerade nicht speichern/); await zu(p);
     });
     pruefe("Tipp 3 richtet sich nach dem gesetzten Teil", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 5); await H.setze(p, { typ: "ventilator", x: 120, y: 420, dreh: 0 }, -90);

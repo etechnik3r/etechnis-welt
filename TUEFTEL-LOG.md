@@ -40,6 +40,7 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 2 | 7 | 7 | 7 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
 | 4 | 5 | 8 | 8 | 8 |
+| 5 | 6 | 7 | 7 | 8 |
 | 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
@@ -111,6 +112,7 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 | 2 | 5 | 8 | 8 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
 | 4 | 5 | 8 | 8 | 8 |
+| 5 | 6 | 7 | 7 | 8 |
 
 ### Runde 1
 **Behoben**
@@ -172,3 +174,17 @@ Hinweis: Der Umbau begann versehentlich, während Prüfer B noch lief. Ein Teil 
 - „Start ohne Teile wird nicht vorgelesen“: wird es, sobald der Lauf zu Ende ist.
 - „Zurück in den ersten 0,45 Sekunden ohne Wirkung“: Absicht, schützt vor Doppeltipp.
 - „Endstellung nach Sieg hängt von der Zeitlupe ab“: betrifft nur die Feier nach dem Klingeln, nicht das Ergebnis.
+
+### Runde 5: Kind 6, Technik 7, Didaktik 7, Gestaltung 8
+Beobachtung: Prüfer A öffnete für jeden Versuch die Seite neu (seine Skripte zeigen das). Für das Spiel war es jedes Mal der erste Versuch, die aufbauende Hilfe kam nie. In Runde 6 bekommt A deshalb die Vorgabe, ein Level am Stück zu spielen und bei Ratlosigkeit den Tipp-Knopf zu nutzen, wie es ein Kind täte.
+
+**Behoben**
+- Hinweise zu Drehung, fehlendem Teil und „ein Stück schieben“ kommen schon beim ersten Fehlversuch. Fehlversuche überstehen ein Neuladen.
+- „Wenige“ sagt nur noch, woran es lag („Die Drehung stimmt noch nicht“). Richtung und fehlendes Teil nennt Fips nur bei „Viele“.
+- Meldung bei vollem Speicher stand da, wurde aber von zwei Prüfern übersehen (auch auf dem eigenen Bild). Jetzt gelb und mit Folge: „Wenn du die Seite schließt, sind sie weg.“
+- Aufgabentexte von Level 17 und 18 nennen das Ziel.
+
+**Verworfen**
+- „Level 1 geht auch mit flacher Rampe“: Erstes Level, soll leicht sein. Der Siegsatz stimmt trotzdem, die festen Rampen davor sind schräg.
+- „Wippe gewinnt in beiden Stellungen“: Einführungslevel, der Lernkern ist der Platz zwischen den Kugeln.
+- „Hinweis-Stufe 1 im Bild markieren“: Der Denkanstoß soll den Ort gerade nicht verraten. Wer nicht liest, hört ihn.
