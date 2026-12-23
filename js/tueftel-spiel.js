@@ -62,7 +62,8 @@ function sterne(n) {
     return d;
 }
 // Text in der Sprechblase. Hinweise und alles mit laut werden vorgelesen, wenn Vorlesen an ist.
-function sag(text, hinweis, laut) { $("text").textContent = text; $("sagen").classList.toggle("hinweis", !!hinweis); if (hinweis || laut) lies(typeof laut === "string" ? laut : text); }
+function sag(text, hinweis, laut) { zeigText(text, hinweis, laut); }
+function zeigText(text, hinweis, laut) { $("text").textContent = text; $("sagen").classList.toggle("hinweis", !!hinweis); if (hinweis || laut) lies(typeof laut === "string" ? laut : text); }
 function lies(text, warte, beiTeil) { if (Stimme.an()) Stimme.sprich(text, warte, beiTeil); }
 // Lautsprecher in einem Fenster: liest immer auf Knopfdruck, bei eingeschaltetem Vorlesen auch von selbst
 function vorlesbar(d, text, warte, beiTeil) {
@@ -90,7 +91,7 @@ function kartenbild(art, f) {
     if (art) Mission.fenster(k, 200, 118, 98, art, f, 0.6); return c;
 }
 function karte() {
-    beende(); L = null; schliesseZug(); Stimme.stopp();
+    beende(); L = null; schliesseZug(); Stimme.stopp(); adresse("");
     $("spiel").hidden = true; $("karte").hidden = false; $("hand").hidden = true;
     var f = $("felder"), dran = false, summe = 0; f.textContent = "";
     level.forEach(function (l, i) {
@@ -114,9 +115,11 @@ function karte() {
 }
 
 /* ── Aufgabe öffnen ──────────────────────────────────────── */
+// Offene Aufgabe steht in der Adresse: Nach dem Neuladen geht es dort weiter, wo das Kind war
+function adresse(id) { history.replaceState(null, "", location.pathname + location.search + (id && "#" + id)); }
 function oeffne(l) {
     if (stand.lesen === null && Stimme.da()) { frageLesen(function () { oeffne(l); }); return; }
-    beende(); L = l; teile = sauber(stand.bau[l.id]); wahl = scharf = spur = null; verlauf = []; fehl = 0; vermutung = "";
+    adresse(l.id); beende(); L = l; teile = sauber(stand.bau[l.id]); wahl = scharf = spur = null; verlauf = []; fehl = 0; vermutung = "";
     tipp = { stufe: 0, ziel: -1 };
     // Gespeicherter Bau muss noch zum Vorrat passen (falls sich das Level geändert hat)
     if (!l.frei) l.vorrat.forEach(function (v) { var n = 0; teile = teile.filter(function (t) { return t.typ !== v.typ || ++n <= v.anzahl; }); });
@@ -375,7 +378,7 @@ function starte() {
     schliesseZug(); scharf = wahl = null; spur = null; Stimme.stopp();
     lauf = { w: P.starte(geordnet()), rest: 0, gehoert: 0, seit: performance.now() };
     Ton.spiele("start"); if (teile.concat(L.fest).some(function (t) { return t.typ === "ventilator"; })) Ton.spiele("wind");
-    $("start").classList.add("zurueck"); $("start").classList.remove("ruf"); $("start").querySelector("use").setAttribute("href", "#i-back"); $("start").querySelector("span").textContent = "Zurück";
+    $("start").classList.add("zurueck"); $("start").classList.remove("ruf"); $("start").querySelector("use").setAttribute("href", "#i-stopp"); $("start").querySelector("span").textContent = "Stopp";
     $("buehne").classList.add("laeuft"); $("tipp").disabled = $("frage").disabled = $("merken").disabled = $("auftrag").disabled = true; $("hand").hidden = true;
     sag(L.frei ? "Schau genau hin!" : "Schau genau hin: Was passiert der Reihe nach?"); zeigVorrat(); zeigGriffe();
 }
@@ -390,7 +393,7 @@ var letzterStart = -1e9;
 $("start").onclick = function () {
     var t = performance.now(); if (t - letzterStart < 450 || zug) return; letzterStart = t;      // Doppeltipp zählt einmal
     if (!lauf) starte();
-    else if (lauf.gebucht) geschafft(beende());      // Sieg geht nie verloren, auch wenn jemand sofort „Zurück“ drückt
+    else if (lauf.gebucht) geschafft(beende());      // Sieg geht nie verloren, auch wenn jemand sofort „Stopp“ drückt
     else { beende(); zeigVorrat(); sag(L.aufgabe); }
 };
 function tippAntwort(w) {
@@ -408,10 +411,10 @@ function fehlversuch(w) {
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : "Folge den Punkten: Die Kugel kommt nicht bis " + (ungenutzt.typ === "domino" ? "zum Dominostein." : "zur " + KURZ[ungenutzt.typ] + ".");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt") text = "Die Kugel ist " + a + " hinausgerollt. Wie kommt sie zur Glocke?";
-    else text = "Die blasse Kugel zeigt: Bis hier klappt es. Ändere dort etwas.";
+    else text = "Die helle Kugel zeigt: Bis hier klappt es. Ändere dort etwas.";
     Ton.spiele("schade"); zeigVorrat();
     // „Viele“: ab dem dritten Fehlversuch jedes zweite Mal ein Tipp, von Mal zu Mal genauer
-    if (stand.hilfe === "viele" && n && fehl >= 3 && fehl % 2) { gibTipp("Ich helfe dir. "); return; }
+    if (stand.hilfe === "viele" && n && fehl >= 3 && fehl % 2) { gibTipp("Ich helfe dir. ", text); return; }
     sag((antwort ? antwort + " " : "") + text, true);
     if (stand.hilfe !== "keine" && fehl >= 2) $("tipp").classList.add("ruf");
 }
@@ -469,7 +472,8 @@ function passt(s, t) {
 }
 function erfuellt(i) { return teile.some(function (t) { return passt(L.loesung[i], t); }); }
 $("tipp").onclick = function () { if (!lauf) { Ton.spiele("klick"); gibTipp(""); } };
-function gibTipp(vor) {
+function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mit vorgelesen
+    function sag(t, h) { zeigText(t, h, warum ? warum + " " + t : t); }
     $("tipp").classList.remove("ruf"); wahl = null; zeigGriffe();
     var offenes = L.loesung.map(function (s, i) { return i; }).filter(function (i) { return !erfuellt(i); });
     if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
@@ -591,7 +595,7 @@ Stimme.beiStimmen(zeigLesen);
 Stimme.beiFehler(function () {      // keine deutsche Stimme: sagen, statt still zu bleiben
     if (stand.lesen) setzeLesen(false);
     if ($("stimmeFehlt")) return;
-    var d = fenster("Hier fehlt eine Stimme"); d.id = "stimmeFehlt";
+    var d = fenster("Hier fehlt eine Stimme"); d.id = "stimmeFehlt"; d.insertBefore(icon("stumm"), d.firstChild);
     d.appendChild(el("p", "", "Dieses Gerät kann gerade nicht vorlesen. Erwachsene können in den Geräte-Einstellungen unter „Sprachausgabe“ eine deutsche Stimme laden."));
     reihe(d, [knopf("Gut", "", "gross", function () { d.close(); })]);
 });
@@ -707,7 +711,10 @@ window.tueftelTest = {
     lauf: function () { return lauf && lauf.w; }
 };
 fetch("data/tueftel-level.json" + FASSUNG).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-    level = d.level; Mission.fips(Bild.leinwand($("fips"), 46, 46), 23, 26, 0.42, 1, 0); karte(); requestAnimationFrame(takt); document.body.dataset.bereit = "1";
+    level = d.level; Mission.fips(Bild.leinwand($("fips"), 46, 46), 23, 26, 0.42, 1, 0);
+    var wo = location.hash.slice(1), hier = wo === "frei" ? FREI : level.filter(function (l, i) { return l.id === wo && offen(i); })[0];
+    karte(); if (hier) oeffne(hier);
+    requestAnimationFrame(takt); document.body.dataset.bereit = "1";
 }).catch(function () { $("felder").appendChild(el("p", "", "Die Aufgaben konnten nicht geladen werden. Bitte lade die Seite neu.")); });
 
 /* ── Offline und neue Fassungen (gleicher Weg wie js/app.js, aber

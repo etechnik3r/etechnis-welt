@@ -4,7 +4,7 @@
    ============================================================ */
 (function (root) {
 "use strict";
-var synth = root.speechSynthesis, an = false, nr = 0, halte = [], wechsel = function () {}, fehler = function () {}, zeit = 0, spricht = false;
+var synth = root.speechSynthesis, an = false, nr = 0, halte = [], wechsel = function () {}, fehler = function () {}, zeit = 0, spricht = false, beruehrt = false;
 function deutsche() { return synth ? synth.getVoices().filter(function (v) { return /^de/i.test(v.lang); }) : []; }
 function wahl() {
     var d = deutsche(), lokal = d.filter(function (v) { return v.localService; });
@@ -14,6 +14,7 @@ function melde(ja) { if (spricht !== ja) { spricht = ja; wechsel(ja); } }
 function stopp() { nr++; clearTimeout(zeit); halte = []; if (synth) synth.cancel(); melde(false); }
 // texte: Satz oder Liste; beiTeil(i) meldet, welcher Eintrag gerade dran ist, zuletzt −1
 function sprich(texte, warte, beiTeil) {
+    if (!beruehrt) return;                           // Browser erlauben Sprache erst nach der ersten Berührung
     if (!synth) { fehler(); return; }
     var lief = synth.speaking || synth.pending; stopp();
     var ich = nr, saetze = [], los = false;
@@ -41,6 +42,7 @@ function sprich(texte, warte, beiTeil) {
 if (synth) synth.getVoices();                        // stößt in Chrome das Laden an
 document.addEventListener("visibilitychange", function () { if (document.hidden) stopp(); });
 addEventListener("pagehide", stopp);
+["pointerdown", "click", "keydown"].forEach(function (n) { addEventListener(n, function () { beruehrt = true; }, { capture: true, once: true }); });
 root.TueftelStimme = {
     da: function () { return deutsche().length > 0; },
     geht: function () { return !!synth && (deutsche().length > 0 || !synth.getVoices().length); },   // leere Liste: erst der Versuch zeigt es

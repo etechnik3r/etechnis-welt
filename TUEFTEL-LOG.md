@@ -106,3 +106,20 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 ## Runden (Ausbau)
 | Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
 |---|---|---|---|---|
+| 1 | 8 | 8 | 7 | 8 |
+
+### Runde 1
+**Behoben**
+- Level 14 ging mit einem einzigen schrägen Ventilator. Wand höher, Glocke versetzt; die Suche prüft Ventilatoren jetzt dreimal so fein. Die anderen mehrteiligen Level zusätzlich mit doppelt feinem Raster geprüft: keine Abkürzung.
+- Siegsatz in Level 2 („bleiben fast an ihrem Platz“) war irreführend, neu gefasst. Ebenso Level 9 (wiederholte nur den Tipp).
+- Level 17 und 18: Der Text sagt jetzt, dass ein Teil übrig bleibt.
+- Knopf während des Laufs heißt „Stopp“ mit Quadrat statt „Zurück“.
+- Neu laden führt zurück ins offene Level (steht in der Adresse). Der Aufbau war schon immer gespeichert, man landete nur in der Übersicht.
+- Der selbsttätige Tipp verschluckte beim Vorlesen, woran es lag. Jetzt kommt beides.
+- „blasse Kugel“ heißt „helle Kugel“; Fenster ohne Stimme mit Bild.
+
+**Verworfen**
+- „Level 11 bis 16 haben alle zwei Teile, das ist flach“: Jedes führt eine neue Idee ein, die Zahl der Teile bleibt dabei absichtlich gleich.
+- „Level 2 ist von Anfang an offen“: Absicht, damit niemand an einem Level festhängt.
+- „Fenster ohne Stimme hilft Kindern nicht“: Ohne Stimme kann das Spiel nicht sprechen, der Hinweis richtet sich an Erwachsene.
+- „Ungültige Stellen nicht markiert“: Beim Ziehen erscheint ein rotes Kreuz, beim Loslassen rutscht das Teil daneben.

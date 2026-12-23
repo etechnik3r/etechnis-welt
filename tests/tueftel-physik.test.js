@@ -78,6 +78,14 @@ test("Feder gibt nie mehr Energie zurück, als hineinging", () => {
     assert.ok(hoch > 100, "höher als der Start: " + hoch);
     assert.ok(hoch < 260, "Feder zu schlapp: " + hoch);
 });
+test("Zwei Winde: ein schräger Ventilator allein reicht nicht", () => {
+    const l = LEVEL.find((x) => x.id === "zweiwinde");
+    for (const [x, y, d] of [[280, 400, -60], [300, 400, -75], [300, 390, -75]]) assert.equal(gewinnt(l.fest.concat(T("ventilator", x, y, d))), false);
+});
+test("Aufgabentext und Vorrat nennen dieselbe Zahl", () => {
+    const zahl = { Drei: 3, Vier: 4 };
+    for (const l of LEVEL) { const m = /(Drei|Vier) Teile fehlen(, eins bleibt übrig)?/.exec(l.aufgabe); if (m) { assert.equal(l.par, zahl[m[1]]); assert.equal(l.vorrat.reduce((s, v) => s + v.anzahl, 0), l.par + (m[2] ? 1 : 0), l.id); } }
+});
 test("angelehnte Feder läutet die Glocke nicht", () => {
     for (const f of [T("feder", 800, 440, 60), T("feder", 860, 440)]) assert.equal(gewinnt([T("glocke", 850, 340), f]), false);
 });

@@ -45,7 +45,7 @@
         {"typ": "domino", "x": 580, "y": 482, "wozu": "Er schließt die Lücke."}
       ],
       "tipps": {"denk": "Ein Stein muss den nächsten treffen, wenn er umfällt. Wie weit reicht er?", "ort": "Stell die Steine in die Lücke, in die Kreise."},
-      "warum": "Jeder Stein stößt beim Umfallen den nächsten an. So wandert der Schubs bis zur Glocke. Die Steine selbst bleiben fast an ihrem Platz.",
+      "warum": "Jeder Stein stößt beim Umfallen den nächsten an. So wandert der Schubs bis zur Glocke. Kein Stein läuft mit, nur der Schubs wandert.",
       "mission": {"bild": "turm", "x": 850, "y": 190, "titel": "Licht für die Schiffe!", "text": "Im Leuchtturm ist es dunkel. Die Schiffe brauchen Licht! Bring die Glocke zum Klingeln.", "erfolg": "Der Leuchtturm strahlt!"}
     },
     {
@@ -206,7 +206,7 @@
         {"typ": "rampe", "x": 465, "y": 220, "dreh": -30, "wozu": "Sie lenkt die Kugel nach links um."}
       ],
       "tipps": {"denk": "Eine Kugel rollt immer zur tieferen Seite. Welche Seite muss tiefer sein?", "ort": "Leg die Rampe dorthin, wo die Kugel hinfällt, in den Kreis."},
-      "warum": "Eine Kugel rollt immer zur tieferen Seite. Die schräge Rampe lenkt sie um, und sie rollt zurück.",
+      "warum": "Kugeln rollen bergab. Links ist die Rampe tiefer, darum schickt sie die Kugel dorthin zurück.",
       "mission": {"bild": "kueken", "x": 105, "y": 190, "titel": "Hilf dem Küken!", "text": "Das Küken will aus dem Ei. Weck es mit der Glocke!", "erfolg": "Das Küken ist da!"}
     },
     {
@@ -306,16 +306,16 @@
       "aufgabe": "Die Kugel muss hoch und über die Wand. Dreh die Winde richtig!",
       "fest": [
         {"typ": "kugel", "x": 270, "y": 330},
-        {"typ": "brett", "x": 430, "y": 429, "b": 20, "h": 190},
-        {"typ": "glocke", "x": 600, "y": 330}
+        {"typ": "brett", "x": 430, "y": 382, "b": 20, "h": 284},
+        {"typ": "glocke", "x": 640, "y": 330}
       ],
       "vorrat": [
         {"typ": "ventilator", "dreh": 0, "anzahl": 2}
       ],
       "par": 2,
       "loesung": [
-        {"typ": "ventilator", "x": 295, "y": 425, "dreh": -90, "wozu": "Er hebt die Kugel hoch."},
-        {"typ": "ventilator", "x": 215, "y": 190, "dreh": 0, "wozu": "Er schiebt die Kugel über die Wand."}
+        {"typ": "ventilator", "x": 295, "y": 410, "dreh": -90, "wozu": "Er hebt die Kugel hoch."},
+        {"typ": "ventilator", "x": 215, "y": 170, "dreh": 0, "wozu": "Er schiebt die Kugel über die Wand."}
       ],
       "tipps": {"denk": "Ein Wind hebt die Kugel hoch. Wohin muss der andere Wind blasen?", "ort": "Der Kreis zeigt dir den Platz. Achte auf den Pfeil."},
       "warum": "Ein Wind drückt die Kugel nach oben, der andere drückt sie zur Seite. Beide zusammen tragen sie im Bogen über die Wand.",
@@ -377,7 +377,7 @@
     {
       "id": "kugelbahn",
       "name": "Lange Kugelbahn",
-      "aufgabe": "Drei Teile fehlen. Was passiert zuerst, was danach?",
+      "aufgabe": "Drei Teile fehlen, eins bleibt übrig. Was passiert zuerst?",
       "fest": [
         {"typ": "kugel", "x": 70, "y": 50},
         {"typ": "brett", "x": 265, "y": 200, "b": 130, "h": 18},
@@ -404,7 +404,7 @@
     {
       "id": "finale",
       "name": "Die Riesenmaschine",
-      "aufgabe": "Das Meisterstück! Vier Teile fehlen. Bau eins nach dem anderen.",
+      "aufgabe": "Das Meisterstück! Vier Teile fehlen, eins bleibt übrig.",
       "fest": [
         {"typ": "kugel", "x": 50, "y": 55},
         {"typ": "brett", "x": 395, "y": 259, "b": 310, "h": 18},

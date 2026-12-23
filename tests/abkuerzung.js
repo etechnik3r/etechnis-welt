@@ -5,9 +5,9 @@ function suche(l, raster, paare) {
     const treffer = [], T = P.TYPEN, drehungen = (typ) => T[typ].dreh === "frei" ? Array.from({ length: typ === "rampe" ? 12 : 24 }, (_, i) => i * 15 - 165) : T[typ].dreh === "seite" ? [15, -15] : [0];
     const teil = (typ, x, y, dreh, andere) => { const t = P.stelleAb({ typ, x, y, dreh }, andere); return P.pruefe(t, andere.concat(t)) ? null : t; };
     const gewinnt = (t) => P.rechne(l.fest.concat(t), true).gewonnen;
-    if (l.par > 1) for (const v of l.vorrat) for (const dreh of drehungen(v.typ)) for (let x = 20; x < 990; x += T[v.typ].steht ? 5 : raster) {
+    if (l.par > 1) for (const v of l.vorrat) for (const dreh of drehungen(v.typ)) for (let x = 20, fein = v.typ === "ventilator" ? raster / 3 : raster; x < 990; x += T[v.typ].steht ? 5 : fein) {
         const schon = new Set();
-        for (let y = 20; y < 510; y += raster) { const t = teil(v.typ, x, y, dreh, l.fest); if (!t || schon.has(t.y)) continue; schon.add(t.y); if (gewinnt([t])) treffer.push([t]); }
+        for (let y = 20; y < 510; y += v.typ === "ventilator" ? raster / 3 : raster) { const t = teil(v.typ, x, y, dreh, l.fest); if (!t || schon.has(t.y)) continue; schon.add(t.y); if (gewinnt([t])) treffer.push([t]); }
     }
     let saat = 7; const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
     if (l.par > 2) for (let i = 0; i < paare; i++) {
