@@ -4,7 +4,7 @@
    ============================================================ */
 (function (root) {
 "use strict";
-var synth = root.speechSynthesis, an = false, nr = 0, halte = [], wechsel = function () {}, fehler = function () {}, zeit = 0, spricht = false, beruehrt = false;
+var synth = root.speechSynthesis, an = false, nr = 0, halte = [], wechsel = function () {}, fehler = function () {}, zeit = 0, spricht = false, beruehrt = false, stumm = 0;
 function deutsche() { return synth ? synth.getVoices().filter(function (v) { return /^de/i.test(v.lang); }) : []; }
 function wahl() {
     var d = deutsche(), lokal = d.filter(function (v) { return v.localService; });
@@ -28,13 +28,14 @@ function sprich(texte, warte, beiTeil) {
         saetze.forEach(function (s, k) {
             var u = new root.SpeechSynthesisUtterance(s[0]), v = wahl();
             if (v) u.voice = v; u.lang = "de-DE"; u.rate = 0.9; u.pitch = 1.08;
-            u.onstart = function () { if (ich !== nr) return; los = true; clearTimeout(zeit); melde(true); if (beiTeil) beiTeil(s[1]); };
+            u.onstart = function () { if (ich !== nr) return; los = true; stumm = 0; clearTimeout(zeit); melde(true); if (beiTeil) beiTeil(s[1]); };
             u.onend = function () { if (ich === nr && k === saetze.length - 1) { halte = []; melde(false); if (beiTeil) beiTeil(-1); } };
             u.onerror = function (e) { if (ich !== nr || /interrupted|canceled/.test(e.error)) return; stopp(); if (beiTeil) beiTeil(-1); if (e.error !== "not-allowed") fehler(); };
             halte.push(u);                           // sonst räumt der Browser sie mitten im Satz weg
             synth.speak(u);
         });
-        zeit = setTimeout(function () { if (ich === nr && !los) { stopp(); if (beiTeil) beiTeil(-1); fehler(); } }, 6000);
+        // Kommt nichts: einmal kann das Gerät nur langsam sein, beim zweiten Mal fehlt die Stimme wirklich
+        zeit = setTimeout(function () { if (ich === nr && !los) { stopp(); if (beiTeil) beiTeil(-1); if (++stumm > 1 || !deutsche().length) fehler(); } }, 6000);
     }
     // Direkt aus dem Tippen heraus sprechen (iPad verlangt das beim ersten Mal), nach einem Abbruch kurz warten
     if (warte || lief) zeit = setTimeout(rede, warte || 80); else rede();

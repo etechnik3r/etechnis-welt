@@ -16,7 +16,7 @@ Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein krit
 - `js/tueftel-physik.js` (Physik, läuft auch in Node), `js/tueftel-bild.js` (Teile, Kulisse), `js/tueftel-mission.js` (Missionsbilder, Aufträge), `js/tueftel-ton.js`, `js/tueftel-spiel.js` (Bedienung)
 - `data/tueftel-level.json`, `js/planck.min.js` (1.4.2, MIT)
 - `js/tueftel-stimme.js` (Vorlesen)
-- Tests, jeweils `node --test tests/…`: `tueftel-physik` (Sekunden), `tueftel-loesen` (alle Level im Browser), `tueftel-tipps` (alle Level nur mit den Tipps), `tueftel-browser` (Bedienung), `tueftel-abkuerzung` (kein Level mit weniger Teilen lösbar)
+- Tests, jeweils `node --test tests/…`: `tueftel-physik` (Sekunden), `tueftel-loesen` (alle Level im Browser), `tueftel-tipps` (alle Level nur mit den Tipps), `tueftel-folgsam` (tut nur, was Fips sagt), `tueftel-browser` (Bedienung), `tueftel-abkuerzung` (kein Level mit weniger Teilen lösbar)
 - Bei Änderungen an CSS/JS/JSON: `?v=` in HTML **und** `sw.js` erhöhen, dazu `CACHE` (ein Test prüft den Gleichstand).
 
 ## Entscheidungen und Annahmen
@@ -41,6 +41,7 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 3 | 6 | 8 | 7 | 8 |
 | 4 | 5 | 8 | 8 | 8 |
 | 5 | 6 | 7 | 7 | 8 |
+| 6 | 5 | 8 | 8 | 8 |
 | 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
@@ -113,6 +114,7 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 | 3 | 6 | 8 | 7 | 8 |
 | 4 | 5 | 8 | 8 | 8 |
 | 5 | 6 | 7 | 7 | 8 |
+| 6 | 5 | 8 | 8 | 8 |
 
 ### Runde 1
 **Behoben**
@@ -188,3 +190,19 @@ Beobachtung: Prüfer A öffnete für jeden Versuch die Seite neu (seine Skripte 
 - „Level 1 geht auch mit flacher Rampe“: Erstes Level, soll leicht sein. Der Siegsatz stimmt trotzdem, die festen Rampen davor sind schräg.
 - „Wippe gewinnt in beiden Stellungen“: Einführungslevel, der Lernkern ist der Platz zwischen den Kugeln.
 - „Hinweis-Stufe 1 im Bild markieren“: Der Denkanstoß soll den Ort gerade nicht verraten. Wer nicht liest, hört ihn.
+
+### Runde 6 (letzte): Kind 5, Technik 8, Didaktik 8, Gestaltung 8
+Das Ziel „jeder Prüfer mindestens 8“ ist bei A nicht erreicht, die Höchstzahl an Runden aber schon. Prüfer A löste 3 von 10 neuen Leveln (15 bis 18 kaum gespielt). Die Änderungen unten hat kein Prüfer mehr gesehen.
+
+**Behoben**
+- Hinweise nennen die genaue Drehung („Dreh die Rampe zweimal nach links“), und das gemeinte Teil wird gleich ausgewählt.
+- Tipp-Stufe bleibt erhalten, wenn man zwischendurch in der Übersicht war. Wechsel der Hinweis-Stufe beginnt wieder beim Denkanstoß.
+- „Nimm noch eine Rampe“, wenn schon eine liegt.
+- Eigenes Teil während des Laufs anfassen hält die Maschine an. Vorher passierte nichts.
+- Lautsprecher verdeckte in „Was passiert wohl?“ Text (Test über alle Fenster und vier Größen).
+- „Hier fehlt eine Stimme“ kommt nicht mehr, wenn das Gerät nur einmal langsam ist. Doppeltipp-Sperre 0,3 statt 0,45 Sekunden.
+- Siegsatz von Level 1 stimmt auch mit flacher Rampe.
+
+**Nachweis:** `tests/tueftel-folgsam.test.js` spielt ohne die Lösung zu benutzen, nur nach Fips' Sätzen, dem sichtbaren Kreis und dem hellen Bild. Alle 18 Level gelöst, höchstens 4 Starts und 8 Tipps.
+
+**Nicht geprüft:** echte Kinder, echte Geräte, echte deutsche Stimme.

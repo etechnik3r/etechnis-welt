@@ -67,7 +67,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Richtige Stelle, falsch gedreht: Hinweis nennt die Drehrichtung, auch nach Verlassen des Levels", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 9); await H.setze(p, { ...H.LEVEL[9].loesung[0], dreh: -60 }, 0);
         const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return p.locator("#text").textContent(); };
-        await lauf(); await p.locator("#zurKarte").click(); await p.locator(".feld").nth(9).click(); assert.equal(await lauf(), "Gute Stelle! Dreh den Ventilator ein Stück nach links."); assert.equal((await H.zustand(p)).fehl, 2); await zu(p);
+        await lauf(); await p.locator("#zurKarte").click(); await p.locator(".feld").nth(9).click(); assert.equal(await lauf(), "Gute Stelle! Dreh den Ventilator zweimal nach links."); assert.equal((await H.zustand(p)).fehl, 2); await zu(p);
     });
     pruefe("Fehlversuch sagt, was als Nächstes dran ist: noch ein Teil, dann schieben", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 15); const [f, w] = H.LEVEL[15].loesung;
@@ -80,6 +80,21 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Drehen dicht am Boden: Teil rückt hoch statt aus dem Bild zu ragen", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 2); await H.setze(p, { typ: "feder", x: 500, y: 498, dreh: 45 }, 0);
         assert.doesNotMatch(await p.locator("#text").textContent(), /ragt|kein Platz/); assert.equal((await H.zustand(p)).teile[0].dreh, 45); await zu(p);
+    });
+    pruefe("Teil während des Laufs anfassen hält die Maschine an; Tipp-Stufe bleibt nach der Übersicht", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 10); const t = { typ: "rampe", x: 300, y: 450 }; await H.setze(p, t, 0); await p.locator("#start").click(); await p.waitForTimeout(400);
+        await H.ziehe(p, await H.ort(p, 300, 450), await H.ort(p, 400, 450)); const z = await H.zustand(p); assert.equal(z.laeuft, false); assert.equal(z.teile[0].x, 400);
+        await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await p.locator("#text").textContent(), /^Nimm noch eine Rampe/);
+        await p.locator("#zurKarte").click(); await p.locator(".feld").nth(10).click(); assert.equal((await H.zustand(p)).tipp.stufe, 2); await zu(p);
+    });
+    pruefe("Lautsprecher verdeckt in keinem Fenster Text", async () => {
+        for (const [b, h] of [[667, 375], [844, 390], [390, 844], [1024, 768]]) {
+            const p = await seite(b, h, { neu: true }); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", '{"v":1,"lesen":false}'));
+            const frei = async (wo) => assert.equal(await p.evaluate(() => { const o = document.querySelector("dialog .ohr").getBoundingClientRect(); return [...document.querySelectorAll("dialog h2, dialog p, dialog li, dialog button span")].some((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].some((q) => q.right > o.left && q.left < o.right && q.bottom > o.top && q.top < o.bottom); }); }), false, wo + " " + b);
+            await H.oeffne(p, basis); await p.locator(".feld").first().click(); await p.waitForSelector("#mission"); await frei("Mission"); await H.los(p); await p.locator("#frage").click(); await frei("Frage"); await p.keyboard.press("Escape");
+            await H.loese(p, H.LEVEL[0]); await p.locator("#start").click(); await p.waitForSelector("#sieg"); await frei("Sieg"); await p.locator("#sieg .btns button").first().click();
+            await p.locator("#zurKarte").click(); await p.locator("#zumBauen").click(); await p.locator("#auftrag").click(); await frei("Aufträge"); await zu(p);
+        }
     });
     pruefe("Auf Start hämmern bricht den Lauf nicht ab", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]);

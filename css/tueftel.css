@@ -109,6 +109,7 @@ dialog { margin: auto; border: 0; border-radius: 26px; padding: 22px 28px 24px; 
 .kapitel { grid-column: 1 / -1; font-size: 21px; margin: 6px 0 -4px; } .kapitel:first-child { margin-top: 0; }
 #zumBauen { min-height: 46px; padding-block: 4px; }
 dialog { position: fixed; } dialog .ohr { position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; border-radius: 50%; background: #e6f0ff; color: var(--blau-d); display: grid; place-items: center; } dialog .ohr[hidden] { display: none; }
+#vermuten > h2, #vermuten > p { padding-inline: 58px; }
 .sagen #ohr { border-radius: 50%; } .spricht .ohr, .spricht #ohr { background: var(--blau); color: #fff; animation: spricht 0.9s ease-in-out infinite alternate; } @keyframes spricht { to { box-shadow: 0 0 0 7px rgba(36, 104, 201, 0.25); } }
 .antworten .dran { border-color: var(--blau); background: #e6f0ff; box-shadow: 0 0 0 4px #b9d4f8; }
 .stufen { display: grid; grid-template-columns: 1fr repeat(3, auto); align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px 6px 16px; border-radius: 16px; background: #eef6fb; font-weight: 700; margin-top: 8px; text-align: left; }
