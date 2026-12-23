@@ -454,7 +454,7 @@
       "vorrat": [
         {"typ": "domino", "dreh": 0, "anzahl": 1},
         {"typ": "trampolin", "dreh": 0, "anzahl": 1},
-        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+        {"typ": "wippe", "dreh": 15, "anzahl": 1}
       ],
       "par": 2,
       "loesung": [
@@ -473,7 +473,8 @@
         {"typ": "kiste", "x": 330, "y": 70},
         {"typ": "brett", "x": 200, "y": 250, "b": 120, "h": 18},
         {"typ": "brett", "x": 374, "y": 385, "b": 18, "h": 150},
-        {"typ": "glocke", "x": 418, "y": 360}
+        {"typ": "glocke", "x": 418, "y": 360},
+        {"typ": "brett", "x": 413, "y": 305, "b": 60, "h": 12}
       ],
       "vorrat": [
         {"typ": "band", "dreh": 15, "anzahl": 2}
@@ -498,7 +499,8 @@
         {"typ": "domino", "x": 690, "y": 482},
         {"typ": "domino", "x": 820, "y": 482},
         {"typ": "brett", "x": 735, "y": 408, "b": 190, "h": 16},
-        {"typ": "glocke", "x": 890, "y": 420}
+        {"typ": "glocke", "x": 890, "y": 420},
+        {"typ": "brett", "x": 821, "y": 375, "b": 18, "h": 50}
       ],
       "vorrat": [
         {"typ": "feder", "dreh": 0, "anzahl": 1},
@@ -595,7 +597,7 @@
       "vorrat": [
         {"typ": "muehlrad", "dreh": 0, "anzahl": 1},
         {"typ": "band", "dreh": 15, "anzahl": 1},
-        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+        {"typ": "wippe", "dreh": 15, "anzahl": 1}
       ],
       "par": 2,
       "loesung": [

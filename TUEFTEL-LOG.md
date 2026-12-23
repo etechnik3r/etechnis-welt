@@ -344,7 +344,7 @@ Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20:
 - Hochkant nach dem Zurückdrehen: Das gedrängte Layout blieb stehen, weil mit der alten Bildhöhe gemessen wurde (Test).
 - Zwei Tabs überschrieben sich gegenseitig die Sterne (Test).
 - Drei Abkürzungen: Gegenlauf (ein Zahnrad), Zwei Kugeln (nur Ventilator), Stromausfall (zwei Teile, 203 von 4060 Aufbauten, jetzt 0). Fester Test für alle drei.
-- Simsalabim: Ein einziges Pendel löste das Vier-Teile-Level. Zwei Wände schützen die erste Glocke (fester Test). Danach Suche mit halbem Raster über alle Level ab zwei Teilen.
+- Simsalabim: Ein einziges Pendel löste das Vier-Teile-Level. Zwei Wände schützen die erste Glocke (fester Test). Danach Suche mit halbem Raster über alle Level ab zwei Teilen: Zickzack, Mühlband, Pendeldomino und Steinfeder ebenfalls geschlossen, die übrigen waren dicht.
 - Laufband-Einführung: Brett 20 px tiefer, verzeiht ein tief gelegtes Band.
 - Lange Maschinen: Fips sagt, welches Teil so bleiben soll und wie viele noch fehlen (Test).
 - Texte: „Zieh erst den Seilzug ins Bild“ statt „Häng auf“, „viel schwerer“ statt „zwölfmal“, Pausenfenster ohne falsche Zahl.
