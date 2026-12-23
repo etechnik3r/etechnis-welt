@@ -203,8 +203,12 @@ function rest(typ) {
 }
 var blatt = 0;      // flaches Handy: Der Vorrat beim freien Bauen hat zwei Seiten
 function zeigVorrat() {
-    var flach = L.frei && innerHeight <= 430 && innerWidth > innerHeight, liste = !flach ? L.vorrat : blatt ? L.vorrat.slice(11) : L.vorrat.slice(0, 11);
-    var box = $("vorrat"), eng = innerHeight <= 520; box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
+    var box = $("vorrat"), flach = L.frei && innerHeight <= 430 && innerWidth > innerHeight, je = 0, liste = L.vorrat;
+    if (flach) {      // so viele Teile je Blatt, wie wirklich Platz haben; ein Feld bleibt für „Mehr“
+        je = Math.max(1, Math.floor((box.clientHeight - 5) / 47)) * 2 - 1; if (blatt * je >= liste.length) blatt = 0;
+        liste = liste.slice(blatt * je, blatt * je + je);
+    }
+    var eng = innerHeight <= 520; box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
     liste.forEach(function (v) {
         var n = rest(v.typ), b = el("button", "stueck"), c = el("canvas");
         b.dataset.typ = v.typ; b.setAttribute("aria-label", P.TYPEN[v.typ].name + (L.frei ? "" : ", noch " + n));
@@ -221,8 +225,26 @@ function zeigVorrat() {
         });
         box.appendChild(b);
     });
-    if (flach) { var m = el("button", "stueck mehr"); m.appendChild(icon(blatt ? "links" : "weiter")); m.appendChild(el("span", "", blatt ? "Zurück" : "Mehr")); m.setAttribute("aria-label", blatt ? "Zurück zu den ersten Teilen" : "Mehr Teile"); m.onclick = function () { blatt = 1 - blatt; Ton.spiele("klick"); zeigVorrat(); lies(blatt ? "Noch mehr Teile." : ""); }; box.appendChild(m); }
+    if (flach) { var m = el("button", "stueck mehr"); var ende = (blatt + 1) * je >= L.vorrat.length; m.appendChild(icon(ende ? "links" : "weiter")); m.appendChild(el("span", "", ende ? "Zurück" : "Mehr")); m.setAttribute("aria-label", ende ? "Zurück zu den ersten Teilen" : "Mehr Teile"); m.onclick = function () { blatt = ende ? 0 : blatt + 1; Ton.spiele("klick"); zeigVorrat(); lies(blatt ? "Noch mehr Teile." : ""); }; box.appendChild(m); }
     $("undo").disabled = !verlauf.length || !!lauf;
+    ordne();
+}
+// Kein Teil darf abgeschnitten sein, sonst ist das Level unlösbar. Darum nachmessen statt schätzen:
+// Passt der Vorrat nicht, wird er zweispaltig; reicht auch das nicht, rutscht „Rückgängig“ in die obere Leiste.
+var enge = { fuer: "", stufe: 0 };      // je Level und Fenstergröße nur enger werden, sonst springt alles bei jedem Satz von Fips
+function ordne() {
+    if (!L || $("spiel").hidden) return;
+    var fuer = [L.id, innerWidth, innerHeight].join(); if (enge.fuer !== fuer) enge = { fuer: fuer, stufe: 0 };
+    var s = $("spiel"), box = $("vorrat"), re = $("start").parentNode, undo = $("undo"), quer = innerWidth >= innerHeight;
+    function stufe(zwei, knapp) {
+        s.classList.toggle("zwei", zwei); s.classList.toggle("knapp", knapp);
+        var ort = knapp ? $("tipp").parentNode : box.parentNode; if (undo.parentNode !== ort) ort.insertBefore(undo, knapp ? $("tipp") : null);
+    }
+    function passt() { return quer ? box.scrollHeight <= box.clientHeight + 1 && re.scrollHeight <= re.clientHeight + 1 : re.getBoundingClientRect().bottom + scrollY <= innerHeight - 40; }
+    for (; ; enge.stufe++) {
+        if (enge.stufe === 1 && !quer) continue;
+        stufe(quer && enge.stufe > 0, enge.stufe > 1); if (enge.stufe > 1 || L.frei && quer || passt()) return;
+    }
 }
 
 /* ── Ziehen und Setzen ───────────────────────────────────── */
@@ -810,14 +832,18 @@ function bewegeHand(t) {
 /* ── Zeichnen ────────────────────────────────────────────── */
 function passeAn() {
     if ($("spiel").hidden) return;
-    var m = $("mitte"), hoch = innerHeight > innerWidth, b = m.clientWidth - 8, h = hoch ? innerHeight * 0.6 : m.clientHeight - 8;
+    document.documentElement.style.setProperty("--hoehe", innerHeight + "px");      // ältere Browser rechnen die Adressleiste sonst nicht ab
+    zeigVorrat(); var m = $("mitte"), hoch = innerHeight > innerWidth, b = m.clientWidth - 8, h = hoch ? innerHeight * 0.6 : m.clientHeight - 8;
     mass = Math.max(0.2, Math.min(b / P.B, h / P.H));
     var d = Math.min(2.5, devicePixelRatio || 1), W = Math.floor(P.B * mass), H = Math.floor(P.H * mass);
     bild.width = W * d; bild.height = H * d; bild.style.width = W + "px"; bild.style.height = H + "px"; bild.skala = d * mass; Bild.schatten(bild.skala);
-    zeigVorrat(); zeigGriffe(); neuMalen = true;
+    if (hoch) ordne(); zeigGriffe(); neuMalen = true;
 }
-addEventListener("resize", function () { if (L && L.frei && !zug) zeigVorrat(); passeAn(); });
+addEventListener("resize", passeAn);
+addEventListener("orientationchange", function () { setTimeout(passeAn, 400); });      // manche Handys melden die neue Größe erst später
+if (document.fonts) document.fonts.ready.then(function () { if (L) passeAn(); });
 if (window.ResizeObserver) new ResizeObserver(function () { var m = $("mitte"); if (m.b !== m.clientWidth || m.h !== m.clientHeight) { m.b = m.clientWidth; m.h = m.clientHeight; passeAn(); } }).observe($("mitte"));
+if (window.ResizeObserver) new ResizeObserver(ordne).observe($("sagen"));      // ein langer Satz braucht mehr Platz
 function klang(c, x, y, alter) {
     c.save(); c.strokeStyle = "#c47f00"; c.lineWidth = 4; c.lineCap = "round"; c.globalAlpha = Math.max(0, 1 - alter);
     for (var i = 0; i < 8; i++) { var w = i * Math.PI / 4 + 0.4, r = 46 + alter * 22; c.beginPath(); c.moveTo(x + Math.cos(w) * r, y + Math.sin(w) * r); c.lineTo(x + Math.cos(w) * (r + 13), y + Math.sin(w) * (r + 13)); c.stroke(); }
