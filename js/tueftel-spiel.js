@@ -239,7 +239,7 @@ function loslassen(e) {
     if (e.type === "pointercancel") { teile = JSON.parse(z.vorher); geaendert(); return; }
     if (!z.drin) {
         if (z.alt) { verlauf.push(z.vorher); Ton.spiele("weg"); }
-        geaendert(); return;
+        geaendert(); sag("Das Teil ist wieder im Vorrat.", true); return;
     }
     setze(z.t, z.vorher);
 }
@@ -379,8 +379,8 @@ function fehlversuch(w) {
     else if (gerade(w, "rampe") && a === "liegt") text = "Auf einer flachen Rampe rollt nichts von selbst los. Dreh sie schräg!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : "Folge den Punkten: Die Kugel kommt nicht bis " + (ungenutzt.typ === "domino" ? "zum Dominostein." : "zur " + KURZ[ungenutzt.typ] + ".");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
-    else if (a !== "liegt") text = "Die Kugel ist " + a + " hinausgerollt. Wo kannst du sie umlenken?";
-    else text = "Schau auf die Punkte: Bis wohin klappt es? Ändere dort etwas.";
+    else if (a !== "liegt") text = "Die Kugel ist " + a + " hinausgerollt. Wie kommt sie zur Glocke?";
+    else text = "Die blasse Kugel zeigt: Bis hier klappt es. Ändere dort etwas.";
     Ton.spiele("schade"); zeigVorrat(); sag((antwort ? antwort + " " : "") + text, true);
     if (fehl >= 2) $("tipp").classList.add("ruf");
 }
@@ -579,7 +579,12 @@ function male(jetzt) {
     if (spur) spur.forEach(function (s) {
         ctx.fillStyle = "#c2454a"; ctx.globalAlpha = 0.75;
         var weg = 99; s.forEach(function (p, i) { if (i) weg += Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]); if (weg > 16) { weg = 0; ctx.beginPath(); ctx.arc(p[0], p[1], 3.6, 0, 7); ctx.fill(); } });
-        var e = s[s.length - 1]; ctx.beginPath(); ctx.arc(e[0], e[1], 16, 0, 7); ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.strokeStyle = "#c2454a"; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        // blasse Kugel dort, wo sie liegen blieb; am Rand mit Pfeil nach draußen
+        var e = s[s.length - 1], x = Math.max(30, Math.min(P.B - 30, e[0])), y = Math.max(30, Math.min(P.H - 30, e[1])), raus = e[0] < 16 ? -1 : e[0] > P.B - 16 ? 1 : 0;
+        if (raus) x -= raus * 34;
+        ctx.globalAlpha = 0.5; Bild.teil(ctx, { typ: "kugel", x: x, y: y }); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(x, y, 25, 0, 7); ctx.lineWidth = 7; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = "#c2454a"; ctx.stroke();
+        if (raus) { ctx.beginPath(); ctx.moveTo(x + raus * 56, y); ctx.lineTo(x + raus * 36, y - 14); ctx.lineTo(x + raus * 36, y + 14); ctx.closePath(); ctx.fillStyle = "#c2454a"; ctx.fill(); }
     });
     if (tipp.stufe === 3 && tipp.ziel >= 0) {
         var z = L.loesung[tipp.ziel], v = (tipp.ziel * 37 + z.x) % 24 - 12;

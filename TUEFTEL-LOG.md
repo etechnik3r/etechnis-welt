@@ -3,7 +3,7 @@
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
-Kern, acht Level (Missionen), freies Bauen, Tests: fertig. Danach Prüfschleife, siehe „Runden“.
+Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein kritischer oder wichtiger Befund offen, alle Tests grün. Merge nach `main` entscheidet der Auftraggeber.
 
 ## Repo-Analyse
 - Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
@@ -38,6 +38,7 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 1 | 6 | 8 | 7 | 7 |
 | 2 | 7 | 7 | 7 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
+| 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
 Behoben:
@@ -73,3 +74,18 @@ Verworfen:
 - Level 1 mit flacher Rampe: gültige eigene Lösung. Level 2 Glückstreffer 2 von 300: selten genug.
 - Hochkant-Tablet „Spielfläche kleiner als nötig“: Sie nutzt schon die volle Breite.
 - `window.tueftelTest`: nur lesender Testhaken, harmlos.
+
+### Runde 4
+Behoben (nach der Benotung, durch Tests und eigene Sichtprüfung belegt, nicht erneut von Prüfern bewertet):
+- Neben dem Bild losgelassene Teile: Rückmeldung „wieder im Vorrat“ statt stehen gebliebener alter Meldung (größter Wunsch A und B, mit Test).
+- Nach dem Fehlversuch zeigt eine blasse Kugel, wo die Kugel liegen blieb, mit Pfeil am Bildrand (größter Wunsch C).
+- Erster Tipp in Level 5 setzt keine Wippe im Bild mehr voraus. Erklärsätze und Hinweise einfacher.
+- Handy hochkant: 16 px Schrift, vier Teile je Reihe, Banner verdeckt den Start-Knopf nicht mehr (mit Test).
+
+Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinweis zum Drehen ist da). Pausenzähler nach Neuladen bei null (Neuladen ist selbst eine Unterbrechung).
+
+## Offen
+- Nicht auf echten Geräten geprüft (nur Chromium mit simulierter Berührung), kein Safari/iPad.
+- Ton nur technisch geprüft (Start erst nach Berührung), nicht angehört.
+- Nicht mit echten Kindern erprobt.
+- Klein: Namen werden ohne Hinweis auf 24 Zeichen gekürzt.

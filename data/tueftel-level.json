@@ -45,7 +45,7 @@
         {"typ": "domino", "x": 580, "y": 482, "wozu": "Er schließt die Lücke."}
       ],
       "tipps": {"denk": "Ein Stein muss den nächsten treffen, wenn er umfällt. Wie weit reicht er?", "ort": "Stell die Steine in die Lücke, in die Kreise."},
-      "warum": "Jeder Stein stößt beim Umfallen den nächsten an. So wandert der Schubs bis zur Glocke, obwohl kein Stein weit weg rutscht.",
+      "warum": "Jeder Stein stößt beim Umfallen den nächsten an. So wandert der Schubs bis zur Glocke. Die Steine selbst bleiben fast an ihrem Platz.",
       "mission": {"bild": "turm", "x": 850, "y": 190, "titel": "Licht für die Schiffe!", "text": "Im Leuchtturm ist es dunkel. Die Schiffe brauchen Licht! Bring die Glocke zum Klingeln.", "erfolg": "Der Leuchtturm strahlt!"}
     },
     {
@@ -110,7 +110,7 @@
       "loesung": [
         {"typ": "wippe", "x": 510, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
       ],
-      "tipps": {"denk": "Auf einer Seite der Wippe liegt eine Kugel. Was muss auf der anderen Seite landen?", "ort": "Stell die Wippe zwischen die zwei Kugeln, in den Kreis."},
+      "tipps": {"denk": "Eine Wippe hat zwei Seiten. Unter welcher Kugel muss die eine Seite sein, unter welcher die andere?", "ort": "Stell die Wippe zwischen die zwei Kugeln, in den Kreis."},
       "warum": "Die Wippe ist ein Hebel: Geht eine Seite nach unten, geht die andere nach oben und wirft die Kugel hoch.",
       "mission": {"bild": "katze", "x": 810, "y": 170, "titel": "Futter für Mimi!", "text": "Katze Mimi hat Hunger. Wirf die untere Kugel hoch zur Glocke!", "erfolg": "Mimi schnurrt!"}
     },
@@ -157,7 +157,7 @@
         {"typ": "wippe", "x": 555, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
       ],
       "tipps": {"denk": "Denk rückwärts: Welche Kugel ist nah an der Glocke? Was wirft sie hoch?", "ort": "Der Kreis zeigt dir den Platz."},
-      "warum": "Der Wind schiebt die obere Kugel an. Sie fällt auf die Wippe, und die wirft die untere Kugel hoch. Jede Wirkung ist die Ursache für die nächste.",
+      "warum": "Der Wind schiebt die obere Kugel an. Sie fällt auf die Wippe, und die wirft die untere Kugel hoch. Eins löst das andere aus.",
       "mission": {"bild": "blume", "x": 830, "y": 180, "titel": "Lass die Blume blühen!", "text": "Die Blume hat Durst. Erst klingelt die Glocke, dann kommt Wasser.", "erfolg": "Die Blume blüht!"}
     },
     {
