@@ -1094,7 +1094,9 @@
         {"typ": "kugel", "x": 650, "y": 460},
         {"typ": "glocke", "x": 680, "y": 150, "alle": true},
         {"typ": "ballon", "x": 780, "y": 440},
-        {"typ": "glocke", "x": 935, "y": 45, "alle": true}
+        {"typ": "glocke", "x": 935, "y": 45, "alle": true},
+        {"typ": "brett", "x": 610, "y": 122, "b": 18, "h": 225},
+        {"typ": "brett", "x": 738, "y": 155, "b": 18, "h": 290}
       ],
       "vorrat": [
         {"typ": "pendel", "dreh": -15, "anzahl": 1},
