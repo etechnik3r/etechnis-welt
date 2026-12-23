@@ -184,12 +184,12 @@ function nimmNeu(e, v) {
     if (lauf || zug || e.button) return;
     e.preventDefault(); $("hand").hidden = true;
     if (rest(v.typ) <= 0) { Ton.spiele("nein"); wackel(e.currentTarget); sag(L.frei ? "Mehr Teile passen nicht ins Bild." : "Dieses Teil ist schon im Bild. Du kannst es dort verschieben.", true); return; }
-    zug = { id: e.pointerId, neu: v, x0: e.clientX, y0: e.clientY, dx: 0, dy: e.pointerType === "touch" ? 44 / mass : 0 };
+    zug = { id: e.pointerId, neu: v, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
 }
 function schwebe(e, ort1) {      // Teil folgt dem Zeiger außerhalb der Spielfläche
     if (!zug.geist) { zug.geist = el("canvas", "zug"); document.body.appendChild(zug.geist); var r = Bild.rahmen({ typ: zug.t.typ, x: 0, y: 0, dreh: zug.t.dreh }); Bild.symbol(zug.geist, zug.t.typ, zug.t.dreh, r.b * mass + 8, r.h * mass + 8); }
     zug.geist.hidden = ort1.drin;
-    zug.geist.style.transform = "translate(" + (e.clientX - zug.geist.offsetWidth / 2) + "px," + (e.clientY - zug.dy * mass - zug.geist.offsetHeight / 2) + "px)";
+    zug.geist.style.transform = "translate(" + (e.clientX - zug.geist.offsetWidth / 2) + "px," + (e.clientY - zug.geist.offsetHeight / 2) + "px)";
 }
 bild.addEventListener("pointerdown", function (e) {
     if (lauf || zug || e.button || !L) return;
@@ -261,7 +261,9 @@ function setze(t, vorher) {
     else Ton.spiele("setzen");
     var weit = Math.hypot(platz.x - t.x, P.TYPEN[t.typ].steht ? 0 : platz.y - t.y);
     teile.push(platz); wahl = platz;
-    if (weit > 12) sag("Da war kein Platz. Das Teil sitzt jetzt daneben.", true); else sag(L.aufgabe);
+    if (weit > 12) sag("Da war kein Platz. Das Teil sitzt jetzt daneben.", true);
+    else if (platz.y - t.y > 120) sag((t.typ === "wippe" ? "Die Wippe" : "Der Dominostein") + " braucht Boden und ist nach unten gerutscht.", true);
+    else sag(L.aufgabe);
     if (P.pruefe(platz, alle())) sagUngueltig(platz);
     geaendert();
 }
@@ -545,7 +547,7 @@ function bewegeHand(t) {
     var h = $("hand"); if (h.hidden || !L || L.frei) return;
     var a = $("vorrat").firstChild.getBoundingClientRect(), b = bild.getBoundingClientRect(), z = L.loesung[0];
     var k = ((t - handZeit) / 2600) % 1, f = k < 0.15 ? 0 : k > 0.75 ? 1 : (k - 0.15) / 0.6; f = f * f * (3 - 2 * f);
-    var x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + z.x * mass, y1 = b.top + z.y * mass;
+    var x0 = a.right - 4, y0 = a.top + a.height / 2, x1 = b.left + z.x * mass, y1 = b.top + z.y * mass;
     h.style.transform = "translate(" + (x0 + (x1 - x0) * f - 20) + "px," + (y0 + (y1 - y0) * f - 6) + "px)"; h.style.opacity = k > 0.92 ? 0 : 1;
 }
 

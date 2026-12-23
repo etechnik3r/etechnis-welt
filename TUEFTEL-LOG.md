@@ -37,6 +37,7 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 |---|---|---|---|---|
 | 1 | 6 | 8 | 7 | 7 |
 | 2 | 7 | 7 | 7 | 8 |
+| 3 | 6 | 8 | 7 | 8 |
 
 ### Runde 1
 Behoben:
@@ -60,3 +61,15 @@ Behoben:
 - Schrift größer, Hochkant-Layout für Tablet und Handy neu verteilt, Pulsring deutlicher, Rang verständlicher benannt, Zahnräder aus der Kulisse entfernt.
 
 Verworfen: Level 5 zu leicht (als Einführung der Wippe gewollt, blind etwa 6 % Treffer). Speicherwachstum etwa 0,9 MB (nicht nachgestellt). Sperre von 450 ms zwischen zwei Starts (Schutz gegen Doppeltippen).
+
+### Runde 3
+Behoben:
+- **Kritisch:** Neue Teile landeten bei Touch 44 px über dem Finger, wer auf den Tipp-Kreis zielte, lag daneben. Jetzt genau unter dem Finger, wie mit der Maus (größter Verbesserungswunsch A, mit Test).
+- Hinweis, wenn Dominostein oder Wippe von weit oben auf den Boden rutscht (größter Wunsch B, mit Test).
+- Handy quer: alle Beschriftungen 16 px, Spalten breiter (größter Wunsch D, mit Test). Hinweis-Hand verdeckt den Teilenamen kaum noch.
+
+Verworfen:
+- Level 3 und 5 zu leicht (blind 3 % und 5 %): Einzelteil-Level sollen ein neues Teil einfach einführen. Die Trefferzone der Wippe ist 50 von 1000 Einheiten breit, enger wäre für Kinderfinger frustrierend. „Überall in der Nähe“ ließ sich nicht bestätigen.
+- Level 1 mit flacher Rampe: gültige eigene Lösung. Level 2 Glückstreffer 2 von 300: selten genug.
+- Hochkant-Tablet „Spielfläche kleiner als nötig“: Sie nutzt schon die volle Breite.
+- `window.tueftelTest`: nur lesender Testhaken, harmlos.

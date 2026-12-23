@@ -42,7 +42,21 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await f("touchStart", a); await f("touchMove", [a[0], a[1] + 30]); await f("touchMove", z); await f("touchEnd");
         assert.equal((await H.zustand(p)).teile[0].y, 435);
         assert.notEqual((await H.zustand(p)).ton, "aus");
+        // neues Teil landet genau unter dem Finger, wie mit der Maus
+        while (!await p.locator("#undo").isDisabled()) await p.locator("#undo").click();
+        const v = await H.mitteVon(p, ".stueck");
+        await f("touchStart", v); await f("touchMove", [v[0] + 40, v[1]]); await f("touchMove", a); await f("touchEnd");
+        const neu = (await H.zustand(p)).teile[0]; assert.ok(Math.abs(neu.x - 357) <= 5 && Math.abs(neu.y - 235) <= 5, JSON.stringify(neu));
         await zu(p);
+    });
+    pruefe("Dominostein von weit oben: Hinweis, dass er nach unten rutscht", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 1); await H.setze(p, { typ: "domino", x: 60, y: 60 });
+        assert.match(await p.locator("#text").textContent(), /nach unten gerutscht/); await zu(p);
+    });
+    pruefe("Handy quer: Beschriftungen mindestens 16 px und nicht abgeschnitten", async () => {
+        for (const [b, h] of [[844, 390], [667, 375]]) { const p = await seite(b, h); await H.oeffne(p, basis, 8);
+            const eng = await p.evaluate(() => [...document.querySelectorAll(".stueck span, .links .knopf, .hoch")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > e.closest(".stueck, .links, .rechts").getBoundingClientRect().right + 1).map((e) => e.textContent.trim()));
+            assert.deepEqual(eng, []); await zu(p); }
     });
     pruefe("Fehlversuch: Teile bleiben, Hinweis und Spur erscheinen", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 2);
