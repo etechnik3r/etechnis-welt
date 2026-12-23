@@ -336,3 +336,21 @@ Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–12: 6, 13–22:
 - Aufgabe bleibt nach dem Sieg in der Sprechblase; Ziehen dreht in Schritten: so gewollt.
 - „Widersprüchliche“ Richtung in Gegenwind: Das Ziel liegt zwischen den beiden probierten Stellen, beide Hinweise stimmen.
 - Zwei Sterne trotz Tipps: so gewollt, nur „Ja, hilf mir“ kostet einen Stern.
+
+### Prüfrunde 2 (neun neue Prüfer)
+Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20: 6, 21–30: ohne Zahl, 31–37: 6, 38–43: 5, 44–48: 4. Alle Level bis 43 wurden gelöst, 44 und 48 auch; 45 bis 47 brach der Prüfer nach etwa 15 Starts mit ein bis drei richtigen Teilen ab.
+
+**Behoben**
+- Hochkant nach dem Zurückdrehen: Das gedrängte Layout blieb stehen, weil mit der alten Bildhöhe gemessen wurde (Test).
+- Zwei Tabs überschrieben sich gegenseitig die Sterne (Test).
+- Drei Abkürzungen: Gegenlauf (ein Zahnrad), Zwei Kugeln (nur Ventilator), Stromausfall (zwei Teile, 203 von 4060 Aufbauten, jetzt 0). Fester Test für alle drei.
+- Laufband-Einführung: Brett 20 px tiefer, verzeiht ein tief gelegtes Band.
+- Lange Maschinen: Fips sagt, welches Teil so bleiben soll und wie viele noch fehlen (Test).
+- Texte: „Zieh erst den Seilzug ins Bild“ statt „Häng auf“, „viel schwerer“ statt „zwölfmal“, Pausenfenster ohne falsche Zahl.
+- Reihenfolge nach den Mittelwerten beider Runden.
+
+**Verworfen (nachgestellt)**
+- Eisenkugel falle durch den Seilzug-Balken: Der Balken liegt hinter der Schale, die Kugel landet in der Schale und zieht sie nach unten.
+- Kugel hänge auf der Rampenkante: Die Rampe steht höher als das Band, der Stoß ist richtig, und Fips nennt die Lösung.
+- Rohr in 45°-Schritten, Fips räumt ein falsches Teil nach Ankündigung weg, zwei Sterne trotz Tipps, Hilfe-Fenster über dem Kreis: so gewollt.
+- „Sechsmal nach links“ bei der Rampe: -165° ist dasselbe wie 15°.
