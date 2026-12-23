@@ -112,8 +112,8 @@ dialog { position: fixed; } dialog .ohr { position: absolute; top: 12px; right: 
 #vermuten > h2, #vermuten > p { padding-inline: 58px; }
 .sagen #ohr { border-radius: 50%; } .spricht .ohr, .spricht #ohr { background: var(--blau); color: #fff; animation: spricht 0.9s ease-in-out infinite alternate; } @keyframes spricht { to { box-shadow: 0 0 0 7px rgba(36, 104, 201, 0.25); } }
 .antworten .dran { border-color: var(--blau); background: #e6f0ff; box-shadow: 0 0 0 4px #b9d4f8; }
-.stufen { display: grid; grid-template-columns: 1fr repeat(3, auto); align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px 6px 16px; border-radius: 16px; background: #eef6fb; font-weight: 700; margin-top: 8px; text-align: left; }
-.stufen button { min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #fff; border: 3px solid var(--line); font-weight: 700; } .stufen button[aria-pressed=true] { background: var(--blau); border-color: var(--blau-d); color: #fff; }
+.stufen { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px 6px 16px; border-radius: 16px; background: #eef6fb; font-weight: 700; margin-top: 8px; text-align: left; }
+.stufen button { min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #fff; border: 3px solid var(--line); font-weight: 700; } .stufen > span { grid-column: 1 / -1; } .stufen button[aria-pressed=true] { background: var(--blau); border-color: var(--blau-d); color: #fff; }
 dialog p.klein { font-size: 16px; margin: 6px 4px 0; text-align: left; }
 dialog::backdrop { background: rgba(25, 70, 105, 0.45); }
 dialog h2 { font-size: 28px; line-height: 1.15; margin-bottom: 8px; }
@@ -186,7 +186,6 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .spiel { padding-bottom: 60px; gap: 12px 8px; } .start, .hoch { min-height: 108px; } .spiel.frei .start, .spiel.frei .hoch { min-height: 80px; } .leiste { gap: 6px; } .leiste .knopf { padding-inline: 10px; }
     .quer { display: block; position: fixed; left: 0; right: 0; bottom: 0; background: var(--gelb); padding: 10px; text-align: center; font-weight: 700; font-size: 16px; }
     .felder { grid-template-columns: 1fr 1fr; } .kopf h1 { font-size: 21px; } #vorlesen span { display: none; } .fortschritt { flex-wrap: wrap; } .bahn { order: 5; flex-basis: 100%; }
-    .stufen { grid-template-columns: repeat(3, 1fr); } .stufen > span { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .konfetti { display: none; }

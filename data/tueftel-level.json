@@ -303,7 +303,7 @@
     {
       "id": "zweiwinde",
       "name": "Zwei Winde",
-      "aufgabe": "Die Kugel muss hoch und über die Wand. Dreh die Winde richtig!",
+      "aufgabe": "Die Kugel muss hoch und über die Wand. Dreh die Ventilatoren richtig!",
       "fest": [
         {"typ": "kugel", "x": 270, "y": 330},
         {"typ": "brett", "x": 430, "y": 382, "b": 20, "h": 284},
@@ -353,7 +353,7 @@
     {
       "id": "sprungwippe",
       "name": "Sprung auf die Wippe",
-      "aufgabe": "Erst springen, dann wippen! Triff mit der unteren Kugel die Glocke.",
+      "aufgabe": "Bring die untere Kugel hoch zur Glocke! Die obere kann dir dabei helfen.",
       "fest": [
         {"typ": "kugel", "x": 80, "y": 60},
         {"typ": "brett", "x": 260, "y": 424, "b": 20, "h": 200},
@@ -614,7 +614,7 @@
     {
       "id": "kistenwippe",
       "name": "Rutschen und wippen",
-      "aufgabe": "Erst rutschen, dann wippen! Triff mit der unteren Kugel die Glocke.",
+      "aufgabe": "Bring die untere Kugel hoch zur Glocke! Die Kiste kann dir dabei helfen.",
       "fest": [
         {"typ": "kiste", "x": 110, "y": 120},
         {"typ": "eis", "x": 150, "y": 170, "dreh": 15},

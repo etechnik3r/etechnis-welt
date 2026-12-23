@@ -17,7 +17,7 @@ async function oeffne(p, basis, nr) { await p.goto(basis + "/tueftelmaschine.htm
 // Missionsfenster wegtippen, falls es da ist
 async function los(p) { const k = p.locator("#mission .gross").last(); if (await k.count()) { await k.click(); await p.waitForSelector("#mission", { state: "detached" }); } }
 const ALLE = Object.fromEntries(LEVEL.map((l) => [l.id, 1]));
-const freischalten = (p) => p.addInitScript((s) => { if (!localStorage.getItem("ew-tueftel-v1")) localStorage.setItem("ew-tueftel-v1", JSON.stringify({ v: 1, sterne: s })); }, ALLE);
+const freischalten = (p, hilfe = "spaeter") => p.addInitScript(([s, hilfe]) => { if (!localStorage.getItem("ew-tueftel-v1")) localStorage.setItem("ew-tueftel-v1", JSON.stringify({ v: 1, sterne: s, hilfe })); }, [ALLE, hilfe]);
 // Server und Browser für eine Testdatei; seite() öffnet ein sauberes Fenster und sammelt jeden Konsolenfehler
 function browser(test) {
     const assert = require("node:assert"), { chromium } = require("playwright"), server = require("./server.js"); let srv, br, basis;
@@ -29,7 +29,7 @@ function browser(test) {
             const c = await br.newContext({ viewport: { width: b, height: h }, serviceWorkers: opt.offline ? "allow" : "block", hasTouch: !!opt.touch }), p = await c.newPage();
             p.fehler = []; p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning" && !/Service Worker registration blocked by Playwright/.test(m.text())) p.fehler.push(m.text()); }); p.on("pageerror", (e) => p.fehler.push(e.stack));
             p.on("request", (r) => { if (!r.url().startsWith(basis) && !r.url().startsWith("data:")) p.fehler.push("fremd: " + r.url()); });
-            if (!opt.neu) await freischalten(p);
+            if (!opt.neu) await freischalten(p, opt.hilfe);
             return p;
         },
         async zu(p) { assert.deepEqual(p.fehler, []); await p.context().close(); }
@@ -42,4 +42,5 @@ function stimme(art) {
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => stimmen, speak: (u) => { reihe.push(u); setTimeout(weiter, 0); }, cancel: () => { const u = jetzt; reihe = []; jetzt = null; if (u) setTimeout(() => u.onerror({ error: "interrupted" }), 0); }, resume() {}, paused: false, get speaking() { return !!jetzt; }, get pending() { return reihe.length > 0; }, addEventListener() {} } });
 }
-module.exports = { LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten, browser, stimme };
+const nr = (id) => { const i = LEVEL.findIndex((l) => l.id === id); if (i < 0) throw Error("Level " + id); return i; };      // Platz in der Reihenfolge
+module.exports = { nr, LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten, browser, stimme };
