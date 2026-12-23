@@ -670,6 +670,9 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
     $("tipp").classList.remove("ruf"); wahl = null; zeigGriffe();
     function offenes(genau) { return L.loesung.map(function (s, i) { return i; }).filter(function (i) { return !erfuellt(i, genau); })[0]; }
     var fast = tipp.stufe && tipp.ziel < 0 && offenes() === undefined ? offenes(true) : -1;      // alles ungefähr richtig
+    if (fast === undefined && teile.length <= L.loesung.length) {      // nichts zu viel, nur alles ein bisschen daneben: das am weitesten verrutschte Teil nennen
+        var weit = 0; zuordnung().forEach(function (t, i) { var s = L.loesung[i], m = t ? Math.hypot(s.x - t.x, P.TYPEN[s.typ].steht ? 0 : s.y - t.y) : 0; if (m > weit) { weit = m; fast = i; } });
+    }
     var stoert = tipp.stufe ? falsches() || imWeg() : null;
     if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
     else if (stoert && tipp.weg === stoert && !vor) { var f = stoert; merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Drück noch einmal auf Tipp!", true); }

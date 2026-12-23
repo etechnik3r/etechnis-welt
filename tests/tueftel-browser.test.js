@@ -64,6 +64,10 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let n = 0; n < 3; n++) await p.locator("#tipp").click();
         assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\.$/); await zu(p);
     });
+    pruefe("Alle Teile nur ein bisschen daneben: Fips zeigt den genauen Platz, statt ein Teil wegnehmen zu lassen", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, nr("leitung")); await H.setze(p, { typ: "rohr", x: 220, y: 250, dreh: 0 }, 0); await H.setze(p, { typ: "rohr", x: 530, y: 400, dreh: -90 }, 0);
+        await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await p.locator("#text").textContent(), /Es fehlt nicht viel/); assert.equal((await H.zustand(p)).tipp.ziel, 1); await zu(p);
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
