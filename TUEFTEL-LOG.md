@@ -3,7 +3,7 @@
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
-Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein kritischer oder wichtiger Befund offen, alle Tests grün. Merge nach `main` entscheidet der Auftraggeber.
+Version 1 (8 Level) und Ausbau (18 Level, Vorlesen, Hinweis-Stufen) sind live. Der Ausbau auf 38 Level mit dosierten Hilfen ist fertig geprüft und nach `main` gemergt.
 
 ## Repo-Analyse
 - Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
@@ -39,9 +39,6 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 1 | 6 | 8 | 7 | 7 |
 | 2 | 7 | 7 | 7 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
-| 4 | 5 | 8 | 8 | 8 |
-| 5 | 6 | 7 | 7 | 8 |
-| 6 | 5 | 8 | 8 | 8 |
 | 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
@@ -206,3 +203,100 @@ Das Ziel „jeder Prüfer mindestens 8“ ist bei A nicht erreicht, die Höchstz
 **Nachweis:** `tests/tueftel-folgsam.test.js` spielt ohne die Lösung zu benutzen, nur nach Fips' Sätzen, dem sichtbaren Kreis und dem hellen Bild. Alle 18 Level gelöst, höchstens 4 Starts und 8 Tipps.
 
 **Nicht geprüft:** echte Kinder, echte Geräte, echte deutsche Stimme.
+
+## Zweiter Ausbau: Level 19 bis 28 „Neue Entdeckungen“
+Auftrag: zehn weitere Level mit neuen Inhalten, gleiche Prüfweise, danach direkt nach `main`.
+
+**Neue Aspekte**
+| Teil | Gedanke | Level |
+|---|---|---|
+| Luftballon | Auftrieb: Alles läuft andersherum, die Rampe wirkt von unten | 19, 20, 24, 28 |
+| Kiste, Eisbahn | Reibung: rutschen statt rollen | 21, 26, 27, 28 |
+| Eisenkugel | gleiche Größe, andere Masse: das richtige Teil auswählen | 22, 23 |
+| Pendel | Schwingen, Stoß | 25, 26, 28 |
+| Zwei Glocken | zwei Ziele zugleich | 24, 28 |
+
+**Entscheidungen**
+- Glocke mit `"alle": true`: Der Sieg zählt erst, wenn jede Glocke geklingelt hat.
+- Vorratsteile mit `nein` sind bewusst falsche Teile. Der Text sagt, warum es damit nicht klappt. `tests/falsch.js` prüft, dass sie nirgends gewinnen.
+- Kiste: Haftgrenze auf Holz etwa 35°, auf Eis fast 0°. Eisenkugel zwölfmal so schwer wie die Kugel. Ballons bleiben unter einer Zimmerdecke im Bild.
+- Pendel nur in Level 25 im Vorrat (Tunnel schützt die Glocke), sonst fest eingebaut: Man konnte die Glocke sonst direkt damit treffen.
+- Kein Ventilator im Finale: Er schob den Ballon an der Aufgabe vorbei.
+- Freies Bauen kennt alle zwölf Teile und zwei neue Aufträge. Auf dem Handy quer steht „Rückgängig“ dort rechts unten.
+- `tests/unberuehrt.js` überspringt bei der Abkürzungssuche starre Teile, an denen nichts vorbeikommt.
+
+| Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
+|---|---|---|---|---|
+| 1 | 6 | 8 | 8 | 8 |
+| 2 | 6 (nur Level 19 gespielt) | 8 | 8 | 8 |
+| 3 | 5 (8 von 10 Leveln gelöst) | 8 | 7 | 8 |
+
+**Runde 1, behoben:** Tipp meinte ein schon gelegtes Teil, sagte aber nur „das Teil“, und Kinder griffen zum falschen aus dem Vorrat. Jetzt nennt er es, umrandet es und zeigt mit einem Pfeil zum Kreis. Level 19 und 22 hatten Titel und Bild von Level 6 und 4 (und überschrieben deren Zeichnung): neue Motive Regenbogen und Bagger. Drehknopf dreht beim Gedrückthalten weiter. Bei Hinweisen „Keine“ wird gemeldet, dass eine Glocke schon klingelt. Texte in Level 19, 20, 24 klarer.
+**Verworfen:** „Zurück“ in den ersten 0,3 s gesperrt (Schutz vor Doppeltipp), Antippen im Vorrat ohne Antwort (Antwort „Tipp jetzt ins Bild“ ist da), Rampen überlappen leicht (erlaubt), Hintergrund-Sprung der Karte (entsteht nur im Ganzseiten-Bildschirmfoto), Ursache bei „Keine“ nennen (dafür gibt es die Einstellung).
+
+**Runde 2, behoben:** Teile, die am Rand losgelassen werden, rücken ganz ins Bild. Vorfrage bei Ballons: „hängen oder liegen“ mit eigenem Bild. Tipp sagt „Nimm zuerst …“ und danach „schau, was noch fehlt“.
+**Verworfen:** Fortschritt bei gesperrtem Speicher (bleibt im Besuch erhalten, Warnung nach dem Sieg ist da), karge Stufe „Keine“ (so eingestellt), Leerraum auf dem Tablet hochkant.
+**Prüfmethode:** Der Kind-Prüfer bekommt ab Runde 3 ein fertiges Bedienwerkzeug, damit er alle zehn Level wirklich zu Ende spielt.
+
+**Runde 3, behoben:** Falsches Teil im Bild muss erst weg, Fips sagt das und wählt es aus. Liegt das gesuchte Teil schon im Bild, zeigt der Tipp gleich den Platz (vorher „Du hast schon das richtige Teil“). „Ich helfe dir“ verdrängt keinen genauen Hinweis mehr. „Ganz knapp“ zählt nur bei stillen Glocken. „Die Kiste bewegt sich nicht“, wenn etwas blockiert.
+**Verworfen:** Zähler der Klopfgeräusche schwankt mit der Bildrate (nur Ton, Physik rechnet in festen Schritten), „Tunnel“ in Level 25, Feldgröße hochkant (volle Breite).
+
+**Neuer Auftrag (Wortlaut gekürzt):** Danach zehn weitere Level (29 bis 38). Aufbau von Level 1 bis Ende auf steigende Schwierigkeit prüfen. Hilfen richtig dosieren: nicht zu früh, aber niemand bleibt hängen, einstellbar im Zahnrad, dazu eine Hilfetaste. Alle Level von Kind-Prüfern spielen lassen, mehr parallel prüfen. Dann direkt nach `main`.
+
+### Runde 4: Kind 7 (fünf Prüfer: 6, 7, 7, 7, 7, alle zehn Level gelöst), Technik 8, Didaktik 7, Gestaltung 7
+**Behoben:** Hilfe kam zu früh (vier von fünf Kind-Prüfern) → neue Dosierung, siehe unten. „Super, das sitzt!“ kam auch, wenn sich Teile überlappen. Der Tipp „Nimm zuerst … weg“ nennt jetzt den Grund und bietet beim zweiten Mal an, es selbst zu tun. Aufgabentext von Level 16 und 27 verriet die Lösung. „Winde“ heißt überall „Ventilator“. Umschalten der Hilfe setzt die Fehlversuche nicht mehr zurück.
+**Verworfen:** Schrift „Was passiert wohl?“ auf dem Handy (16 px, gut lesbar), Level 25 zu leicht (Einführung), „Holz kommt in Level 21 nicht vor“ (die Holzrampe liegt im Vorrat).
+Weil keine wichtigen Befunde offen waren, die nächsten Runden aber alle Level prüfen, geht Level 19 bis 28 zusammen mit dem dritten Ausbau live.
+
+## Dritter Ausbau: Level 29 bis 38 „Meisterwerkstatt“ und dosierte Hilfen
+**Neue Teile:** Trampolin (Abprallen, schräg wie ein Spiegel; wirft nie höher zurück) und Seilzug (zwei Schalen an einem Seil über Rollen: schwer zieht leicht hoch; im Code `aufzug`).
+
+| Level | Gedanke | Teile |
+|---|---|---|
+| 29 Trampolin | Einführung | 1 |
+| 30 Hüpf, hüpf! | zweimal, niedriger | 2 |
+| 31 Der Seilzug | Einführung | 1 |
+| 32 Schwer hebt leicht | richtige Masse wählen | 2 |
+| 33 Abpraller | hin und zurück | 2 |
+| 34 Sprung und Wurf | Trampolin + Wippe | 2 |
+| 35 Schubs die Reihe | Pendel, Steine, Trampolin | 2 |
+| 36 Kiste am Seil | Eis + Seilzug | 2 |
+| 37 Rauf und runter | zwei Glocken | 3 |
+| 38 Die Meistermaschine | Pendel, Trampolin, Seilzug, Ballon | 4 |
+
+**Hilfen, Zahnrad „Wann hilft Fips?“:** Nie, Nur auf Knopfdruck, Erst später (Standard), Sofort. „Erst später“ zählt Versuche ohne Fortschritt: erst ab dem dritten sagt Fips, woran es liegt, ab dem fünften, was zu tun ist. Gleicher Aufbau noch einmal zählt halb. Sitzt ein Teil mehr, beginnt die Ruhe von vorn. Nach der letzten Tipp-Stufe legt Fips das Teil auf Wunsch selbst hin (zweiter Stern dann nur beim Lösen ohne diese Hilfe). Alte Einstellungen werden übernommen (viele → Erst später).
+
+**Freies Bauen:** vierzehn Teile; auf dem flachen Handy zwei Seiten („Mehr“).
+
+**Neue Reihenfolge (nach Runde 5):** In jedem Kapitel kommen erst die Einführungen mit einem Teil, dann die Kombinationen. „Anschubsen“ 4 → 6, „Aufzug aus Luft“ 10 → 9, „Schwung“ (Pendel) 25 → 23, „Abpraller“ 31 → 33. Teile je Kapitel: 1,2,1,1,1,2,2,3 / 1,1,2,2,2,2,2,2,3,4 / 1,2,1,1,1,2,2,2,2,4 / 1,2,1,2,2,2,2,2,3,4. Sterne hängen am Level, nicht an der Nummer. Level-Nummern in älteren Abschnitten dieses Logs meinen die alte Reihenfolge.
+
+### Runde 5 (alle 38 Level, elf Prüfer gleichzeitig): Kind 7, 6, 6, 3, 6, 5, 6, 5; Technik 7, Didaktik 7, Gestaltung 7
+28 von 38 Leveln gelöst. Offen blieben 13, 14, 16, 17, 18 (19 und 20 nicht gespielt), 27, 28, 36.
+**Behoben**
+- Fips blieb stumm, wenn ein Teil am falschen Platz lag. Jetzt: erst „Ist das schon der richtige Platz?“, dann die Richtung. Er nennt das Teil, das gut sitzt, und merkt, wenn es wieder weggeschoben wurde.
+- Hilfe sauber getrennt: Beobachtung, dann Grund, dann Rat, auch bei falschen Teilen und flachen Rampen.
+- Aufgabentexte verrieten die Lösung (12, 13, 14, 21 bis 25, 33, 34, 36). „Denk rückwärts“ durch eine konkrete Frage ersetzt.
+- Level 36: Seilzug klappte nur in einer einzigen Höhe, jetzt breiter Bereich. Level 35: Domino-Lücke doppelt so gutmütig.
+- „Nochmal“ zählte für die Pause doppelt. Teile rutschten ohne Erklärung ins Bild.
+- Handy quer: Namen im Vorrat von Level 38 abgeschnitten. Tablet hochkant: Start lag beim freien Bauen unter dem Rand.
+
+**Verworfen:** Level 27 „nicht lösbar“ (Wippe hat 60 Einheiten Spielraum, der Kreis wurde nicht benutzt). Zwei Sterne trotz Tipps (Absicht, nur Hinlegen kostet den Stern). Blasse Kugeln nach dem Lauf (zeigen, wo etwas liegen blieb, sperren nichts). „Sofort“ gibt den Kreis erst ab Versuch 3 (sonst löst es sich von selbst). Sprung zur Übersicht in Level 8 (ein anderer Prüfer hatte Befehle an diese Sitzung geschickt).
+
+### Runde 6 (letzte, alle 38 Level): Kind 7, 6, 3, 6, 7, 5 (Nachprüfung 3), 6, 5, 6; Technik 8, Didaktik 6, Gestaltung 8
+Kind-Prüfer nach Leveln: 1–6, 7–11, 16–19, 12–15, 20–24, 25–28 (dann 26–28 neu), 29–33, 34–36, 37–38. 31 von 38 Leveln gelöst. Offen blieben 16, 17, 18, 19, 27, 28, 36; davon 18, 19 und 28 nach höchstens sechs Starts abgebrochen. Ein Nutzungslimit unterbrach die Runde, die zweite Hälfte lief auf einem neueren Stand.
+**Behoben**
+- Fips lobt und beurteilt ein Teil erst, wenn nachgerechnet ist, dass es dort klappen kann. „Vorher saß …“ kommt nur einmal (Level 27 hing daran fest).
+- Level 16: Eine überzählige Rampe fing die Kugel ab, der Tipp zur Feder half darum nichts. Fips rechnet jetzt nach, ob ein überzähliges Teil stört, und lässt es zuerst wegnehmen.
+- Level 27: Bei falsch gekippter Wippe hieß es „weiter nach rechts“. Jetzt zuerst „Kipp die Wippe auf die andere Seite.“ Weite Wege heißen „viel weiter“.
+- Falsches Teil: Fips nennt das passende („Probier dafür die Eisbahn!“) und kündigt das Wegnehmen an.
+- Kugel hüpft auf flacher Feder oder flachem Trampolin auf der Stelle: Fips sagt genau das.
+- Level 24: Kugel direkt an der Glocke gewann ohne Wind. Level 30: Trampoline stehen am Boden. Siegtext in Level 37, Heißluftballon in Level 9.
+- Pausenzähler nach „Fortschritt löschen“.
+
+**Verworfen:** Tipp-Taste anfangs sperren (wer drückt, will Hilfe; von selbst hält sich Fips zurück). Kugel rollt in Level 11 durch die andere (nachgerechnet, sie stößt sie an). Pendel schwingt in Level 35 nicht (ohne Pendel gewinnt das Level nicht, nach dem Lauf steht es wieder am Anfang). Kapitel 2 ohne neues Teil (es übt Kombinationen).
+
+### Nachprüfung nach Runde 6 (nur die sieben offenen Level, frische Kind-Prüfer)
+Alle sieben gelöst: 16 (4 Starts), 17 (erst im zweiten Anlauf, 12 Starts), 18 (17 Starts, mit Hinlegen), 19 (2), 27 (20), 28 (13), 36 (7). Damit ist jedes der 38 Level in Runde 6 oder der Nachprüfung mindestens einmal von einem Kind-Prüfer gelöst worden. Punkte: 7 und 3, dann „mittel“ ohne Zahl für 17; 4 und 8; 6; 5.
+**Behoben:** Lagen zwei gleiche Teile im Bild, sagte der Tipp nicht, welches gemeint ist (Schleife in Level 17). Jetzt „die andere Rampe“, und das Teil wird ausgewählt. Wippe und Seilzug: „Auf welche Seite muss … kippen?“ statt „Drehung stimmt noch nicht“.
+
+**Offen:** Ziel „jeder Prüfer mindestens 8“ nicht erreicht (nur Technik und Gestaltung). Level 18 und 27 brauchen viele Versuche. Nicht getestet: echte Kinder, echte Geräte, echte deutsche Stimme.

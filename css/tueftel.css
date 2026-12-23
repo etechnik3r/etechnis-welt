@@ -69,6 +69,7 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .vorrat.viele { grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; }
 .stueck { position: relative; display: grid; place-items: center; min-height: 48px; padding: 5px 2px; border-radius: 13px; background: #eef6fb; border: 3px solid var(--line); touch-action: none; }
 .stueck:hover { border-color: var(--blau); }
+.stueck.mehr .i { width: 26px; height: 26px; }
 .stueck.leer { opacity: 0.4; border-style: dashed; }
 .stueck.gewaehlt { background: #d9e8ff; border-color: var(--blau); }
 .stueck.ruf { animation: ruf 1.2s ease-in-out infinite; }
@@ -112,8 +113,8 @@ dialog { position: fixed; } dialog .ohr { position: absolute; top: 12px; right: 
 #vermuten > h2, #vermuten > p { padding-inline: 58px; }
 .sagen #ohr { border-radius: 50%; } .spricht .ohr, .spricht #ohr { background: var(--blau); color: #fff; animation: spricht 0.9s ease-in-out infinite alternate; } @keyframes spricht { to { box-shadow: 0 0 0 7px rgba(36, 104, 201, 0.25); } }
 .antworten .dran { border-color: var(--blau); background: #e6f0ff; box-shadow: 0 0 0 4px #b9d4f8; }
-.stufen { display: grid; grid-template-columns: 1fr repeat(3, auto); align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px 6px 16px; border-radius: 16px; background: #eef6fb; font-weight: 700; margin-top: 8px; text-align: left; }
-.stufen button { min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #fff; border: 3px solid var(--line); font-weight: 700; } .stufen button[aria-pressed=true] { background: var(--blau); border-color: var(--blau-d); color: #fff; }
+.stufen { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px 6px 16px; border-radius: 16px; background: #eef6fb; font-weight: 700; margin-top: 8px; text-align: left; }
+.stufen button { min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #fff; border: 3px solid var(--line); font-weight: 700; } .stufen > span { grid-column: 1 / -1; } .stufen button[aria-pressed=true] { background: var(--blau); border-color: var(--blau-d); color: #fff; }
 dialog p.klein { font-size: 16px; margin: 6px 4px 0; text-align: left; }
 dialog::backdrop { background: rgba(25, 70, 105, 0.45); }
 dialog h2 { font-size: 28px; line-height: 1.15; margin-bottom: 8px; }
@@ -154,7 +155,8 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .start { min-height: 84px; font-size: 20px; } .start svg.i { width: 34px; height: 34px; }
     .links .knopf, .hoch { min-height: 50px; font-size: 16px; padding-inline: 4px; } .links .knopf svg.i, .hoch svg.i { width: 22px; height: 22px; }
     .vorrat { gap: 5px; padding: 8px 6px 5px; } .stueck { min-height: 44px; padding: 1px 0 3px; } .stueck span { font-size: 16px; } .stueck i { top: -5px; }
-    .spiel.frei { grid-template-columns: 184px minmax(0, 1fr) var(--rand); } .vorrat.viele { gap: 4px; padding: 5px; }
+    .spiel.frei { grid-template-columns: 184px minmax(0, 1fr) var(--rand); } .vorrat.viele { gap: 3px; padding: 4px; } .viele .stueck { padding: 0 0 1px; } .viele .stueck canvas { margin-bottom: -2px; }
+    .spiel.frei { position: relative; } .spiel.frei #undo { position: absolute; right: max(var(--luft), env(safe-area-inset-right)); bottom: max(var(--luft), env(safe-area-inset-bottom)); width: var(--rand); min-height: 62px; }
     #sieg[open], #mission[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; width: min(620px, 94vw); }
     #sieg > *, #mission > * { grid-column: 2; } #sieg .szene, #mission .szene { grid-column: 1; grid-row: 1 / span 3; } #sieg .btns, #mission .btns { grid-column: 1 / -1; }
     .griffe button { width: 48px; height: 48px; }
@@ -162,8 +164,9 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     dialog { padding: 12px 20px 14px; } dialog h2 { font-size: 23px; margin-bottom: 4px; } dialog p { font-size: 17px; margin: 5px 0; } dialog p.gross { font-size: 20px; }
     dialog .sterne .stern { width: 38px; height: 38px; } .btns { margin-top: 8px; } .btns .gross { min-height: 50px; }
 }
-@media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } }
-@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
+@media (max-height: 520px) and (orientation: landscape) { .vorrat.voll .stueck { padding: 0; min-height: 44px; } .vorrat.voll canvas { zoom: 0.68; margin-bottom: -2px; } }
+@media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } .vorrat.voll { gap: 3px; padding: 5px 5px 3px; } .vorrat.voll .stueck { min-height: 44px; } .vorrat.voll canvas { zoom: 0.55; } }
+@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .spiel.frei { --rand: 106px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
 /* Hochkant: Vorrat und Knöpfe unter dem Bild */
 @media (orientation: portrait) {
     .spiel { height: auto; min-height: 100dvh; grid-template: "leiste" auto "mitte" auto "links" auto "rechts" auto / minmax(0, 1fr); align-content: start; }
@@ -173,17 +176,18 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .start { flex: 2; } .hoch { flex: 1; } #frage { margin-top: 0; }
 }
 @media (orientation: portrait) and (min-width: 601px) {
-    .spiel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .stueck { min-height: 116px; } .links .knopf { min-width: 118px; } .start { min-height: 124px; } .hoch { min-height: 124px; font-size: 18px; }
+    .spiel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .stueck { min-height: 116px; } .frei .stueck { min-height: 86px; } .links .knopf { min-width: 118px; } .start { min-height: 124px; } .hoch { min-height: 124px; font-size: 18px; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
     .leiste { flex-wrap: wrap; } .sagen { order: 5; flex-basis: 100%; min-height: 58px; } .leiste .knopf:last-child { margin-left: auto; }
     .links { flex-direction: column; align-items: stretch; } .links .knopf { flex-direction: row; min-height: 50px; gap: 8px; }
-    .vorrat, .vorrat.viele { grid-template-columns: repeat(4, 1fr); padding: 8px 6px; gap: 6px; } .stueck canvas { zoom: 0.8; }
+    .vorrat, .vorrat.viele { grid-template-columns: repeat(4, 1fr); padding: 8px 3px; gap: 6px 3px; } .stueck canvas { zoom: 0.8; }
     .stueck span, .links .knopf, .hoch { font-size: 16px; } .stueck { padding-inline: 0; min-width: 0; } .stueck span { letter-spacing: -0.02em; }
-    .spiel { padding-bottom: 60px; gap: 12px 8px; } .start, .hoch { min-height: 108px; } .leiste { gap: 6px; } .leiste .knopf { padding-inline: 10px; }
+    .frei .leiste .knopf.knopf { padding-inline: 5px; } .frei .leiste [aria-label] { width: 50px; }
+    .frei .stueck { min-height: 50px; padding: 2px 0; } .frei .vorrat { gap: 4px 3px; padding: 6px 3px; }
+    .spiel { padding-bottom: 60px; gap: 12px 8px; } .start, .hoch { min-height: 108px; } .spiel.frei .start, .spiel.frei .hoch { min-height: 80px; } .leiste { gap: 6px; } .leiste .knopf { padding-inline: 10px; }
     .quer { display: block; position: fixed; left: 0; right: 0; bottom: 0; background: var(--gelb); padding: 10px; text-align: center; font-weight: 700; font-size: 16px; }
     .felder { grid-template-columns: 1fr 1fr; } .kopf h1 { font-size: 21px; } #vorlesen span { display: none; } .fortschritt { flex-wrap: wrap; } .bahn { order: 5; flex-basis: 100%; }
-    .stufen { grid-template-columns: repeat(3, 1fr); } .stufen > span { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .konfetti { display: none; }

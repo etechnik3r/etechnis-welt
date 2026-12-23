@@ -1,0 +1,23 @@
+// Spart Rechenzeit bei der Abkürzungssuche: Ein starres Teil, an dem nichts vorbeikommt, ändert den Ablauf nicht.
+// unberuehrt(grund)(teil) → true, wenn der Ablauf ohne das Teil schon das Ergebnis zeigt. Mit 60 px Sicherheitsabstand.
+const P = require("../js/tueftel-physik.js");
+module.exports = function (grund) {
+    const w = P.starte(grund), orte = new Map();
+    const merke = (p) => { const x = Math.round(p.x * 5), y = Math.round(p.y * 5); orte.set(x * 1000 + y, [x * 20, y * 20]); };      // auf 20 px gerundet
+    while (!w.fertig) {
+        if (w.schritte % 6 === 0) w.teile.forEach((o) => {
+            if (o.beweglich) merke(o.koerper.getPosition());
+            if (o.gewicht) [0.3, 0.8, 1.5].forEach((r) => merke(o.gewicht.getWorldPoint({ x: 0, y: r })));
+            if (o.brett) [-1.1, -0.55, 0, 0.55, 1.1].forEach((r) => merke(o.brett.getWorldPoint({ x: r, y: 0 })));
+            if (o.platte) merke(o.platte.getPosition());
+            if (o.glocke) merke(o.glocke.getWorldPoint({ x: 0, y: 0.4 }));
+        });
+        w.schritt();
+    }
+    const alle = [...orte.values()];
+    return (t) => {
+        if (!P.TYPEN[t.typ].fest || t.typ === "feder") return false;
+        const c = Math.cos((t.dreh || 0) * Math.PI / 180), s = Math.sin((t.dreh || 0) * Math.PI / 180), luft = t.typ === "ventilator", b = (luft ? 30 : 95) + 60, h = (luft ? 46 : 7) + 60;
+        return !alle.some(([x, y]) => { const dx = x - t.x, dy = y - t.y, l = dx * c + dy * s, q = Math.abs(dy * c - dx * s); return l > -b && l < b + (luft ? 330 : 0) && q < h + (luft ? 30 : 0); });
+    };
+};

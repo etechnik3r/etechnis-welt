@@ -48,6 +48,69 @@ var MALE = {
         strich(c, "rgba(255,255,255,0.65)", 2, [[-b / 2 + 7, -h / 2 + 3.4], [b / 2 - 7, -h / 2 + 3.4]]);
         if (o.fest) { schraube(c, -b / 2 + 11, 0); schraube(c, b / 2 - 11, 0); }
     },
+    eis: function (c, o) {
+        var b = MASS.rampe.b, h = MASS.rampe.h, i;
+        rund(c, -b / 2, -h / 2, b, h, 5); voll(c, lin(c, 0, -h / 2, 0, h / 2, ["#ffffff", "#aee9ff", "#4fb4e0"]), "#1d6a94");
+        strich(c, "#ffffff", 3, [[-b / 2 + 8, -h / 2 + 4], [b / 2 - 8, -h / 2 + 4]]);
+        c.beginPath(); for (i = -68; i <= 68; i += 34) { c.moveTo(i - 6, 4); c.lineTo(i + 3, -2); c.moveTo(i + 3, 4); c.lineTo(i + 9, 0); } c.lineWidth = 1.8; c.strokeStyle = "#1d6a94"; c.stroke();
+        [-70, -38, 2, 44, 76].forEach(function (x, k) { var l = 7 + k * 5 % 7; c.beginPath(); c.moveTo(x - 5, h / 2 - 1); c.lineTo(x + 5, h / 2 - 1); c.lineTo(x, h / 2 + l); c.closePath(); c.fillStyle = "#c9f1ff"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "#1d6a94"; c.stroke(); });      // Eiszapfen
+        if (o.fest) { schraube(c, -b / 2 + 11, 0); schraube(c, b / 2 - 11, 0); }
+    },
+    eisen: function (c, o) {
+        var r = MASS.kugel.r - 1, w = o.winkel || 0, i;
+        c.beginPath(); c.arc(0, 0, r, 0, 7); voll(c, "#5b6775", "#1b2430", 3);
+        c.save(); c.beginPath(); c.arc(0, 0, r - 1, 0, 7); c.clip(); c.fillStyle = "#3c4653"; c.fillRect(-r, -5, 2 * r, 10);
+        [-10, 0, 10].forEach(function (x) { c.beginPath(); c.arc(x, 0, 2.6, 0, 7); c.fillStyle = "#cfd8e2"; c.fill(); });      // Nietenband
+        c.rotate(-w); c.fillStyle = rad(c, -5, -7, 1, r * 1.75, ["rgba(255,255,255,0.5)", "rgba(255,255,255,0)", "rgba(0,0,20,0.5)"]); c.fillRect(-r, -r, 2 * r, 2 * r);
+        c.beginPath(); c.ellipse(-6, -9, 4, 2.4, -0.6, 0, 7); c.fillStyle = "rgba(255,255,255,0.85)"; c.fill(); c.restore();
+    },
+    ballon: function (c, o) {
+        var r = MASS.ballon.r; c.save(); c.rotate(-(o.winkel || 0) * 0.85);      // Schnur bleibt unten
+        c.beginPath(); c.moveTo(0, r + 3); c.bezierCurveTo(-7, r + 14, 8, r + 20, 0, r + 32); c.lineWidth = 2; c.strokeStyle = "#7d1f5c"; c.stroke();
+        c.beginPath(); c.moveTo(-6, r + 6); c.lineTo(0, r - 3); c.lineTo(6, r + 6); c.closePath(); c.fillStyle = "#e0489f"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#7d1f5c"; c.stroke();
+        c.beginPath(); c.arc(0, 0, r - 1, 0, 7); voll(c, rad(c, -8, -9, 2, r * 1.5, ["#ffd3ec", "#ff77c0", "#d93a92"]), "#7d1f5c");
+        c.beginPath(); c.ellipse(-9, -11, 5, 8, 0.6, 0, 7); c.fillStyle = "rgba(255,255,255,0.85)"; c.fill(); c.restore();
+    },
+    kiste: function (c, o) {
+        var a = MASS.kiste.b / 2;
+        rund(c, -a + 1, -a + 1, 2 * a - 2, 2 * a - 2, 4); voll(c, lin(c, 0, -a, 0, a, ["#e8bd80", "#c58b45"]), "#6b3f12");
+        c.lineWidth = 6; c.strokeStyle = "#a86d2e"; c.beginPath(); c.moveTo(-a + 7, a - 7); c.lineTo(a - 7, -a + 7); c.stroke();
+        c.lineWidth = 5; c.strokeStyle = "#9a6125"; c.strokeRect(-a + 5, -a + 5, 2 * a - 10, 2 * a - 10); c.lineWidth = 1.5; c.strokeStyle = "#6b3f12"; c.strokeRect(-a + 8, -a + 8, 2 * a - 16, 2 * a - 16);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) { c.beginPath(); c.arc(p[0] * (a - 5), p[1] * (a - 5), 1.8, 0, 7); c.fillStyle = "#fff2dc"; c.fill(); });
+    },
+    pendel: function (c, o) {
+        var m = MASS.pendel, w = o.pendel !== undefined ? o.pendel : (o.dreh < 0 ? 1 : -1) * m.winkel * RAD;
+        c.save(); c.rotate(w); strich(c, "#3b2f14", 7, [[0, 0], [0, m.arm]]); strich(c, "#d9c07a", 3, [[0, 0], [0, m.arm]]);
+        c.beginPath(); c.arc(0, m.arm, m.r - 1, 0, 7); voll(c, rad(c, -6, m.arm - 8, 2, m.r * 1.5, ["#ffe1b0", "#f08a24", "#a8480a"]), "#5e2706", 3);
+        c.beginPath(); c.arc(0, m.arm, m.r - 9, 0, 7); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,0.8)"; c.stroke(); c.restore();
+        rund(c, -13, -11, 26, 18, 6); voll(c, lin(c, 0, -11, 0, 7, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); if (o.fest) schraube(c, 0, -2); else { c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fillStyle = "#4a5d70"; c.fill(); }
+    },
+    trampolin: function (c, o) {
+        var m = MASS.trampolin, b = m.b / 2, h = m.h / 2, i;
+        [-1, 1].forEach(function (s) { strich(c, "#0f3d63", 7, [[s * (b - 12), -h + 6], [s * (b - 20), h - 2]]); strich(c, "#7cc7f2", 3, [[s * (b - 12), -h + 6], [s * (b - 20), h - 2]]); });
+        strich(c, "#0f3d63", 6, [[-b + 18, h - 3], [b - 18, h - 3]]); strich(c, "#7cc7f2", 2.4, [[-b + 18, h - 3], [b - 18, h - 3]]);
+        c.beginPath(); for (i = -b + 22; i < b - 16; i += 9) { c.moveTo(i, -h + 8); c.lineTo(i + 4.5, -h + 15); c.lineTo(i + 9, -h + 8); } c.lineWidth = 2; c.strokeStyle = "#5b6775"; c.stroke();
+        rund(c, -b + 1, -h, m.b - 2, m.tuch + 2, 5); voll(c, lin(c, 0, -h, 0, -h + m.tuch, ["#ff9d5c", "#f0641e"]), "#7a2c05");
+        for (i = -b + 20; i < b - 10; i += 26) { c.beginPath(); c.moveTo(i, -h + 1.5); c.lineTo(i + 9, -h + 1.5); c.lineTo(i + 5, -h + m.tuch); c.lineTo(i - 4, -h + m.tuch); c.closePath(); c.fillStyle = "rgba(255,255,255,0.75)"; c.fill(); }
+        if (o.fest) { schraube(c, -b + 24, h - 3); schraube(c, b - 24, h - 3); }
+    },
+    aufzug: function (c, o) {
+        var m = MASS.aufzug, u = m.oben + m.hub, l = o.links !== undefined ? o.links : o.dreh < 0 ? u : m.oben, r = 2 * m.oben + m.hub - l, w = l / 14;
+        [[-m.weit, l], [m.weit, r]].forEach(function (s) {
+            var x = s[0], y = s[1], a = m.b / 2, h = m.h / 2;
+            [[6, "#6b4a18"], [2.6, "#ecd29a"]].forEach(function (k) { strich(c, k[1], k[0], [[x, 0], [x, y - 40]]); strich(c, k[1], k[0], [[x - a + 5, y - h], [x, y - 40], [x + a - 5, y - h]]); });
+            c.beginPath(); c.moveTo(x - a, y - h - m.rand); c.lineTo(x - a + 8, y - h - m.rand); c.lineTo(x - a + 8, y - h); c.lineTo(x + a - 8, y - h); c.lineTo(x + a - 8, y - h - m.rand); c.lineTo(x + a, y - h - m.rand); c.lineTo(x + a, y + h); c.lineTo(x - a, y + h); c.closePath();
+            voll(c, lin(c, 0, y - h - m.rand, 0, y + h, ["#ffb3c0", "#e2556f", "#a92b46"]), "#5f1021");
+        });
+        [[6, "#6b4a18"], [2.6, "#ecd29a"]].forEach(function (k) { strich(c, k[1], k[0], [[-m.weit + 10, -15], [m.weit - 10, -15]]); });
+        rund(c, -m.weit - 19, -8, 2 * m.weit + 38, 16, 7); voll(c, lin(c, 0, -8, 0, 8, ["#f4f8fb", "#c3d0db", "#8fa2b3"]), "#4a5d70");
+        [-m.weit, m.weit].forEach(function (x) {
+            c.save(); c.translate(x, 0); c.beginPath(); c.arc(0, 0, 15, 0, 7); voll(c, "#ffc93c", "#7a5200", 3); c.rotate(w);
+            [0, 1, 2].forEach(function (i) { var a = i * Math.PI / 3; strich(c, "#7a5200", 2.4, [[-10 * Math.cos(a), -10 * Math.sin(a)], [10 * Math.cos(a), 10 * Math.sin(a)]]); }); c.restore();
+            c.beginPath(); c.arc(x, 0, 4, 0, 7); c.fillStyle = "#7a5200"; c.fill();
+        });
+        if (o.fest) { schraube(c, -30, 0); schraube(c, 30, 0); }
+    },
     kugel: function (c, o) {
         var r = MASS.kugel.r - 1, w = o.winkel || 0;
         c.beginPath(); c.arc(0, 0, r, 0, 7); voll(c, "#ea3f47", "#7d1220");
@@ -131,10 +194,16 @@ function symbol(canvas, typ, dreh, b, h) {
     var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0 }, r = rahmen(t), c = leinwand(canvas, b, h), s = Math.min((b - 6) / r.b, (h - 6) / r.h, 1.1);
     c.translate(b / 2, h / 2); c.scale(s, s); c.translate(-(r.x + r.b / 2), -(r.y + r.h / 2)); teil(c, t);
 }
-// Halter über einer Kugel: hält sie bis zum Start fest, offen = losgelassen
-function halter(c, x, y, offen) {
-    var r = MASS.kugel.r, a = offen ? 0.55 : 0;
-    c.save(); c.translate(x, y - r - 7); strich(c, "#4a5d70", 5, [[0, -9], [0, 0]]);
+// Halter über Kugel oder Kiste: hält sie bis zum Start fest, offen = losgelassen
+var KRALLE = { kugel: 1, eisen: 1, kiste: 1 };
+function halter(c, t, offen) {
+    if (t.typ === "ballon") {      // Ballon hängt an einer Klammer unter sich
+        c.save(); c.translate(t.x, t.y + MASS.ballon.r + 32); [-1, 1].forEach(function (s) { c.save(); c.rotate(s * (offen ? 0.6 : 0.12)); strich(c, "#4a5d70", 6, [[0, 12], [s * 4, -6]]); strich(c, "#dfe8ef", 2.4, [[0, 12], [s * 4, -6]]); c.restore(); });
+        rund(c, -12, 10, 24, 10, 4); voll(c, lin(c, 0, 10, 0, 20, ["#f4f8fb", "#8fa2b3"]), "#4a5d70", 2); c.restore(); return;
+    }
+    if (!KRALLE[t.typ]) return;
+    var r = t.typ === "kiste" ? MASS.kiste.b / 2 : MASS.kugel.r, a = offen ? 0.55 : 0;
+    c.save(); c.translate(t.x, t.y - r - 7); strich(c, "#4a5d70", 5, [[0, -9], [0, 0]]);
     [-1, 1].forEach(function (s) { c.save(); c.rotate(-s * a); [[6, "#4a5d70"], [2.6, "#dfe8ef"]].forEach(function (k) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * (r + 6), 0, s * (r + 3), r); c.lineWidth = k[0]; c.strokeStyle = k[1]; c.lineCap = "round"; c.stroke(); }); c.restore(); });
     rund(c, -11, -17, 22, 11, 4); voll(c, lin(c, 0, -17, 0, -6, ["#f4f8fb", "#8fa2b3"]), "#4a5d70", 2); c.restore();
 }
