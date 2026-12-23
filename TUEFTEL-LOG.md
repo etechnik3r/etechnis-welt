@@ -3,7 +3,7 @@
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
-Version 1 (8 Level) und Ausbau (18 Level, Vorlesen, Hinweis-Stufen) sind live. In Arbeit: Ausbau auf 38 Level mit dosierten Hilfen, siehe die letzten Abschnitte. Der Auftraggeber hat den Merge nach `main` dafür schon freigegeben.
+Version 1 (8 Level) und Ausbau (18 Level, Vorlesen, Hinweis-Stufen) sind live. Der Ausbau auf 38 Level mit dosierten Hilfen ist fertig geprüft und nach `main` gemergt.
 
 ## Repo-Analyse
 - Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
@@ -294,3 +294,9 @@ Kind-Prüfer nach Leveln: 1–6, 7–11, 16–19, 12–15, 20–24, 25–28 (dan
 - Pausenzähler nach „Fortschritt löschen“.
 
 **Verworfen:** Tipp-Taste anfangs sperren (wer drückt, will Hilfe; von selbst hält sich Fips zurück). Kugel rollt in Level 11 durch die andere (nachgerechnet, sie stößt sie an). Pendel schwingt in Level 35 nicht (ohne Pendel gewinnt das Level nicht, nach dem Lauf steht es wieder am Anfang). Kapitel 2 ohne neues Teil (es übt Kombinationen).
+
+### Nachprüfung nach Runde 6 (nur die sieben offenen Level, frische Kind-Prüfer)
+Alle sieben gelöst: 16 (4 Starts), 17 (erst im zweiten Anlauf, 12 Starts), 18 (17 Starts, mit Hinlegen), 19 (2), 27 (20), 28 (13), 36 (7). Damit ist jedes der 38 Level in Runde 6 oder der Nachprüfung mindestens einmal von einem Kind-Prüfer gelöst worden. Punkte: 7 und 3, dann „mittel“ ohne Zahl für 17; 4 und 8; 6; 5.
+**Behoben:** Lagen zwei gleiche Teile im Bild, sagte der Tipp nicht, welches gemeint ist (Schleife in Level 17). Jetzt „die andere Rampe“, und das Teil wird ausgewählt. Wippe und Seilzug: „Auf welche Seite muss … kippen?“ statt „Drehung stimmt noch nicht“.
+
+**Offen:** Ziel „jeder Prüfer mindestens 8“ nicht erreicht (nur Technik und Gestaltung). Level 18 und 27 brauchen viele Versuche. Nicht getestet: echte Kinder, echte Geräte, echte deutsche Stimme.
