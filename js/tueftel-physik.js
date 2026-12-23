@@ -579,6 +579,22 @@ function starte(teile) {
         var k = w.teile.filter(function (o) { return SPUR[o.typ]; }), r = k.filter(function (o) { return o.draussen; })[0];
         return r ? r.draussen : "liegt";
     };
+    // Liegt eine Kugel oder Kiste auf einem Teil und stößt an die Kante eines anderen, das höher liegt? Liefert [Läufer, worauf, wogegen]
+    w.kante = function () {
+        var gefunden = null, FLACH = /^(rampe|brett|band|eis)$/;
+        w.teile.forEach(function (o) {
+            if (gefunden || !/^(kugel|eisen|kiste)$/.test(o.typ) || o.draussen) return;
+            var auf = null, an = null;
+            for (var ce = o.koerper.getContactList(); ce; ce = ce.next) {
+                if (!ce.contact.isTouching()) continue;
+                var x = w.teile.filter(function (y) { return y.koerper === ce.other; })[0]; if (!x || !FLACH.test(x.typ)) continue;
+                var n = ce.contact.getWorldManifold(null).normal, s = ce.contact.getFixtureA().getBody() === o.koerper ? 1 : -1, hin = n.x * s, runter = n.y * s;      // vom Läufer zum anderen Teil
+                if (runter > 0.8) auf = x; else if (Math.abs(hin) > 0.6 && (x.typ !== "brett" || x.teil.b > x.teil.h)) an = x;
+            }
+            if (auf && an) gefunden = [o, auf, an];
+        });
+        return gefunden;
+    };
     return w;
 }
 // Ganzer Lauf ohne Bild, für Tests und zum Entwerfen von Leveln

@@ -468,7 +468,7 @@ function tippAntwort(w) {
     return ok ? "Deine Vermutung stimmt!" : "Anders als vermutet. So lernen Forscher!";
 }
 function fehlversuch(w) {
-    var antwort = tippAntwort(w), n = teile.length, text, nein, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang();
+    var antwort = tippAntwort(w), n = teile.length, text, nein, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang(), stoss = a === "liegt" && w.kante();
     if (n) { fehlJe[L.id] = ++fehl; merkeFehl(); }
     var weiter = dosiere();
     if (stand.hilfe === "nie") text = "Noch nicht geschafft. Probier es nochmal!";
@@ -493,6 +493,7 @@ function fehlversuch(w) {
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt") text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
+    else if (stoss) text = der({ teile: [stoss[0]] }) + " stößt gegen eine Kante und bleibt hängen." + (dosis && teile.indexOf(stoss[1].teil) >= 0 ? " Dein Teil liegt zu tief." : dosis && teile.indexOf(stoss[2].teil) >= 0 ? " Dein Teil liegt zu hoch." : "");
     else if (laeufer(w) === "ballon") text = "Schau, wo der Ballon hängen bleibt. Was braucht er dort?";
     else text = "Schau, wo " + (laeufer(w) === "kiste" ? "die Kiste" : "die Kugel") + " liegen bleibt. Was braucht sie dort?";
     if (w.teile.some(function (o) { return o.klang !== undefined; })) text = "Eine Glocke klingelt schon, die andere noch nicht. " + text;

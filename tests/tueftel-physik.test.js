@@ -179,3 +179,9 @@ test("Gefundene Abkürzungen bleiben zu: weniger Teile als versprochen reichen n
     // Mühlband und Pendeldomino: Eine Rampe schösse die Kugel direkt ans Ziel, deshalb liegt keine im Vorrat
     for (const id of ["muehlband", "pendeldomino"]) assert.ok(!LEVEL.find((l) => l.id === id).vorrat.some((v) => v.typ === "rampe"), id);
 });
+test("Stößt die Kugel gegen eine höhere Kante, erkennt das Spiel die Ursache, sonst nicht", () => {
+    const f = (id) => LEVEL.find((l) => l.id === id).fest, lauf = (id, t) => P.rechne(f(id).concat(t), true, 18).kante();
+    const k = lauf("luecke", [{ typ: "rampe", x: 430, y: 300, dreh: 15 }]); assert.ok(k); assert.deepEqual(k.map((o) => o.typ), ["kugel", "rampe", "rampe"]); assert.equal(k[1].teil.x, 430);
+    assert.equal(lauf("muehlband", [{ typ: "band", x: 200, y: 260, dreh: 15 }, { typ: "rampe", x: 390, y: 285, dreh: 30 }])[2].typ, "rampe");
+    assert.equal(lauf("luecke", []), null);      // fällt auf den Boden
+});
