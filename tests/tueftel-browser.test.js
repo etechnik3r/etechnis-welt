@@ -349,6 +349,42 @@ test("Browser", { concurrency: 4 }, async (t) => {
         assert.match(await p.locator("#text").textContent(), /^Schieb die andere Rampe in den Kreis\. Dreh sie einmal nach links\.$/);
         await p.locator('#griffe [data-g="links"]').click(); const t = (await H.zustand(p)).teile; assert.equal(t.find((o) => o.x > 700).dreh, 15); assert.equal(t.find((o) => o.x < 200).dreh, 15); await zu(p);
     });
+    // Jedes Teil im Vorrat ganz im Bild, nicht abgeschnitten, nicht verdeckt; Start erreichbar
+    const versteckt = (p) => p.evaluate(() => [...document.querySelectorAll(".vorrat .stueck, #start, #undo, #tipp, #lupe")].filter((e) => !e.hidden).filter((e) => {
+        const r = e.getBoundingClientRect(), v = e.closest(".vorrat"), k = v ? v.getBoundingClientRect() : { bottom: 1e9 }, o = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !r.width || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > Math.min(k.bottom, innerHeight) + 1 || !o || !e.contains(o);
+    }).map((e) => e.dataset.typ || e.id));
+    const LANG = "Eine Glocke klingelt schon, die andere noch nicht. Schau auf die roten Punkte: Der Ballon trifft deinen Dominostein nicht. Soll ich dir helfen? Drück auf Tipp!";
+    for (const [von, bis] of [[0, 19], [19, 38]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
+        const p = await seite(412, 700, { touch: true }), schlecht = [];
+        for (let i = von; i < bis; i++) {
+            await p.setViewportSize({ width: 412, height: 700 }); await H.oeffne(p, basis, i);
+            for (const [b, h] of [[412, 700], [800, 300], [640, 280], [568, 230], [360, 640], [640, 360]]) for (const lang of [0, 1]) {
+                await p.setViewportSize({ width: b, height: h }); if (lang) await p.evaluate((t) => { document.getElementById("text").textContent = t; }, LANG);
+                await p.waitForTimeout(60); const w = (await versteckt(p)).filter((x) => !(lang && h === 640 && /start|lupe/.test(x))); if (w.length) schlecht.push(`${i + 1} ${b}x${h}${lang ? " lang" : ""}: ${w}`);
+            }
+        }
+        assert.deepEqual(schlecht, []); await zu(p);
+    });
+    pruefe("Handy drehen: Level 8 und 18 sind danach wirklich lösbar, Rückgängig geht auch oben in der Leiste", async () => {
+        for (const id of ["gross", "finale"]) {
+            const p = await seite(360, 640), l = H.LEVEL[nr(id)]; await H.oeffne(p, basis, nr(id)); await p.setViewportSize({ width: 640, height: 280 }); await p.waitForTimeout(150);
+            await H.setze(p, l.loesung[0], l.vorrat.find((v) => v.typ === l.loesung[0].typ).dreh); await p.locator("#undo").click(); while ((await H.zustand(p)).teile.length) await p.locator("#undo").click();
+            await H.loese(p, l); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 30000 }); await zu(p);
+        }
+    });
+    pruefe("Handy drehen: Beim freien Bauen ist jedes Teil über „Mehr“ erreichbar", async () => {
+        const p = await seite(412, 700); await H.oeffne(p, basis, FREI); const alle = await p.locator(".stueck:not(.mehr)").count();
+        for (const [b, h] of [[800, 300], [640, 280], [568, 230], [640, 360], [360, 640]]) {
+            await p.setViewportSize({ width: b, height: h }); await p.waitForTimeout(150); const da = new Set();
+            for (let k = 0; k < 6; k++) {
+                assert.deepEqual((await versteckt(p)).filter((x) => h < 400 || !/start|lupe/.test(x)), [], b + "x" + h); for (const t of await p.locator(".stueck[data-typ]").evaluateAll((l) => l.map((e) => e.dataset.typ))) da.add(t);
+                const m = p.locator(".stueck.mehr"); if (await m.count()) await m.click(); else break;
+            }
+            assert.equal(da.size, alle, b + "x" + h);
+        }
+        await zu(p);
+    });
     pruefe("Rückt ein Teil weit ins Bild, sagt Fips warum", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("seil")); const l = H.LEVEL[nr("seil")].loesung[0];
         await H.setze(p, { ...l, x: 700, y: 500 }, l.dreh).catch(() => {}); assert.match(await p.locator("#text").textContent(), /^Der Seilzug braucht unten Platz/); await zu(p);

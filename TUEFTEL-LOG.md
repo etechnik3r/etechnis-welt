@@ -300,3 +300,8 @@ Alle sieben gelöst: 16 (4 Starts), 17 (erst im zweiten Anlauf, 12 Starts), 18 (
 **Behoben:** Lagen zwei gleiche Teile im Bild, sagte der Tipp nicht, welches gemeint ist (Schleife in Level 17). Jetzt „die andere Rampe“, und das Teil wird ausgewählt. Wippe und Seilzug: „Auf welche Seite muss … kippen?“ statt „Drehung stimmt noch nicht“.
 
 **Offen:** Ziel „jeder Prüfer mindestens 8“ nicht erreicht (nur Technik und Gestaltung). Level 18 und 27 brauchen viele Versuche. Nicht getestet: echte Kinder, echte Geräte, echte deutsche Stimme.
+
+## Nach dem Merge: Teile auf dem Handy quer nicht sichtbar (Meldung aus echtem Spiel, älteres Handy)
+**Ursache:** Der Vorrat links schnitt ab, was nicht in die Höhe passte. Mit sichtbarer Browserleiste bleiben quer nur etwa 280 bis 300 px, da fehlte in Level 8, 18 und 38 die Wippe. Die früheren Tests kannten nur größere Höhen und kein Drehen.
+**Behoben:** `ordne()` misst nach jedem Drehen, Levelwechsel und langen Satz nach: erst zweispaltig, dann „Rückgängig“ in die obere Leiste. Freies Bauen zeigt je Blatt nur so viele Teile, wie Platz haben. Hochkant verdeckte der gelbe Dreh-Hinweis Teile und Start lag unter dem Rand, beides behoben. Höhe kommt aus `innerHeight` (ältere Browser rechnen die Adressleiste sonst nicht ab).
+**Test:** alle 38 Level in sechs Fenstergrößen (bis 568 x 230), mit kurzem und langem Hinweis; Level 8 und 18 nach dem Drehen gelöst; alle Teile beim freien Bauen erreichbar.
