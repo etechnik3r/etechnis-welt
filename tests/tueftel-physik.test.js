@@ -4,6 +4,11 @@ const wurzel = path.join(__dirname, "..");
 const P = require("../js/tueftel-physik.js");
 const LEVEL = JSON.parse(fs.readFileSync(path.join(wurzel, "data/tueftel-level.json"), "utf8")).level;
 const BILDER = require("../js/tueftel-mission.js").BILDER;
+test("Jede Mission hat einen eigenen Titel und ein eigenes Bild, keine Szene überschreibt eine andere", () => {
+    for (const k of ["titel", "bild", "erfolg"]) assert.equal(new Set(LEVEL.map((l) => l.mission[k])).size, LEVEL.length, k);
+    const namen = [...require("fs").readFileSync(require("path").join(__dirname, "../js/tueftel-mission.js"), "utf8").matchAll(/^    (\w+): function \(c, f, t\)/gm)].map((m) => m[1]);
+    assert.equal(namen.length, BILDER.length); assert.deepEqual(BILDER.filter((b) => !LEVEL.some((l) => l.mission.bild === b)), []);
+});
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
@@ -11,7 +16,7 @@ test("28 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
     assert.equal(LEVEL.length, 28);
     assert.equal(new Set(LEVEL.map((l) => l.id)).size, 28);
     for (const l of LEVEL) {
-        for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk, l.tipps.ort]) assert.ok(t && t.length > 3, l.id);
+        for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk]) assert.ok(t && t.length > 3, l.id);      // tipps.ort ist freiwillig, sonst schreibt das Spiel den Satz
         const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
         assert.ok(BILDER.includes(l.mission.bild), l.mission.bild);
         assert.ok(l.loesung.every((t) => t.wozu), l.id);

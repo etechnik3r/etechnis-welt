@@ -152,12 +152,14 @@ var SZENEN = {
         l.filter(function (o) { return o.z < 0; }).forEach(tier); weg(c, "M-9-22 H9 V70 H-9Z", root.TueftelBild.lin(c, -9, 0, 9, 0, ["#fff", "#d6c6e8"]), "#6b4a8a", 2.500); l.filter(function (o) { return o.z >= 0; }).forEach(tier);
         for (var i = 0; i < 8; i++) weg(c, "M0-72 L" + (-80 + i * 20) + "-26 H" + (-60 + i * 20) + "Z", i % 2 ? "#fff" : "#e5484d"); weg(c, "M0-72 L-80-26 H80Z", null, "#7d1220"); for (i = 0; i < 9; i++) { el(c, -76 + i * 19, -21, 6, 6, "#7d1220"); el(c, -76 + i * 19, -21, 4.500, 4.500, f > 0.5 ? ((i + Math.floor(t * 5)) % 2 ? "#fff6b0" : "#ffc93c") : "#8d99a6"); } weg(c, "M0-72 V-88 L16-82 L0-77", "#ffc93c", "#7d1220", 2.500);
     },
-    drachen: function (c, f, t) {
-        himmel(c, "#8fd0f5", "#eaf8ff"); el(c, -62, -58, 22, 9, "#fff"); el(c, -46, -65, 14, 9, "#fff"); el(c, 60, -8, 20, 8, "#fff"); el(c, 0, 122, 140, 56, "#7cc576"); el(c, 70, 108, 70, 34, "#69b465");
-        var x = mix(34, 22, f) + Math.sin(t * 1.6) * 7 * f, y = mix(54, -34, f) + Math.sin(t * 2.3) * 5 * f, w = mix(1.25, 0.3 + Math.sin(t * 1.6) * 0.12, f);
-        weg(c, "M-38 58 Q" + mix(0, -20, f) + " " + mix(80, 20, f) + " " + x + " " + y, null, "#5a4632", 2); fips(c, -62, 62, 0.44, 1, t);
-        c.save(); c.translate(x, y); c.rotate(w); var q = Math.sin(t * 5) * 6 * f; weg(c, "M0 36 Q" + (12 + q) + " 48 0 58 T" + q + " 80", null, "#8a4fd0", 3); [48, 64, 78].forEach(function (a, i) { weg(c, "M-8 " + (a - 5) + " L8 " + (a + 5) + " V" + (a - 5) + " L-8 " + (a + 5) + "Z", ["#e5484d", "#ffc93c", "#38a169"][i]); });
-        weg(c, "M0-38 L26-6 L0 36 L-26-6Z", "#e5484d", "#7d1220"); weg(c, "M0-38 L26-6 H0Z M0 36 L-26-6 H0Z", "#ffc93c"); weg(c, "M0-38 V36 M-26-6 H26", null, "#7d1220", 2.5); weg(c, "M0-38 L26-6 L0 36 L-26-6Z", null, "#7d1220"); el(c, -8, -12, 3, 4, "#2b3a4d"); el(c, 8, -12, 3, 4, "#2b3a4d"); weg(c, f > 0.5 ? "M-9 1 Q0 12 9 1" : "M-7 5 H7", null, "#2b3a4d", 3); c.restore();
+    regenbogen: function (c, f, t) {
+        himmel(c, f > 0.5 ? "#7cc8f7" : "#93a9bd", "#eef8ff");
+        c.save(); c.globalAlpha = f; el(c, 58, -58, 20, 20, "#ffd84a"); for (var i = 0; i < 8; i++) { var a = i * 0.7854 + t * 0.4; weg(c, "M" + (58 + Math.cos(a) * 26) + " " + (-58 + Math.sin(a) * 26) + " L" + (58 + Math.cos(a) * 34) + " " + (-58 + Math.sin(a) * 34), null, "#ffb91f", 4); } c.restore();
+        ["#e5484d", "#ff9d2e", "#ffd84a", "#3fae62", "#3a6fe0", "#8a4fd0"].forEach(function (k, n) { if (f > 0.02) { c.beginPath(); c.arc(0, 62, 88 - n * 9, Math.PI, Math.PI * (1 + f)); c.lineWidth = 9.5; c.lineCap = "butt"; c.strokeStyle = k; c.stroke(); } });
+        el(c, 0, 122, 145, 60, "#6cc47c"); [[-70, 78], [66, 80], [38, 90]].forEach(function (p, n) { el(c, p[0], p[1], 5, 5, n % 2 ? "#ffd84a" : "#fff"); });
+        var x = mix(0, -62, f), y = mix(-36, 0, f), g = f > 0.5 ? "#ffffff" : "#6f8296"; [[-26, 4, 22], [0, -10, 28], [28, 4, 21]].forEach(function (p) { el(c, x + p[0] * mix(1, 0.7, f), y + p[1], p[2] * mix(1, 0.7, f), p[2] * mix(0.9, 0.6, f), g); });
+        if (f < 0.5) for (i = 0; i < 9; i++) { var q = (t * 0.9 + i * 0.37) % 1; weg(c, "M" + (-34 + i * 8.5) + " " + (-10 + q * 62) + " l-3 10", null, "#3a6fe0", 3.5); }
+        fips(c, 4, 62, 0.42, 1, t);
     },
     eule: function (c, f, t) {
         himmel(c, "#1d2a5c", "#4d5a9c"); [[-74, -54], [-30, -84], [-84, -8], [34, -80], [84, -22]].forEach(function (s) { stern(c, s[0], s[1], 4.500, "#ffeaa8"); }); el(c, 58, -52, 20, 20, "#fff3c4"); el(c, 51, -57, 4, 3, "#ecd99a"); el(c, 64, -46, 5, 4, "#ecd99a");
@@ -175,12 +177,15 @@ var SZENEN = {
         c.save(); c.translate(px, py); c.rotate(r); c.scale(0.9, 0.9); weg(c, "M-10 27 q-9 6 0 6 h8 M10 27 q9 6 0 6 h-8", "#ff9d2e", "#a34d00", 2); el(c, 0, 0, 22, 30, "#17212e"); el(c, 0, 5, 14.5, 22, "#fff"); el(c, -7, -13, 8, 8, "#fff"); el(c, 7, -13, 8, 8, "#fff"); el(c, -6, -13, 3, 4, "#17212e"); el(c, 6, -13, 3, 4, "#17212e"); weg(c, "M-6-6 H6 L0 3Z", "#ff9d2e", "#a34d00", 2); var a = f * Math.sin(t * 12) * 0.3; [-1, 1].forEach(function (s) { c.save(); c.translate(s * 19, -4); c.rotate(-s * (0.3 + f) + a); weg(c, "M0 0 Q" + s * 9 + " 12 0 24 Q" + s * -5 + " 12 0 0Z", "#17212e", "#0b1119", 2); c.restore(); }); weg(c, "M-15-22 Q0-14 15-22 L14-16 Q0-8-14-16Z", "#e5484d"); c.restore();
         for (var i = 0; i < 9; i++) { var k = (t * 0.15 + i * 0.37) % 1; el(c, -90 + (i * 47) % 180, -100 + k * 165, 2.8, 2.8, "#fff"); }
     },
-    truhe: function (c, f, t) {
-        himmel(c, "#7ccbe8", "#fdf3cf"); el(c, 66, -62, 17, 17, "#ffe26b"); weg(c, "M-110 26 H110 V50 H-110Z", "#3b8fd9"); weg(c, "M-110 48 Q0 30 110 48 V110 H-110Z", "#f0d08a", "#c79a4a", 2.500); weg(c, "M-70 50 Q-64 0-76-34", null, "#8a5a22", 9); [[-1.1, 0], [-0.3, 0], [0.5, 0], [2.6, 0], [3.4, 0]].forEach(function (a) { c.save(); c.translate(-76, -36); c.rotate(a[0] + Math.sin(t * 1.5) * 0.05); weg(c, "M0 0 Q18-13 40 2 Q18 4 0 0Z", "#38a169", "#1f5a41", 2); c.restore(); });
-        if (f > 0.1) { c.save(); c.globalAlpha = f * 0.9; c.fillStyle = root.TueftelBild.rad(c, 10, 34, 4, 82, ["#fff8c0", "rgba(255,240,140,0)"]); c.fillRect(-80, -60, 180, 150); c.restore(); }
-        c.save(); c.translate(-36, 32); c.rotate(-f * 1.05); weg(c, "M0 0 V-10 Q0-32 24-32 H68 Q92-32 92-10 V0Z", "#a8642b", "#4a2a0c"); weg(c, "M18 0 V-31 M74 0 V-31", null, "#ffc93c", 7); c.restore();
-        if (f > 0.3) { [[-22, 32], [-6, 26], [10, 23], [27, 26], [43, 32], [2, 34], [21, 34]].forEach(function (p, i) { el(c, p[0], p[1], 10, 10, "#8a6200"); el(c, p[0], p[1], 8, 8, i % 3 ? "#ffd84a" : "#ffe99a"); }); weg(c, "M4 18 l8-9 l8 9 l-8 10Z", "#ff5fa8", "#8a1f57", 2); [[-30, 0, 0], [48, -8, 0.4], [10, -26, 0.7]].forEach(function (p) { var q = (t * 0.8 + p[2]) % 1; c.globalAlpha = Math.sin(q * 3.14); stern(c, p[0], p[1], 9, "#fff"); c.globalAlpha = 1; }); }
-        weg(c, "M-36 32 H56 V74 H-36Z", "#b9733a", "#4a2a0c"); weg(c, "M-18 32 V74 M38 32 V74", null, "#ffc93c", 7); weg(c, "M0 32 H20 V52 H0Z", "#ffc93c", "#4a2a0c", 2.500); el(c, 10, 39, 3.500, 3.500, "#4a2a0c"); weg(c, "M10 39 V47", null, "#4a2a0c", 3); fips(c, 78, 60, 0.36, 1, t);
+    bagger: function (c, f, t) {
+        himmel(c, "#8fd0f5", "#fdf3d6"); el(c, -60, -66, 20, 8, "#fff"); el(c, 0, 118, 150, 58, "#c99556"); el(c, 78, 72, 34, 22 + 8 * f, "#a87237");
+        var w = f * (0.35 + Math.sin(t * 2) * 0.22), d = f * Math.sin(t * 14) * 0.8; c.save(); c.translate(0, d);
+        weg(c, "M-72 58 H14 Q26 58 26 69 Q26 80 14 80 H-72 Q-84 80-84 69 Q-84 58-72 58Z", "#45586a", "#1f2d3a"); [-68, -48, -28, -8, 11].forEach(function (x) { el(c, x, 69, 7, 7, "#9fb0bf"); el(c, x, 69, 2.5, 2.5, "#1f2d3a"); });
+        weg(c, "M-78 26 H18 V56 H-78Z", "#ffc93c", "#7a5200"); weg(c, "M-46 26 V-26 H-2 L10 26Z", "#ffd96b", "#7a5200"); weg(c, "M-38 20 V-17 H-8 L1 20Z", "#bfe6ff", "#7a5200", 2.5); fips(c, -20, 6, 0.3, f > 0.4 ? 1 : 0, t);
+        weg(c, "M-68 26 V8", null, "#45586a", 6); if (f > 0.4) [0, 0.5].forEach(function (k) { var q = (t * 0.8 + k) % 1; c.globalAlpha = 0.7 * (1 - q); el(c, -68 - q * 10, 2 - q * 34, 5 + q * 7, 5 + q * 7, "#8fa0b0"); c.globalAlpha = 1; });
+        c.save(); c.translate(12, 34); c.rotate(-w); weg(c, "M0 0 L36-52", null, "#7a5200", 16); weg(c, "M0 0 L36-52", null, "#ffc93c", 10); c.translate(36, -52); c.rotate(w * 1.5); weg(c, "M0 0 L22 54", null, "#7a5200", 14); weg(c, "M0 0 L22 54", null, "#ffc93c", 8); el(c, 0, 0, 6, 6, "#7a5200");
+        if (f > 0.4) el(c, 24, 56, 17, 11, "#8a5a2b"); weg(c, "M4 54 H44 Q44 80 22 80 Q6 78 4 54Z", "#6b7c8e", "#1f2d3a"); weg(c, "M8 77 l-3 8 M20 80 l-1 8 M33 77 l3 8", null, "#1f2d3a", 4); c.restore(); c.restore();
+        if (f < 0.4) { c.fillStyle = "#3a4a5a"; c.font = "800 22px sans-serif"; [0, 0.5].forEach(function (k) { var q = (t * 0.4 + k) % 1; c.globalAlpha = 1 - q; c.fillText("z", 0 + q * 16, -34 - q * 34); c.globalAlpha = 1; }); }
     },
     muehle: function (c, f, t) {
         himmel(c, "#8fd0f5", "#fdf6dc"); el(c, -64, -60, 20, 8, "#fff"); el(c, 72, -66, 18, 7, "#fff"); el(c, 0, 116, 150, 56, "#86c77e"); [[-84, 76], [-66, 84], [70, 80], [86, 88]].forEach(function (p, i) { el(c, p[0], p[1], 5, 5, i % 2 ? "#ff7eb6" : "#ffc93c"); el(c, p[0], p[1], 2, 2, "#fff"); });

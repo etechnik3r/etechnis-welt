@@ -227,3 +227,7 @@ Auftrag: zehn weitere Level mit neuen Inhalten, gleiche Prüfweise, danach direk
 
 | Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
 |---|---|---|---|---|
+| 1 | 6 | 8 | 8 | 8 |
+
+**Runde 1, behoben:** Tipp meinte ein schon gelegtes Teil, sagte aber nur „das Teil“, und Kinder griffen zum falschen aus dem Vorrat. Jetzt nennt er es, umrandet es und zeigt mit einem Pfeil zum Kreis. Level 19 und 22 hatten Titel und Bild von Level 6 und 4 (und überschrieben deren Zeichnung): neue Motive Regenbogen und Bagger. Drehknopf dreht beim Gedrückthalten weiter. Bei Hinweisen „Keine“ wird gemeldet, dass eine Glocke schon klingelt. Texte in Level 19, 20, 24 klarer.
+**Verworfen:** „Zurück“ in den ersten 0,3 s gesperrt (Schutz vor Doppeltipp), Antippen im Vorrat ohne Antwort (Antwort „Tipp jetzt ins Bild“ ist da), Rampen überlappen leicht (erlaubt), Hintergrund-Sprung der Karte (entsteht nur im Ganzseiten-Bildschirmfoto), Ursache bei „Keine“ nennen (dafür gibt es die Einstellung).

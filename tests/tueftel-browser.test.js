@@ -57,6 +57,25 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let i = 0; i < 3; i++) { await p.locator("#tipp").click(); s.push(await p.locator("#text").textContent()); assert.equal((await H.zustand(p)).tipp.stufe, i + 1); }
         assert.equal(new Set(s).size, 3); await zu(p);
     });
+    pruefe("Tipp meint ein Teil, das schon im Bild liegt: Er nennt es beim Namen", async () => {
+        const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "kistenwippe"), l = H.LEVEL[i], text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
+        const eis = l.loesung.find((t) => t.typ === "eis"); await H.setze(p, { ...eis, x: eis.x + 90, y: eis.y - 60, dreh: 0 }, 0);
+        for (let n = 0; n < 3; n++) await p.locator("#tipp").click();
+        assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\.$/); await zu(p);
+    });
+    pruefe("Drehknopf gedrückt halten dreht weiter, kurz tippen dreht einmal", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.setze(p, { typ: "rampe", x: 480, y: 420, dreh: 0 }, 0);
+        const b = p.locator('#griffe [data-g="rechts"]'), dreh = async () => (await H.zustand(p)).teile[0].dreh; von = await dreh(); await b.click(); assert.equal(await dreh(), von + 15);
+        const o = await b.boundingBox(); await p.mouse.move(o.x + o.width / 2, o.y + o.height / 2); await p.mouse.down(); await p.waitForFunction(() => tueftelTest.zustand().teile[0].dreh >= 75); await p.mouse.up();
+        const d = await dreh(); await p.waitForTimeout(500); assert.equal(await dreh(), d); await zu(p);
+    });
+    pruefe("Zwei Glocken: Auch ohne Hinweise sagt das Spiel, dass eine schon klingelt", async () => {
+        const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "zweiglocken"); await H.oeffne(p, basis, i);
+        await p.locator("[data-rad]:visible").click(); await p.getByText("Keine", { exact: true }).click(); await p.keyboard.press("Escape");
+        await H.setze(p, H.LEVEL[i].loesung[0], 0); await p.waitForTimeout(460); await p.locator("#start").click();
+        await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 });
+        assert.equal(await p.locator("#text").textContent(), "Eine Glocke klingelt schon, die andere noch nicht. Noch nicht geschafft. Probier es nochmal!"); await zu(p);
+    });
     pruefe("Tipp: fast richtig zeigt die genaue Stelle, überzähliges Teil wird genannt", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 1); const l = H.LEVEL[1], [a, b] = l.loesung, text = () => p.locator("#text").textContent();
         await H.setze(p, a); await H.setze(p, { ...b, x: b.x + 20 }); await p.locator("#tipp").click(); await p.locator("#tipp").click();
