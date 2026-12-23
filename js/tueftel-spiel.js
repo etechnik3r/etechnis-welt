@@ -523,14 +523,16 @@ function rat() {
     return text && dosis < 2 ? "Fast geschafft! Es fehlt nur ein kleines Stück." : text;
 }
 // Ein Teil liegt an der falschen Stelle oder wird gar nicht gebraucht: erst nennen, später die Richtung sagen
+// Sitzt ein gleiches Teil schon richtig, muss klar sein, welches gemeint ist: „die andere Rampe“
+function welche(t) { return zuordnung().some(function (o) { return o && o !== t && o.typ === t.typ; }) ? WER[t.typ].replace(/^(die|das) /, "$1 andere ").replace(/^den /, "den anderen ") : WER[t.typ]; }
 function platzRat(z) {
     if (!dosis || stand.hilfe !== "spaeter") return "";      // „Sofort“ zeigt an dieser Stelle schon den Tipp mit Kreis
     var frei = teile.filter(function (t) { return z.indexOf(t) < 0; }), offen = L.loesung.filter(function (x, i) { return !z[i]; }), s, t, best = 1e9;
     offen.forEach(function (x) { frei.forEach(function (o) { var m = Math.hypot(o.x - x.x, o.y - x.y); if (o.typ === x.typ && m < best) { best = m; s = x; t = o; } }); });
     if (t) {
-        gemeint = t; if (dosis < 2) return "Schau dir " + WER[t.typ] + " an. Ist das schon der richtige Platz?";
-        if (P.TYPEN[t.typ].dreh === "seite" && s.dreh < 0 !== t.dreh < 0) return "Kipp " + WER[t.typ] + " auf die andere Seite.";
-        return "Schieb " + WER[t.typ] + (Math.max(Math.abs(s.x - t.x), P.TYPEN[t.typ].steht ? 0 : Math.abs(s.y - t.y)) > 150 ? " viel" : "") + " weiter nach " + richtung(s, t) + ".";
+        gemeint = t; if (dosis < 2) return "Schau dir " + welche(t) + " an. Ist das schon der richtige Platz?";
+        if (P.TYPEN[t.typ].dreh === "seite" && s.dreh < 0 !== t.dreh < 0) return "Kipp " + welche(t) + " auf die andere Seite.";
+        return "Schieb " + welche(t) + (Math.max(Math.abs(s.x - t.x), P.TYPEN[t.typ].steht ? 0 : Math.abs(s.y - t.y)) > 150 ? " viel" : "") + " weiter nach " + richtung(s, t) + ".";
     }
     t = frei.filter(function (o) { return !offen.some(function (x) { return x.typ === o.typ; }); })[0]; s = offen[0];
     if (t && dosis > 1) { gemeint = t; return "Nimm " + WER[t.typ] + " weg, die Stelle passt nicht." + (rest(s.typ) > 0 ? " Probier dafür " + WER[s.typ] + "!" : ""); }
@@ -540,7 +542,7 @@ function platzRat(z) {
 function schief() {
     var s, t; L.loesung.some(function (x) { return t = P.TYPEN[x.typ].dreh && !teile.some(function (y) { return passt(x, y); }) && teile.filter(function (y) { return nah(x, y, 40); })[0], s = x, t; });
     if (t) gemeint = t;
-    if (t && dosis < 2) return "Gute Stelle! Aber die Drehung stimmt noch nicht.";
+    if (t && dosis < 2) return "Gute Stelle für " + WER[t.typ] + "! Aber " + (P.TYPEN[t.typ].dreh === "seite" ? "auf welche Seite muss " + werfall(t.typ) + " kippen?" : "die Drehung stimmt noch nicht.");
     if (t && P.TYPEN[t.typ].dreh === "seite") return "Gute Stelle! Kipp " + WER[t.typ] + " auf die andere Seite.";
     return t ? "Gute Stelle! Dreh " + WER[t.typ] + " " + drehwort(dreheNach(s, t.dreh)) + "." : "";
 }
@@ -657,9 +659,9 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
         var s = L.loesung[tipp.ziel]; if (tipp.stufe === 3 && fehl > tipp.fehl) { tipp.genau = true; tipp.fehl = fehl; }
         if (tipp.stufe < 3) { tipp.stufe = rest(s.typ) > 0 ? tipp.stufe + 1 : 3; tipp.fehl = fehl; }      // liegt das Teil schon im Bild, gleich den Platz zeigen
         if (tipp.stufe === 2) sag(vor + ("Nimm " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : (L.loesung.filter(function (x, i) { return !erfuellt(i); }).length > 1 ? "zuerst " : "") + WER[s.typ]) + ". " + s.wozu), true);
-        else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = tippTeil(), wer = WER[s.typ], ihn = { die: "sie", den: "ihn", das: "es" }[wer.slice(0, 3)], was = da && nah(s, da, 40) ? wer : ihn,
+        else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = tippTeil(), wer = da ? welche(da) : WER[s.typ], ihn = { die: "sie", den: "ihn", das: "es" }[wer.slice(0, 3)], was = da && nah(s, da, 40) ? wer : ihn,
                 ort = da ? (nah(s, da, 40) ? "Der Platz stimmt schon." : "Schieb " + wer + " in den Kreis.") : L.tipps.ort || "Zieh " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : wer) + " in den Kreis.",
-                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " Kipp " + was + " auf die andere Seite." : um ? " Dreh " + was + " " + drehwort(um) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) >= 90 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); }
+                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " Kipp " + was + " auf die andere Seite." : um ? " Dreh " + was + " " + drehwort(um) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) >= 90 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); if (da) { wahl = da; zeigGriffe(); } }
     }
     zeigVorrat(); neuMalen = true;
 }

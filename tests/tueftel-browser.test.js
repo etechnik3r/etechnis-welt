@@ -97,14 +97,14 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Teil liegt schon im Bild: Tipp zeigt gleich den Platz, und nah dran sagt der dritte Fehlversuch die Drehung", async () => {
         const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "schubs"), [a, b] = H.LEVEL[i].loesung, text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
         const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); };
-        await H.setze(p, a, 0); await H.setze(p, { ...b, x: b.x + 130, y: b.y - 60, dreh: 0 }, 0); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Schieb die Eisbahn in den Kreis/);
+        await H.setze(p, a, 0); await H.setze(p, { ...b, x: b.x + 130, y: b.y - 60, dreh: 0 }, 0); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Schieb die andere Eisbahn in den Kreis/);
         const t = (await H.zustand(p)).teile[1]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, b.x, b.y)); await p.locator('#griffe [data-g="links"]').click(); await p.locator('#griffe [data-g="links"]').click();
         await p.evaluate(() => 0); await lauf(); assert.match(await text(), /^Gute Stelle! Dreh die Eisbahn dreimal nach rechts\.$/); await zu(p);
     });
     pruefe("Erst später: Fips verrät zuerst nichts, grenzt dann ein, wird dann genau. Fortschritt gibt neue Ruhe", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), [f, w] = H.LEVEL[nr("sprungwippe")].loesung, text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, nr("sprungwippe"));
         const lauf = async () => { await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); return text(); };
-        const verraet = /Nimm noch|Dreh |Schieb |Ich helfe|Kipp|stimmt noch nicht/, ruft = () => p.locator("#tipp.ruf").count(); let k = 0;
+        const verraet = /Nimm noch|Dreh |Schieb |Ich helfe|Kipp|kippen|stimmt noch nicht/, ruft = () => p.locator("#tipp.ruf").count(); let k = 0;
         const schiebe = async () => { const t = (await H.zustand(p)).teile.find((t) => t.typ === "wippe"), x = t.x + (k++ % 2 ? -20 : 20); await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, x, t.y)); };
         await H.setze(p, { ...w, x: 450 }, w.dreh);
         assert.doesNotMatch(await lauf(), verraet); await schiebe(); assert.doesNotMatch(await lauf(), verraet); assert.equal(await ruft(), 0);
@@ -342,6 +342,12 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const tipp = async () => { await p.waitForTimeout(360); await p.locator("#tipp").click(); return p.locator("#text").textContent(); };
         await tipp(); assert.match(await tipp(), /^Nimm zuerst die Rampe weg\. Das Teil ist hier im Weg\./); assert.match(await tipp(), /^Ich habe die Rampe für dich weggenommen/);
         assert.equal((await H.zustand(p)).teile.length, 0); await H.setze(p, { typ: "rampe", x: 880, y: 100, dreh: 0 }, 0); assert.doesNotMatch(await tipp(), /im Weg/); await zu(p);
+    });
+    pruefe("Zwei gleiche Teile, eins sitzt: Der Tipp meint „die andere“ und wählt sie aus", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), n = nr("kugelbahn"), [a] = H.LEVEL[n].loesung; await H.oeffne(p, basis, n); await H.setze(p, a, 0); await H.setze(p, { typ: "rampe", x: 745, y: 275, dreh: 30 }, 0);
+        for (let i = 0; i < 2; i++) { await p.waitForTimeout(360); await p.locator("#tipp").click(); }
+        assert.match(await p.locator("#text").textContent(), /^Schieb die andere Rampe in den Kreis\. Dreh sie einmal nach links\.$/);
+        await p.locator('#griffe [data-g="links"]').click(); const t = (await H.zustand(p)).teile; assert.equal(t.find((o) => o.x > 700).dreh, 15); assert.equal(t.find((o) => o.x < 200).dreh, 15); await zu(p);
     });
     pruefe("Rückt ein Teil weit ins Bild, sagt Fips warum", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("seil")); const l = H.LEVEL[nr("seil")].loesung[0];
