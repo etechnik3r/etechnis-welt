@@ -316,3 +316,23 @@ Alle sieben gelöst: 16 (4 Starts), 17 (erst im zweiten Anlauf, 12 Starts), 18 (
 **Neue Level:** laufband, roehre, schaufel, zahnluecke (Einführung, ein Teil); leitung, zickzack, gegenlauf, muehlband (zwei); kraft (drei); finale4 (vier, zwei Glocken). Dazu der Auftrag „vier Räder“ beim freien Bauen.
 **Neue Reihenfolge:** Früher kam am Anfang jedes Kapitels wieder ein Level mit einem einzigen Teil (23 Pendel, 29 Trampolin, 31 Seilzug nach kniffligen Leveln). Jetzt stehen alle Einführungen in den ersten 20 Leveln, danach braucht jedes Level mindestens zwei Teile, die letzten vier brauchen je vier. Ein Test hält das fest. Kapitel ab 1, 11, 21, 33, 41. Sterne hängen an den Kennungen und bleiben erhalten.
 **Annahmen:** „Pedal“ meint das Pendel. Zahnräder und Laufband waren früher ausgeschlossen, der neue Auftrag wünscht sie. Magnete und Teilen bleiben draußen. Das Laufband wird im Text nur mit der Supermarktkasse erklärt.
+
+### Prüfrunde 1 (48 Level, acht unabhängige Prüfer)
+Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–12: 6, 13–22: 6, 23–31: 7, 32–40: 5, 41–48: 5.
+
+**Behoben**
+- Freies Bauen auf dem Tablet: Namen ragten aus den Kacheln. Bildgröße und Blättern richten sich jetzt nach der gemessenen Höhe (Test in acht Fenstergrößen).
+- Reihenfolge nach den gemessenen Schwierigkeiten: Wippe, Rohr und Zahnrad nach vorn, „Hüpfer“ und „Andersherum“ nach hinten, „Anschubsen“ ans Ende von Kapitel 2. Kapitel 3 und 4 ebenso nach gemessenen Werten (5 bis 7, dann 7 bis 9). Level mit drei Teilen erst ab 41. Ähnliche Sprung-Level liegen weiter auseinander.
+- Lag ein Teil am richtigen Platz, nur schief, bot der Tipp ein zweites an. Jetzt lässt er es drehen (Test).
+- Zwei gleiche Teile: Fips sagt „das linke Zahnrad“ statt „das Zahnrad“, und nennt zuerst eines, das auch wirklich an seinen Platz passt.
+- Rohr dreht in 45°-Schritten (zwei statt sechs Tipper für eine Vierteldrehung).
+- Pfeiltasten kurz nacheinander sind ein einziger Schritt für „Rückgängig“ (Test).
+
+**Verworfen (nachgestellt)**
+- „Eisenkugel berührt das Mühlrad in Gegenlauf nicht“: Das Rad dreht sich ohne eigene Teile fast drei Runden.
+- „Falscher Dreh-Tipp in Anschubsen“: Die Rampe stand auf 45° statt 30°, der Tipp war richtig.
+- „Pendel bewegt sich nicht“ (Pendeldomino): nachgemessen schwingt es rund 60° und trifft die Steine. Die Kugel bleibt nur liegen, weil in der Reihe ein Stein fehlt.
+- Mehr als drei Hinweistexte: Es sind drei Stufen je Teil, nicht je Level.
+- Aufgabe bleibt nach dem Sieg in der Sprechblase; Ziehen dreht in Schritten: so gewollt.
+- „Widersprüchliche“ Richtung in Gegenwind: Das Ziel liegt zwischen den beiden probierten Stellen, beide Hinweise stimmen.
+- Zwei Sterne trotz Tipps: so gewollt, nur „Ja, hilf mir“ kostet einen Stern.

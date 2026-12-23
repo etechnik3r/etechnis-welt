@@ -94,7 +94,7 @@ var SPIEL = 10;      // so ungenau (px) dürfen zwei Zahnräder stehen und greif
 function greift(a, b) { return Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - 2 * MASS.zahnrad.r) <= SPIEL; }
 /* ── Die Teile ───────────────────────────────────────────────
    form(t)   Vielecke um (0,0), ungedreht: Platzprüfung und Antippen
-   dreh      "frei" (15°-Schritte), "seite" (nur spiegeln), "" (gar nicht)
+   dreh      "frei" (15°-Schritte oder schritt), "seite" (nur spiegeln), "" (gar nicht)
    steht     true: braucht eine waagerechte Fläche; fuss = Abstand Mitte → Fuß
    fest      true: bewegt sich nicht, darf andere feste Teile leicht berühren
    spiegel   true: um 180° gedreht sieht es gleich aus
@@ -326,7 +326,7 @@ var TYPEN = {
     },
     rohr: {
         // Viertelbogen. Ungedreht: oben offen und rechts offen, die Kugel fällt hinein und kommt seitlich heraus
-        name: "Rohr", fest: true, dreh: "frei",
+        name: "Rohr", fest: true, dreh: "frei", schritt: 45,
         form: function () { var m = MASS.rohr, a = m.mitte - m.weit / 2 - m.wand, b = m.mitte + m.weit / 2 + m.wand; return ring(m.c, -m.c, a, b, 90, 180, 4); },
         bau: function (w, t) {
             var m = MASS.rohr, i = m.mitte - m.weit / 2, a = m.mitte + m.weit / 2, k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD });

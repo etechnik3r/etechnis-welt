@@ -203,16 +203,19 @@ function rest(typ) {
 }
 var blatt = 0;      // flaches Handy: Der Vorrat beim freien Bauen hat zwei Seiten
 function zeigVorrat() {
-    var box = $("vorrat"), flach = L.frei && innerHeight <= 430 && innerWidth > innerHeight, je = 0, liste = L.vorrat;
+    var box = $("vorrat"), eng = innerHeight <= 520, je = 0, liste = L.vorrat;
+    // Freies Bauen quer: Bilder so groß, dass alle Reihen samt Namen Platz haben. Wird es dafür zu klein, gibt es Blätter
+    var bh = Math.floor((box.clientHeight - 10) / Math.ceil(liste.length / 2)) - 31, reihe1 = eng ? 47 : 59, flach = L.frei && innerWidth > innerHeight && (eng ? box.clientHeight < 47 * Math.ceil(liste.length / 2) : bh < 28);
+    bh = innerWidth > innerHeight ? Math.max(28, Math.min(44, flach ? 28 : bh)) : 44;
     if (flach) {      // so viele Teile je Blatt, wie wirklich Platz haben; ein Feld bleibt für „Mehr“
-        je = Math.max(1, Math.floor((box.clientHeight - 5) / 47)) * 2 - 1; if (blatt * je >= liste.length) blatt = 0;
+        je = Math.max(1, Math.floor((box.clientHeight - 5) / reihe1)) * 2 - 1; if (blatt * je >= liste.length) blatt = 0;
         liste = liste.slice(blatt * je, blatt * je + je);
     }
-    var eng = innerHeight <= 520; box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
+    box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
     liste.forEach(function (v) {
         var n = rest(v.typ), b = el("button", "stueck"), c = el("canvas");
         b.dataset.typ = v.typ; b.setAttribute("aria-label", P.TYPEN[v.typ].name + (L.frei ? "" : ", noch " + n));
-        Bild.symbol(c, v.typ, v.dreh, L.frei ? (eng ? 46 : 62) : eng ? 58 : 76, L.frei ? (eng ? 28 : 44) : eng ? 32 : 58);
+        Bild.symbol(c, v.typ, v.dreh, L.frei ? (eng ? 46 : 62) : eng ? 58 : 76, L.frei ? (eng ? 28 : bh) : eng ? 32 : 58);
         b.appendChild(c); b.appendChild(el("span", "", KURZ[v.typ])); if (!L.frei) b.appendChild(el("i", "", "" + n));
         if (n <= 0) b.classList.add("leer");
         if (scharf === v) b.classList.add("gewaehlt");
@@ -397,7 +400,7 @@ function nimmWeg() { if (!wahl) return; merke(); teile = teile.filter(function (
         d.zog = true;
         var w = (Math.atan2(e.clientY - d.my, e.clientX - d.mx) - d.w0) * 180 / Math.PI;
         w = ((w % 360) + 540) % 360 - 180;
-        var n = Math.round(w / 15) * 15, plus = ((n - d.fertig) % 360 + 540) % 360 - 180;
+        var n = Math.round(w / schritt(wahl.typ)) * schritt(wahl.typ), plus = ((n - d.fertig) % 360 + 540) % 360 - 180;
         if (plus) { drehe(plus); d.fertig = n; }
     });
     function ende(e) {
@@ -407,18 +410,20 @@ function nimmWeg() { if (!wahl) return; merke(); teile = teile.filter(function (
         tu(z.g);
     }
     addEventListener("pointerup", ende); addEventListener("pointercancel", ende);
-    function tu(g) { if (g === "links") drehe(-15); else if (g === "rechts") drehe(15); else if (g === "kipp") drehe(15); else nimmWeg(); }
+    function tu(g) { if (g === "links") drehe(-schritt(wahl.typ)); else if (g === "rechts") drehe(schritt(wahl.typ)); else if (g === "kipp") drehe(15); else nimmWeg(); }
     $("griffe").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && !e.detail) tu(b.dataset.g); });
 })();
+var pfeil = {};      // Pfeiltasten kurz nacheinander sind ein Schritt für „Rückgängig“
 bild.addEventListener("keydown", function (e) {
     if (!wahl || lauf) return;
     var s = e.shiftKey ? 5 : 20, w = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
     if (w) {
-        e.preventDefault(); merke();
+        e.preventDefault(); if (pfeil.teil !== wahl || pfeil.tief !== verlauf.length || Date.now() - pfeil.zeit > 1000) merke();
         var i = teile.indexOf(wahl), t = Object.assign({}, wahl, { x: Math.max(0, Math.min(P.B, wahl.x + w[0])), y: Math.max(0, Math.min(P.BODEN, wahl.y + w[1])) });
         teile[i] = wahl = P.TYPEN[t.typ].zahn ? t : P.stelleAb(t, alle()); geaendert();      // Zahnräder rasten nur beim Ziehen ein, sonst kämen die Pfeiltasten nicht davon los
+        pfeil = { teil: wahl, tief: verlauf.length, zeit: Date.now() };
         if (P.pruefe(wahl, alle())) sagUngueltig(wahl); else sag(L.aufgabe);
-    } else if (e.key === "d" || e.key === "D") drehe(e.shiftKey ? -15 : 15);
+    } else if (e.key === "d" || e.key === "D") drehe(e.shiftKey ? -schritt(wahl.typ) : schritt(wahl.typ));
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); nimmWeg(); }
 });
 $("undo").onclick = function () { if (!verlauf.length || lauf || zug) return; teile = JSON.parse(verlauf.pop()); wahl = scharf = null; Ton.spiele("klick"); sag(L.aufgabe); geaendert(); };
@@ -520,7 +525,8 @@ var geprueft = {};
 function traegt(t, i) {
     var k = [L.id, i, t.x, t.y, t.dreh].join(); if (k in geprueft) return geprueft[k];
     var a = L.fest.concat(L.loesung.map(function (s, j) { return j === i ? t : s; }));
-    return geprueft[k] = a.some(function (x) { return P.pruefe(x, a); }) || P.rechne(a, true, 8).gewonnen;
+        var eng = a.some(function (x) { return P.pruefe(x, a); });      // passt nicht neben die anderen Lösungsteile: bei Zahnrädern falsch, sonst nur ein paar Pixel
+    return geprueft[k] = eng ? !P.TYPEN[t.typ].zahn : P.rechne(a, true, 8).gewonnen;
 }
 function werfall(typ) { return WER[typ].replace(/^den /, "der "); }
 // Was bewegt sich hier? raus: das Teil, das aus dem Bild verschwunden ist
@@ -535,18 +541,27 @@ function rat() {
     if (text) return text;
     // Liegt ein Teil nah dran, aber noch nicht nah genug? Sonst würde Fips etwas loben, was nicht klappen kann.
     var k = z.findIndex(function (t, j) { return t && !traegt(t, j); });
-    if (dosis && da < z.length && k >= 0) { gemeint = z[k]; return dosis < 2 ? "Fast! Bei " + wem(z[k].typ) + " fehlt nur ein kleines Stück." : "Schieb " + WER[z[k].typ] + " ein kleines Stück nach " + richtung(L.loesung[k], z[k]) + "."; }
+    if (dosis && da < z.length && k >= 0) { gemeint = z[k]; return dosis < 2 ? "Fast! Bei " + wem(z[k].typ) + " fehlt nur ein kleines Stück." : "Schieb " + welche(z[k]) + " ein kleines Stück nach " + richtung(L.loesung[k], z[k]) + "."; }
     if (da < z.length && (text = platzRat(z))) return text;
     if (da && da < z.length) return i >= 0 && dosis > 1 ? (da > 1 ? da + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! Nimm noch " + NOCH[L.loesung[i].typ] + "." : "";
+    var kann = z.map(function (t, k) { var s = L.loesung[k], n = Object.assign({}, t, { x: s.x, y: s.y }); return !!t && !P.pruefe(n, L.fest.concat(teile.filter(function (o) { return o !== t; }), n)); }), egal = !kann.some(Boolean);
     if (da) z.forEach(function (t, k) {
+        if (!egal && !kann[k]) return;      // dort steht noch ein anderes Teil im Weg, das zuerst rücken muss
         var x = L.loesung[k].x - t.x, y = P.TYPEN[t.typ].steht ? 0 : L.loesung[k].y - t.y, m = Math.max(Math.abs(x), Math.abs(y));
-        if (m > weit) { weit = m; gemeint = t; text = "Fast geschafft! Schieb " + WER[t.typ] + " ein kleines Stück nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben."); }
+        if (m > weit) { weit = m; gemeint = t; text = "Fast geschafft! Schieb " + welche(t) + " ein kleines Stück nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben."); }
     });
     return text && dosis < 2 ? "Fast geschafft! Es fehlt nur ein kleines Stück." : text;
 }
 // Ein Teil liegt an der falschen Stelle oder wird gar nicht gebraucht: erst nennen, später die Richtung sagen
 // Sitzt ein gleiches Teil schon richtig, muss klar sein, welches gemeint ist: „die andere Rampe“
-function welche(t) { return zuordnung().some(function (o) { return o && o !== t && o.typ === t.typ; }) ? WER[t.typ].replace(/^(die|das) /, "$1 andere ").replace(/^den /, "den anderen ") : WER[t.typ]; }
+// Bei genau zwei gleichen Teilen sagt Fips die Seite dazu: „die linke Rampe“, „das obere Rohr“
+function welche(t) {
+    var b = teile.filter(function (o) { return o !== t && o.typ === t.typ; });
+    if (b.length !== 1) return andere(t);
+    var x = t.x - b[0].x, y = t.y - b[0].y, w = Math.abs(x) >= Math.abs(y) ? x < 0 ? "linke" : "rechte" : y < 0 ? "obere" : "untere";
+    return WER[t.typ].replace(/^(die|das) /, "$1 " + w + " ").replace(/^den /, "den " + w + "n ");
+}
+function andere(t) { return zuordnung().some(function (o) { return o && o !== t && o.typ === t.typ; }) ? WER[t.typ].replace(/^(die|das) /, "$1 andere ").replace(/^den /, "den anderen ") : WER[t.typ]; }
 function platzRat(z) {
     if (!dosis || stand.hilfe !== "spaeter") return "";      // „Sofort“ zeigt an dieser Stelle schon den Tipp mit Kreis
     var frei = teile.filter(function (t) { return z.indexOf(t) < 0; }), offen = L.loesung.filter(function (x, i) { return !z[i]; }), s, t, best = 1e9;
@@ -564,12 +579,13 @@ function platzRat(z) {
 function schief() {
     var s, t; L.loesung.some(function (x) { return t = P.TYPEN[x.typ].dreh && !teile.some(function (y) { return passt(x, y); }) && teile.filter(function (y) { return nah(x, y, 40); })[0], s = x, t; });
     if (t) gemeint = t;
-    if (t && dosis < 2) return "Gute Stelle für " + WER[t.typ] + "! Aber " + (P.TYPEN[t.typ].dreh === "seite" ? t.typ === "band" ? "in welche Richtung muss es laufen?" : "auf welche Seite muss " + werfall(t.typ) + " kippen?" : "die Drehung stimmt noch nicht.");
-    if (t && P.TYPEN[t.typ].dreh === "seite") return "Gute Stelle! " + kippsatz(t.typ, WER[t.typ]);
-    return t ? "Gute Stelle! Dreh " + WER[t.typ] + " " + drehwort(dreheNach(s, t.dreh)) + "." : "";
+    if (t && dosis < 2) return "Gute Stelle für " + welche(t) + "! Aber " + (P.TYPEN[t.typ].dreh === "seite" ? t.typ === "band" ? "in welche Richtung muss es laufen?" : "auf welche Seite muss " + werfall(t.typ) + " kippen?" : "die Drehung stimmt noch nicht.");
+    if (t && P.TYPEN[t.typ].dreh === "seite") return "Gute Stelle! " + kippsatz(t.typ, welche(t));
+    return t ? "Gute Stelle! Dreh " + welche(t) + " " + drehwort(dreheNach(s, t.dreh), t.typ) + "." : "";
 }
 function kippsatz(typ, wen) { return typ === "band" ? "Lass " + wen + " andersherum laufen." : "Kipp " + wen + " auf die andere Seite."; }
-function drehwort(um) { return (MAL[Math.round(Math.abs(um) / 15)] || "") + " nach " + (um > 0 ? "rechts" : "links"); }
+function schritt(typ) { return P.TYPEN[typ].schritt || 15; }
+function drehwort(um, typ) { return (MAL[Math.round(Math.abs(um) / schritt(typ))] || "") + " nach " + (um > 0 ? "rechts" : "links"); }
 function dreheNach(s, von) { var m = P.TYPEN[s.typ].spiegel ? 180 : 360; return (((s.dreh || 0) - von) % m + m * 1.5) % m - m / 2; }
 function gerade(w, typ) { return w.teile.some(function (o) { return o.typ === typ && o.benutzt && !o.teil.dreh && teile.indexOf(o.teil) >= 0; }); }
 // Flache Feder, flaches Trampolin: Die Kugel springt senkrecht und bleibt am Ende genau dort liegen
@@ -661,8 +677,9 @@ function erfuellt(i, genau) { return !!zuordnung(genau)[i]; }
 function fang(t) { var s = tipp.genau && L.loesung[tipp.ziel]; return s && nah(s, t, 45) ? Object.assign({}, t, { x: s.x, y: s.y }) : t; }
 // Liegt das Teil für den Tipp schon im Bild? Dann meint der Tipp genau dieses, nicht eins aus dem Vorrat
 function tippTeil() {
-    var s = L.loesung[tipp.ziel]; if (!s || rest(s.typ) > 0) return null;
-    return teile.filter(function (t) { return t.typ === s.typ && !L.loesung.some(function (x) { return passt(x, t); }); }).sort(function (a, b) { return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y); })[0] || null;
+    var s = L.loesung[tipp.ziel]; if (!s) return null;
+    var da = rest(s.typ) > 0;      // gibt es noch welche im Vorrat, zählt nur eins, das schon dort liegt und bloß schief steht
+    return teile.filter(function (t) { return t.typ === s.typ && (!da || nah(s, t, 60)) && !L.loesung.some(function (x) { return passt(x, t); }); }).sort(function (a, b) { return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y); })[0] || null;
 }
 $("tipp").onclick = function () { if (!lauf) { Ton.spiele("klick"); gibTipp(""); } };
 function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mit vorgelesen
@@ -678,16 +695,16 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
     else if (stoert && tipp.weg === stoert && !vor) { var f = stoert; merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Drück noch einmal auf Tipp!", true); }
     else if (stoert) { wahl = tipp.weg = stoert; zeigGriffe(); sag(vor + "Nimm zuerst " + WER[wahl.typ] + " weg. " + ((L.vorrat.filter(function (v) { return v.typ === wahl.typ; })[0].nein || "Das Teil ist hier im Weg.").replace(/ (Probier|Nimm) [^.!]*[.!]$/, "")) + " Drück noch einmal auf Tipp, dann nehme ich " + (/^den /.test(WER[wahl.typ]) ? "ihn" : /^das /.test(WER[wahl.typ]) ? "es" : "sie") + " weg.", true); }
     else if (fast === undefined) sag(vor + "Alles steht richtig, aber ein Teil ist zu viel. Nimm es weg.", true);
-    else if (fast >= 0) { tipp = { stufe: 3, ziel: fast, genau: true, fehl: fehl }; sag(vor + "Es fehlt nicht viel! Schieb " + WER[L.loesung[fast].typ] + " genau auf das helle Bild.", true); }
+    else if (fast >= 0) { tipp = { stufe: 3, ziel: fast, genau: true, fehl: fehl }; sag(vor + "Es fehlt nicht viel! Schieb " + (zuordnung()[fast] ? welche(zuordnung()[fast]) : WER[L.loesung[fast].typ]) + " genau auf das helle Bild.", true); }
     else {
         if (tipp.ziel < 0) { tipp.ziel = offenes(); tipp.stufe = 1; }
         if (tipp.stufe === 3 && tipp.fehl === fehl && !vor) { bieteAn(); return; }
         var s = L.loesung[tipp.ziel]; if (tipp.stufe === 3 && fehl > tipp.fehl) { tipp.genau = true; tipp.fehl = fehl; }
-        if (tipp.stufe < 3) { tipp.stufe = rest(s.typ) > 0 ? tipp.stufe + 1 : 3; tipp.fehl = fehl; }      // liegt das Teil schon im Bild, gleich den Platz zeigen
+        if (tipp.stufe < 3) { tipp.stufe = rest(s.typ) > 0 && !tippTeil() ? tipp.stufe + 1 : 3; tipp.fehl = fehl; }      // liegt das Teil schon im Bild, gleich den Platz zeigen
         if (tipp.stufe === 2) sag(vor + ("Nimm " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : (L.loesung.filter(function (x, i) { return !erfuellt(i); }).length > 1 ? "zuerst " : "") + WER[s.typ]) + ". " + s.wozu), true);
         else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = tippTeil(), wer = da ? welche(da) : WER[s.typ], ihn = { die: "sie", den: "ihn", das: "es" }[wer.slice(0, 3)], was = da && nah(s, da, 40) ? wer : ihn,
                 ort = da ? (nah(s, da, 40) ? "Der Platz stimmt schon." : "Schieb " + wer + " in den Kreis.") : L.tipps.ort || "Zieh " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : wer) + " in den Kreis.",
-                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " " + kippsatz(s.typ, was) : um ? " Dreh " + was + " " + drehwort(um) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) >= 90 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); if (da) { wahl = da; zeigGriffe(); } }
+                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " " + kippsatz(s.typ, was) : um ? " Dreh " + was + " " + drehwort(um, s.typ) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) / schritt(s.typ) >= 6 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); if (da) { wahl = da; zeigGriffe(); } }
     }
     zeigVorrat(); neuMalen = true;
 }
