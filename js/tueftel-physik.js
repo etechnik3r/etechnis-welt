@@ -258,7 +258,8 @@ function pruefe(t, teile) {
     for (i = 0; i < teile.length; i++) {
         var o = teile[i];
         if (o === t) continue;
-        var tol = typ.fest && TYPEN[o.typ].fest ? 12 : 2, v = umriss(o);
+        // Starre Teile dürfen sich überlappen, bewegliche nur berühren (sonst drückt die Physik sie auseinander)
+        var starr = typ.fest && TYPEN[o.typ].fest && t.typ !== "feder" && o.typ !== "feder", tol = starr ? 12 : 0.6, v = umriss(o);
         for (k = 0; k < u.length; k++) for (l = 0; l < v.length; l++) if (tiefe(u[k], v[l]) > tol) return "belegt";
     }
     if (typ.steht) {
@@ -350,7 +351,28 @@ function starte(teile) {
             (w.spur[n] = w.spur[n] || []).push([Math.round(p.x * M), Math.round(p.y * M)]);
         });
         w.ruhig = tempo < 0.1 ? w.ruhig + DT : 0;
-        if (w.ruhig > 0.8 || w.zeit > MAX_ZEIT) w.fertig = true;
+        if (w.ruhig > 0.6 || w.zeit > MAX_ZEIT) w.fertig = true;
+    };
+    // Rollt nur noch eine Kugel am leeren Boden aus? Dann darf das Bild vorspulen (das Ergebnis bleibt gleich).
+    w.rolltAus = function () {
+        var rollt = false;
+        return w.teile.every(function (o) {
+            if (o.draussen || o.typ === "glocke") return true;
+            if (o.brett) return Math.abs(o.brett.getAngularVelocity()) < 0.05;
+            if (o.platte) return o.hub < 1;
+            if (!o.beweglich) return o.typ !== "ventilator";
+            var p = o.koerper.getPosition(), v = o.koerper.getLinearVelocity();
+            if (Math.hypot(v.x, v.y) < 0.05) return true;
+            if (o.typ !== "kugel" || p.y * M < BODEN - 22 || Math.abs(v.y) > 0.1) return false;
+            rollt = true;
+            return w.teile.every(function (a) {      // liegt noch etwas im Weg?
+                if (a === o || a.draussen) return true;
+                var x = (a.brett || a.koerper).getPosition().x, weit = a.typ === "brett" ? a.teil.b / 2 / M : 1.2;
+                if (a.typ === "brett" && a.teil.y + a.teil.h / 2 < BODEN - 45) return true;
+                if (a.typ === "glocke" && a.teil.y < BODEN - 130) return true;
+                return v.x > 0 ? x + weit < p.x : x - weit > p.x;
+            });
+        }) && rollt;
     };
     // Wie ging es aus? glocke | links | rechts | liegt
     w.ausgang = function () {

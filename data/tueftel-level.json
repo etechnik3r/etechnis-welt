@@ -16,7 +16,7 @@
       ],
       "par": 1,
       "loesung": [
-        {"typ": "rampe", "x": 357, "y": 235, "dreh": 15}
+        {"typ": "rampe", "x": 357, "y": 235, "dreh": 15, "wozu": "Sie schließt die Lücke."}
       ],
       "tipps": {"denk": "Wo fällt die Kugel runter? Dort fehlt etwas.", "ort": "Leg die Rampe in die Lücke, in den Kreis."},
       "warum": "Die Schwerkraft zieht die Kugel nach unten. Auf der schrägen Rampe rollt sie deshalb los und wird immer schneller.",
@@ -27,21 +27,22 @@
       "name": "Umfaller",
       "aufgabe": "In der Reihe fehlen Steine. Wie viele brauchst du?",
       "fest": [
-        {"typ": "kugel", "x": 110, "y": 250},
-        {"typ": "rampe", "x": 170, "y": 330, "dreh": 30},
+        {"typ": "kugel", "x": 110, "y": 300},
+        {"typ": "rampe", "x": 170, "y": 380, "dreh": 30},
+        {"typ": "domino", "x": 340, "y": 482},
         {"typ": "domino", "x": 390, "y": 482},
         {"typ": "domino", "x": 440, "y": 482},
-        {"typ": "domino", "x": 640, "y": 482},
-        {"typ": "domino", "x": 690, "y": 482},
-        {"typ": "glocke", "x": 765, "y": 420}
+        {"typ": "domino", "x": 650, "y": 482},
+        {"typ": "domino", "x": 700, "y": 482},
+        {"typ": "glocke", "x": 775, "y": 420}
       ],
       "vorrat": [
         {"typ": "domino", "anzahl": 4}
       ],
       "par": 2,
       "loesung": [
-        {"typ": "domino", "x": 505, "y": 482},
-        {"typ": "domino", "x": 575, "y": 482}
+        {"typ": "domino", "x": 510, "y": 482, "wozu": "Er schließt die Lücke."},
+        {"typ": "domino", "x": 580, "y": 482, "wozu": "Er schließt die Lücke."}
       ],
       "tipps": {"denk": "Ein Stein muss den nächsten treffen, wenn er umfällt. Wie weit reicht er?", "ort": "Stell die Steine in die Lücke, in die Kreise."},
       "warum": "Jeder Stein stößt beim Umfallen den nächsten an. So wandert der Schubs bis zur Glocke, obwohl kein Stein weit weg rutscht.",
@@ -61,9 +62,9 @@
       ],
       "par": 1,
       "loesung": [
-        {"typ": "feder", "x": 250, "y": 470, "dreh": 15}
+        {"typ": "feder", "x": 250, "y": 470, "dreh": 15, "wozu": "Sie wirft die Kugel über die Wand."}
       ],
-      "tipps": {"denk": "Die Feder schubst die Kugel dahin, wohin sie zeigt.", "ort": "Stell die Feder unter die Kugel, in den Kreis. Dreh sie ein kleines Stück nach rechts."},
+      "tipps": {"denk": "Die Feder schubst die Kugel dahin, wohin sie zeigt.", "ort": "Stell die Feder unter die Kugel, in den Kreis."},
       "warum": "Die Kugel drückt die Feder zusammen. Die Feder speichert die Energie und schubst die Kugel damit wieder weg.",
       "mission": {"bild": "rakete", "x": 800, "y": 160, "titel": "Rakete, los!", "text": "Die Rakete wartet auf das Startzeichen. Lass die Kugel über die Wand hüpfen!", "erfolg": "Die Rakete fliegt!"}
     },
@@ -72,7 +73,7 @@
       "name": "Anschubsen",
       "aufgabe": "Die Kugel soll die Dominosteine umwerfen.",
       "fest": [
-        {"typ": "kugel", "x": 180, "y": 60},
+        {"typ": "kugel", "x": 180, "y": 120},
         {"typ": "brett", "x": 650, "y": 409, "b": 440, "h": 18},
         {"typ": "domino", "x": 470, "y": 358},
         {"typ": "domino", "x": 530, "y": 358},
@@ -86,10 +87,10 @@
       ],
       "par": 2,
       "loesung": [
-        {"typ": "rampe", "x": 235, "y": 210, "dreh": 30},
-        {"typ": "domino", "x": 605, "y": 358}
+        {"typ": "rampe", "x": 235, "y": 200, "dreh": 30, "wozu": "Sie lenkt die Kugel zu den Steinen."},
+        {"typ": "domino", "x": 605, "y": 358, "wozu": "Er schließt die Lücke in der Reihe."}
       ],
-      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Was lenkt sie zu den Steinen?", "ort": "Fang die Kugel im Kreis auf. Dreh die Rampe schräg, rechts nach unten."},
+      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Was lenkt sie zu den Steinen?", "ort": "Der Kreis zeigt dir den Platz."},
       "warum": "Je höher die Kugel startet, desto mehr Energie hat sie. Beim Rollen wird daraus Schwung, und der wirft den ersten Stein um.",
       "mission": {"bild": "truhe", "x": 850, "y": 120, "titel": "Öffne die Schatztruhe!", "text": "Was ist wohl in der Truhe? Die Glocke öffnet das Schloss.", "erfolg": "Der Schatz ist da!"}
     },
@@ -107,7 +108,7 @@
       ],
       "par": 1,
       "loesung": [
-        {"typ": "wippe", "x": 510, "y": 474, "dreh": 15}
+        {"typ": "wippe", "x": 510, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
       ],
       "tipps": {"denk": "Auf einer Seite der Wippe liegt eine Kugel. Was muss auf der anderen Seite landen?", "ort": "Stell die Wippe zwischen die zwei Kugeln, in den Kreis."},
       "warum": "Die Wippe ist ein Hebel: Geht eine Seite nach unten, geht die andere nach oben und wirft die Kugel hoch.",
@@ -116,7 +117,7 @@
     {
       "id": "rueckenwind",
       "name": "Rückenwind",
-      "aufgabe": "Die Kugel liegt still. Was schiebt sie an?",
+      "aufgabe": "Die Kugel liegt still. Dreh den Wind in die richtige Richtung!",
       "fest": [
         {"typ": "kugel", "x": 330, "y": 303},
         {"typ": "brett", "x": 480, "y": 330, "b": 400, "h": 18},
@@ -127,7 +128,7 @@
       ],
       "par": 1,
       "loesung": [
-        {"typ": "ventilator", "x": 210, "y": 290, "dreh": 0}
+        {"typ": "ventilator", "x": 210, "y": 290, "dreh": 0, "wozu": "Er schiebt die Kugel an."}
       ],
       "tipps": {"denk": "Der Wind muss die Kugel zur Glocke schieben. Von welcher Seite muss er kommen?", "ort": "Stell den Ventilator links neben die Kugel, in den Kreis. Der Pfeil zeigt zur Kugel."},
       "warum": "Wind ist bewegte Luft. Sie drückt gegen die Kugel und schiebt sie an.",
@@ -141,7 +142,8 @@
         {"typ": "kugel", "x": 240, "y": 93},
         {"typ": "brett", "x": 330, "y": 120, "b": 260, "h": 18},
         {"typ": "brett", "x": 535, "y": 170, "b": 18, "h": 260},
-        {"typ": "kugel", "x": 654, "y": 405},
+        {"typ": "brett", "x": 702, "y": 412, "b": 18, "h": 224},
+        {"typ": "kugel", "x": 654, "y": 440},
         {"typ": "glocke", "x": 604, "y": 336}
       ],
       "vorrat": [
@@ -151,11 +153,11 @@
       ],
       "par": 2,
       "loesung": [
-        {"typ": "ventilator", "x": 130, "y": 75, "dreh": 0},
-        {"typ": "wippe", "x": 555, "y": 474, "dreh": 15}
+        {"typ": "ventilator", "x": 130, "y": 75, "dreh": 0, "wozu": "Er schiebt die obere Kugel an."},
+        {"typ": "wippe", "x": 555, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
       ],
-      "tipps": {"denk": "Denk rückwärts: Welche Kugel ist nah an der Glocke? Was wirft sie hoch?", "ort": "Stell das Teil ungefähr in den Kreis."},
-      "warum": "Der Wind schiebt die erste Kugel. Sie fällt auf die Wippe, und die wirft die zweite Kugel hoch. Jede Wirkung ist die Ursache für die nächste.",
+      "tipps": {"denk": "Denk rückwärts: Welche Kugel ist nah an der Glocke? Was wirft sie hoch?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Der Wind schiebt die obere Kugel an. Sie fällt auf die Wippe, und die wirft die untere Kugel hoch. Jede Wirkung ist die Ursache für die nächste.",
       "mission": {"bild": "blume", "x": 830, "y": 180, "titel": "Lass die Blume blühen!", "text": "Die Blume hat Durst. Erst klingelt die Glocke, dann kommt Wasser.", "erfolg": "Die Blume blüht!"}
     },
     {
@@ -174,15 +176,15 @@
         {"typ": "rampe", "dreh": 0, "anzahl": 1},
         {"typ": "domino", "anzahl": 2},
         {"typ": "feder", "dreh": 0, "anzahl": 1},
-        {"typ": "ventilator", "dreh": 0, "anzahl": 1}
+        {"typ": "wippe", "dreh": 15, "anzahl": 1}
       ],
       "par": 3,
       "loesung": [
-        {"typ": "feder", "x": 130, "y": 470, "dreh": 15},
-        {"typ": "rampe", "x": 510, "y": 380, "dreh": 15},
-        {"typ": "domino", "x": 770, "y": 379}
+        {"typ": "feder", "x": 130, "y": 470, "dreh": 15, "wozu": "Sie bringt die Kugel über die Wand."},
+        {"typ": "rampe", "x": 510, "y": 380, "dreh": 15, "wozu": "Sie führt die Kugel auf das Brett."},
+        {"typ": "domino", "x": 770, "y": 379, "wozu": "Er schließt die Lücke in der Reihe."}
       ],
-      "tipps": {"denk": "Bau Schritt für Schritt: Erst über die Wand, dann über die Lücke, dann zur Glocke.", "ort": "Stell das Teil ungefähr in den Kreis. Vielleicht musst du es noch drehen."},
+      "tipps": {"denk": "Bau Schritt für Schritt: Erst über die Wand, dann über die Lücke, dann zur Glocke.", "ort": "Der Kreis zeigt dir den Platz."},
       "warum": "Die Feder gibt der Kugel Schwung, die Rampe lenkt sie, und die Steine geben den Schubs weiter. So wandert die Energie bis zur Glocke.",
       "mission": {"bild": "feuerwerk", "x": 850, "y": 120, "titel": "Das große Feuerwerk!", "text": "Die ganze Stadt wartet. Bau das Meisterstück! Du brauchst nicht jedes Teil.", "erfolg": "Was für ein Feuerwerk!"}
     }

@@ -31,3 +31,21 @@ Kern, acht Level (Missionen), freies Bauen, Tests: fertig. Danach Prüfschleife,
 - Hochkant auf dem Handy ist spielbar, ein Hinweis empfiehlt Querformat.
 
 ## Runden
+Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5“; die Kurzwahl „sonnet“ kann eine neuere Fassung sein).
+
+| Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
+|---|---|---|---|---|
+| 1 | 6 | 8 | 7 | 7 |
+
+### Runde 1
+Behoben:
+- **Kritisch:** Level 7 ging mit dem Ventilator allein. Neues Werkzeug `tests/abkuerzung.js` fand dasselbe in Level 8 und seltene Abkürzungen in 2 und 4. Alle Level angepasst, Stichprobe ist jetzt Teil der Tests.
+- Feder mit leichter Überlappung konnte Teile wegdrücken: bewegliche Teile dürfen sich nur noch berühren.
+- Tipp-Stufe 2 nennt den Zweck, Stufe 3 die Drehrichtung. Rückmeldung nach Fehlversuchen konkret (gerade Feder, flache Rampe, Wind trifft nichts).
+- Erklärsatz passt auch zu eigenen Lösungswegen.
+- Vorratsteile beschriftet (größter Verbesserungswunsch D), größere Schrift und flachere Fenster auf dem Handy.
+- Hinweis, wenn ein Teil wegen Platzmangel daneben landet; eigener Text für „ragt aus dem Bild“; Meldung, wenn kein Platz mehr ist.
+- Ausrollende Kugeln werden vorgespult (Ergebnis bleibt gleich), dadurch kürzeres Warten nach Fehlversuchen.
+- Absturz bei manipuliertem Spielstand („constructor“ als Teil).
+
+Verworfen: Level 2 mit einem Stein bei x≈532 (nicht erreichbar, Teile rasten auf 5 px ein; Lücke trotzdem verbreitert). „Zweiter Finger“ (Greifradius von 24 px ist für Kinderfinger gewollt). Level 8 „nicht gelöst“ (Musterlösung per Browsertest belegt, Tipps verbessert). Level 3 nur mit 15° (gewolltes Lernziel, Rückmeldung verbessert). `addAll` in `sw.js` (Bestand, alle Dateien per Test geprüft).

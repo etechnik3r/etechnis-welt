@@ -48,7 +48,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 2);
         await H.setze(p, { typ: "feder", x: 700, y: 470, dreh: 0 }, 0); await p.locator("#start").click();
         await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 });
-        assert.equal((await H.zustand(p)).teile.length, 1); assert.match(await p.locator("#text").textContent(), /nicht mitgemacht/);
+        assert.equal((await H.zustand(p)).teile.length, 1); assert.match(await p.locator("#text").textContent(), /Folge den Punkten/);
         await zu(p);
     });
     pruefe("Tipp in drei Stufen", async () => {
@@ -87,13 +87,20 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.getByText("Ja, löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 0);
         await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 6); await zu(p);
     });
+    pruefe("Bedienflächen und Schrift groß genug, auch auf dem kleinen Handy", async () => {
+        const p = await seite(667, 375); for (const nr of [0, 7, 8]) {
+            await H.oeffne(p, basis, nr);
+            const klein = await p.evaluate(() => [...document.querySelectorAll("#spiel button")].filter((b) => b.offsetParent && b.id !== "ohr").map((b) => { const r = b.getBoundingClientRect(); return [b.id || b.dataset.typ, r.width, r.height, parseFloat(getComputedStyle(b.querySelector("span") || b).fontSize), r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1]; }).filter((r) => r[1] < 43.5 || r[2] < 43.5 || r[3] < 14 || !r[4]));
+            assert.deepEqual(klein, []);
+        } await zu(p);
+    });
     pruefe("Pause nach fünf gelösten Leveln", async () => {
         const p = await seite(1440, 900, { neu: true }); await H.oeffne(p, basis, 0);
         for (let i = 0; i < 5; i++) { await H.los(p); await H.loese(p, H.LEVEL[i]); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 15000 }); assert.equal(await p.locator("#pause").count(), 0); await p.locator("#sieg .gross").click(); }
         await p.waitForSelector("#pause"); await p.getByText("Weiterspielen").click(); assert.equal((await H.zustand(p)).level, H.LEVEL[5].id); await zu(p);
     });
     pruefe("Start/Zurück im Dauerfeuer, Größe ändern, kaputter Speicher", async () => {
-        const p = await seite(1024, 768); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", '{"sterne":{"luecke":"x"},"bau":{"luecke":[{"typ":"unsinn"},null,{"typ":"rampe","x":"a"}]},"eigene":[5]}'));
+        const p = await seite(1024, 768); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", '{"sterne":{"luecke":"x"},"eigene":[{"name":"x","teile":[{"typ":"constructor","x":300,"y":300}]}],"bau":{"luecke":[{"typ":"unsinn"},null,{"typ":"rampe","x":"a"}]}}'));
         await H.oeffne(p, basis, 0); for (let i = 0; i < 12; i++) { await p.locator("#start").click(); await p.waitForTimeout(i % 3 * 200); }
         await p.setViewportSize({ width: 700, height: 350 }); await p.setViewportSize({ width: 390, height: 844 }); await p.setViewportSize({ width: 1024, height: 768 });
         const r = await p.locator("#bild").boundingBox(); assert.ok(r.width > 700 && Math.abs(r.width / r.height - 1000 / 560) < 0.02); await zu(p);

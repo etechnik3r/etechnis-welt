@@ -51,6 +51,14 @@ for (const a of A) test("Auftrag " + a.id + " ist lösbar und nicht geschenkt", 
     const t = BEISPIEL[a.id]; for (const x of t) assert.equal(P.pruefe(x, t), "", x.typ);
     assert.equal(!!a.geschafft(P.rechne(t)), true); assert.equal(!!a.geschafft(P.rechne([])), false);
 });
+const suche = require("./abkuerzung.js");
+for (const l of LEVEL.filter((x) => x.par > 1)) test(`${l.id}: keine Abkürzung mit weniger Teilen (Stichprobe)`, () => assert.deepEqual(suche(l, 60, 400), []));
+test("Vorspulen nur, wenn nichts mehr passieren kann", () => {
+    for (const l of LEVEL) for (const t of [l.fest, l.fest.concat(l.loesung), l.fest.concat(l.loesung.slice(0, 1))]) {
+        const w = P.starte(t); let ab = 0;
+        while (!w.fertig) { w.schritt(); const n = w.ereignisse.filter((e) => e.art !== "stoss").length; if (w.rolltAus() && !ab) ab = n + 1; if (ab) assert.equal(n + 1, ab, l.id); }
+    }
+});
 test("schnelle Kugel fällt nicht durch eine Rampe", () => {
     for (const dreh of [0, 15, 45]) for (const v of [10, 25, 60, 110]) {
         const w = P.starte([{ typ: "kugel", x: 500, y: 60 }, { typ: "rampe", x: 500, y: 300, dreh }]);

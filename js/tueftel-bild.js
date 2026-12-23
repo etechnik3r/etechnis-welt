@@ -149,7 +149,6 @@ function kulisse(c) {
     c.save(); c.globalAlpha = 0.13; c.fillStyle = c.strokeStyle = "#8a5a22"; c.lineCap = "round";
     c.lineWidth = 9; c.beginPath(); c.moveTo(905, 60); c.lineTo(905, 135); c.stroke(); rund(c, 875, 42, 60, 22, 6); c.fill();       // Hammer
     c.lineWidth = 11; c.beginPath(); c.arc(955, 66, 15, 2.2, 7.2); c.moveTo(955, 82); c.lineTo(955, 140); c.stroke();               // Schlüssel
-    c.lineWidth = 3; [[60, 470, 34], [105, 488, 20]].forEach(function (z) { c.beginPath(); for (var i = 0; i < 24; i++) { var w = i * Math.PI / 12, r = z[2] + (i % 2 ? 6 : 0); c.lineTo(z[0] + r * Math.cos(w), z[1] + r * Math.sin(w)); } c.closePath(); c.fill(); });
     c.restore();
     var g = c.createLinearGradient(0, 0, 620, 520); g.addColorStop(0, "rgba(255,255,255,0.75)"); g.addColorStop(1, "rgba(255,255,255,0)");       // Sonnenlicht
     c.fillStyle = g; c.beginPath(); c.moveTo(40, 0); c.lineTo(330, 0); c.lineTo(720, Y); c.lineTo(330, Y); c.fill();
