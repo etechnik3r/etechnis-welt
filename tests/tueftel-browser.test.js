@@ -57,6 +57,13 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let i = 0; i < 3; i++) { await p.locator("#tipp").click(); s.push(await p.locator("#text").textContent()); assert.equal((await H.zustand(p)).tipp.stufe, i + 1); }
         assert.equal(new Set(s).size, 3); await zu(p);
     });
+    pruefe("Tipp: fast richtig zeigt die genaue Stelle, überzähliges Teil wird genannt", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 1); const l = H.LEVEL[1], [a, b] = l.loesung, text = () => p.locator("#text").textContent();
+        await H.setze(p, a); await H.setze(p, { ...b, x: b.x + 20 }); await p.locator("#tipp").click(); await p.locator("#tipp").click();
+        assert.match(await text(), /genau auf das helle Bild/); assert.equal((await H.zustand(p)).tipp.ziel, 1);
+        await H.ziehe(p, await H.ort(p, b.x + 20, b.y), await H.ort(p, b.x + 8, b.y)); assert.equal(await text(), "Super, das passt genau!");
+        await H.setze(p, { typ: "domino", x: 900, y: 482 }); await p.locator("#tipp").click(); assert.match(await text(), /ein Teil ist zu viel/); await zu(p);
+    });
     pruefe("Vermutung: falscher Tipp kostet nichts", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]);
         await p.locator("#frage").click(); await p.locator("#vermuten .antworten button").nth(1).click(); await p.locator("#start").click();

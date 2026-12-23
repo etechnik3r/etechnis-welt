@@ -44,7 +44,7 @@
         {"typ": "domino", "x": 510, "y": 482, "wozu": "Er schließt die Lücke."},
         {"typ": "domino", "x": 580, "y": 482, "wozu": "Er schließt die Lücke."}
       ],
-      "tipps": {"denk": "Ein Stein muss den nächsten treffen, wenn er umfällt. Wie weit reicht er?", "ort": "Stell die Steine in die Lücke, in die Kreise."},
+      "tipps": {"denk": "Ein Stein muss den nächsten treffen, wenn er umfällt. Wie weit reicht er?", "ort": "Stell den Stein in die Lücke, in den Kreis."},
       "warum": "Jeder Stein stößt beim Umfallen den nächsten an. So wandert der Schubs bis zur Glocke. Kein Stein läuft mit, nur der Schubs wandert.",
       "mission": {"bild": "turm", "x": 850, "y": 190, "titel": "Licht für die Schiffe!", "text": "Im Leuchtturm ist es dunkel. Die Schiffe brauchen Licht! Bring die Glocke zum Klingeln.", "erfolg": "Der Leuchtturm strahlt!"}
     },

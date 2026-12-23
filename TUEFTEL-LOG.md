@@ -107,6 +107,7 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 | Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
 |---|---|---|---|---|
 | 1 | 8 | 8 | 7 | 8 |
+| 2 | 5 | 8 | 8 | 8 |
 
 ### Runde 1
 **Behoben**
@@ -123,3 +124,17 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 - „Level 2 ist von Anfang an offen“: Absicht, damit niemand an einem Level festhängt.
 - „Fenster ohne Stimme hilft Kindern nicht“: Ohne Stimme kann das Spiel nicht sprechen, der Hinweis richtet sich an Erwachsene.
 - „Ungültige Stellen nicht markiert“: Beim Ziehen erscheint ein rotes Kreuz, beim Loslassen rutscht das Teil daneben.
+
+### Runde 2: Kind 5, Technik 8, Didaktik 8, Gestaltung 8
+**Behoben**
+- Kritisch: Wer den Tipps folgte, scheiterte in Level 12, 13, 15 und 16 trotzdem. Die Lage verzeiht ±10 bis 20 px, die Drehung aber nicht, und der Tipp sagte nur „ein Stück nach rechts“. Jetzt liegt im Kreis ein helles Bild des Teils in der richtigen Drehung, das eigene Teil rastet dort ein, und Fips sagt „Der Platz stimmt! Dreh …“ und „Super, das passt genau!“.
+- Steht alles nur ungefähr richtig, zeigt der Tipp die genaue Stelle. Steht alles richtig und ein Teil ist zu viel, sagt er das.
+- Neuer Test: alle 18 Level nur mit Tipps lösen, Teile rund 20 px danebengelegt.
+- Hinweis bei liegen gebliebener Kugel fragt jetzt konkret („Was braucht sie dort?“), Beschreibung der Stufe „Viele“ steht für sich, „mit dem roten Kreuz“.
+
+**Verworfen (nachgestellt)**
+- „Speicherfehler ohne Meldung“: Die Meldung steht im Siegfenster, Test vorhanden.
+- „Spielfeld im Hochformat vergrößern“: nutzt schon die volle Breite.
+- „Drei Tipps verraten die Lösung“: So ist es verlangt, und wer noch nicht lesen kann, braucht einen sicheren Ausweg.
+- „Aufträge als Textblock“: Es ist eine Liste mit Sternen, jeder Eintrag lässt sich antippen und vorlesen.
+- „Level 2 und 5 durch Probieren lösbar“ (11 % und 5 %): Einführungslevel, dort soll Ausprobieren klappen.
