@@ -523,7 +523,11 @@ function dosiere() {
     if (stand.hilfe !== "spaeter") return "";
     if (z.every(Boolean)) dosis = Math.max(dosis, f.n ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
-    return mehr && neu >= 0 && da < L.loesung.length ? "Super, " + werfall(L.loesung[neu].typ) + " sitzt schon gut! Wie geht es weiter?" : "";
+    if (!mehr || neu < 0 || da >= L.loesung.length) return "";
+    var wer = werfall(L.loesung[neu].typ), fehlt = L.loesung.length - da;
+    if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! Wie geht es weiter?";
+    // Lange Maschinen: sagen, was so bleiben soll und wie weit es noch ist
+    return "Super, " + wer + " sitzt! Lass " + { die: "sie", der: "ihn", das: "es" }[wer.slice(0, 3)] + " so. " + (fehlt > 1 ? "Es fehlen noch " + ["zwei", "drei"][fehlt - 2] + " Teile." : "Jetzt fehlt nur noch ein Teil.");
 }
 function wem(typ) { return WER[typ].replace(/^die /, "der ").replace(/^(den|das) /, "dem "); }
 function richtung(s, t) { var x = s.x - t.x, y = P.TYPEN[t.typ].steht ? 0 : s.y - t.y; return Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts" : "links" : y > 0 ? "unten" : "oben"; }

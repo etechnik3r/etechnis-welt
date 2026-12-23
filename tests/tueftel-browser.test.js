@@ -93,6 +93,11 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await b.locator("[data-rad]:visible").click(); await b.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(b)).lupe, true);
         assert.equal(await a.evaluate(() => JSON.parse(localStorage.getItem("ew-tueftel-v1")).sterne.luecke), 2); await zu(a);
     });
+    pruefe("Lange Maschine: Fips sagt, was so bleiben soll und wie viele Teile noch fehlen", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("finale")]; await H.oeffne(p, basis, nr("finale")); const satz = [];
+        for (const t of l.loesung.slice(0, 3)) { await H.setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh || 0); await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await p.locator("#text").textContent()); }
+        assert.match(satz[0], /^Super, die Rampe sitzt! Lass sie so\. Es fehlen noch drei Teile\./); assert.match(satz[1], /^Super, der Dominostein sitzt! Lass ihn so\. Es fehlen noch zwei Teile\./); assert.match(satz[2], /Jetzt fehlt nur noch ein Teil\./); await zu(p);
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {

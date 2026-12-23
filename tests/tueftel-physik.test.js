@@ -172,3 +172,8 @@ test("keine fremden Server im Spiel", () => {
         assert.ok(!/https?:\/\//.test(s), d);
     }
 });
+test("Gefundene Abkürzungen bleiben zu: weniger Teile als versprochen reichen nicht", () => {
+    for (const [id, teile] of [["gegenlauf", [{ typ: "zahnrad", x: 320, y: 290, dreh: 0 }]], ["zweikugeln", [{ typ: "ventilator", x: 650, y: 490, dreh: -105 }]], ["kraft", [{ typ: "band", x: 355, y: 350, dreh: 15 }, { typ: "rampe", x: 170, y: 260, dreh: -150 }]]]) {
+        const f = LEVEL.find((l) => l.id === id).fest, a = f.concat(teile); assert.ok(a.some((t) => P.pruefe(t, a)) || !P.rechne(a, true, 18).gewonnen, id);
+    }
+});
