@@ -86,6 +86,13 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (const [b, h] of [[844, 390], [390, 844], [1024, 768], [390, 844], [390, 700], [390, 844]]) { await p.setViewportSize({ width: b, height: h }); await p.waitForTimeout(500); if (h === 844) assert.equal(await wie(), vorher, "nach Drehen"); }
         await zu(p);
     });
+    pruefe("Zwei Tabs: Einstellung im einen löscht keinen Stern aus dem anderen", async () => {
+        const a = await seite(1024, 768, { neu: true }); await H.oeffne(a, basis, nr("luecke")); const b = await a.context().newPage(); await b.goto(basis + "/tueftelmaschine.html"); await b.waitForSelector(".feld");
+        await H.loese(a, H.LEVEL[nr("luecke")]); await a.locator("#start").click(); await a.waitForSelector("#sieg");
+        await b.waitForFunction(() => tueftelTest.zustand().sterne.luecke === 2);
+        await b.locator("[data-rad]:visible").click(); await b.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(b)).lupe, true);
+        assert.equal(await a.evaluate(() => JSON.parse(localStorage.getItem("ew-tueftel-v1")).sterne.luecke), 2); await zu(a);
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {

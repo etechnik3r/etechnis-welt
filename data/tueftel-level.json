@@ -94,7 +94,7 @@
       "aufgabe": "Ein neues Teil: das Laufband! Es soll die Kugel zur Glocke tragen.",
       "fest": [
         {"typ": "kugel", "x": 250, "y": 120},
-        {"typ": "brett", "x": 480, "y": 327, "b": 230, "h": 18},
+        {"typ": "brett", "x": 480, "y": 347, "b": 230, "h": 18},
         {"typ": "glocke", "x": 500, "y": 246}
       ],
       "vorrat": [
@@ -714,8 +714,8 @@
         {"typ": "aufzug", "x": 500, "y": 260, "dreh": -15, "wozu": "Seine untere Schale hebt die Kugel hoch."},
         {"typ": "eisen", "x": 605, "y": 130, "dreh": 0, "wozu": "Sie ist schwer genug, um die andere Kugel hochzuziehen."}
       ],
-      "tipps": {"denk": "Häng erst den Seilzug auf. In die leere Schale muss etwas Schweres fallen."},
-      "warum": "Die Eisenkugel ist zwölfmal so schwer wie die andere Kugel. Darum saust ihre Schale nach unten und die andere nach oben.",
+      "tipps": {"denk": "Zieh erst den Seilzug ins Bild. In seine leere Schale muss etwas Schweres fallen."},
+      "warum": "Die Eisenkugel ist viel schwerer als die andere Kugel. Darum saust ihre Schale nach unten und die andere nach oben.",
       "mission": {"bild": "kran", "x": 840, "y": 240, "titel": "Hilf dem Kranführer!", "text": "Das Vogelhaus soll nach oben. Die Glocke startet den Kran!", "erfolg": "Das Vogelhaus schwebt!"}
     },
     {

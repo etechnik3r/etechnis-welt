@@ -57,6 +57,13 @@ function sichere() {
     catch (e) { return false; }
 }
 
+// Ist das Spiel in zwei Tabs offen, übernimmt jeder den Stand des anderen, sonst gingen beim nächsten Speichern Sterne verloren
+addEventListener("storage", function (e) {
+    if (e.key !== KEY || !e.newValue) return;
+    stand.sterne = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
+    if (!$("karte").hidden && !document.querySelector("dialog[open]")) karte();
+});
+
 // Fehlversuche überstehen ein Neuladen, aber nicht das Schließen der Seite
 function merkeFehl() { try { sessionStorage.setItem(KEY, JSON.stringify(fehlJe)); } catch (e) {} }
 try { Object.assign(fehlJe, JSON.parse(sessionStorage.getItem(KEY))); } catch (e) {}
@@ -650,7 +657,7 @@ function geschafft(w) {
 }
 function pause(weiter) {
     var d = fenster("Zeit für eine Pause?"); d.id = "pause";
-    d.appendChild(el("p", "", "Du hast fünf Aufgaben geschafft. Trink etwas, streck dich und schau mal aus dem Fenster. Alles bleibt gespeichert."));
+    d.appendChild(el("p", "", "Du hast schon richtig viel geschafft! Trink etwas, streck dich und schau mal aus dem Fenster. Alles bleibt gespeichert."));
     vorlesbar(d, ["Zeit für eine Pause?", d.querySelector("p").textContent]);
     var ok = false; d.addEventListener("close", function () { if (!ok) karte(); });
     reihe(d, [knopf("Pause machen", "haus", "gross", function () { d.close(); }), knopf("Weiterspielen", "weiter", "", function () { ok = true; d.close(); weiter(); })]);
