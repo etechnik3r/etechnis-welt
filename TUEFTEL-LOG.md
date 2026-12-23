@@ -108,6 +108,7 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 |---|---|---|---|---|
 | 1 | 8 | 8 | 7 | 8 |
 | 2 | 5 | 8 | 8 | 8 |
+| 3 | 6 | 8 | 7 | 8 |
 
 ### Runde 1
 **Behoben**
@@ -138,3 +139,19 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 - „Drei Tipps verraten die Lösung“: So ist es verlangt, und wer noch nicht lesen kann, braucht einen sicheren Ausweg.
 - „Aufträge als Textblock“: Es ist eine Liste mit Sternen, jeder Eintrag lässt sich antippen und vorlesen.
 - „Level 2 und 5 durch Probieren lösbar“ (11 % und 5 %): Einführungslevel, dort soll Ausprobieren klappen.
+
+### Runde 3: Kind 6, Technik 8, Didaktik 7, Gestaltung 8
+**Behoben**
+- Level 12 bis 14: Man sah nicht, wohin Feder und Ventilator schieben. Das gewählte Teil hat jetzt einen großen Schubpfeil, der sich mitdreht (größte Verbesserung der Runde).
+- Teil an der richtigen Stelle, aber falsch gedreht: ab dem zweiten Fehlversuch „Gute Stelle! Dreh die Feder ein Stück nach links.“
+- „Die Kugel kommt nicht bis zur Rampe“ klang, als wäre die Rampe das Ziel. Jetzt: „Schau auf die roten Punkte: Die Kugel trifft deine Rampe nicht.“
+- Fehlversuche zählen je Level weiter, auch wenn man zwischendurch in der Übersicht war. Vorher kam die Hilfe dann nie.
+- Zeitlupe zeigt „an“ auch als Text, nicht nur als Farbe.
+- Hämmern auf „Start“ bricht den Lauf nicht mehr ab.
+- Kleine Handys quer (667 × 375): schmalere Randspalten, größeres Spielfeld.
+
+**Verworfen**
+- „Siegfenster kommt spät“: Davor läuft 2,4 Sekunden das Missionsbild (Ballon fliegt, Tor geht auf). Das ist die Belohnung; ein Tipp auf „Zurück“ öffnet das Fenster sofort.
+- „Tipp 3 wiederholt sich“: Nach der letzten Stufe gibt es nichts Genaueres.
+- „‚Turm‘ und ‚turm‘ sind zwei Maschinen“: harmlos, nichts geht verloren.
+- Fehlende Bilder der Startseite ohne Netz: gab es schon vorher, die Startseite soll unverändert bleiben.

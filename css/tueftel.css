@@ -161,6 +161,7 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     dialog .sterne .stern { width: 38px; height: 38px; } .btns { margin-top: 8px; } .btns .gross { min-height: 50px; }
 }
 @media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } }
+@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
 /* Hochkant: Vorrat und Knöpfe unter dem Bild */
 @media (orientation: portrait) {
     .spiel { height: auto; min-height: 100dvh; grid-template: "leiste" auto "mitte" auto "links" auto "rechts" auto / minmax(0, 1fr); align-content: start; }

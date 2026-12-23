@@ -49,7 +49,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 2);
         await H.setze(p, { typ: "feder", x: 700, y: 470, dreh: 0 }, 0); await p.locator("#start").click();
         await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 });
-        assert.equal((await H.zustand(p)).teile.length, 1); assert.match(await p.locator("#text").textContent(), /Folge den Punkten/);
+        assert.equal((await H.zustand(p)).teile.length, 1); assert.match(await p.locator("#text").textContent(), /roten Punkte/);
         await zu(p);
     });
     pruefe("Tipp in drei Stufen", async () => {
@@ -63,6 +63,15 @@ test("Browser", { concurrency: 4 }, async (t) => {
         assert.match(await text(), /genau auf das helle Bild/); assert.equal((await H.zustand(p)).tipp.ziel, 1);
         await H.ziehe(p, await H.ort(p, b.x + 20, b.y), await H.ort(p, b.x + 8, b.y)); assert.equal(await text(), "Super, das passt genau!");
         await H.setze(p, { typ: "domino", x: 900, y: 482 }); await p.locator("#tipp").click(); assert.match(await text(), /ein Teil ist zu viel/); await zu(p);
+    });
+    pruefe("Richtige Stelle, falsch gedreht: Hinweis nennt die Drehrichtung, auch nach Verlassen des Levels", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 9); await H.setze(p, { ...H.LEVEL[9].loesung[0], dreh: -60 }, 0);
+        const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return p.locator("#text").textContent(); };
+        await lauf(); await p.locator("#zurKarte").click(); await p.locator(".feld").nth(9).click(); assert.equal(await lauf(), "Gute Stelle! Dreh den Ventilator ein Stück nach links."); assert.equal((await H.zustand(p)).fehl, 2); await zu(p);
+    });
+    pruefe("Auf Start hämmern bricht den Lauf nicht ab", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]);
+        for (let i = 0; i < 12; i++) { await p.locator("#start").click(); await p.waitForTimeout(60); } assert.equal((await H.zustand(p)).laeuft, true); await zu(p);
     });
     pruefe("Vermutung: falscher Tipp kostet nichts", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]);
@@ -137,7 +146,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await H.oeffne(p, basis); await p.locator(".feld").first().click(); await hoert("Soll ich dir vorlesen?"); await p.getByText("Ja, lies vor").click();
         const l = H.LEVEL[0]; await hoert("dann wacht er auf"); await p.locator("#mission .gross").last().click(); await hoert("zur Glocke rollen"); await gesagt();
         await H.setze(p, { typ: "rampe", x: 700, y: 450, dreh: 15 }, 15); await p.waitForTimeout(300); assert.equal(await gesagt(), "");
-        await p.locator("#start").click(); await hoert("Die Kugel kommt nicht bis zur Rampe"); await p.locator("#undo").click(); await H.loese(p, l); await gesagt();
+        await p.locator("#start").click(); await hoert("Die Kugel trifft deine Rampe nicht"); await p.locator("#undo").click(); await H.loese(p, l); await gesagt();
         await p.locator("#start").click(); await p.waitForSelector("#sieg"); await hoert("bis zur Glocke."); assert.match(await gesagt(), /Fips ist wach! Du hast zwei Sterne!/);
         await p.waitForFunction(() => !speechSynthesis.speaking && !speechSynthesis.pending); await gesagt(); await p.locator("#sieg .ohr").click(); await hoert("Fips ist wach!"); await H.oeffne(p, basis); assert.equal((await H.zustand(p)).lesen, true);
         await p.locator("#vorlesen").click(); await gesagt(); await p.locator(".feld").nth(1).click(); await p.waitForTimeout(300); assert.equal(await gesagt(), ""); assert.equal(await p.locator("#lesefrage").count(), 0); await zu(p);
@@ -166,7 +175,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const text = () => p.locator("#text").textContent(), lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return text(); };
         await H.oeffne(p, basis, 2); assert.equal((await H.zustand(p)).hilfe, "viele"); await H.setze(p, { typ: "feder", x: 700, y: 470, dreh: 0 }, 0);
         await stelle("keine"); assert.equal(await p.locator("#tipp").isVisible(), false); assert.match(await lauf(), /^Noch nicht geschafft/);
-        await stelle("wenige"); assert.equal(await p.locator("#tipp").isVisible(), true); for (let i = 0; i < 3; i++) assert.match(await lauf(), /Folge den Punkten/); assert.equal((await H.zustand(p)).tipp.stufe, 0);
+        await stelle("wenige"); assert.equal(await p.locator("#tipp").isVisible(), true); for (let i = 0; i < 3; i++) assert.match(await lauf(), /roten Punkte/); assert.equal((await H.zustand(p)).tipp.stufe, 0);
         await stelle("viele"); const s = []; for (let i = 0; i < 7; i++) { await lauf(); s.push((await H.zustand(p)).tipp.stufe); } assert.deepEqual(s, [0, 0, 1, 1, 2, 2, 3]); assert.match(await text(), /^Ich helfe dir/);
         await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).hilfe, "viele"); await zu(p);
     });
