@@ -30,7 +30,9 @@ var MASS = {
     glocke: { b: 52, h: 56, arm: 26 },
     ballon: { r: 26 },
     kiste: { b: 46 },
-    pendel: { arm: 150, r: 22, winkel: 60 }                 // winkel = Auslenkung vor dem Start
+    pendel: { arm: 150, r: 22, winkel: 60 },                // winkel = Auslenkung vor dem Start
+    trampolin: { b: 124, h: 30, tuch: 8 },
+    aufzug: { weit: 105, b: 92, h: 10, rand: 11, oben: 70, hub: 130 }      // weit = Rolle bis Mitte, oben = Seil bis zur oberen Schale
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -258,6 +260,41 @@ var TYPEN = {
             };
         }
     },
+    trampolin: {
+        // Mitte = Mitte der Höhe, das Tuch liegt oben. Wirft Teile zurück wie ein Spiegel das Licht
+        name: "Trampolin", fest: true, dreh: "frei",
+        form: function () { return [kasten(0, 0, MASS.trampolin.b, MASS.trampolin.h)]; },
+        bau: function (w, t) {
+            var m = MASS.trampolin, k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD });
+            k.createFixture({ shape: poly(kasten(0, m.tuch / 2, m.b, m.h - m.tuch)), friction: 0.6 });
+            k.createFixture({ shape: poly(kasten(0, (m.tuch - m.h) / 2, m.b - 8, m.tuch)), friction: 0.4, restitution: 0.8 });
+            return { koerper: k };
+        }
+    },
+    aufzug: {
+        // Zwei Schalen an einem Seil über zwei Rollen. Mitte = Balken mit den Rollen, er hängt hinten an der Wand (Kugeln fallen davor vorbei). dreh > 0: rechte Schale unten
+        name: "Seilzug", dreh: "seite",
+        form: function (t) {
+            var m = MASS.aufzug, u = m.oben + m.hub, links = t.dreh < 0;
+            return [kasten(0, 0, 2 * m.weit + 40, 26), kasten(-m.weit, links ? u : m.oben, m.b, m.h), kasten(m.weit, links ? m.oben : u, m.b, m.h)];
+        },
+        bau: function (w, t) {
+            var m = MASS.aufzug, u = m.oben + m.hub, links = t.dreh < 0, balken = w.welt.createBody({ position: V(t.x, t.y) });
+            var schalen = [-1, 1].map(function (s) {
+                var unten = s < 0 === links, y = t.y + (unten ? u : m.oben), k = w.welt.createBody({ type: "dynamic", position: V(t.x + s * m.weit, y), fixedRotation: true, bullet: true, linearDamping: 0.3 });
+                k.createFixture({ shape: poly(kasten(0, 0, m.b, m.h)), density: 0.5, friction: 0.7, restitution: 0 });
+                [-1, 1].forEach(function (r) { k.createFixture({ shape: poly(kasten(r * (m.b / 2 - 4), -m.h / 2 - m.rand / 2, 8, m.rand)), density: 0.5, friction: 0.6, restitution: 0 }); });
+                w.welt.createJoint(new pl.PrismaticJoint({ enableLimit: true, lowerTranslation: unten ? -m.hub / M : 0, upperTranslation: unten ? 0 : m.hub / M, enableMotor: true, motorSpeed: 0, maxMotorForce: 0.06 }, balken, k, V(t.x + s * m.weit, y), new pl.Vec2(0, 1)));      // etwas Reibung in den Rollen
+                return k;
+            });
+            w.welt.createJoint(new pl.PulleyJoint({}, schalen[0], schalen[1], V(t.x - m.weit, t.y), V(t.x + m.weit, t.y), schalen[0].getPosition(), schalen[1].getPosition(), 1));
+            var y0 = schalen[0].getPosition().y;
+            return {
+                koerper: balken, schaleL: schalen[0], schaleR: schalen[1],
+                vorSchritt: function () { if (!this.gefahren && Math.abs(schalen[0].getPosition().y - y0) > 0.3) { this.gefahren = true; w.melde("wippe", t); } }
+            };
+        }
+    },
     glocke: {
         // Mitte = Aufhängung, Glocke hängt darunter an einem echten Drehlager
         name: "Glocke", dreh: "",
@@ -360,7 +397,7 @@ function starte(teile) {
         w.teile.push(o);
     });
     var zuordnung = new Map();
-    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
 
     var tmp = [];
     welt.on("begin-contact", function (c) {
@@ -398,7 +435,7 @@ function starte(teile) {
 
         var tempo = 0;
         w.teile.forEach(function (o) {
-            [o.beweglich && o.koerper, o.brett, w.zeit < 6 && o.gewicht].forEach(function (k) {
+            [o.beweglich && o.koerper, o.brett, o.schaleL, w.zeit < 6 && o.gewicht].forEach(function (k) {
                 if (!k) return;
                 var p = k.getPosition(), v = k.getLinearVelocity();
                 if (o.beweglich && (p.x < -0.6 || p.x > B / M + 0.6)) {
@@ -424,6 +461,7 @@ function starte(teile) {
             if (o.draussen || o.typ === "glocke") return true;
             if (o.brett) return Math.abs(o.brett.getAngularVelocity()) < 0.05;
             if (o.platte) return o.hub < 1;
+            if (o.schaleL) return Math.abs(o.schaleL.getLinearVelocity().y) < 0.05;
             if (o.gewicht) return w.zeit > 6;      // das Pendel schwingt allein aus
             if (!o.beweglich) return o.typ !== "ventilator";
             var p = o.koerper.getPosition(), v = o.koerper.getLinearVelocity();

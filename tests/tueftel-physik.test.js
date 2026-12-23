@@ -12,9 +12,9 @@ test("Jede Mission hat einen eigenen Titel und ein eigenes Bild, keine Szene üb
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("28 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 28);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 28);
+test("38 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 38);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 38);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk]) assert.ok(t && t.length > 3, l.id);      // tipps.ort ist freiwillig, sonst schreibt das Spiel den Satz
         const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
@@ -108,6 +108,15 @@ test("Ballon steigt, bleibt unter der Zimmerdecke und wird vom Wind weggeschoben
 test("Eisenkugel: fällt wie die Kugel, der Wind lenkt sie kaum ab", () => {
     const f = (typ) => wo(lauf([T(typ, 300, 60)], 0.7))[1], x = (typ) => wo(lauf([T(typ, 300, 60), T("ventilator", 180, 250)], 0.75))[0] - 300;
     assert.ok(Math.abs(f("kugel") - f("eisen")) < 2); assert.ok(x("kugel") > 5 * x("eisen"));
+});
+test("Trampolin wirft zurück, aber nie höher als zuvor; schräg lenkt es zur Seite", () => {
+    const w = P.rechne([T("kugel", 300, 60), T("trampolin", 300, 500)]), y = w.spur[0].map((q) => q[1]), unten = y.findIndex((v) => v > 455), hoch = Math.min(...y.slice(unten));
+    assert.ok(hoch > 150 && hoch < 300, String(hoch)); assert.ok(wo(lauf([T("kugel", 300, 60), T("trampolin", 300, 480, 15)], 2))[0] > 500);
+});
+test("Seilzug: Schwer zieht leicht hoch, gleich schwer kaum, beide Schalen gehen gleich weit", () => {
+    const hoch = (typ) => Math.min(...P.rechne([T("aufzug", 500, 260, 15), T(typ, 395, 200), T("kugel", 605, 436)]).spur[2].map((q) => q[1]));
+    assert.ok(hoch("eisen") < 260, String(hoch("eisen"))); assert.ok(hoch("kugel") > 295, String(hoch("kugel")));
+    const w = P.starte([T("aufzug", 500, 260, 15), T("eisen", 395, 60), T("kugel", 605, 436)]), o = w.teile[0]; while (w.zeit < 3) { w.schritt(); assert.ok(Math.abs(o.schaleL.getPosition().y + o.schaleR.getPosition().y - 7.9) < 0.08); }
 });
 test("Pendel schwingt nie höher, als es losgelassen wurde", () => {
     const w = P.starte([T("pendel", 500, 150, -15)]); let rechts = 0; while (w.zeit < 5) { w.schritt(); const q = w.teile[0].gewicht.getAngle() * 180 / Math.PI; assert.ok(q < 60.5 && q > -60.5); rechts = Math.min(rechts, q); }

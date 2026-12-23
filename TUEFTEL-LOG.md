@@ -3,7 +3,7 @@
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
-Version 1 (8 Level) und Ausbau (18 Level, Vorlesen, Hinweis-Stufen) sind live. In Arbeit: zweiter Ausbau auf 28 Level, siehe letzter Abschnitt. Der Auftraggeber hat den Merge nach `main` dafür schon freigegeben.
+Version 1 (8 Level) und Ausbau (18 Level, Vorlesen, Hinweis-Stufen) sind live. In Arbeit: Ausbau auf 38 Level mit dosierten Hilfen, siehe die letzten Abschnitte. Der Auftraggeber hat den Merge nach `main` dafür schon freigegeben.
 
 ## Repo-Analyse
 - Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
@@ -242,3 +242,28 @@ Auftrag: zehn weitere Level mit neuen Inhalten, gleiche Prüfweise, danach direk
 **Verworfen:** Zähler der Klopfgeräusche schwankt mit der Bildrate (nur Ton, Physik rechnet in festen Schritten), „Tunnel“ in Level 25, Feldgröße hochkant (volle Breite).
 
 **Neuer Auftrag (Wortlaut gekürzt):** Danach zehn weitere Level (29 bis 38). Aufbau von Level 1 bis Ende auf steigende Schwierigkeit prüfen. Hilfen richtig dosieren: nicht zu früh, aber niemand bleibt hängen, einstellbar im Zahnrad, dazu eine Hilfetaste. Alle Level von Kind-Prüfern spielen lassen, mehr parallel prüfen. Dann direkt nach `main`.
+
+### Runde 4: Kind 7 (fünf Prüfer: 6, 7, 7, 7, 7, alle zehn Level gelöst), Technik 8, Didaktik 7, Gestaltung 7
+**Behoben:** Hilfe kam zu früh (vier von fünf Kind-Prüfern) → neue Dosierung, siehe unten. „Super, das sitzt!“ kam auch, wenn sich Teile überlappen. Der Tipp „Nimm zuerst … weg“ nennt jetzt den Grund und bietet beim zweiten Mal an, es selbst zu tun. Aufgabentext von Level 16 und 27 verriet die Lösung. „Winde“ heißt überall „Ventilator“. Umschalten der Hilfe setzt die Fehlversuche nicht mehr zurück.
+**Verworfen:** Schrift „Was passiert wohl?“ auf dem Handy (16 px, gut lesbar), Level 25 zu leicht (Einführung), „Holz kommt in Level 21 nicht vor“ (die Holzrampe liegt im Vorrat).
+Weil keine wichtigen Befunde offen waren, die nächsten Runden aber alle Level prüfen, geht Level 19 bis 28 zusammen mit dem dritten Ausbau live.
+
+## Dritter Ausbau: Level 29 bis 38 „Meisterwerkstatt“ und dosierte Hilfen
+**Neue Teile:** Trampolin (Abprallen, schräg wie ein Spiegel; wirft nie höher zurück) und Seilzug (zwei Schalen an einem Seil über Rollen: schwer zieht leicht hoch; im Code `aufzug`).
+
+| Level | Gedanke | Teile |
+|---|---|---|
+| 29 Trampolin | Einführung | 1 |
+| 30 Hüpf, hüpf! | zweimal, niedriger | 2 |
+| 31 Abpraller | hin und zurück | 2 |
+| 32 Der Seilzug | Einführung | 1 |
+| 33 Schwer hebt leicht | richtige Masse wählen | 2 |
+| 34 Sprung und Wurf | Trampolin + Wippe | 2 |
+| 35 Schubs die Reihe | Pendel, Steine, Trampolin | 2 |
+| 36 Kiste am Seil | Eis + Seilzug | 2 |
+| 37 Rauf und runter | zwei Glocken | 3 |
+| 38 Die Meistermaschine | Pendel, Trampolin, Seilzug, Ballon | 4 |
+
+**Hilfen, Zahnrad „Wann hilft Fips?“:** Nie, Nur auf Knopfdruck, Erst später (Standard), Sofort. „Erst später“ zählt Versuche ohne Fortschritt: erst ab dem dritten sagt Fips, woran es liegt, ab dem fünften, was zu tun ist. Gleicher Aufbau noch einmal zählt halb. Sitzt ein Teil mehr, beginnt die Ruhe von vorn. Nach der letzten Tipp-Stufe legt Fips das Teil auf Wunsch selbst hin (zweiter Stern dann nur beim Lösen ohne diese Hilfe). Alte Einstellungen werden übernommen (viele → Erst später).
+
+**Freies Bauen:** vierzehn Teile; auf dem flachen Handy zwei Seiten („Mehr“).

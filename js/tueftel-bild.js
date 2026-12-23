@@ -85,6 +85,32 @@ var MALE = {
         c.beginPath(); c.arc(0, m.arm, m.r - 9, 0, 7); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,0.8)"; c.stroke(); c.restore();
         rund(c, -13, -11, 26, 18, 6); voll(c, lin(c, 0, -11, 0, 7, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); if (o.fest) schraube(c, 0, -2); else { c.beginPath(); c.arc(0, -2, 4, 0, 7); c.fillStyle = "#4a5d70"; c.fill(); }
     },
+    trampolin: function (c, o) {
+        var m = MASS.trampolin, b = m.b / 2, h = m.h / 2, i;
+        [-1, 1].forEach(function (s) { strich(c, "#0f3d63", 7, [[s * (b - 12), -h + 6], [s * (b - 20), h - 2]]); strich(c, "#7cc7f2", 3, [[s * (b - 12), -h + 6], [s * (b - 20), h - 2]]); });
+        strich(c, "#0f3d63", 6, [[-b + 18, h - 3], [b - 18, h - 3]]); strich(c, "#7cc7f2", 2.4, [[-b + 18, h - 3], [b - 18, h - 3]]);
+        c.beginPath(); for (i = -b + 22; i < b - 16; i += 9) { c.moveTo(i, -h + 8); c.lineTo(i + 4.5, -h + 15); c.lineTo(i + 9, -h + 8); } c.lineWidth = 2; c.strokeStyle = "#5b6775"; c.stroke();
+        rund(c, -b + 1, -h, m.b - 2, m.tuch + 2, 5); voll(c, lin(c, 0, -h, 0, -h + m.tuch, ["#ff9d5c", "#f0641e"]), "#7a2c05");
+        for (i = -b + 20; i < b - 10; i += 26) { c.beginPath(); c.moveTo(i, -h + 1.5); c.lineTo(i + 9, -h + 1.5); c.lineTo(i + 5, -h + m.tuch); c.lineTo(i - 4, -h + m.tuch); c.closePath(); c.fillStyle = "rgba(255,255,255,0.75)"; c.fill(); }
+        if (o.fest) { schraube(c, -b + 24, h - 3); schraube(c, b - 24, h - 3); }
+    },
+    aufzug: function (c, o) {
+        var m = MASS.aufzug, u = m.oben + m.hub, l = o.links !== undefined ? o.links : o.dreh < 0 ? u : m.oben, r = 2 * m.oben + m.hub - l, w = l / 14;
+        [[-m.weit, l], [m.weit, r]].forEach(function (s) {
+            var x = s[0], y = s[1], a = m.b / 2, h = m.h / 2;
+            [[6, "#6b4a18"], [2.6, "#ecd29a"]].forEach(function (k) { strich(c, k[1], k[0], [[x, 0], [x, y - 40]]); strich(c, k[1], k[0], [[x - a + 5, y - h], [x, y - 40], [x + a - 5, y - h]]); });
+            c.beginPath(); c.moveTo(x - a, y - h - m.rand); c.lineTo(x - a + 8, y - h - m.rand); c.lineTo(x - a + 8, y - h); c.lineTo(x + a - 8, y - h); c.lineTo(x + a - 8, y - h - m.rand); c.lineTo(x + a, y - h - m.rand); c.lineTo(x + a, y + h); c.lineTo(x - a, y + h); c.closePath();
+            voll(c, lin(c, 0, y - h - m.rand, 0, y + h, ["#ffb3c0", "#e2556f", "#a92b46"]), "#5f1021");
+        });
+        [[6, "#6b4a18"], [2.6, "#ecd29a"]].forEach(function (k) { strich(c, k[1], k[0], [[-m.weit + 10, -15], [m.weit - 10, -15]]); });
+        rund(c, -m.weit - 19, -8, 2 * m.weit + 38, 16, 7); voll(c, lin(c, 0, -8, 0, 8, ["#f4f8fb", "#c3d0db", "#8fa2b3"]), "#4a5d70");
+        [-m.weit, m.weit].forEach(function (x) {
+            c.save(); c.translate(x, 0); c.beginPath(); c.arc(0, 0, 15, 0, 7); voll(c, "#ffc93c", "#7a5200", 3); c.rotate(w);
+            [0, 1, 2].forEach(function (i) { var a = i * Math.PI / 3; strich(c, "#7a5200", 2.4, [[-10 * Math.cos(a), -10 * Math.sin(a)], [10 * Math.cos(a), 10 * Math.sin(a)]]); }); c.restore();
+            c.beginPath(); c.arc(x, 0, 4, 0, 7); c.fillStyle = "#7a5200"; c.fill();
+        });
+        if (o.fest) { schraube(c, -30, 0); schraube(c, 30, 0); }
+    },
     kugel: function (c, o) {
         var r = MASS.kugel.r - 1, w = o.winkel || 0;
         c.beginPath(); c.arc(0, 0, r, 0, 7); voll(c, "#ea3f47", "#7d1220");

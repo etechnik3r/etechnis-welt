@@ -134,6 +134,11 @@ test("Browser", { concurrency: 4 }, async (t) => {
             await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }).catch(async () => assert.fail(id + ": " + JSON.stringify((await H.zustand(p)).teile)));
         } await zu(p);
     });
+    pruefe("Flaches Handy: Alle Teile beim freien Bauen erreichbar, die hinteren über „Mehr“", async () => {
+        const p = await seite(667, 375); await H.oeffne(p, basis, FREI); const alle = async () => p.locator(".stueck[data-typ]").evaluateAll((b) => b.map((x) => x.dataset.typ));
+        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 14);
+        await H.setze(p, { typ: "aufzug", x: 400, y: 200, dreh: 0 }, 0); assert.equal((await H.zustand(p)).teile[0].typ, "aufzug"); await p.screenshot({ path: process.env.BILD || "/dev/null", type: "png" }); await zu(p);
+    });
     pruefe("Alter Spielstand: Hinweis-Stufen werden übernommen", async () => {
         for (const [alt, neu] of [["keine", "nie"], ["wenige", "knopf"], ["viele", "spaeter"], ["quatsch", "spaeter"]]) { const p = await seite(1024, 768, { hilfe: alt }); await H.oeffne(p, basis); assert.equal((await H.zustand(p)).hilfe, neu); await zu(p); }
     });
@@ -222,7 +227,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(p)).lupe, true);
         await p.getByText("Fortschritt löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, FREI);
         await p.getByText("Ja, löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 0);
-        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 26); await zu(p);
+        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 36); await zu(p);
     });
     pruefe("Bedienflächen und Schrift groß genug, auch auf dem kleinen Handy", async () => {
         const p = await seite(667, 375); for (const nr of [0, 7, 17, 21, 27, FREI]) {
@@ -296,7 +301,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await H.oeffne(p, basis, nr("huepfer")); assert.equal((await H.zustand(p)).hilfe, "gleich"); await H.setze(p, { typ: "feder", x: 700, y: 470, dreh: 0 }, 0);
         await stelle("nie"); assert.equal(await p.locator("#tipp").isVisible(), false); assert.match(await lauf(), /^Noch nicht geschafft/);
         await stelle("knopf"); assert.equal(await p.locator("#tipp").isVisible(), true); for (let i = 0; i < 3; i++) assert.match(await lauf(), /roten Punkte/); assert.equal((await H.zustand(p)).tipp.stufe, 0);
-        await stelle("gleich"); const s = []; for (let i = 0; i < 7; i++) { await lauf(); s.push((await H.zustand(p)).tipp.stufe); } assert.deepEqual(s, [0, 0, 1, 1, 3, 3, 3], "Feder liegt schon im Bild, darum gleich der Platz statt „Nimm die Feder“"); assert.match(await text(), /^Ich helfe dir/);
+        await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForSelector("body[data-bereit]"); await stelle("gleich"); const s = []; for (let i = 0; i < 7; i++) { await lauf(); s.push((await H.zustand(p)).tipp.stufe); } assert.deepEqual(s, [0, 0, 1, 1, 3, 3, 3], "Feder liegt schon im Bild, darum gleich der Platz statt „Nimm die Feder“"); assert.match(await text(), /^Ich helfe dir/);
         await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).hilfe, "gleich"); await zu(p);
     });
     pruefe("Startseite verlinkt das Spiel, bestehende Seiten ohne Fehler", async () => {
