@@ -13,7 +13,7 @@ async function setze(p, t, vorgabe) {
 async function loese(p, l) { for (const t of l.loesung) await setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh); }
 async function oeffne(p, basis, nr) { await p.goto(basis + "/tueftelmaschine.html"); await p.waitForSelector("body[data-bereit]"); if (nr !== undefined) { await p.locator(".feld").nth(nr).click(); await los(p); } }
 // Missionsfenster wegtippen, falls es da ist
-async function los(p) { const k = p.locator("#mission .gross").last(); if (await k.count()) await k.click(); }
+async function los(p) { const k = p.locator("#mission .gross").last(); if (await k.count()) { await k.click(); await p.waitForSelector("#mission", { state: "detached" }); } }
 const ALLE = Object.fromEntries(LEVEL.map((l) => [l.id, 1]));
 const freischalten = (p) => p.addInitScript((s) => { if (!localStorage.getItem("ew-tueftel-v1")) localStorage.setItem("ew-tueftel-v1", JSON.stringify({ v: 1, sterne: s })); }, ALLE);
 module.exports = { LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten };

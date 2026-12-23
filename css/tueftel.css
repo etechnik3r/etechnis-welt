@@ -3,7 +3,7 @@
     color-scheme: light;
     --sky: #dff1fb; --card: #fff; --text: #22384d; --muted: #4d6478; --line: #b7d2e2;
     --blau: #2468c9; --blau-d: #174a94; --go: #17803a; --go-d: #0d5a27; --stop: #b3400c; --stop-d: #7d2b05;
-    --gelb: #fff0b8; --rand: 104px; --kopf: 60px; --luft: 10px; --k: 52px;
+    --gelb: #fff0b8; --rand: 116px; --kopf: 60px; --luft: 10px; --k: 52px;
     --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -31,7 +31,7 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .karte { min-height: 100%; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left)); max-width: 1180px; margin: 0 auto; }
 .kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .kopf h1 { font-size: clamp(26px, 4vw, 40px); }
-.felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.felder { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 14px; }
 .feld { position: relative; background: var(--card); border: 3px solid #fff; box-shadow: 0 5px 14px rgba(40, 90, 120, 0.2); border-radius: 20px; padding: 10px 12px 12px; text-align: left; display: grid; gap: 6px; align-content: start; }
 .feld:hover { border-color: var(--blau); }
 .feld canvas { width: 100%; height: auto; display: block; border-radius: 11px; }
@@ -64,7 +64,7 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .tipp.ruf { animation: ruf 1.2s ease-in-out infinite; }
 .links { grid-area: links; } .rechts { grid-area: rechts; }
 .links, .rechts { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-.links .knopf, .hoch { flex-direction: column; gap: 2px; font-size: 14px; padding: 6px 2px; line-height: 1.1; min-height: 62px; }
+.links .knopf, .hoch { flex-direction: column; gap: 2px; font-size: 16px; padding: 6px 2px; line-height: 1.1; min-height: 62px; }
 .vorrat { flex: 1; min-height: 0; display: grid; gap: 8px; align-content: start; background: #fff; border-radius: 18px; padding: 8px; overflow: hidden; }
 .vorrat.viele { grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; }
 .stueck { position: relative; display: grid; place-items: center; min-height: 48px; padding: 5px 2px; border-radius: 13px; background: #eef6fb; border: 3px solid var(--line); touch-action: none; }
@@ -74,8 +74,8 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .stueck.ruf { animation: ruf 1.2s ease-in-out infinite; }
 .stueck i { position: absolute; right: -4px; top: -6px; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 13px; background: var(--text); color: #fff; font: 800 15px/25px var(--font); text-align: center; }
 .stueck canvas, .stueck span { pointer-events: none; }
-.stueck span { font-size: 14px; font-weight: 700; line-height: 1.1; }
-.spiel.frei { grid-template-columns: 172px minmax(0, 1fr) var(--rand); }
+.stueck span { font-size: 16px; font-weight: 700; line-height: 1.1; }
+.spiel.frei { grid-template-columns: 206px minmax(0, 1fr) var(--rand); }
 .mitte { grid-area: mitte; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .buehne { position: relative; border-radius: 14px; box-shadow: 0 0 0 4px #8a5a22, 0 8px 22px rgba(60, 40, 15, 0.3); }
 .buehne canvas { display: block; border-radius: 14px; touch-action: none; }
@@ -91,7 +91,7 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .start.ruf { animation: ruf 1.2s ease-in-out infinite; }
 #frage { margin-top: auto; }
 #frage.getippt { border-color: var(--blau); background: #e6f0ff; }
-@keyframes ruf { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 33, 138, 0.9); } 50% { box-shadow: 0 0 0 8px rgba(224, 33, 138, 0.75); } }
+@keyframes ruf { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 160, 0, 0.9); } 50% { box-shadow: 0 0 0 8px rgba(255, 160, 0, 0.75); } }
 .wackel { animation: wackel 0.35s linear; }
 @keyframes wackel { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
@@ -139,7 +139,7 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .leiste .knopf { padding: 0 8px; }
     .start { min-height: 84px; font-size: 20px; } .start svg.i { width: 34px; height: 34px; }
     .links .knopf, .hoch { min-height: 50px; font-size: 14px; } .links .knopf svg.i, .hoch svg.i { width: 22px; height: 22px; }
-    .vorrat { gap: 5px; padding: 8px 6px 5px; } .stueck { min-height: 44px; padding: 1px 0 3px; } .stueck i { top: -5px; }
+    .vorrat { gap: 5px; padding: 8px 6px 5px; } .stueck { min-height: 44px; padding: 1px 0 3px; } .stueck span { font-size: 14.5px; } .stueck i { top: -5px; }
     .spiel.frei { grid-template-columns: 158px minmax(0, 1fr) var(--rand); } .vorrat.viele { gap: 4px; padding: 5px; }
     #sieg[open], #mission[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; width: min(620px, 94vw); }
     #sieg > *, #mission > * { grid-column: 2; } #sieg .szene, #mission .szene { grid-column: 1; grid-row: 1 / span 3; } #sieg .btns, #mission .btns { grid-column: 1 / -1; }
@@ -152,15 +152,19 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .spiel { height: auto; min-height: 100dvh; grid-template: "leiste" auto "mitte" auto "links" auto "rechts" auto / minmax(0, 1fr); align-content: start; }
     .spiel.frei { grid-template-columns: minmax(0, 1fr); }
     .links, .rechts { flex-direction: row; }
-    .vorrat, .vorrat.viele { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
+    .vorrat, .vorrat.viele { grid-template-columns: repeat(auto-fit, minmax(84px, 136px)); justify-content: center; }
     .start { flex: 2; } .hoch { flex: 1; } #frage { margin-top: 0; }
+}
+@media (orientation: portrait) and (min-width: 601px) {
+    .spiel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .stueck { min-height: 116px; } .links .knopf { min-width: 118px; } .start { min-height: 124px; } .hoch { min-height: 124px; font-size: 18px; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
     .leiste { flex-wrap: wrap; } .sagen { order: 5; flex-basis: 100%; min-height: 58px; } .leiste .knopf:last-child { margin-left: auto; }
+    .vorrat, .vorrat.viele { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); padding: 8px 6px; } .stueck span, .links .knopf, .hoch { font-size: 14.5px; } .spiel { padding-bottom: 64px; }
     .quer { display: block; position: fixed; left: 0; right: 0; bottom: 0; background: var(--gelb); padding: 10px; text-align: center; font-weight: 700; font-size: 16px; }
     .felder { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
     .konfetti { display: none; }
-    .ruf, .tipp.ruf, .start.ruf, .stueck.ruf { animation: none; box-shadow: 0 0 0 6px rgba(224, 33, 138, 0.8); }
+    .ruf, .tipp.ruf, .start.ruf, .stueck.ruf { animation: none; box-shadow: 0 0 0 6px rgba(255, 160, 0, 0.8); }
 }

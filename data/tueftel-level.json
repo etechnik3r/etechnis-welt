@@ -19,13 +19,13 @@
         {"typ": "rampe", "x": 357, "y": 235, "dreh": 15, "wozu": "Sie schließt die Lücke."}
       ],
       "tipps": {"denk": "Wo fällt die Kugel runter? Dort fehlt etwas.", "ort": "Leg die Rampe in die Lücke, in den Kreis."},
-      "warum": "Die Schwerkraft zieht die Kugel nach unten. Auf der schrägen Rampe rollt sie deshalb los und wird immer schneller.",
+      "warum": "Die Schwerkraft zieht die Kugel nach unten. Auf schrägen Rampen wird sie dabei immer schneller. Dieser Schwung trägt sie bis zur Glocke.",
       "mission": {"bild": "fuchs", "x": 860, "y": 130, "titel": "Weck Fuchs Fips!", "text": "Fips verschläft! Bring die Kugel zur Glocke, dann wacht er auf.", "erfolg": "Fips ist wach!"}
     },
     {
       "id": "umfaller",
       "name": "Umfaller",
-      "aufgabe": "In der Reihe fehlen Steine. Wie viele brauchst du?",
+      "aufgabe": "In der Reihe ist eine Lücke. Reichen dir zwei Steine?",
       "fest": [
         {"typ": "kugel", "x": 110, "y": 300},
         {"typ": "rampe", "x": 170, "y": 380, "dreh": 30},
@@ -37,7 +37,7 @@
         {"typ": "glocke", "x": 775, "y": 420}
       ],
       "vorrat": [
-        {"typ": "domino", "anzahl": 4}
+        {"typ": "domino", "anzahl": 3}
       ],
       "par": 2,
       "loesung": [

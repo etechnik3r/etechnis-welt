@@ -68,7 +68,7 @@ function offen(i) {      // die zwei nächsten ungelösten Aufgaben sind immer s
     for (var k = 0, n = 0; k < i; k++) if (!stand.sterne[level[k].id]) n++;
     return n < 2;
 }
-var RANG = ["Holz-Schraube", "Bronze-Schraube", "Silber-Schraube", "Gold-Schraube", "Goldene Glocke"];
+var RANG = ["Neuling", "Bastel-Talent", "Tüftel-Profi", "Tüftel-Ass", "Tüftel-Genie"];
 function kartenbild(art, f) {
     var c = el("canvas"), k; c.width = 400; c.height = 236; k = c.getContext("2d"); k.save(); k.scale(0.44, 0.44); Bild.hintergrund(k); k.restore();
     if (art) Mission.fenster(k, 200, 118, 98, art, f, 0.6); return c;
@@ -92,7 +92,7 @@ function karte() {
     z.appendChild(el("span", "", "Freies Bauen")); b.appendChild(c); b.appendChild(z); b.appendChild(el("div", "neben", n + " von " + Mission.AUFTRAEGE.length + " Aufträgen"));
     b.onclick = function () { Ton.spiele("klick"); oeffne(FREI); };
     f.appendChild(b);
-    var max = level.length * 2; $("rang").textContent = RANG[Math.floor(summe / max * (RANG.length - 1))]; $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
+    var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
 }
 
 /* ── Aufgabe öffnen ──────────────────────────────────────── */
@@ -360,7 +360,9 @@ function beende() {
 var letzterStart = -1e9;
 $("start").onclick = function () {
     var t = performance.now(); if (t - letzterStart < 450 || zug) return; letzterStart = t;      // Doppeltipp zählt einmal
-    if (lauf) { beende(); zeigVorrat(); sag(L.aufgabe); } else starte();
+    if (!lauf) starte();
+    else if (lauf.gebucht) geschafft(beende());      // Sieg geht nie verloren, auch wenn jemand sofort „Zurück“ drückt
+    else { beende(); zeigVorrat(); sag(L.aufgabe); }
 };
 function tippAntwort(w) {
     if (!vermutung) return "";
@@ -372,7 +374,7 @@ function fehlversuch(w) {
     fehl++;
     if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
     else if (gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt. Dreh sie!";
-    else if (gerade(w, "rampe") && a === "liegt") text = "Auf einer geraden Rampe rollt nichts. Dreh sie schräg!";
+    else if (gerade(w, "rampe") && a === "liegt") text = "Auf einer flachen Rampe rollt nichts von selbst los. Dreh sie schräg!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : "Folge den Punkten: Die Kugel kommt nicht bis " + (ungenutzt.typ === "domino" ? "zum Dominostein." : "zur " + KURZ[ungenutzt.typ] + ".");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt") text = "Die Kugel ist " + a + " hinausgerollt. Wo kannst du sie umlenken?";
@@ -391,10 +393,14 @@ function konfetti() {
     for (var i = 0; i < 50; i++) { var s = el("i"); s.style.left = i * 2 + "%"; s.style.background = f[i % 5]; s.style.animationDelay = (i * 37 % 60) / 100 + "s"; k.appendChild(s); }
     document.body.appendChild(k); setTimeout(function () { k.remove(); }, 3400);
 }
-function geschafft(w) {
-    var l = L, i = level.indexOf(l), n = teile.length <= l.par ? 2 : 1, antwort = tippAntwort(w), alt = stand.sterne[l.id] || 0, t = Date.now();
+// Sterne sofort beim Klingeln sichern, das Fenster kommt erst nach der Animation
+function buche() {
+    var t = Date.now(), n = teile.length <= L.par ? 2 : 1;
     if (t - stand.zuletzt > 30 * 60000) stand.reihe = 0;
-    stand.reihe++; stand.zuletzt = t; stand.sterne[l.id] = Math.max(alt, n); sichere(); fehl = 0; $("tipp").classList.remove("ruf");
+    stand.reihe++; stand.zuletzt = t; stand.sterne[L.id] = Math.max(stand.sterne[L.id] || 0, n); lauf.gebucht = true;
+}
+function geschafft(w) {
+    var l = L, i = level.indexOf(l), n = teile.length <= l.par ? 2 : 1, antwort = tippAntwort(w), behalten = sichere(); fehl = 0; $("tipp").classList.remove("ruf");
     Ton.spiele("sieg"); konfetti(); zeigVorrat(); sag(l.aufgabe);
     var d = fenster(l.mission.erfolg); d.id = "sieg"; d.insertBefore(lebendig(l.mission.bild, 1), d.firstChild); d.insertBefore(sterne(n), d.lastChild);
     if (antwort) d.appendChild(el("p", "", antwort));
@@ -402,6 +408,7 @@ function geschafft(w) {
     var ueblich = l.loesung.every(function (s) { return w.teile.some(function (o) { return o.typ === s.typ && o.benutzt && teile.indexOf(o.teil) >= 0; }); });
     d.appendChild(el("p", "warum", ueblich ? l.warum : "Du hast einen eigenen Weg gefunden! Auch hier gibt jedes Teil seine Bewegung an das nächste weiter."));
     if (n < 2) d.appendChild(el("p", "", "Den zweiten Stern gibt es mit " + (l.par === 1 ? "nur einem Teil." : "höchstens " + l.par + " Teilen.")));
+    if (!behalten) d.appendChild(el("p", "", "Achtung: Dieser Browser speichert deine Sterne gerade nicht."));
     var naechste = level[i + 1];
     reihe(d, [
         knopf("Nochmal", "links", "", function () { d.close(); }),
@@ -436,7 +443,8 @@ $("tipp").onclick = function () {
         if (tipp.ziel < 0) { tipp.ziel = offenes[0]; tipp.stufe = 1; }
         var s = L.loesung[tipp.ziel]; tipp.stufe = Math.min(3, tipp.stufe + 1);
         if (tipp.stufe === 2) sag(rest(s.typ) > 0 ? "Nimm " + WER[s.typ] + ". " + s.wozu : "Du hast schon das richtige Teil: " + P.TYPEN[s.typ].name + ". Der Platz oder die Drehung stimmt noch nicht.", true);
-        else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], um = P.TYPEN[s.typ].dreh === "frei" ? (s.dreh || 0) - (v.dreh || 0) : 0; sag(L.tipps.ort + (um ? " Dreh das Teil " + (Math.abs(um) <= 30 ? "ein Stück " : "") + "nach " + (um > 0 ? "rechts." : "links.") : ""), true); }
+        else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = rest(s.typ) > 0 ? null : teile.filter(function (t) { return t.typ === s.typ; })[0],
+                um = P.TYPEN[s.typ].dreh === "frei" ? (((s.dreh || 0) - ((da || v).dreh || 0)) % 360 + 540) % 360 - 180 : 0; sag(L.tipps.ort + (um ? " Dreh das Teil " + (Math.abs(um) <= 30 ? "ein Stück " : "") + "nach " + (um > 0 ? "rechts." : "links.") : ""), true); }
     }
     zeigVorrat(); neuMalen = true;
 };
@@ -444,7 +452,7 @@ $("tipp").onclick = function () {
 /* ── „Was passiert wohl?“ ────────────────────────────────── */
 var ANTWORTEN = [
     { wenn: "glocke", text: "Die Glocke klingelt", bild: function (c) { Bild.teil(c, { typ: "glocke", x: 150, y: 14, pendel: 0.35 }); klang(c, 135, 60, 0.4); Bild.teil(c, { typ: "kugel", x: 80, y: 70, winkel: 0.5 }); } },
-    { wenn: "liegt", text: "Alles bleibt vorher stehen", bild: function (c) { Bild.teil(c, { typ: "kugel", x: 70, y: 86, winkel: 0.3 }); Bild.teil(c, { typ: "domino", x: 130, y: 62, winkel: 0 }); boden(c); } },
+    { wenn: "liegt", text: "Etwas bleibt liegen, keine Glocke", bild: function (c) { Bild.teil(c, { typ: "kugel", x: 70, y: 86, winkel: 0.3 }); Bild.teil(c, { typ: "domino", x: 130, y: 62, winkel: 0 }); boden(c); } },
     { wenn: "raus", text: "Eine Kugel rollt aus dem Bild", bild: function (c) { Bild.teil(c, { typ: "kugel", x: 175, y: 86, winkel: 0.8 }); boden(c); c.lineWidth = 6; c.strokeStyle = Bild.TINTE; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(60, 80); c.lineTo(135, 80); c.moveTo(115, 62); c.lineTo(135, 80); c.lineTo(115, 98); c.stroke(); } }
 ];
 function boden(c) { c.fillStyle = "#b98149"; c.fillRect(0, 104, 200, 16); c.fillStyle = Bild.TINTE; c.fillRect(0, 104, 200, 3); }
@@ -617,9 +625,9 @@ function takt(jetzt) {
     bewegeHand(jetzt);
     if (lauf) {
         var w = lauf.w; lauf.rest += dt * (w.rolltAus() ? 4 : stand.lupe ? LUPE : 1);
-        while (lauf.rest >= P.DT && !w.fertig) { lauf.rest -= P.DT; w.schritt(); }
+        while (lauf.rest >= P.DT && !w.fertig && !(lauf.gebucht && w.zeit - w.siegZeit > 2.4)) { lauf.rest -= P.DT; w.schritt(); }
         while (lauf.gehoert < w.ereignisse.length) { var e = w.ereignisse[lauf.gehoert++]; Ton.spiele(e.art, e.staerke); if (e.art === "glocke" && L.frei && !lauf.gefeiert) { lauf.gefeiert = true; sag("Klingeling! Die Glocke hat geläutet."); } }
-        if (w.gewonnen) lauf.sieg = lauf.sieg || jetzt;
+        if (w.gewonnen && !lauf.sieg) { lauf.sieg = jetzt; if (!L.frei) { buche(); sichere(); } }
         if (L.frei && w.schritte - (lauf.geprueft || 0) > 60) { lauf.geprueft = w.schritte; pruefeAuftraege(w); }
         male(jetzt);
         if (w.gewonnen && !L.frei) { if (jetzt - lauf.sieg > 2400) { beende(); geschafft(w); } }

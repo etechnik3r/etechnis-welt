@@ -94,6 +94,19 @@ test("Browser", { concurrency: 4 }, async (t) => {
             assert.deepEqual(klein, []);
         } await zu(p);
     });
+    pruefe("Zurück gleich nach dem Klingeln verliert den Sieg nicht", async () => {
+        const p = await seite(1024, 768, { neu: true }); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]); await p.locator("#start").click();
+        await p.waitForFunction(() => tueftelTest.lauf()?.gewonnen); assert.equal((await H.zustand(p)).sterne.luecke, 2); await p.locator("#start").click();
+        await p.waitForSelector("#sieg", { timeout: 1000 }); await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).sterne.luecke, 2); await zu(p);
+    });
+    pruefe("Voller Speicher wird gemeldet", async () => {
+        const p = await seite(1024, 768, { neu: true }); await p.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error("voll"); }; });
+        await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.match(await p.locator("#sieg").textContent(), /speichert deine Sterne gerade nicht/); await zu(p);
+    });
+    pruefe("Tipp 3 richtet sich nach dem gesetzten Teil", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 5); await H.setze(p, { typ: "ventilator", x: 120, y: 420, dreh: 0 }, -90);
+        for (let i = 0; i < 3; i++) await p.locator("#tipp").click(); assert.doesNotMatch(await p.locator("#text").textContent(), /Dreh/); await zu(p);
+    });
     pruefe("Pause nach fünf gelösten Leveln", async () => {
         const p = await seite(1440, 900, { neu: true }); await H.oeffne(p, basis, 0);
         for (let i = 0; i < 5; i++) { await H.los(p); await H.loese(p, H.LEVEL[i]); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 15000 }); assert.equal(await p.locator("#pause").count(), 0); await p.locator("#sieg .gross").click(); }
@@ -103,7 +116,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", '{"sterne":{"luecke":"x"},"eigene":[{"name":"x","teile":[{"typ":"constructor","x":300,"y":300}]}],"bau":{"luecke":[{"typ":"unsinn"},null,{"typ":"rampe","x":"a"}]}}'));
         await H.oeffne(p, basis, 0); for (let i = 0; i < 12; i++) { await p.locator("#start").click(); await p.waitForTimeout(i % 3 * 200); }
         await p.setViewportSize({ width: 700, height: 350 }); await p.setViewportSize({ width: 390, height: 844 }); await p.setViewportSize({ width: 1024, height: 768 });
-        const r = await p.locator("#bild").boundingBox(); assert.ok(r.width > 700 && Math.abs(r.width / r.height - 1000 / 560) < 0.02); await zu(p);
+        await p.waitForFunction(() => document.querySelector("#bild").clientWidth > 700, null, { timeout: 2000 }); const r = await p.locator("#bild").boundingBox(); assert.ok(r.width > 700 && Math.abs(r.width / r.height - 1000 / 560) < 0.02); await zu(p);
     });
     pruefe("Service Worker: spielt offline weiter", async () => {
         const c = await br.newContext(), p = await c.newPage(); await H.oeffne(p, basis);

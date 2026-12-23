@@ -36,6 +36,7 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
 |---|---|---|---|---|
 | 1 | 6 | 8 | 7 | 7 |
+| 2 | 7 | 7 | 7 | 8 |
 
 ### Runde 1
 Behoben:
@@ -49,3 +50,13 @@ Behoben:
 - Absturz bei manipuliertem Spielstand („constructor“ als Teil).
 
 Verworfen: Level 2 mit einem Stein bei x≈532 (nicht erreichbar, Teile rasten auf 5 px ein; Lücke trotzdem verbreitert). „Zweiter Finger“ (Greifradius von 24 px ist für Kinderfinger gewollt). Level 8 „nicht gelöst“ (Musterlösung per Browsertest belegt, Tipps verbessert). Level 3 nur mit 15° (gewolltes Lernziel, Rückmeldung verbessert). `addAll` in `sw.js` (Bestand, alle Dateien per Test geprüft).
+
+### Runde 2
+Behoben:
+- Sieg ging verloren, wenn man direkt nach dem Klingeln „Zurück“ drückte: Er wird jetzt sofort gebucht.
+- Voller oder gesperrter Speicher: Hinweis im Siegfenster statt stillem Verlust.
+- Tipp-Stufe 3 nannte teils die falsche Drehrichtung: rechnet jetzt gegen das gesetzte Teil.
+- Erklärsatz Level 1 (Schwung) und Text zur flachen Rampe korrigiert. Level 2 mit drei Steinen im Vorrat und klarerer Aufgabe.
+- Schrift größer, Hochkant-Layout für Tablet und Handy neu verteilt, Pulsring deutlicher, Rang verständlicher benannt, Zahnräder aus der Kulisse entfernt.
+
+Verworfen: Level 5 zu leicht (als Einführung der Wippe gewollt, blind etwa 6 % Treffer). Speicherwachstum etwa 0,9 MB (nicht nachgestellt). Sperre von 450 ms zwischen zwei Starts (Schutz gegen Doppeltippen).

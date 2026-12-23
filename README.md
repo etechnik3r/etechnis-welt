@@ -17,6 +17,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
 ├── programmieren-lernen.html          Lernspiel: Programmieren mit Funki für Kinder ab der 3. Klasse (eigenständig, hell)
+├── tueftelmaschine.html              Physik-Tüftelspiel: Kettenreaktionen für Kinder von 6 bis 10 (eigenständig, hell)
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
 │   ├── site.css                       Design-System (Tokens) + Basis + Navigation
@@ -145,6 +146,17 @@ Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, oh
   Bausteine zu erkennen (weitere richtige Reihenfolge in `alt`).
 - **Ablauf:** `simulate()` rechnet das Programm komplett durch und erkennt Endlosschleifen, erst danach wird es abgespielt.
 - Fortschritt bleibt im Browser (`ew-funki-v1`). „Vorlesen“ erscheint nur, wenn der Rechner eine deutsche Stimme hat.
+
+## Lernspiel: Tüftelmaschine
+
+`tueftelmaschine.html` (seit 23.12.2026, Cache `ew-cache-v34`) ist ein Physik-Spiel für Kinder von 6 bis 10:
+Teile platzieren, Start drücken, die Kettenreaktion soll die Glocke auslösen. Acht Missionen und freies Bauen.
+
+- **Level:** `data/tueftel-level.json`, getrennt vom Code. Jede Musterlösung wird per Test geprüft.
+- **Code:** `js/tueftel-physik.js` (läuft auch in Node), `-bild.js`, `-mission.js`, `-ton.js`, `-spiel.js`; Physik-Bibliothek lokal in `js/planck.min.js` (MIT).
+- **Tests:** `node --test tests/tueftel-physik.test.js` und `node --test tests/tueftel-browser.test.js` (braucht Playwright).
+- **Spielstand:** nur im Browser (`ew-tueftel-v1`), kein Konto, kein Tracking.
+- **Neue Fassung:** `?v=` in HTML und `sw.js` erhöhen, dazu `CACHE`. Hintergründe und Entscheidungen: `TUEFTEL-LOG.md`.
 
 ## Ratgeber: Langstrecke – Nachtfahrt mit dem Elektroauto
 
