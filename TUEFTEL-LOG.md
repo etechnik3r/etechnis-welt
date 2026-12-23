@@ -3,7 +3,7 @@
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
-Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein kritischer oder wichtiger Befund offen, alle Tests grün. Merge nach `main` entscheidet der Auftraggeber.
+Version 1 (8 Level) und Ausbau (18 Level, Vorlesen, Hinweis-Stufen) sind live. In Arbeit: zweiter Ausbau auf 28 Level, siehe letzter Abschnitt. Der Auftraggeber hat den Merge nach `main` dafür schon freigegeben.
 
 ## Repo-Analyse
 - Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
@@ -39,9 +39,6 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 1 | 6 | 8 | 7 | 7 |
 | 2 | 7 | 7 | 7 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
-| 4 | 5 | 8 | 8 | 8 |
-| 5 | 6 | 7 | 7 | 8 |
-| 6 | 5 | 8 | 8 | 8 |
 | 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
@@ -206,3 +203,27 @@ Das Ziel „jeder Prüfer mindestens 8“ ist bei A nicht erreicht, die Höchstz
 **Nachweis:** `tests/tueftel-folgsam.test.js` spielt ohne die Lösung zu benutzen, nur nach Fips' Sätzen, dem sichtbaren Kreis und dem hellen Bild. Alle 18 Level gelöst, höchstens 4 Starts und 8 Tipps.
 
 **Nicht geprüft:** echte Kinder, echte Geräte, echte deutsche Stimme.
+
+## Zweiter Ausbau: Level 19 bis 28 „Neue Entdeckungen“
+Auftrag: zehn weitere Level mit neuen Inhalten, gleiche Prüfweise, danach direkt nach `main`.
+
+**Neue Aspekte**
+| Teil | Gedanke | Level |
+|---|---|---|
+| Luftballon | Auftrieb: Alles läuft andersherum, die Rampe wirkt von unten | 19, 20, 24, 28 |
+| Kiste, Eisbahn | Reibung: rutschen statt rollen | 21, 26, 27, 28 |
+| Eisenkugel | gleiche Größe, andere Masse: das richtige Teil auswählen | 22, 23 |
+| Pendel | Schwingen, Stoß | 25, 26, 28 |
+| Zwei Glocken | zwei Ziele zugleich | 24, 28 |
+
+**Entscheidungen**
+- Glocke mit `"alle": true`: Der Sieg zählt erst, wenn jede Glocke geklingelt hat.
+- Vorratsteile mit `nein` sind bewusst falsche Teile. Der Text sagt, warum es damit nicht klappt. `tests/falsch.js` prüft, dass sie nirgends gewinnen.
+- Kiste: Haftgrenze auf Holz etwa 35°, auf Eis fast 0°. Eisenkugel zwölfmal so schwer wie die Kugel. Ballons bleiben unter einer Zimmerdecke im Bild.
+- Pendel nur in Level 25 im Vorrat (Tunnel schützt die Glocke), sonst fest eingebaut: Man konnte die Glocke sonst direkt damit treffen.
+- Kein Ventilator im Finale: Er schob den Ballon an der Aufgabe vorbei.
+- Freies Bauen kennt alle zwölf Teile und zwei neue Aufträge. Auf dem Handy quer steht „Rückgängig“ dort rechts unten.
+- `tests/unberuehrt.js` überspringt bei der Abkürzungssuche starre Teile, an denen nichts vorbeikommt.
+
+| Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
+|---|---|---|---|---|

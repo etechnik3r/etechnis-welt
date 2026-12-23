@@ -7,12 +7,12 @@ const BILDER = require("../js/tueftel-mission.js").BILDER;
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("18 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 18);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 18);
+test("28 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 28);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 28);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk, l.tipps.ort]) assert.ok(t && t.length > 3, l.id);
-        assert.equal(l.fest.filter((t) => t.typ === "glocke").length, 1);
+        const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
         assert.ok(BILDER.includes(l.mission.bild), l.mission.bild);
         assert.ok(l.loesung.every((t) => t.wozu), l.id);
     }
@@ -48,7 +48,9 @@ const BEISPIEL = {
     schweben: [T("kugel", 500, 200), T("ventilator", 500, 480, -90)],
     hinauf: [T("glocke", 500, 180), T("kugel", 500, 330), T("ventilator", 500, 475, -90)],
     zwei: [T("kugel", 150, 100), T("rampe", 210, 200, 30), T("glocke", 400, 230), T("glocke", 480, 440)],
-    alle: [T("kugel", 150, 60), T("rampe", 200, 160, 30), T("kugel", 400, 60), T("feder", 400, 487), T("kugel", 600, 300), T("wippe", 660, 474, 15), T("ventilator", 70, 478), T("domino", 140, 482), T("domino", 190, 482), T("glocke", 265, 420)]
+    alle: [T("kugel", 150, 60), T("rampe", 200, 160, 30), T("kugel", 400, 60), T("feder", 400, 487), T("kugel", 600, 300), T("wippe", 660, 474, 15), T("ventilator", 70, 478), T("domino", 140, 482), T("domino", 190, 482), T("glocke", 265, 420)],
+    ballon: [T("ballon", 500, 400), T("glocke", 500, 100)],
+    ohne: [T("domino", 330, 482), T("pendel", 260, 330, -15), T("glocke", 420, 420)]
 };
 for (const a of A) test("Auftrag " + a.id + " ist lösbar und nicht geschenkt", () => {
     const t = BEISPIEL[a.id]; for (const x of t) assert.equal(P.pruefe(x, t), "", x.typ);
@@ -88,6 +90,27 @@ test("Aufgabentext und Vorrat nennen dieselbe Zahl", () => {
 });
 test("angelehnte Feder läutet die Glocke nicht", () => {
     for (const f of [T("feder", 800, 440, 60), T("feder", 860, 440)]) assert.equal(gewinnt([T("glocke", 850, 340), f]), false);
+});
+const lauf = (t, sek) => { const w = P.starte(t); while (!w.fertig && w.zeit < sek) w.schritt(); return w; }, wo = (w, i = 0) => { const p = w.teile[i].koerper.getPosition(); return [p.x * 100, p.y * 100]; };
+test("Reibung: Kiste rutscht auf Eis schon bei 15°, auf Holz erst bei steiler Neigung", () => {
+    const x = (typ, dreh) => wo(lauf([T("kiste", 300, 185), T(typ, 350, 250, dreh)], 1.5))[0];
+    assert.ok(x("eis", 15) > 380); assert.ok(x("rampe", 15) < 315); assert.ok(x("rampe", 30) < 320);
+});
+test("Ballon steigt, bleibt unter der Zimmerdecke und wird vom Wind weggeschoben", () => {
+    const frei = wo(lauf([T("ballon", 300, 440)], 6)), wind = wo(lauf([T("ballon", 300, 440), T("ventilator", 150, 330)], 6));
+    assert.ok(Math.abs(frei[0] - 300) < 2 && frei[1] > 20 && frei[1] < 40, String(frei)); assert.ok(wind[0] > 420);
+});
+test("Eisenkugel: fällt wie die Kugel, der Wind lenkt sie kaum ab", () => {
+    const f = (typ) => wo(lauf([T(typ, 300, 60)], 0.7))[1], x = (typ) => wo(lauf([T(typ, 300, 60), T("ventilator", 180, 250)], 0.75))[0] - 300;
+    assert.ok(Math.abs(f("kugel") - f("eisen")) < 2); assert.ok(x("kugel") > 5 * x("eisen"));
+});
+test("Pendel schwingt nie höher, als es losgelassen wurde", () => {
+    const w = P.starte([T("pendel", 500, 150, -15)]); let rechts = 0; while (w.zeit < 5) { w.schritt(); const q = w.teile[0].gewicht.getAngle() * 180 / Math.PI; assert.ok(q < 60.5 && q > -60.5); rechts = Math.min(rechts, q); }
+    assert.ok(rechts < -48);
+});
+test("Zwei Glocken: eine allein reicht nicht", () => {
+    const l = LEVEL.find((x) => x.id === "zweiglocken"), w = P.rechne(l.fest.concat(l.loesung[0]));
+    assert.equal(w.ereignisse.some((e) => e.art === "glocke"), true); assert.equal(w.gewonnen, false);
 });
 test("Rampe schirmt den Wind ab", () => {
     const x = (mit) => { const w = P.starte([{ typ: "kugel", x: 400, y: 506 }, { typ: "ventilator", x: 200, y: 478, dreh: 0 }].concat(mit ? [{ typ: "rampe", x: 300, y: 430, dreh: 90 }] : [])); while (!w.fertig && w.zeit < 1) w.schritt(); return w.teile[0].koerper.getPosition().x * 100; };

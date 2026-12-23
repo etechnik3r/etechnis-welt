@@ -27,7 +27,10 @@ var MASS = {
     feder: { b: 92, dose: 32, hub: 34, platte: 8 },        // Gesamthöhe 74
     wippe: { b: 240, h: 12, dreh: 50, kipp: 15, rand: 9 }, // dreh = Höhe des Lagers
     ventilator: { b: 60, h: 92, weite: 330, wind: 7.5 },
-    glocke: { b: 52, h: 56, arm: 26 }
+    glocke: { b: 52, h: 56, arm: 26 },
+    ballon: { r: 26 },
+    kiste: { b: 46 },
+    pendel: { arm: 150, r: 22, winkel: 60 }                 // winkel = Auslenkung vor dem Start
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -74,6 +77,7 @@ function poly(punkte) { return new pl.Polygon(punkte.map(function (q) { return V
    dreh      "frei" (15°-Schritte), "seite" (nur spiegeln), "" (gar nicht)
    steht     true: braucht eine waagerechte Fläche; fuss = Abstand Mitte → Fuß
    fest      true: bewegt sich nicht, darf andere feste Teile leicht berühren
+   spiegel   true: um 180° gedreht sieht es gleich aus
    bau(w,t)  legt die Körper an und liefert { typ, koerper… } für das Bild  */
 var TYPEN = {
     brett: {
@@ -86,12 +90,64 @@ var TYPEN = {
         }
     },
     rampe: {
-        name: "Rampe", fest: true, dreh: "frei",
+        name: "Rampe", fest: true, dreh: "frei", spiegel: true,
         form: function () { return [kasten(0, 0, MASS.rampe.b, MASS.rampe.h)]; },
         bau: function (w, t) {
             var k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD });
             k.createFixture({ shape: poly(kasten(0, 0, MASS.rampe.b, MASS.rampe.h)), friction: 0.6 });
             return { koerper: k };
+        }
+    },
+    eis: {      // wie eine Rampe, nur spiegelglatt
+        name: "Eisbahn", fest: true, dreh: "frei", spiegel: true,
+        form: function () { return [kasten(0, 0, MASS.rampe.b, MASS.rampe.h)]; },
+        bau: function (w, t) {
+            var k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD });
+            k.createFixture({ shape: poly(kasten(0, 0, MASS.rampe.b, MASS.rampe.h)), friction: 0.002 });
+            return { koerper: k };
+        }
+    },
+    eisen: {    // so groß wie die Kugel, aber zwölfmal so schwer
+        name: "Eisenkugel", dreh: "",
+        form: function () { return [kreis(MASS.kugel.r)]; },
+        bau: function (w, t) {
+            var k = w.welt.createBody({ type: "dynamic", bullet: true, position: V(t.x, t.y), angularDamping: 0.5, linearDamping: 0.02 });
+            k.createFixture({ shape: new pl.Circle(MASS.kugel.r / M), density: 12, friction: 0.6, restitution: 0.1 });
+            return { koerper: k, beweglich: true, flaeche: 0.36 };
+        }
+    },
+    ballon: {   // leichter als Luft: Der Auftrieb ist größer als das Gewicht, der Luftwiderstand bremst
+        name: "Luftballon", dreh: "",
+        form: function () { return [kreis(MASS.ballon.r)]; },
+        bau: function (w, t) {
+            var k = w.welt.createBody({ type: "dynamic", bullet: true, position: V(t.x, t.y), gravityScale: -0.8, angularDamping: 0.3, linearDamping: 2.4 });
+            k.createFixture({ shape: new pl.Circle(MASS.ballon.r / M), density: 0.3, friction: 0.1, restitution: 0.3 });
+            return { koerper: k, beweglich: true, flaeche: 0.52 };
+        }
+    },
+    kiste: {    // rutscht, rollt nicht: auf Holz erst ab etwa 35° Neigung, auf Eis fast von selbst
+        name: "Kiste", dreh: "",
+        form: function () { return [kasten(0, 0, MASS.kiste.b, MASS.kiste.b)]; },
+        bau: function (w, t) {
+            var k = w.welt.createBody({ type: "dynamic", bullet: true, position: V(t.x, t.y), angularDamping: 0.2 });
+            k.createFixture({ shape: poly(kasten(0, 0, MASS.kiste.b, MASS.kiste.b)), density: 1.5, friction: 0.8, restitution: 0.05 });
+            return { koerper: k, beweglich: true, flaeche: 0.46 };
+        }
+    },
+    pendel: {
+        // Mitte = Aufhängung. dreh > 0: Gewicht hängt vor dem Start rechts oben
+        name: "Pendel", dreh: "seite",
+        form: function (t) {
+            var m = MASS.pendel, g = (t.dreh < 0 ? 1 : -1) * m.winkel;
+            return [kasten(0, 0, 22, 22), drehe(kasten(0, m.arm / 2, 6, m.arm), g), drehe(lege(kreis(m.r), 0, m.arm), g)];
+        },
+        bau: function (w, t) {
+            var m = MASS.pendel, g = (t.dreh < 0 ? 1 : -1) * m.winkel * RAD;
+            var halter = w.welt.createBody({ position: V(t.x, t.y) });
+            var k = w.welt.createBody({ type: "dynamic", position: V(t.x, t.y), angle: g, angularDamping: 0.12, bullet: true });
+            k.createFixture({ shape: new pl.Circle(V(0, m.arm), m.r / M), density: 5, friction: 0.3, restitution: 0.2 });
+            w.welt.createJoint(new pl.RevoluteJoint({}, halter, k, V(t.x, t.y)));
+            return { koerper: halter, gewicht: k };
         }
     },
     kugel: {
@@ -227,7 +283,7 @@ function umriss(t) {
     return typ.form(t).map(function (p) { return lege(p, t.x, t.y, g); });
 }
 function waagerecht(t) {
-    return t.typ === "brett" && !((t.dreh || 0) % 180) || t.typ === "rampe" && !((t.dreh || 0) % 180);
+    return (t.typ === "brett" || t.typ === "rampe" || t.typ === "eis") && !((t.dreh || 0) % 180);
 }
 // Oberkante der nächsten waagerechten Fläche unter (x, abY)
 function flaecheUnter(x, abY, teile) {
@@ -269,6 +325,8 @@ function pruefe(t, teile) {
     return "";
 }
 
+var SPUR = { kugel: 1, eisen: 1, ballon: 1, kiste: 1 };      // hinterlassen eine gepunktete Spur
+
 /* ── Ein Lauf: Welt immer frisch, immer gleiche Reihenfolge ── */
 function starte(teile) {
     var welt = new pl.World({ gravity: new pl.Vec2(0, 9.81), allowSleep: true });
@@ -292,6 +350,9 @@ function starte(teile) {
     };
     var boden = welt.createBody({ position: V(B / 2, BODEN + 50) });
     boden.createFixture({ shape: poly(kasten(0, 0, B * 3, 100)), friction: 0.6 });
+    // Zimmerdecke: Ballons bleiben im Bild
+    if (teile.some(function (t) { return t.typ === "ballon"; })) welt.createBody({ position: V(B / 2, -50) }).createFixture({ shape: poly(kasten(0, 0, B * 3, 100)), friction: 0.3 });
+    var glocken = teile.filter(function (t) { return t.typ === "glocke"; }), noetig = glocken.some(function (t) { return t.alle; }) ? glocken.length : 1;      // „alle“: jede Glocke muss klingeln
 
     teile.forEach(function (t) {
         var o = TYPEN[t.typ].bau(w, t);
@@ -299,7 +360,7 @@ function starte(teile) {
         w.teile.push(o);
     });
     var zuordnung = new Map();
-    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
 
     var tmp = [];
     welt.on("begin-contact", function (c) {
@@ -322,20 +383,22 @@ function starte(teile) {
             var andere = glocke === k[3] ? k[4] : k[3];
             if (glocke && andere && andere.typ !== "feder" && k[2] > 0.15) {      // eine angelehnte Feder läutet nicht von selbst
                 w.melde("glocke", glocke.teil, k[2]);
-                glocke.klang = w.zeit;
-                if (!w.gewonnen) { w.gewonnen = true; w.siegZeit = w.zeit; }
+                glocke.klang = w.zeit; glocke.von = andere.typ;
+                if (!w.gewonnen && w.teile.filter(function (o) { return o.klang !== undefined; }).length >= noetig) { w.gewonnen = true; w.siegZeit = w.zeit; }
             } else if (k[2] > 0.5) w.melde("stoss", (k[3] || k[4] || {}).teil, k[2]);
             // Merken, welche Teile mitgemacht haben (für den Hinweis nach einem Fehlversuch)
             if (k[3] && k[4] && k[2] > 0.3) {
-                if (k[4].beweglich) k[3].benutzt = true;
-                if (k[3].beweglich) k[4].benutzt = true;
+                if (k[4].beweglich || k[4].gewicht) k[3].benutzt = true;
+                if (k[3].beweglich || k[3].gewicht) k[4].benutzt = true;
+                if (SPUR[k[3].typ]) k[3].benutzt = true;
+                if (SPUR[k[4].typ]) k[4].benutzt = true;
             }
         });
         tmp.length = 0;
 
         var tempo = 0;
         w.teile.forEach(function (o) {
-            [o.beweglich && o.koerper, o.brett].forEach(function (k) {
+            [o.beweglich && o.koerper, o.brett, w.zeit < 6 && o.gewicht].forEach(function (k) {
                 if (!k) return;
                 var p = k.getPosition(), v = k.getLinearVelocity();
                 if (o.beweglich && (p.x < -0.6 || p.x > B / M + 0.6)) {
@@ -346,9 +409,10 @@ function starte(teile) {
             });
         });
         if (w.schritte % 8 === 0) w.teile.forEach(function (o, n) {
-            if (o.typ !== "kugel" || o.draussen) return;
+            if (!SPUR[o.typ] || o.draussen) return;
             var p = o.koerper.getPosition();
-            (w.spur[n] = w.spur[n] || []).push([Math.round(p.x * M), Math.round(p.y * M)]);
+            if (!w.spur[n]) { w.spur[n] = []; w.spur[n].typ = o.typ; }
+            w.spur[n].push([Math.round(p.x * M), Math.round(p.y * M)]);
         });
         w.ruhig = tempo < 0.1 ? w.ruhig + DT : 0;
         if (w.ruhig > 0.6 || w.zeit > MAX_ZEIT) w.fertig = true;
@@ -360,14 +424,15 @@ function starte(teile) {
             if (o.draussen || o.typ === "glocke") return true;
             if (o.brett) return Math.abs(o.brett.getAngularVelocity()) < 0.05;
             if (o.platte) return o.hub < 1;
+            if (o.gewicht) return w.zeit > 6;      // das Pendel schwingt allein aus
             if (!o.beweglich) return o.typ !== "ventilator";
             var p = o.koerper.getPosition(), v = o.koerper.getLinearVelocity();
             if (Math.hypot(v.x, v.y) < 0.05) return true;
-            if (o.typ !== "kugel" || p.y * M < BODEN - 22 || Math.abs(v.y) > 0.1) return false;
+            if (o.typ !== "kugel" && o.typ !== "eisen" || p.y * M < BODEN - 22 || Math.abs(v.y) > 0.1) return false;
             rollt = true;
             return w.teile.every(function (a) {      // liegt noch etwas im Weg?
                 if (a === o || a.draussen) return true;
-                var x = (a.brett || a.koerper).getPosition().x, weit = a.typ === "brett" ? a.teil.b / 2 / M : 1.2;
+                var x = (a.brett || a.koerper).getPosition().x, weit = a.typ === "brett" ? a.teil.b / 2 / M : a.gewicht ? 1.8 : 1.2;
                 if (a.typ === "brett" && a.teil.y + a.teil.h / 2 < BODEN - 45) return true;
                 if (a.typ === "glocke" && a.teil.y < BODEN - 130) return true;
                 return v.x > 0 ? x + weit < p.x : x - weit > p.x;
@@ -377,7 +442,7 @@ function starte(teile) {
     // Wie ging es aus? glocke | links | rechts | liegt
     w.ausgang = function () {
         if (w.gewonnen) return "glocke";
-        var k = w.teile.filter(function (o) { return o.typ === "kugel"; }), r = k.filter(function (o) { return o.draussen; })[0];
+        var k = w.teile.filter(function (o) { return SPUR[o.typ]; }), r = k.filter(function (o) { return o.draussen; })[0];
         return r ? r.draussen : "liegt";
     };
     return w;
@@ -389,5 +454,5 @@ function rechne(teile, bisSieg) {
     return w;
 }
 
-return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, starte: starte, rechne: rechne };
+return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne };
 });

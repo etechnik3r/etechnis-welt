@@ -1,5 +1,6 @@
 // Gemeinsame Helfer: bedient das Spiel wie ein Mensch über echte Zeigerereignisse
 const fs = require("fs"), path = require("path");
+const { TYPEN } = require("../js/tueftel-physik.js");
 const LEVEL = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/tueftel-level.json"), "utf8")).level;
 const zustand = (p) => p.evaluate(() => tueftelTest.zustand());
 async function ort(p, x, y) { const r = await p.locator("#bild").boundingBox(), z = await zustand(p); return [r.x + x * z.mass, r.y + y * z.mass]; }
@@ -7,7 +8,8 @@ async function ziehe(p, von, nach) { await p.mouse.move(...von); await p.mouse.d
 async function mitteVon(p, sel) { let r; while (!(r = await p.locator(sel).boundingBox())) await p.waitForTimeout(30); return [r.x + r.width / 2, r.y + r.height / 2]; }
 async function setze(p, t, vorgabe) {
     await ziehe(p, await mitteVon(p, `.stueck[data-typ=${t.typ}]`), await ort(p, t.x, t.y));
-    const frei = !["domino", "wippe", "kugel", "glocke"].includes(t.typ);
+    const art = TYPEN[t.typ].dreh, frei = art === "frei";
+    if (art === "seite" && t.dreh < 0 !== (vorgabe || 0) < 0) await p.locator("#griffe [data-g=kipp]").click();
     for (let d = (t.dreh || 0) - (vorgabe || 0); frei && d; d -= Math.sign(d) * 15) await p.locator(`#griffe [data-g=${d > 0 ? "rechts" : "links"}]`).click();
 }
 async function loese(p, l) { for (const t of l.loesung) await setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh); }

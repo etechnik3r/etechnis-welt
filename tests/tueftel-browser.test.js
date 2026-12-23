@@ -40,7 +40,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Handy: Beschriftungen mindestens 16 px und nicht abgeschnitten", async () => {
         for (const [b, h] of [[844, 390], [667, 375], [390, 844]]) { const p = await seite(b, h); await H.oeffne(p, basis, FREI);
-            const eng = await p.evaluate(() => [...document.querySelectorAll(".stueck span, .links .knopf, .hoch")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > e.closest(".stueck, .links, .rechts").getBoundingClientRect().right + 1).map((e) => e.textContent.trim()));
+            const eng = await p.evaluate(() => [...document.querySelectorAll(".stueck span, .links .knopf, .hoch")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > (e.id === "undo" ? innerWidth : e.closest(".stueck, .links, .rechts").getBoundingClientRect().right + 1)).map((e) => e.textContent.trim()));
             assert.deepEqual(eng, []);
             const q = p.locator(".quer"); if (await q.isVisible()) { const st = await p.locator("#start").boundingBox(), ba = await q.boundingBox(); assert.ok(st.y + st.height <= ba.y, "Banner verdeckt Start"); }
             await zu(p); }
@@ -129,10 +129,10 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(p)).lupe, true);
         await p.getByText("Fortschritt löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, FREI);
         await p.getByText("Ja, löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 0);
-        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 16); await zu(p);
+        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 26); await zu(p);
     });
     pruefe("Bedienflächen und Schrift groß genug, auch auf dem kleinen Handy", async () => {
-        const p = await seite(667, 375); for (const nr of [0, 7, 17, FREI]) {
+        const p = await seite(667, 375); for (const nr of [0, 7, 17, 21, 27, FREI]) {
             await H.oeffne(p, basis, nr);
             const klein = await p.evaluate(() => [...document.querySelectorAll("#spiel button")].filter((b) => b.offsetParent && b.id !== "ohr").map((b) => { const r = b.getBoundingClientRect(); return [b.id || b.dataset.typ, r.width, r.height, parseFloat(getComputedStyle(b.querySelector("span") || b).fontSize), r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1]; }).filter((r) => r[1] < 43.5 || r[2] < 43.5 || r[3] < 14 || !r[4]));
             assert.deepEqual(klein, []);

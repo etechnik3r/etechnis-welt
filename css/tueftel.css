@@ -154,7 +154,8 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .start { min-height: 84px; font-size: 20px; } .start svg.i { width: 34px; height: 34px; }
     .links .knopf, .hoch { min-height: 50px; font-size: 16px; padding-inline: 4px; } .links .knopf svg.i, .hoch svg.i { width: 22px; height: 22px; }
     .vorrat { gap: 5px; padding: 8px 6px 5px; } .stueck { min-height: 44px; padding: 1px 0 3px; } .stueck span { font-size: 16px; } .stueck i { top: -5px; }
-    .spiel.frei { grid-template-columns: 184px minmax(0, 1fr) var(--rand); } .vorrat.viele { gap: 4px; padding: 5px; }
+    .spiel.frei { grid-template-columns: 184px minmax(0, 1fr) var(--rand); } .vorrat.viele { gap: 3px; padding: 4px; } .viele .stueck { padding: 0 0 1px; } .viele .stueck canvas { margin-bottom: -2px; }
+    .spiel.frei { position: relative; } .spiel.frei #undo { position: absolute; right: max(var(--luft), env(safe-area-inset-right)); bottom: max(var(--luft), env(safe-area-inset-bottom)); width: var(--rand); min-height: 62px; }
     #sieg[open], #mission[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; width: min(620px, 94vw); }
     #sieg > *, #mission > * { grid-column: 2; } #sieg .szene, #mission .szene { grid-column: 1; grid-row: 1 / span 3; } #sieg .btns, #mission .btns { grid-column: 1 / -1; }
     .griffe button { width: 48px; height: 48px; }
@@ -163,7 +164,7 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     dialog .sterne .stern { width: 38px; height: 38px; } .btns { margin-top: 8px; } .btns .gross { min-height: 50px; }
 }
 @media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } }
-@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
+@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .spiel.frei { --rand: 106px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
 /* Hochkant: Vorrat und Knöpfe unter dem Bild */
 @media (orientation: portrait) {
     .spiel { height: auto; min-height: 100dvh; grid-template: "leiste" auto "mitte" auto "links" auto "rechts" auto / minmax(0, 1fr); align-content: start; }
@@ -178,7 +179,7 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
 @media (orientation: portrait) and (max-width: 600px) {
     .leiste { flex-wrap: wrap; } .sagen { order: 5; flex-basis: 100%; min-height: 58px; } .leiste .knopf:last-child { margin-left: auto; }
     .links { flex-direction: column; align-items: stretch; } .links .knopf { flex-direction: row; min-height: 50px; gap: 8px; }
-    .vorrat, .vorrat.viele { grid-template-columns: repeat(4, 1fr); padding: 8px 6px; gap: 6px; } .stueck canvas { zoom: 0.8; }
+    .vorrat, .vorrat.viele { grid-template-columns: repeat(4, 1fr); padding: 8px 3px; gap: 6px 3px; } .stueck canvas { zoom: 0.8; }
     .stueck span, .links .knopf, .hoch { font-size: 16px; } .stueck { padding-inline: 0; min-width: 0; } .stueck span { letter-spacing: -0.02em; }
     .spiel { padding-bottom: 60px; gap: 12px 8px; } .start, .hoch { min-height: 108px; } .leiste { gap: 6px; } .leiste .knopf { padding-inline: 10px; }
     .quer { display: block; position: fixed; left: 0; right: 0; bottom: 0; background: var(--gelb); padding: 10px; text-align: center; font-weight: 700; font-size: 16px; }

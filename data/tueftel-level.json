@@ -430,6 +430,240 @@
       "tipps": {"denk": "Fang oben links an. Drück nach jedem Teil auf Start und schau, wie weit es klappt.", "ort": "Der Kreis zeigt dir den Platz."},
       "warum": "Kugel, Steine, Kugel, Wippe, Kugel: Jeder Stoß löst den nächsten aus. Das nennt man eine Kettenreaktion.",
       "mission": {"bild": "riesenrad", "x": 860, "y": 130, "titel": "Das große Fest!", "text": "Alle warten auf das Riesenrad. Schaffst du die längste Kette?", "erfolg": "Das Riesenrad leuchtet!"}
+    },
+    {
+      "id": "aufwaerts",
+      "name": "Nach oben",
+      "aufgabe": "Ein Ballon steigt nach oben. Leite ihn mit der Rampe zur Glocke!",
+      "fest": [
+        {"typ": "ballon", "x": 150, "y": 440},
+        {"typ": "rampe", "x": 225, "y": 330, "dreh": -15},
+        {"typ": "glocke", "x": 555, "y": 50}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "rampe", "x": 430, "y": 210, "dreh": -15, "wozu": "Sie lenkt den Ballon nach rechts oben."}
+      ],
+      "tipps": {"denk": "Der Ballon fliegt gerade nach oben. Was macht die erste Rampe mit ihm?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Der Ballon ist leichter als Luft, darum steigt er. Unter der schrägen Rampe rollt er schräg nach oben.",
+      "mission": {"bild": "drachen", "x": 800, "y": 300, "titel": "Lass den Drachen steigen!", "text": "Heute ist Drachenwetter. Klingelt die Glocke, fliegt der Drachen los!", "erfolg": "Der Drachen fliegt!"}
+    },
+    {
+      "id": "ecke",
+      "name": "Um die Ecke",
+      "aufgabe": "Der Ballon hängt unter dem Brett fest. Wie kommt er um die Ecke zur Glocke?",
+      "fest": [
+        {"typ": "ballon", "x": 260, "y": 440},
+        {"typ": "brett", "x": 370, "y": 300, "b": 360, "h": 18},
+        {"typ": "glocke", "x": 380, "y": 45}
+      ],
+      "vorrat": [
+        {"typ": "ventilator", "dreh": 0, "anzahl": 1},
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "ventilator", "x": 150, "y": 360, "wozu": "Er schiebt den Ballon unter dem Brett hervor."},
+        {"typ": "rampe", "x": 520, "y": 190, "dreh": 15, "wozu": "Sie lenkt den Ballon zurück nach links."}
+      ],
+      "tipps": {"denk": "Der Ballon muss erst nach rechts und dann zurück nach links. Was kann ihn schieben?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Der Wind schiebt den leichten Ballon zur Seite. Danach steigt er wieder und rollt unter der Rampe bis zur Glocke.",
+      "mission": {"bild": "eule", "x": 820, "y": 340, "titel": "Weck die Eule!", "text": "Die Eule verschläft die ganze Nacht. Weck sie mit der Glocke!", "erfolg": "Die Eule ist wach!"}
+    },
+    {
+      "id": "rutsche",
+      "name": "Rutschpartie",
+      "aufgabe": "Die Kiste kann nicht rollen, nur rutschen. Welches Teil passt in die Lücke?",
+      "fest": [
+        {"typ": "kiste", "x": 110, "y": 120},
+        {"typ": "eis", "x": 150, "y": 170, "dreh": 15},
+        {"typ": "glocke", "x": 660, "y": 310}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1, "nein": "Holz ist zu rau, die Kiste bleibt stecken. Probier ein anderes Teil."},
+        {"typ": "eis", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "eis", "x": 390, "y": 270, "dreh": 15, "wozu": "Auf Eis rutscht die Kiste weiter."}
+      ],
+      "tipps": {"denk": "Holz ist rau, Eis ist glatt. Worauf rutscht die Kiste besser?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Holz ist rau und bremst die Kiste. Das nennt man Reibung. Eis ist sehr glatt, darum rutscht die Kiste weiter.",
+      "mission": {"bild": "pinguin", "x": 830, "y": 170, "titel": "Der Pinguin will rutschen!", "text": "Der Pinguin wartet oben auf der Rutsche. Die Glocke gibt das Signal!", "erfolg": "Hui, der Pinguin rutscht!"}
+    },
+    {
+      "id": "schwer",
+      "name": "Leicht oder schwer?",
+      "aufgabe": "Schieb die Kiste an die Glocke! Welche Kugel ist stark genug?",
+      "fest": [
+        {"typ": "rampe", "x": 130, "y": 190, "dreh": 30},
+        {"typ": "brett", "x": 480, "y": 310, "b": 560, "h": 18},
+        {"typ": "kiste", "x": 630, "y": 278},
+        {"typ": "glocke", "x": 700, "y": 221},
+        {"typ": "brett", "x": 600, "y": 236, "b": 136, "h": 18},
+        {"typ": "brett", "x": 740, "y": 196, "b": 160, "h": 18},
+        {"typ": "brett", "x": 812, "y": 262, "b": 18, "h": 114}
+      ],
+      "vorrat": [
+        {"typ": "kugel", "anzahl": 1, "nein": "Diese Kugel ist zu leicht, um die Kiste zu schieben. Nimm eine andere!"},
+        {"typ": "eisen", "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "eisen", "x": 75, "y": 60, "wozu": "Sie ist schwer genug, um die Kiste zu schieben."}
+      ],
+      "tipps": {"denk": "Probier beide Kugeln aus. Welche schiebt die Kiste weiter?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Beide Kugeln rollen etwa gleich schnell. Die Eisenkugel ist aber viel schwerer und schiebt die Kiste darum weiter.",
+      "mission": {"bild": "truhe", "x": 280, "y": 430, "titel": "Öffne die Schatztruhe!", "text": "In der Truhe liegt ein Piratenschatz. Die Glocke öffnet das Schloss.", "erfolg": "Der Schatz glitzert!"}
+    },
+    {
+      "id": "gegenwind",
+      "name": "Gegenwind",
+      "aufgabe": "Der Ventilator bläst der Kugel entgegen. Welche Kugel schafft es trotzdem?",
+      "fest": [
+        {"typ": "brett", "x": 600, "y": 345, "b": 340, "h": 18},
+        {"typ": "brett", "x": 600, "y": 205, "b": 340, "h": 18},
+        {"typ": "glocke", "x": 700, "y": 242},
+        {"typ": "ventilator", "x": 790, "y": 275, "dreh": 180}
+      ],
+      "vorrat": [
+        {"typ": "kugel", "anzahl": 1, "nein": "Der Wind pustet diese Kugel zurück. Nimm eine andere!"},
+        {"typ": "eisen", "anzahl": 1},
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "rampe", "x": 340, "y": 250, "dreh": 30, "wozu": "Sie gibt der Kugel Schwung nach rechts."},
+        {"typ": "eisen", "x": 285, "y": 80, "wozu": "Der Wind kann sie kaum bremsen."}
+      ],
+      "tipps": {"denk": "Eine Kugel pustet der Wind einfach zurück. Welche nicht?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Der Wind drückt auf beide Kugeln gleich stark. Die schwere Eisenkugel wird davon aber kaum langsamer.",
+      "mission": {"bild": "muehle", "x": 560, "y": 450, "titel": "Dreh die Windmühle!", "text": "Der Müller will Mehl mahlen. Die Glocke löst die Bremse der Mühle.", "erfolg": "Die Mühle dreht sich!"}
+    },
+    {
+      "id": "zweiglocken",
+      "name": "Zwei Glocken",
+      "aufgabe": "Diesmal müssen beide Glocken klingeln! Eine Rampe für die Kugel, eine für den Ballon.",
+      "fest": [
+        {"typ": "ballon", "x": 800, "y": 440},
+        {"typ": "kugel", "x": 200, "y": 100},
+        {"typ": "glocke", "x": 590, "y": 50, "alle": true},
+        {"typ": "glocke", "x": 470, "y": 345, "alle": true}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 2}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "rampe", "x": 260, "y": 250, "dreh": 30, "wozu": "Sie lenkt die Kugel zur unteren Glocke."},
+        {"typ": "rampe", "x": 725, "y": 240, "dreh": 15, "wozu": "Sie lenkt den Ballon zur oberen Glocke."}
+      ],
+      "tipps": {"denk": "Die Kugel fällt nach unten, der Ballon steigt nach oben. Wohin muss jede Rampe zeigen?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Die Kugel ist schwerer als Luft und rollt nach unten. Der Ballon ist leichter als Luft und rollt unter der Rampe nach oben.",
+      "mission": {"bild": "baeren", "x": 425, "y": 130, "titel": "Weck die Bärenkinder!", "text": "Zwei Bärenkinder schlafen tief. Für jedes gibt es eine Glocke!", "erfolg": "Guten Morgen, ihr zwei!"}
+    },
+    {
+      "id": "schwung",
+      "name": "Das Pendel",
+      "aufgabe": "Die Kugel liegt still. Häng das Pendel so auf, dass es sie in den Tunnel stößt!",
+      "fest": [
+        {"typ": "kugel", "x": 382, "y": 293},
+        {"typ": "brett", "x": 565, "y": 320, "b": 390, "h": 18},
+        {"typ": "brett", "x": 540, "y": 259, "b": 240, "h": 18},
+        {"typ": "glocke", "x": 700, "y": 232},
+        {"typ": "brett", "x": 735, "y": 214, "b": 150, "h": 18},
+        {"typ": "brett", "x": 800, "y": 276, "b": 18, "h": 106}
+      ],
+      "vorrat": [
+        {"typ": "pendel", "dreh": -15, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "pendel", "x": 340, "y": 125, "dreh": -15, "wozu": "Das Gewicht schwingt nach unten und stößt die Kugel an."}
+      ],
+      "tipps": {"denk": "Das Gewicht schwingt im Bogen. Wo muss das Pendel hängen, damit es die Kugel trifft?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Das Gewicht schwingt nach unten und wird dabei immer schneller. Unten stößt es die Kugel an und gibt ihr Schwung.",
+      "mission": {"bild": "kuckuck", "x": 850, "y": 430, "titel": "Kuckuck!", "text": "Die Kuckucksuhr ist stehen geblieben. Bring sie mit der Glocke in Gang!", "erfolg": "Kuckuck, kuckuck!"}
+    },
+    {
+      "id": "schubs",
+      "name": "Schwung und Eis",
+      "aufgabe": "Das Pendel stößt die Kiste an. Worauf rutscht sie bis zur Glocke?",
+      "fest": [
+        {"typ": "pendel", "x": 190, "y": 60, "dreh": -15},
+        {"typ": "brett", "x": 241, "y": 255, "b": 52, "h": 18},
+        {"typ": "kiste", "x": 240, "y": 223},
+        {"typ": "glocke", "x": 860, "y": 360}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1, "nein": "Holz ist zu rau, die Kiste bleibt stecken. Probier ein anderes Teil."},
+        {"typ": "eis", "dreh": 0, "anzahl": 2}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "eis", "x": 410, "y": 325, "wozu": "Auf Eis wird die Kiste kaum langsamer."},
+        {"typ": "eis", "x": 620, "y": 370, "dreh": 15, "wozu": "Auf Eis rutscht die Kiste bis zur Glocke."}
+      ],
+      "tipps": {"denk": "Der Stoß reicht weit, wenn nichts bremst. Welche Teile sind glatt?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Das Pendel gibt der Kiste Schwung. Auf dem glatten Eis bremst sie kaum etwas, darum kommt sie bis zur Glocke.",
+      "mission": {"bild": "eisbecher", "x": 850, "y": 150, "titel": "Ein Eis für Fips!", "text": "Fips hat Lust auf Eis. Die Glocke startet die Eismaschine!", "erfolg": "Mmh, drei Kugeln Eis!"}
+    },
+    {
+      "id": "kistenwippe",
+      "name": "Rutschen und wippen",
+      "aufgabe": "Erst rutschen, dann wippen! Triff mit der unteren Kugel die Glocke.",
+      "fest": [
+        {"typ": "kiste", "x": 110, "y": 120},
+        {"typ": "eis", "x": 150, "y": 170, "dreh": 15},
+        {"typ": "kugel", "x": 856, "y": 460},
+        {"typ": "glocke", "x": 816, "y": 334}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1, "nein": "Holz ist zu rau, die Kiste bleibt stecken. Probier ein anderes Teil."},
+        {"typ": "eis", "dreh": 0, "anzahl": 1},
+        {"typ": "wippe", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "eis", "x": 390, "y": 270, "dreh": 15, "wozu": "Auf Eis rutscht die Kiste weiter."},
+        {"typ": "wippe", "x": 770, "y": 474, "dreh": 15, "wozu": "Sie wirft die Kugel hoch."}
+      ],
+      "tipps": {"denk": "Denk rückwärts: Was wirft die Kugel hoch? Und wie kommt die Kiste dorthin?", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Die Kiste rutscht über das Eis und fällt auf die Wippe. Eine Seite geht runter, die andere wirft die Kugel hoch.",
+      "mission": {"bild": "uboot", "x": 680, "y": 130, "titel": "Tauch auf, U-Boot!", "text": "Das U-Boot liegt am Meeresgrund. Die Glocke ruft es nach oben!", "erfolg": "Das U-Boot ist oben!"}
+    },
+    {
+      "id": "finale2",
+      "name": "Das große Finale",
+      "aufgabe": "Beide Glocken müssen klingeln! Vier Teile brauchst du, eins bleibt übrig.",
+      "fest": [
+        {"typ": "pendel", "x": 170, "y": 75, "dreh": -15},
+        {"typ": "brett", "x": 221, "y": 270, "b": 52, "h": 18},
+        {"typ": "kiste", "x": 220, "y": 238},
+        {"typ": "kugel", "x": 801, "y": 460},
+        {"typ": "glocke", "x": 761, "y": 334, "alle": true},
+        {"typ": "ballon", "x": 930, "y": 440},
+        {"typ": "brett", "x": 650, "y": 45, "b": 18, "h": 90},
+        {"typ": "glocke", "x": 535, "y": 30, "alle": true}
+      ],
+      "vorrat": [
+        {"typ": "eis", "dreh": 0, "anzahl": 1},
+        {"typ": "wippe", "dreh": 15, "anzahl": 1},
+        {"typ": "rampe", "dreh": 0, "anzahl": 3}
+      ],
+      "par": 4,
+      "loesung": [
+        {"typ": "eis", "x": 390, "y": 345, "dreh": 15, "wozu": "Auf Eis rutscht die Kiste bis zur Wippe."},
+        {"typ": "wippe", "x": 715, "y": 474, "dreh": 15, "wozu": "Sie wirft die Kugel hoch."},
+        {"typ": "rampe", "x": 860, "y": 260, "dreh": 15, "wozu": "Sie lenkt den Ballon nach links."},
+        {"typ": "rampe", "x": 665, "y": 150, "dreh": 15, "wozu": "Sie bringt den Ballon bis zur oberen Glocke."}
+      ],
+      "tipps": {"denk": "Das sind zwei Aufgaben: eine für die Kiste, eine für den Ballon. Bau erst die eine, dann die andere.", "ort": "Der Kreis zeigt dir den Platz."},
+      "warum": "Schwingen, rutschen, wippen, steigen: Hier ist alles dabei. Schwere Teile fallen nach unten, der leichte Ballon steigt nach oben.",
+      "mission": {"bild": "zirkus", "x": 110, "y": 420, "titel": "Vorhang auf!", "text": "Alle warten auf die große Zirkusschau. Zwei Glocken öffnen den Vorhang!", "erfolg": "Applaus für dich!"}
     }
   ]
 }
