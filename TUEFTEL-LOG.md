@@ -1,0 +1,91 @@
+# Tüftelmaschine: Arbeitslog
+
+Nach einer Kontext-Komprimierung zuerst lesen.
+
+## Stand
+Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein kritischer oder wichtiger Befund offen, alle Tests grün. Merge nach `main` entscheidet der Auftraggeber.
+
+## Repo-Analyse
+- Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
+- `sw.js`: HTML network-first (sofort aktuell), CSS/JS/JSON cache-first. Neue Fassung über `CACHE`-Version, `js/app.js` zeigt dann „Neue Version verfügbar“.
+- Lernseite `programmieren-lernen.html` ist hell und eigenständig ohne Seitenleiste. Diesem Muster folgt das Spiel.
+- Navigation: nur `index.html` hat Seitenleiste mit allen Themen und Karten unter „Themen im Überblick“.
+
+## Dateien
+- `tueftelmaschine.html`, `css/tueftel.css`
+- `js/tueftel-physik.js` (Physik, läuft auch in Node), `js/tueftel-bild.js` (Teile, Kulisse), `js/tueftel-mission.js` (Missionsbilder, Aufträge), `js/tueftel-ton.js`, `js/tueftel-spiel.js` (Bedienung)
+- `data/tueftel-level.json`, `js/planck.min.js` (1.4.2, MIT)
+- Tests: `node --test tests/tueftel-physik.test.js` und `node --test tests/tueftel-browser.test.js`
+- Bei Änderungen an CSS/JS/JSON: `?v=` in HTML **und** `sw.js` erhöhen, dazu `CACHE` (ein Test prüft den Gleichstand).
+
+## Entscheidungen und Annahmen
+- **Planck.js statt Matter.js:** Matter.js hat keine kontinuierliche Kollisionserkennung (schnelle Kugeln können dünne Teile durchschlagen) und nähert Kreise als Vielecke an. Planck.js (Box2D) hat CCD, echte Kreise, Dreh- und Schubgelenke mit Anschlag. Ebenfalls MIT und lokal eingebunden.
+- Fester Schritt 1/240 s. Teile werden vor dem Start sortiert, damit gleicher Aufbau unabhängig von der Bau-Reihenfolge gleich rechnet.
+- Feder ist passiv (F = −k·x mit Dämpfung): Sie gibt nur zurück, was hineinging.
+- Dominosteine und Wippen rasten auf die Fläche darunter ein. Rampe, Feder und Ventilator hängen an der Wand.
+- Dominosteine lassen sich nicht drehen (schräge Steine fielen sofort um). Die Wippe wechselt nur die Seite.
+- „Was passiert wohl?“ fragt nach dem Ausgang des aktuellen Aufbaus (klingelt / bleibt stehen / rollt hinaus), so ist die Antwort immer überprüfbar.
+- Immer die nächsten zwei ungelösten Level sind offen, damit niemand festhängt.
+- Nachtrag vom Auftraggeber: hochwertige, kindgerechte Grafik und konkrete Missionen. Umgesetzt mit Fuchs Fips, acht Missionen mit sichtbarer Wirkung im Bullauge, Rang-Balken und sechs prüfbaren Aufträgen im freien Bauen.
+- Navigationseintrag = Zeile in der Seitenleiste und Karte in der Themenübersicht, sonst bleiben die Seiten unverändert.
+- Hochkant auf dem Handy ist spielbar, ein Hinweis empfiehlt Querformat.
+
+## Runden
+Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5“; die Kurzwahl „sonnet“ kann eine neuere Fassung sein).
+
+| Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
+|---|---|---|---|---|
+| 1 | 6 | 8 | 7 | 7 |
+| 2 | 7 | 7 | 7 | 8 |
+| 3 | 6 | 8 | 7 | 8 |
+| 4 | 8 | 8 | 8 | 8 |
+
+### Runde 1
+Behoben:
+- **Kritisch:** Level 7 ging mit dem Ventilator allein. Neues Werkzeug `tests/abkuerzung.js` fand dasselbe in Level 8 und seltene Abkürzungen in 2 und 4. Alle Level angepasst, Stichprobe ist jetzt Teil der Tests.
+- Feder mit leichter Überlappung konnte Teile wegdrücken: bewegliche Teile dürfen sich nur noch berühren.
+- Tipp-Stufe 2 nennt den Zweck, Stufe 3 die Drehrichtung. Rückmeldung nach Fehlversuchen konkret (gerade Feder, flache Rampe, Wind trifft nichts).
+- Erklärsatz passt auch zu eigenen Lösungswegen.
+- Vorratsteile beschriftet (größter Verbesserungswunsch D), größere Schrift und flachere Fenster auf dem Handy.
+- Hinweis, wenn ein Teil wegen Platzmangel daneben landet; eigener Text für „ragt aus dem Bild“; Meldung, wenn kein Platz mehr ist.
+- Ausrollende Kugeln werden vorgespult (Ergebnis bleibt gleich), dadurch kürzeres Warten nach Fehlversuchen.
+- Absturz bei manipuliertem Spielstand („constructor“ als Teil).
+
+Verworfen: Level 2 mit einem Stein bei x≈532 (nicht erreichbar, Teile rasten auf 5 px ein; Lücke trotzdem verbreitert). „Zweiter Finger“ (Greifradius von 24 px ist für Kinderfinger gewollt). Level 8 „nicht gelöst“ (Musterlösung per Browsertest belegt, Tipps verbessert). Level 3 nur mit 15° (gewolltes Lernziel, Rückmeldung verbessert). `addAll` in `sw.js` (Bestand, alle Dateien per Test geprüft).
+
+### Runde 2
+Behoben:
+- Sieg ging verloren, wenn man direkt nach dem Klingeln „Zurück“ drückte: Er wird jetzt sofort gebucht.
+- Voller oder gesperrter Speicher: Hinweis im Siegfenster statt stillem Verlust.
+- Tipp-Stufe 3 nannte teils die falsche Drehrichtung: rechnet jetzt gegen das gesetzte Teil.
+- Erklärsatz Level 1 (Schwung) und Text zur flachen Rampe korrigiert. Level 2 mit drei Steinen im Vorrat und klarerer Aufgabe.
+- Schrift größer, Hochkant-Layout für Tablet und Handy neu verteilt, Pulsring deutlicher, Rang verständlicher benannt, Zahnräder aus der Kulisse entfernt.
+
+Verworfen: Level 5 zu leicht (als Einführung der Wippe gewollt, blind etwa 6 % Treffer). Speicherwachstum etwa 0,9 MB (nicht nachgestellt). Sperre von 450 ms zwischen zwei Starts (Schutz gegen Doppeltippen).
+
+### Runde 3
+Behoben:
+- **Kritisch:** Neue Teile landeten bei Touch 44 px über dem Finger, wer auf den Tipp-Kreis zielte, lag daneben. Jetzt genau unter dem Finger, wie mit der Maus (größter Verbesserungswunsch A, mit Test).
+- Hinweis, wenn Dominostein oder Wippe von weit oben auf den Boden rutscht (größter Wunsch B, mit Test).
+- Handy quer: alle Beschriftungen 16 px, Spalten breiter (größter Wunsch D, mit Test). Hinweis-Hand verdeckt den Teilenamen kaum noch.
+
+Verworfen:
+- Level 3 und 5 zu leicht (blind 3 % und 5 %): Einzelteil-Level sollen ein neues Teil einfach einführen. Die Trefferzone der Wippe ist 50 von 1000 Einheiten breit, enger wäre für Kinderfinger frustrierend. „Überall in der Nähe“ ließ sich nicht bestätigen.
+- Level 1 mit flacher Rampe: gültige eigene Lösung. Level 2 Glückstreffer 2 von 300: selten genug.
+- Hochkant-Tablet „Spielfläche kleiner als nötig“: Sie nutzt schon die volle Breite.
+- `window.tueftelTest`: nur lesender Testhaken, harmlos.
+
+### Runde 4
+Behoben (nach der Benotung, durch Tests und eigene Sichtprüfung belegt, nicht erneut von Prüfern bewertet):
+- Neben dem Bild losgelassene Teile: Rückmeldung „wieder im Vorrat“ statt stehen gebliebener alter Meldung (größter Wunsch A und B, mit Test).
+- Nach dem Fehlversuch zeigt eine blasse Kugel, wo die Kugel liegen blieb, mit Pfeil am Bildrand (größter Wunsch C).
+- Erster Tipp in Level 5 setzt keine Wippe im Bild mehr voraus. Erklärsätze und Hinweise einfacher.
+- Handy hochkant: 16 px Schrift, vier Teile je Reihe, Banner verdeckt den Start-Knopf nicht mehr (mit Test).
+
+Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinweis zum Drehen ist da). Pausenzähler nach Neuladen bei null (Neuladen ist selbst eine Unterbrechung).
+
+## Offen
+- Nicht auf echten Geräten geprüft (nur Chromium mit simulierter Berührung), kein Safari/iPad.
+- Ton nur technisch geprüft (Start erst nach Berührung), nicht angehört.
+- Nicht mit echten Kindern erprobt.
+- Klein: Namen werden ohne Hinweis auf 24 Zeichen gekürzt.

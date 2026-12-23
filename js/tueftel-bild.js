@@ -1,0 +1,177 @@
+/* ============================================================
+   tueftel-bild.js — Zeichnungen der Tüftelmaschine (Canvas 2D)
+   Alle Grafiken entstehen hier im Code, es gibt keine Bilddateien.
+   Maße in Pixeln der Spielfläche, siehe tueftel-physik.js.
+   Die Missionsbilder stehen in tueftel-mission.js.
+   ============================================================ */
+(function (root) {
+"use strict";
+var P = root.TueftelPhysik, MASS = P.MASS, RAD = Math.PI / 180;
+var TINTE = "#2b3a4d";
+var schattenMass = 0;       // Gerätepixel je Einheit, 0 = ohne Schatten
+
+/* ── Werkzeug ────────────────────────────────────────────── */
+function rund(c, x, y, b, h, r) {
+    r = Math.min(r, b / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + b, y, x + b, y + h, r); c.arcTo(x + b, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + b, y, r); c.closePath();
+}
+function lin(c, x0, y0, x1, y1, farben) { var g = c.createLinearGradient(x0, y0, x1, y1); farben.forEach(function (f, i) { g.addColorStop(i / (farben.length - 1), f); }); return g; }
+function rad(c, x, y, r0, r1, farben) { var g = c.createRadialGradient(x, y, r0, x, y, r1); farben.forEach(function (f, i) { g.addColorStop(i / (farben.length - 1), f); }); return g; }
+// Füllt den aktuellen Pfad mit Schlagschatten und zieht den Rand nach
+function voll(c, fuell, rand, dick) {
+    if (schattenMass) { c.shadowColor = "rgba(70,40,10,0.32)"; c.shadowBlur = 7 * schattenMass; c.shadowOffsetX = 3 * schattenMass; c.shadowOffsetY = 6 * schattenMass; }
+    c.fillStyle = fuell; c.fill(); c.shadowColor = "transparent";
+    c.lineWidth = dick || 2.4; c.strokeStyle = rand || TINTE; c.lineJoin = "round"; c.stroke();
+}
+// Schrauben: Kennzeichen für fest eingebaute Teile
+function schraube(c, x, y) {
+    c.beginPath(); c.arc(x, y, 4.4, 0, 7); c.fillStyle = lin(c, x - 4, y - 4, x + 4, y + 4, ["#ffffff", "#9fb0bf"]); c.fill();
+    c.lineWidth = 1.4; c.strokeStyle = "#45586a"; c.stroke();
+    c.beginPath(); c.moveTo(x - 2.5, y - 2.5); c.lineTo(x + 2.5, y + 2.5); c.lineWidth = 1.7; c.stroke();
+}
+function strich(c, farbe, dick, punkte) { c.beginPath(); punkte.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.lineWidth = dick; c.strokeStyle = farbe; c.lineCap = c.lineJoin = "round"; c.stroke(); }
+
+/* ── Die Teile ───────────────────────────────────────────── */
+var MALE = {
+    brett: function (c, o) {
+        var b = o.b, h = o.h, quer = b > h;
+        rund(c, -b / 2, -h / 2, b, h, 6);
+        voll(c, quer ? lin(c, 0, -h / 2, 0, h / 2, ["#f4f8fb", "#c3d0db", "#8fa2b3"]) : lin(c, -b / 2, 0, b / 2, 0, ["#f4f8fb", "#c3d0db", "#8fa2b3"]), "#4a5d70");
+        strich(c, "rgba(255,255,255,0.9)", 2, quer ? [[-b / 2 + 20, -h / 2 + 4], [b / 2 - 20, -h / 2 + 4]] : [[-b / 2 + 4, -h / 2 + 20], [-b / 2 + 4, h / 2 - 20]]);
+        if (quer) { schraube(c, -b / 2 + 10, 0); schraube(c, b / 2 - 10, 0); } else { schraube(c, 0, -h / 2 + 10); schraube(c, 0, h / 2 - 10); }
+    },
+    rampe: function (c, o) {
+        var b = MASS.rampe.b, h = MASS.rampe.h;
+        rund(c, -b / 2, -h / 2, b, h, 5); voll(c, lin(c, 0, -h / 2, 0, h / 2, ["#ffd591", "#eda844", "#c47a24"]), "#84490f");
+        c.beginPath(); c.moveTo(-b / 2 + 22, 1.500); c.bezierCurveTo(-50, -2, -40, 4, -8, 1); c.moveTo(6, 3); c.bezierCurveTo(26, -1, 50, 4, b / 2 - 22, 1); c.lineWidth = 1.6; c.strokeStyle = "rgba(132,73,15,0.55)"; c.lineCap = "round"; c.stroke();
+        strich(c, "rgba(255,255,255,0.65)", 2, [[-b / 2 + 7, -h / 2 + 3.4], [b / 2 - 7, -h / 2 + 3.4]]);
+        if (o.fest) { schraube(c, -b / 2 + 11, 0); schraube(c, b / 2 - 11, 0); }
+    },
+    kugel: function (c, o) {
+        var r = MASS.kugel.r - 1, w = o.winkel || 0;
+        c.beginPath(); c.arc(0, 0, r, 0, 7); voll(c, "#ea3f47", "#7d1220");
+        c.save(); c.beginPath(); c.arc(0, 0, r - 1, 0, 7); c.clip();       // der Streifen macht das Rollen sichtbar
+        c.fillStyle = "#fff6e8"; c.fillRect(-r, -4.500, 2 * r, 9); c.fillStyle = "#ffc93c"; c.beginPath(); c.arc(0, 0, 6.5, 0, 7); c.fill();
+        c.rotate(-w);           // Licht bleibt oben, auch wenn die Kugel rollt
+        c.fillStyle = rad(c, -5, -7, 1, r * 1.75, ["rgba(255,255,255,0.4)", "rgba(255,255,255,0)", "rgba(80,0,20,0.42)"]); c.fillRect(-r, -r, 2 * r, 2 * r);
+        c.beginPath(); c.ellipse(-6, -9, 5, 3, -0.6, 0, 7); c.fillStyle = "rgba(255,255,255,0.9)"; c.fill(); c.restore();
+    },
+    domino: function (c, o) {
+        var b = MASS.domino.b, h = MASS.domino.h;
+        rund(c, -b / 2 + 1, -h / 2 + 1, b - 2, h - 2, 5); voll(c, lin(c, -b / 2, 0, b / 2, 0, ["#7ba8ff", "#3a6fe0", "#2549a5"]), "#152e70");
+        strich(c, "rgba(255,255,255,0.55)", 1.6, [[-b / 2 + 4, -h / 2 + 8], [-b / 2 + 4, h / 2 - 8]]);
+        c.fillStyle = "#fff"; c.fillRect(-b / 2 + 3, -1, b - 6, 2);
+        (o.fest ? [-29, -17, 15] : [-29, -17, 15, 28]).forEach(function (y) { c.beginPath(); c.arc(0.5, y, 3, 0, 7); c.fill(); });
+        if (o.fest) schraube(c, 0, 31);
+    },
+    feder: function (c, o) {
+        var m = MASS.feder, u = (m.dose + m.hub + m.platte) / 2, hub = o.hub || 0, i, yo = -u + m.platte + hub, yu = u - m.dose, n = 4;
+        // Spirale: hintere Hälften dunkel, vordere hell
+        var g = (yu + 4 - yo) / n;
+        for (i = 0; i < n; i++) strich(c, "#6d5b86", 5, [[24, yo + g * (i + 0.5)], [-24, yo + g * (i + 1)]]);
+        for (i = 0; i < n; i++) { strich(c, "#40315c", 7, [[-24, yo + g * i], [24, yo + g * (i + 0.5)]]); strich(c, "#efe7ff", 3.4, [[-24, yo + g * i], [24, yo + g * (i + 0.5)]]); }
+        rund(c, -m.b / 2 + 4, yu, m.b - 8, m.dose - 1, 8); voll(c, lin(c, 0, yu, 0, u, ["#b98bf5", "#8747d6", "#5f2aa5"]), "#38146b");
+        strich(c, "rgba(255,255,255,0.55)", 2.4, [[-m.b / 2 + 14, yu + 5], [m.b / 2 - 14, yu + 5]]);
+        c.fillStyle = "#fff"; c.beginPath(); c.moveTo(0, yu + 9); c.lineTo(11, yu + 23); c.lineTo(-11, yu + 23); c.fill();
+        rund(c, -m.b / 2 + 1, -u + hub, m.b - 2, m.platte, 4); voll(c, lin(c, 0, -u + hub, 0, -u + hub + m.platte, ["#ffffff", "#cdb2f5"]), "#38146b");
+        if (o.fest) { schraube(c, -m.b / 2 + 15, yu + 17); schraube(c, m.b / 2 - 15, yu + 17); }
+    },
+    wippe: function (c, o) {
+        var m = MASS.wippe, k = o.kipp !== undefined ? o.kipp : (o.dreh < 0 ? -1 : 1) * m.kipp * RAD, b = m.b / 2, h = m.h / 2, r = h + m.rand;
+        c.beginPath(); c.moveTo(-6, -2); c.lineTo(6, -2); c.lineTo(30, m.dreh - 1); c.lineTo(-30, m.dreh - 1); c.closePath(); voll(c, lin(c, -24, 0, 26, 0, ["#54c98a", "#23925a", "#14653b"]), "#0b4527");
+        c.save(); c.rotate(k); c.beginPath();
+        c.moveTo(-b, -r); c.lineTo(-b + 8, -r); c.lineTo(-b + 8, -h); c.lineTo(b - 8, -h); c.lineTo(b - 8, -r); c.lineTo(b, -r); c.lineTo(b, h); c.lineTo(-b, h); c.closePath();
+        voll(c, lin(c, 0, -r, 0, h, ["#a4f0c2", "#45c07e", "#1f8a52"]), "#0b4527");
+        strich(c, "rgba(255,255,255,0.7)", 2, [[-b + 14, -h + 3.5], [b - 14, -h + 3.5]]); c.restore();
+        c.beginPath(); c.arc(0, 0, 7.5, 0, 7); voll(c, rad(c, -2, -2, 0, 9, ["#fff", "#ffc93c"]), "#0b4527", 2.2);
+    },
+    ventilator: function (c, o) {
+        var m = MASS.ventilator, h = m.h, ph = o.phase || 0;
+        rund(c, -m.b / 2 + 1, -18, 32, 36, 9); voll(c, lin(c, 0, -18, 0, 18, ["#5fdbe0", "#1599a8", "#0c6b7a"]), "#07444f");
+        c.save(); c.globalAlpha = 0.35; rund(c, 4, -h / 2 + 5, 20, h - 10, 9); c.fillStyle = "#c9f4f5"; c.fill(); c.restore();
+        [0, 2.1].forEach(function (v) { var l = 38 * Math.cos(ph + v); c.beginPath(); c.ellipse(13, l / 2, 5, Math.abs(l / 2) + 3, 0, 0, 7); c.fillStyle = v ? "#ffe08a" : "#ffc93c"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "#8a6200"; c.stroke(); });
+        c.beginPath(); c.arc(13, 0, 6, 0, 7); c.fillStyle = "#0c6b7a"; c.fill();
+        c.beginPath(); for (var y = -30; y <= 30; y += 12) { c.moveTo(3, y); c.lineTo(m.b / 2 - 3, y); } c.lineWidth = 1.6; c.strokeStyle = "rgba(7,68,79,0.6)"; c.stroke();
+        rund(c, 2, -h / 2 + 2, m.b / 2 - 4, h - 4, 11); c.lineWidth = 4.6; c.strokeStyle = "#07444f"; c.stroke(); c.lineWidth = 2; c.strokeStyle = "#8df0ee"; c.stroke();
+        c.fillStyle = "#fff"; c.beginPath(); c.moveTo(-23, -9); c.lineTo(-8, 0); c.lineTo(-23, 9); c.fill();
+    },
+    glocke: function (c, o) {
+        var m = MASS.glocke, oy = m.arm - 14, b = m.b / 2, u = oy + m.h;
+        c.save(); c.rotate(o.pendel || 0);
+        strich(c, "#6b4a00", 4.5, [[0, 2], [0, oy + 2]]);
+        c.beginPath(); c.arc((o.pendel || 0) * -10, u - 1, 7.5, 0, 7); voll(c, rad(c, -2, u - 4, 0, 9, ["#ffe9a8", "#b87a00"]), "#6b4a00", 2);
+        c.beginPath(); c.moveTo(-9, oy + 4); c.quadraticCurveTo(0, oy - 4, 9, oy + 4); c.bezierCurveTo(23, oy + 12, 16, oy + 34, b, u - 7); c.lineTo(b, u); c.quadraticCurveTo(0, u + 4, -b, u); c.lineTo(-b, u - 7); c.bezierCurveTo(-16, oy + 34, -23, oy + 12, -9, oy + 4); c.closePath();
+        voll(c, lin(c, -b, 0, b, 0, ["#ffdf70", "#fff3b8", "#ffc21f", "#d48e00"]), "#7a5200");
+        strich(c, "rgba(150,95,0,0.55)", 2, [[-20, u - 10], [20, u - 10]]);
+        c.beginPath(); c.moveTo(-9, oy + 14); c.quadraticCurveTo(-11, oy + 24, -13, oy + 34); c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineCap = "round"; c.stroke();
+        c.restore();
+        rund(c, -13, -8, 26, 13, 5); voll(c, lin(c, 0, -8, 0, 5, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); schraube(c, 0, -1.500);
+    }
+};
+// Ein Teil an seinem Platz. o: { typ, x, y, dreh | winkel (rad), fest, … }
+function teil(c, o) {
+    c.save(); c.translate(o.x, o.y); c.lineCap = "butt";
+    if (o.winkel !== undefined) c.rotate(o.winkel);
+    else if (P.TYPEN[o.typ].dreh === "frei" || o.typ === "brett") c.rotate((o.dreh || 0) * RAD);
+    MALE[o.typ](c, o); c.restore();
+}
+// Kasten um das Teil (px), für Vorrat, Griffe und Markierung
+function rahmen(t) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    P.umriss(t).forEach(function (p) { p.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }); });
+    return { x: x0, y: y0, b: x1 - x0, h: y1 - y0 };
+}
+function leinwand(canvas, b, h) {      // scharf auf jedem Bildschirm, 1 Einheit = 1 CSS-Pixel
+    var d = Math.min(3, root.devicePixelRatio || 1); canvas.width = Math.round(b * d); canvas.height = Math.round(h * d); canvas.style.width = b + "px"; canvas.style.height = h + "px";
+    var c = canvas.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return c;
+}
+// Verkleinertes Teil für Vorrat und Ziehen
+function symbol(canvas, typ, dreh, b, h) {
+    var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0 }, r = rahmen(t), c = leinwand(canvas, b, h), s = Math.min((b - 6) / r.b, (h - 6) / r.h, 1.1);
+    c.translate(b / 2, h / 2); c.scale(s, s); c.translate(-(r.x + r.b / 2), -(r.y + r.h / 2)); teil(c, t);
+}
+// Halter über einer Kugel: hält sie bis zum Start fest, offen = losgelassen
+function halter(c, x, y, offen) {
+    var r = MASS.kugel.r, a = offen ? 0.55 : 0;
+    c.save(); c.translate(x, y - r - 7); strich(c, "#4a5d70", 5, [[0, -9], [0, 0]]);
+    [-1, 1].forEach(function (s) { c.save(); c.rotate(-s * a); [[6, "#4a5d70"], [2.6, "#dfe8ef"]].forEach(function (k) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * (r + 6), 0, s * (r + 3), r); c.lineWidth = k[0]; c.strokeStyle = k[1]; c.lineCap = "round"; c.stroke(); }); c.restore(); });
+    rund(c, -11, -17, 22, 11, 4); voll(c, lin(c, 0, -17, 0, -6, ["#f4f8fb", "#8fa2b3"]), "#4a5d70", 2); c.restore();
+}
+
+/* ── Werkstatt als Kulisse: hell und blass, damit die Teile vorn stehen ── */
+function kulisse(c) {
+    var B = P.B, H = P.H, Y = P.BODEN, x, y;
+    c.fillStyle = lin(c, 0, 0, 0, Y, ["#fff8e6", "#fdeccb"]); c.fillRect(0, 0, B, H);
+    c.fillStyle = "rgba(190,130,60,0.10)"; for (x = 0; x < B; x += 125) c.fillRect(x, 0, 2, Y);      // Bretterwand
+    c.fillStyle = "rgba(170,115,55,0.2)"; for (x = 25; x < B; x += 50) for (y = 25; y < Y - 30; y += 50) { c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
+    // Blasse Werkzeuge an der Lochwand
+    c.save(); c.globalAlpha = 0.13; c.fillStyle = c.strokeStyle = "#8a5a22"; c.lineCap = "round";
+    c.lineWidth = 9; c.beginPath(); c.moveTo(905, 60); c.lineTo(905, 135); c.stroke(); rund(c, 875, 42, 60, 22, 6); c.fill();       // Hammer
+    c.lineWidth = 11; c.beginPath(); c.arc(955, 66, 15, 2.2, 7.2); c.moveTo(955, 82); c.lineTo(955, 140); c.stroke();               // Schlüssel
+    c.restore();
+    var g = c.createLinearGradient(0, 0, 620, 520); g.addColorStop(0, "rgba(255,255,255,0.75)"); g.addColorStop(1, "rgba(255,255,255,0)");       // Sonnenlicht
+    c.fillStyle = g; c.beginPath(); c.moveTo(40, 0); c.lineTo(330, 0); c.lineTo(720, Y); c.lineTo(330, Y); c.fill();
+    c.fillStyle = lin(c, 0, Y - 60, 0, Y, ["rgba(150,90,30,0)", "rgba(150,90,30,0.16)"]); c.fillRect(0, Y - 60, B, 60);
+    c.fillStyle = lin(c, 0, Y, 0, H, ["#d59a5b", "#a86a30"]); c.fillRect(0, Y, B, H - Y);
+    c.fillStyle = "rgba(90,50,15,0.4)"; for (x = 90; x < B; x += 160) c.fillRect(x, Y + 3, 2.5, H);
+    c.fillStyle = "#ffdca6"; c.fillRect(0, Y, B, 4); c.fillStyle = "#6e4118"; c.fillRect(0, Y - 1.500, B, 2.4);
+}
+var fertigBild = null;
+function hintergrund(c, breite, hoehe) {       // Kulisse nur einmal je Größe zeichnen
+    if (!breite) { kulisse(c); return; }
+    if (!fertigBild || fertigBild.width !== breite || fertigBild.height !== hoehe) { fertigBild = document.createElement("canvas"); fertigBild.width = breite; fertigBild.height = hoehe; var k = fertigBild.getContext("2d"); k.scale(breite / P.B, hoehe / P.H); kulisse(k); }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(fertigBild, 0, 0); c.restore();
+}
+// Luftstrom vor dem Ventilator
+function wind(c, o, zeit, blass) {
+    var m = MASS.ventilator; c.save(); c.translate(o.x, o.y); c.rotate((o.dreh || 0) * RAD); c.lineCap = "round";
+    for (var i = 0; i < 11; i++) {
+        var y = ((i * 37) % 84) - 42, s = ((zeit * 260 + i * 97) % m.weite), l = 40, a = (blass || 0.75) * Math.min(1, s / 40) * (1 - s / m.weite);
+        c.beginPath(); c.moveTo(m.b / 2 + s, y); c.bezierCurveTo(m.b / 2 + s + 14, y - 6, m.b / 2 + s + 26, y + 6, m.b / 2 + s + l, y);
+        c.globalAlpha = a; c.lineWidth = 3.6; c.strokeStyle = "#1599a8"; c.stroke();
+    }
+    c.restore();
+}
+root.TueftelBild = { teil: teil, rahmen: rahmen, symbol: symbol, leinwand: leinwand, halter: halter, hintergrund: hintergrund, wind: wind, rund: rund, lin: lin, rad: rad, strich: strich, TINTE: TINTE, schatten: function (m) { schattenMass = m; } };
+})(typeof self !== "undefined" ? self : this);
