@@ -63,6 +63,24 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let n = 0; n < 3; n++) await p.locator("#tipp").click();
         assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\.$/); await zu(p);
     });
+    pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 18); const P = require("../js/tueftel-physik.js");
+        for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
+            const z = await H.zustand(p); if (z.teile.length) await p.locator("#undo").click();
+            await H.ziehe(p, await H.mitteVon(p, ".stueck[data-typ=rampe]"), await H.ort(p, x, y));
+            const t = (await H.zustand(p)).teile[0]; assert.equal(P.pruefe(t, [t]), "", x + "," + y); assert.doesNotMatch(await p.locator("#text").textContent(), /ragt/);
+        }
+        await zu(p);
+    });
+    pruefe("Vorfrage: Ein Ballon bleibt hängen, nicht liegen", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 18); await p.locator("#frage").click(); assert.match(await p.locator("#vermuten").textContent(), /hängen oder liegen, keine Glocke/);
+        await p.keyboard.press("Escape"); await H.oeffne(p, basis, 23); await p.locator("#frage").click(); assert.match(await p.locator("#vermuten").textContent(), /hängen oder liegen, eine Glocke bleibt still/);
+        await H.oeffne(p, basis, 21); await p.locator("#frage").click(); assert.match(await p.locator("#vermuten").textContent(), /Etwas bleibt liegen, keine Glocke/); await zu(p);
+    });
+    pruefe("Mehrere Teile fehlen: Tipp sagt, welches zuerst kommt", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 26); const text = () => p.locator("#text").textContent(); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Nimm zuerst die Eisbahn/);
+        await p.locator("#tipp").click(); const s = H.LEVEL[26].loesung[0]; await H.setze(p, s, 0); assert.match(await text(), /was noch fehlt\.$/); await zu(p);
+    });
     pruefe("Drehknopf gedrückt halten dreht weiter, kurz tippen dreht einmal", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.setze(p, { typ: "rampe", x: 480, y: 420, dreh: 0 }, 0);
         const b = p.locator('#griffe [data-g="rechts"]'), dreh = async () => (await H.zustand(p)).teile[0].dreh; von = await dreh(); await b.click(); assert.equal(await dreh(), von + 15);

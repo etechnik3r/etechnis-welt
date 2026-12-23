@@ -185,7 +185,7 @@ function geaendert() {
     var fertig = tipp.ziel >= 0 && erfuellt(tipp.ziel, tipp.genau), lob = fertig && tipp.stufe === 3;
     if (fertig) { tipp = { stufe: 1, ziel: -1 }; zeigVorrat(); }
     $("start").classList.toggle("ruf", !L.frei && L === level[0] && !stand.sterne[L.id] && teile.length > 0 && !fehl);
-    if (lob) { sag("Super, das sitzt! Drück auf Start und schau, was passiert.", true); }
+    if (lob) { sag("Super, das sitzt! Drück auf Start und schau, was " + (L.loesung.some(function (s, i) { return !erfuellt(i); }) ? "noch fehlt." : "passiert."), true); }
     return lob;
 }
 function merke() { verlauf.push(JSON.stringify(teile)); if (verlauf.length > 100) verlauf.shift(); }
@@ -268,7 +268,7 @@ addEventListener("pointermove", function (e) {
     }
     var o = ort(e); zug.drin = o.drin;
     zug.t.x = raste(o.x - zug.dx); zug.t.y = raste(o.y - zug.dy);
-    var f = fang(zug.t), a = P.stelleAb(f, alle()); zug.zeig = Object.assign({}, f, { y: a.y });
+    var f = drinnen(fang(zug.t)), a = P.stelleAb(f, alle()); zug.zeig = Object.assign({}, f, { y: a.y });
     schwebe(e, o); neuMalen = true;
 });
 function loslassen(e) {
@@ -297,8 +297,15 @@ function naechsterPlatz(t, andere, weit) {
     }
     return null;
 }
+// Was über den Rand ragt, rückt von selbst ganz ins Bild
+function drinnen(t) {
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    P.umriss(t).forEach(function (u) { u.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
+    var hoch = function (w) { return Math.ceil(w / RASTER) * RASTER; }, dx = x0 < 0 ? hoch(-x0) : x1 > P.B ? -hoch(x1 - P.B) : 0, dy = y0 < 0 ? hoch(-y0) : y1 > P.BODEN && !P.TYPEN[t.typ].steht ? -hoch(y1 - P.BODEN) : 0;
+    return dx || dy ? Object.assign({}, t, { x: t.x + dx, y: t.y + dy }) : t;
+}
 function setze(t, vorher) {
-    t = fang(t); var platz = naechsterPlatz(t, alle(), 45);
+    t = drinnen(fang(t)); var platz = naechsterPlatz(t, alle(), 45);
     if (vorher) verlauf.push(vorher); else merke();
     if (!platz) { platz = P.stelleAb(t, alle()); Ton.spiele("nein"); }
     else Ton.spiele("setzen");
@@ -549,7 +556,7 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
         if (tipp.ziel < 0) { tipp.ziel = offenes(); tipp.stufe = 1; }
         var s = L.loesung[tipp.ziel]; if (tipp.stufe === 3 && fehl > tipp.fehl) tipp.genau = true;
         if (tipp.stufe < 3) { tipp.stufe++; tipp.fehl = fehl; }
-        if (tipp.stufe === 2) sag(vor + (rest(s.typ) > 0 ? "Nimm " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : WER[s.typ]) + ". " + s.wozu : "Du hast schon das richtige Teil: " + P.TYPEN[s.typ].name + ". Der Platz oder die Drehung stimmt noch nicht."), true);
+        if (tipp.stufe === 2) sag(vor + (rest(s.typ) > 0 ? "Nimm " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : (L.loesung.filter(function (x, i) { return !erfuellt(i); }).length > 1 ? "zuerst " : "") + WER[s.typ]) + ". " + s.wozu : "Du hast schon das richtige Teil: " + P.TYPEN[s.typ].name + ". Der Platz oder die Drehung stimmt noch nicht."), true);
         else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = tippTeil(), wer = WER[s.typ], ihn = { die: "sie", den: "ihn", das: "es" }[wer.slice(0, 3)],
                 ort = da ? (nah(s, da, 40) ? "Der Platz stimmt schon." : "Schieb " + wer + " in den Kreis.") : L.tipps.ort || "Zieh " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : wer) + " in den Kreis.",
                 um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " Kipp " + ihn + " auf die andere Seite." : um ? " Dreh " + ihn + " " + drehwort(um) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) > 90 ? " Halte den Drehknopf dafür gedrückt." : "") : ""), true); }
@@ -560,11 +567,13 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
 /* ── „Was passiert wohl?“ ────────────────────────────────── */
 var ANTWORTEN = [
     { wenn: "glocke", text: "Die Glocke klingelt", bild: function (c) { Bild.teil(c, { typ: "glocke", x: 150, y: 14, pendel: 0.35 }); klang(c, 135, 60, 0.4); Bild.teil(c, { typ: "kugel", x: 80, y: 70, winkel: 0.5 }); }, zwei: "Beide Glocken klingeln" },
-    { wenn: "liegt", text: "Etwas bleibt liegen, keine Glocke", bild: function (c) { Bild.teil(c, { typ: "kugel", x: 70, y: 86, winkel: 0.3 }); Bild.teil(c, { typ: "domino", x: 130, y: 62, winkel: 0 }); boden(c); }, zwei: "Etwas bleibt liegen, eine Glocke bleibt still" },
+    { wenn: "liegt", text: "Etwas bleibt liegen, keine Glocke", bild: function (c) { Bild.teil(c, { typ: "kugel", x: 70, y: 86, winkel: 0.3 }); Bild.teil(c, { typ: "domino", x: 130, y: 62, winkel: 0 }); boden(c); }, zwei: "Etwas bleibt liegen, eine Glocke bleibt still", ballon: "Etwas bleibt hängen oder liegen, keine Glocke", zweiBallon: "Etwas bleibt hängen oder liegen, eine Glocke bleibt still", bildBallon: function (c) { Bild.teil(c, { typ: "ballon", x: 70, y: 30 }); Bild.teil(c, { typ: "domino", x: 135, y: 62, winkel: 0 }); c.fillStyle = Bild.TINTE; c.fillRect(0, 0, 200, 4); boden(c); } },
     { wenn: "raus", text: "Etwas rollt aus dem Bild", bild: function (c) { Bild.teil(c, { typ: "kugel", x: 175, y: 86, winkel: 0.8 }); boden(c); c.lineWidth = 6; c.strokeStyle = Bild.TINTE; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(60, 80); c.lineTo(135, 80); c.moveTo(115, 62); c.lineTo(135, 80); c.lineTo(115, 98); c.stroke(); } }
 ];
 function boden(c) { c.fillStyle = "#b98149"; c.fillRect(0, 104, 200, 16); c.fillStyle = Bild.TINTE; c.fillRect(0, 104, 200, 3); }
-function maleAntwort(canvas, a, b) { var c = Bild.leinwand(canvas, b, b * 0.6); c.scale(b / 200, b / 200); c.fillStyle = "#fdf6e6"; c.fillRect(0, 0, 200, 120); a.bild(c); }
+function maleAntwort(canvas, a, b) { var c = Bild.leinwand(canvas, b, b * 0.6); c.scale(b / 200, b / 200); c.fillStyle = "#fdf6e6"; c.fillRect(0, 0, 200, 120); (hatBallon() && a.bildBallon || a.bild)(c); }
+// Ballons bleiben oben hängen statt unten zu liegen: eigene Antwort und eigenes Bild
+function hatBallon() { return L.fest.some(function (t) { return t.typ === "ballon"; }); }
 function zeigFrage() {
     var a = ANTWORTEN.filter(function (x) { return x.wenn === vermutung; })[0], f = $("frage");
     f.classList.toggle("getippt", !!a); $("frageBild").hidden = !a; f.querySelector("svg").style.display = a ? "none" : "";
@@ -576,7 +585,7 @@ $("frage").onclick = function () {
     Ton.spiele("klick");
     var d = fenster("Was passiert wohl?"), a = el("div", "antworten"); d.id = "vermuten";
     d.appendChild(el("p", "", "Schau dir deine Maschine an. Rate einfach, es kostet nichts!"));
-    var zwei = L.fest.some(function (t) { return t.alle; }), sagt = function (x) { return zwei && x.zwei || x.text; };
+    var zwei = L.fest.some(function (t) { return t.alle; }), sagt = function (x) { return hatBallon() && (zwei ? x.zweiBallon : x.ballon) || zwei && x.zwei || x.text; };
     ANTWORTEN.forEach(function (x) {
         var b = el("button"), c = el("canvas"); b.appendChild(c); b.appendChild(el("span", "", sagt(x))); maleAntwort(c, x, innerWidth < 500 ? 84 : 130);
         b.onclick = function () { vermutung = x.wenn; zeigFrage(); d.close(); Ton.spiele("setzen"); sag("Gemerkt! Drück auf Start und schau, ob es stimmt.", true); };
