@@ -150,11 +150,12 @@ Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, oh
 ## Lernspiel: Tüftelmaschine
 
 `tueftelmaschine.html` (seit 23.12.2026, Cache `ew-cache-v34`) ist ein Physik-Spiel für Kinder von 6 bis 10:
-Teile platzieren, Start drücken, die Kettenreaktion soll die Glocke auslösen. Acht Missionen und freies Bauen.
+Teile platzieren, Start drücken, die Kettenreaktion soll die Glocke auslösen. 18 Missionen und freies Bauen.
 
 - **Level:** `data/tueftel-level.json`, getrennt vom Code. Jede Musterlösung wird per Test geprüft.
 - **Code:** `js/tueftel-physik.js` (läuft auch in Node), `-bild.js`, `-mission.js`, `-ton.js`, `-spiel.js`; Physik-Bibliothek lokal in `js/planck.min.js` (MIT).
-- **Tests:** `node --test tests/tueftel-physik.test.js` und `node --test tests/tueftel-browser.test.js` (braucht Playwright).
+- **Vorlesen und Hinweise:** in den Einstellungen; Vorlesen nutzt die deutsche Stimme des Geräts (`js/tueftel-stimme.js`).
+- **Tests:** `node --test tests/tueftel-physik.test.js`, ebenso `-abkuerzung`, `-loesen` und `-browser` (die letzten beiden brauchen Playwright).
 - **Spielstand:** nur im Browser (`ew-tueftel-v1`), kein Konto, kein Tracking.
 - **Neue Fassung:** `?v=` in HTML und `sw.js` erhöhen, dazu `CACHE`. Hintergründe und Entscheidungen: `TUEFTEL-LOG.md`.
 

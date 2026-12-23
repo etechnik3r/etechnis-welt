@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tüftelmaschine</title>
-<meta name="description" content="Tüftelspiel für Kinder von 6 bis 10 Jahren: Mit Rampen, Dominosteinen, Federn, Wippen und Wind Kettenreaktionen bauen. Acht Aufgaben und freies Bauen, ohne Anmeldung, direkt im Browser.">
+<meta name="description" content="Tüftelspiel für Kinder von 6 bis 10 Jahren: Mit Rampen, Dominosteinen, Federn, Wippen und Wind Kettenreaktionen bauen. 18 Missionen mit Vorlesefunktion und freies Bauen, ohne Anmeldung, direkt im Browser.">
 <meta name="theme-color" content="#dff1fb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 14l26 9v5L3 19z' fill='%23f0b35c' stroke='%2322384d' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='9' r='6.500' fill='%23e5484d' stroke='%2322384d' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/tueftel.css?v=1">
+<link rel="stylesheet" href="css/tueftel.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,6 +27,8 @@
     <symbol id="i-kipp" viewBox="0 0 24 24"><path d="M3 9h17M15 4l5 5-5 5M21 17H8M11 13l-4 4 4 4"/></symbol>
     <symbol id="i-weg" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
     <symbol id="i-ohr" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-stumm" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zM17 9.500l5 5M22 9.500l-5 5"/></symbol>
+    <symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M3 5h11v5H3zM14 6h3l3 3M8.500 10v11"/></symbol>
     <symbol id="i-merken" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
     <symbol id="i-stern" viewBox="0 0 24 24"><path d="M12 3l2.700 6 6.300.600-4.800 4.200 1.500 6.200L12 16.700 6.300 20l1.500-6.200L3 9.600 9.300 9z"/></symbol>
     <symbol id="i-schloss" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol>
@@ -38,9 +40,10 @@
     <header class="kopf">
         <a class="knopf" href="index.html" aria-label="Zur Startseite von etechnik3r"><svg class="i"><use href="#i-haus"/></svg></a>
         <h1>Tüftelmaschine</h1>
+        <button class="knopf" id="vorlesen" aria-pressed="false" aria-label="Vorlesen"><svg class="i"><use href="#i-stumm"/></svg><span>Vorlesen</span></button>
         <button class="knopf" data-rad aria-label="Einstellungen"><svg class="i"><use href="#i-rad"/></svg></button>
     </header>
-    <div class="fortschritt"><b id="rang"></b><div class="bahn"><i id="balken"></i></div><span><svg class="stern da"><use href="#i-stern"/></svg><span id="rangZahl"></span></span></div>
+    <div class="fortschritt"><b id="rang"></b><div class="bahn"><i id="balken"></i></div><span><svg class="stern da"><use href="#i-stern"/></svg><span id="rangZahl"></span></span><button class="knopf" id="zumBauen"><svg class="i"><use href="#i-werkzeug"/></svg><span>Freies Bauen</span></button></div>
     <div class="felder" id="felder"></div>
 </main>
 
@@ -81,11 +84,12 @@
 <div class="neu" id="neu" role="alert" hidden><span>Es gibt eine neue Version.</span><button id="neuLaden">Neu laden</button><button id="neuZu" aria-label="Hinweis schließen">×</button></div>
 <noscript><p style="padding:20px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
 
-<script src="js/planck.min.js?v=1"></script>
-<script src="js/tueftel-physik.js?v=1"></script>
-<script src="js/tueftel-bild.js?v=1"></script>
-<script src="js/tueftel-mission.js?v=1"></script>
-<script src="js/tueftel-ton.js?v=1"></script>
-<script src="js/tueftel-spiel.js?v=1"></script>
+<script src="js/planck.min.js?v=2"></script>
+<script src="js/tueftel-physik.js?v=2"></script>
+<script src="js/tueftel-bild.js?v=2"></script>
+<script src="js/tueftel-mission.js?v=2"></script>
+<script src="js/tueftel-ton.js?v=2"></script>
+<script src="js/tueftel-stimme.js?v=2"></script>
+<script src="js/tueftel-spiel.js?v=2"></script>
 </body>
 </html>

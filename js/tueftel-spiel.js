@@ -1,16 +1,23 @@
 /* ============================================================
    tueftel-spiel.js — Bedienung und Ablauf der Tüftelmaschine
-   Physik: tueftel-physik.js · Bilder: tueftel-bild.js · Töne: tueftel-ton.js
+   Physik: tueftel-physik.js · Bilder: tueftel-bild.js · Töne: tueftel-ton.js · Vorlesen: tueftel-stimme.js
    Level: data/tueftel-level.json
    ============================================================ */
 (function () {
 "use strict";
-var P = TueftelPhysik, Bild = TueftelBild, Mission = TueftelMission, Ton = TueftelTon;
+var P = TueftelPhysik, Bild = TueftelBild, Mission = TueftelMission, Ton = TueftelTon, Stimme = TueftelStimme;
 var $ = function (id) { return document.getElementById(id); };
 var FASSUNG = (/\?v=\w+/.exec(document.currentScript.src) || [""])[0];
 var KEY = "ew-tueftel-v1", LUPE = 0.25, MAX_FREI = 60, RASTER = 5;
 var WER = { rampe: "die Rampe", domino: "den Dominostein", feder: "die Feder", wippe: "die Wippe", ventilator: "den Ventilator", kugel: "die Kugel", glocke: "die Glocke" };
 var KURZ = { rampe: "Rampe", domino: "Domino", feder: "Feder", wippe: "Wippe", ventilator: "Ventilator", kugel: "Kugel", glocke: "Glocke" };
+// Wie viel Fips hilft (Einstellungen)
+var HILFE = {
+    keine: ["Keine", "Fips sagt nur, ob es geklappt hat. Der Tipp-Knopf ist weg."],
+    wenige: ["Wenige", "Fips sagt, woran es lag. Tipps gibt es nur auf Knopfdruck."],
+    viele: ["Viele", "Wie „Wenige“. Klappt es dreimal nicht, gibt Fips von selbst einen Tipp."]
+};
+var KAPITEL = [[0, "Erste Erfindungen"], [8, "Große Abenteuer"]];
 var FREI = { id: "frei", frei: true, name: "Freies Bauen", aufgabe: "", fest: [], vorrat: Object.keys(WER).map(function (t) { return { typ: t, dreh: 0, anzahl: MAX_FREI }; }) };
 
 var level = [], L = null;           // alle Aufgaben, aktuelle Aufgabe
@@ -22,7 +29,7 @@ var spur = null, tipp = null, vermutung = "", fehl = 0;
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
 /* ── Spielstand (nur in diesem Browser) ──────────────────── */
-var stand = { sterne: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, reihe: 0, zuletzt: 0 };
+var stand = { sterne: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "viele", reihe: 0, zuletzt: 0 };
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
@@ -38,9 +45,10 @@ function lade() {
         .map(function (e) { return { name: e.name.slice(0, 24), teile: sauber(e.teile) }; });
     if (s.auftraege && typeof s.auftraege === "object") Mission.AUFTRAEGE.forEach(function (a) { if (s.auftraege[a.id]) stand.auftraege[a.id] = 1; });
     stand.ton = s.ton !== false; stand.lupe = !!s.lupe;
+    stand.lesen = typeof s.lesen === "boolean" ? s.lesen : null; if (HILFE.hasOwnProperty(s.hilfe)) stand.hilfe = s.hilfe;
 }
 function sichere() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe })); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
     catch (e) { return false; }
 }
 
@@ -53,7 +61,15 @@ function sterne(n) {
     for (var i = 0; i < 2; i++) { var s = icon("stern"); s.setAttribute("class", "stern" + (i < n ? " da" : "")); d.appendChild(s); }
     return d;
 }
-function sag(text, hinweis) { $("text").textContent = text; $("sagen").classList.toggle("hinweis", !!hinweis); }
+// Text in der Sprechblase. Hinweise und alles mit laut werden vorgelesen, wenn Vorlesen an ist.
+function sag(text, hinweis, laut) { $("text").textContent = text; $("sagen").classList.toggle("hinweis", !!hinweis); if (hinweis || laut) lies(typeof laut === "string" ? laut : text); }
+function lies(text, warte, beiTeil) { if (Stimme.an()) Stimme.sprich(text, warte, beiTeil); }
+// Lautsprecher in einem Fenster: liest immer auf Knopfdruck, bei eingeschaltetem Vorlesen auch von selbst
+function vorlesbar(d, text, warte, beiTeil) {
+    var b = el("button", "ohr"); b.appendChild(icon("ohr")); b.setAttribute("aria-label", "Vorlesen"); b.hidden = !Stimme.geht();
+    b.onclick = function () { if (Stimme.spricht()) Stimme.stopp(); else Stimme.sprich(text, 0, beiTeil); }; d.appendChild(b);
+    d.addEventListener("close", Stimme.stopp); lies(text, warte, beiTeil);
+}
 function wackel(e) { e.classList.remove("wackel"); void e.offsetWidth; e.classList.add("wackel"); }
 function fenster(titel) {
     var d = el("dialog"); d.appendChild(el("h2", "", titel));
@@ -74,29 +90,32 @@ function kartenbild(art, f) {
     if (art) Mission.fenster(k, 200, 118, 98, art, f, 0.6); return c;
 }
 function karte() {
-    beende(); L = null; schliesseZug();
+    beende(); L = null; schliesseZug(); Stimme.stopp();
     $("spiel").hidden = true; $("karte").hidden = false; $("hand").hidden = true;
     var f = $("felder"), dran = false, summe = 0; f.textContent = "";
     level.forEach(function (l, i) {
+        KAPITEL.forEach(function (k) { if (k[0] === i) f.appendChild(el("h2", "kapitel", k[1])); });
         var b = el("button", "feld"), z = el("div", "zeile"), auf = offen(i), n = stand.sterne[l.id] || 0; summe += n;
         b.appendChild(kartenbild(l.mission.bild, n ? 1 : 0)); z.appendChild(el("span", "", (i + 1) + ". " + l.mission.titel));
         b.appendChild(z);
         if (auf) b.appendChild(sterne(n)); else { b.appendChild(el("div", "schloss")).appendChild(icon("schloss")); b.classList.add("zu"); b.setAttribute("aria-disabled", "true"); }
         if (auf && !n && !dran) { dran = true; b.classList.add("dran"); }
-        b.onclick = function () { if (auf) { Ton.spiele("klick"); oeffne(l); } else { Ton.spiele("nein"); wackel(b); } };
+        b.onclick = function () { if (auf) { Ton.spiele("klick"); oeffne(l); } else { Ton.spiele("nein"); wackel(b); lies("Diese Mission ist noch zu. Schaffe erst die Mission mit dem blauen Rand."); } };
         f.appendChild(b);
     });
     var b = el("button", "feld frei"), c = kartenbild(), z = el("div", "zeile"), k = c.getContext("2d"), n = Object.keys(stand.auftraege).length; k.scale(0.44, 0.44);
     [["ventilator", 80, 150, 0], ["kugel", 220, 150, 0], ["rampe", 370, 240, 15], ["feder", 600, 487, -15], ["domino", 740, 482, 0], ["domino", 800, 482, 0], ["glocke", 700, 130, 0], ["wippe", 260, 474, 15]]
         .forEach(function (t) { Bild.teil(k, { typ: t[0], x: t[1], y: t[2], dreh: t[3] }); });
     z.appendChild(el("span", "", "Freies Bauen")); b.appendChild(c); b.appendChild(z); b.appendChild(el("div", "neben", n + " von " + Mission.AUFTRAEGE.length + " Aufträgen"));
-    b.onclick = function () { Ton.spiele("klick"); oeffne(FREI); };
+    b.onclick = $("zumBauen").onclick = function () { Ton.spiele("klick"); oeffne(FREI); };
     f.appendChild(b);
+    var ziel = f.querySelector(".dran"); if (ziel && ziel.getBoundingClientRect().bottom > innerHeight) ziel.scrollIntoView({ block: "center" });
     var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
 }
 
 /* ── Aufgabe öffnen ──────────────────────────────────────── */
 function oeffne(l) {
+    if (stand.lesen === null && Stimme.da()) { frageLesen(function () { oeffne(l); }); return; }
     beende(); L = l; teile = sauber(stand.bau[l.id]); wahl = scharf = spur = null; verlauf = []; fehl = 0; vermutung = "";
     tipp = { stufe: 0, ziel: -1 };
     // Gespeicherter Bau muss noch zum Vorrat passen (falls sich das Level geändert hat)
@@ -104,20 +123,28 @@ function oeffne(l) {
     teile = teile.filter(function (t) { return l.vorrat.some(function (v) { return v.typ === t.typ; }); });
     $("karte").hidden = true; $("spiel").hidden = false;
     $("auftrag").hidden = !l.frei;
-    $("tipp").hidden = !!l.frei; $("merken").hidden = !l.frei; $("frage").style.display = l.frei ? "none" : "";
+    $("tipp").hidden = !!l.frei || stand.hilfe === "keine"; $("merken").hidden = !l.frei; $("frage").style.display = l.frei ? "none" : "";
     $("tipp").classList.remove("ruf");
     if (l.frei) naechsterAuftrag(); zeigFrage(); zeigVorrat(); passeAn(); sag(l.aufgabe);
-    if (!l.frei && !stand.sterne[l.id] && !teile.length) briefing(l); else zeigHand();
+    scrollTo(0, 0);
+    if (!l.frei && !stand.sterne[l.id] && !teile.length) briefing(l); else { zeigHand(); lies(l.aufgabe); }
+}
+// Einmal beim ersten Spiel: Wer nicht lesen kann, hört die Frage
+function frageLesen(weiter) {
+    var d = fenster("Soll ich dir vorlesen?"), fertig = false; d.id = "lesefrage"; d.insertBefore(lebendig("fuchs", 1), d.firstChild);
+    function wahl(ja) { return function () { fertig = true; setzeLesen(ja); d.close(); weiter(); }; }
+    d.addEventListener("close", function () { if (!fertig) { setzeLesen(false); weiter(); } });
+    reihe(d, [knopf("Ja, lies vor", "ohr", "gross", wahl(true)), knopf("Nein, ich lese selbst", "stumm", "", wahl(false))]);
+    Stimme.sprich("Hallo! Ich bin Fips. Soll ich dir vorlesen? Dann drück auf den grünen Knopf.");
 }
 // Auftrag vorstellen: Bild, ein Satz, los
 function briefing(l) {
     var d = fenster("Mission " + (level.indexOf(l) + 1)); d.id = "mission";
     d.insertBefore(lebendig(l.mission.bild, 0), d.firstChild);
     d.appendChild(el("p", "gross", l.mission.titel)); d.appendChild(el("p", "", l.mission.text));
-    d.addEventListener("close", function () { if (L === l) zeigHand(); });
-    var k = [knopf("Los!", "play", "gross", function () { d.close(); })];
-    if (stimme()) k.unshift(knopf("Vorlesen", "ohr", "", function () { lies(l.mission.titel + " " + l.mission.text); }));
-    reihe(d, k).lastChild.focus();
+    vorlesbar(d, [l.mission.titel, l.mission.text]);
+    d.addEventListener("close", function () { if (L === l) { zeigHand(); lies(l.aufgabe); } });
+    reihe(d, [knopf("Los!", "play", "gross", function () { d.close(); })]).lastChild.focus();
 }
 // Missionsbild, das sich bewegt, solange es zu sehen ist
 function lebendig(art, f) {
@@ -138,8 +165,8 @@ function pruefeAuftraege(w) {
 $("auftrag").onclick = function () {
     if (lauf) return; Ton.spiele("klick");
     var d = fenster("Aufträge"), u = el("div", "auftraege"); d.id = "auftraege";
-    Mission.AUFTRAEGE.forEach(function (a) { var z = el("div", stand.auftraege[a.id] ? "da" : ""), s = icon("stern"); s.setAttribute("class", "stern" + (stand.auftraege[a.id] ? " da" : "")); z.appendChild(s); z.appendChild(el("span", "", a.text)); u.appendChild(z); });
-    d.appendChild(u); reihe(d, [knopf("Los!", "play", "gross", function () { d.close(); })]).lastChild.focus();
+    Mission.AUFTRAEGE.forEach(function (a) { var z = el("button", stand.auftraege[a.id] ? "da" : ""), s = icon("stern"); s.setAttribute("class", "stern" + (stand.auftraege[a.id] ? " da" : "")); z.appendChild(s); z.appendChild(el("span", "", a.text)); z.onclick = function () { if (Stimme.geht()) Stimme.sprich(a.text); }; u.appendChild(z); });
+    d.appendChild(u); vorlesbar(d, "Das sind deine Aufträge. Tipp auf einen, dann lese ich ihn vor."); reihe(d, [knopf("Los!", "play", "gross", function () { d.close(); })]).lastChild.focus();
 };
 function geaendert() {
     stand.bau[L.id] = teile; sichere();
@@ -232,7 +259,7 @@ function loslassen(e) {
     if (!zug || e.pointerId !== zug.id) return;
     var z = zug; schliesseZug();
     if (!z.t) {                         // nur angetippt
-        if (z.neu) { scharf = scharf === z.neu ? null : z.neu; Ton.spiele("klick"); if (scharf) sag("Tipp jetzt ins Bild: Wo soll das Teil hin?", true); zeigVorrat(); }
+        if (z.neu) { scharf = scharf === z.neu ? null : z.neu; Ton.spiele("klick"); if (scharf) sag("Tipp jetzt ins Bild: Wo soll das Teil hin?", true, P.TYPEN[scharf.typ].name + ". Tipp jetzt ins Bild: Wo soll das Teil hin?"); zeigVorrat(); }
         else { zeigGriffe(); Ton.spiele("klick"); }
         return;
     }
@@ -345,7 +372,7 @@ function geordnet() { return L.fest.concat(teile.slice().sort(function (a, b) { 
 function starte() {
     var schlecht = teile.filter(function (t) { return P.pruefe(t, alle()); })[0];
     if (schlecht) { sagUngueltig(schlecht); Ton.spiele("nein"); wackel($("buehne")); return; }
-    schliesseZug(); scharf = wahl = null; spur = null;
+    schliesseZug(); scharf = wahl = null; spur = null; Stimme.stopp();
     lauf = { w: P.starte(geordnet()), rest: 0, gehoert: 0, seit: performance.now() };
     Ton.spiele("start"); if (teile.concat(L.fest).some(function (t) { return t.typ === "ventilator"; })) Ton.spiele("wind");
     $("start").classList.add("zurueck"); $("start").classList.remove("ruf"); $("start").querySelector("use").setAttribute("href", "#i-back"); $("start").querySelector("span").textContent = "Zurück";
@@ -373,16 +400,20 @@ function tippAntwort(w) {
 }
 function fehlversuch(w) {
     var antwort = tippAntwort(w), n = teile.length, text, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang();
-    fehl++;
-    if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
+    if (n) fehl++;
+    if (stand.hilfe === "keine") text = "Noch nicht geschafft. Probier es nochmal!";
+    else if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
     else if (gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt. Dreh sie!";
     else if (gerade(w, "rampe") && a === "liegt") text = "Auf einer flachen Rampe rollt nichts von selbst los. Dreh sie schräg!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : "Folge den Punkten: Die Kugel kommt nicht bis " + (ungenutzt.typ === "domino" ? "zum Dominostein." : "zur " + KURZ[ungenutzt.typ] + ".");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt") text = "Die Kugel ist " + a + " hinausgerollt. Wie kommt sie zur Glocke?";
     else text = "Die blasse Kugel zeigt: Bis hier klappt es. Ändere dort etwas.";
-    Ton.spiele("schade"); zeigVorrat(); sag((antwort ? antwort + " " : "") + text, true);
-    if (fehl >= 2) $("tipp").classList.add("ruf");
+    Ton.spiele("schade"); zeigVorrat();
+    // „Viele“: ab dem dritten Fehlversuch jedes zweite Mal ein Tipp, von Mal zu Mal genauer
+    if (stand.hilfe === "viele" && n && fehl >= 3 && fehl % 2) { gibTipp("Ich helfe dir. "); return; }
+    sag((antwort ? antwort + " " : "") + text, true);
+    if (stand.hilfe !== "keine" && fehl >= 2) $("tipp").classList.add("ruf");
 }
 function gerade(w, typ) { return w.teile.some(function (o) { return o.typ === typ && o.benutzt && !o.teil.dreh && teile.indexOf(o.teil) >= 0; }); }
 function knapp(w) {
@@ -411,6 +442,7 @@ function geschafft(w) {
     d.appendChild(el("p", "warum", ueblich ? l.warum : "Du hast einen eigenen Weg gefunden! Auch hier gibt jedes Teil seine Bewegung an das nächste weiter."));
     if (n < 2) d.appendChild(el("p", "", "Den zweiten Stern gibt es mit " + (l.par === 1 ? "nur einem Teil." : "höchstens " + l.par + " Teilen.")));
     if (!behalten) d.appendChild(el("p", "", "Achtung: Dieser Browser speichert deine Sterne gerade nicht."));
+    vorlesbar(d, [l.mission.erfolg, n === 2 ? "Du hast zwei Sterne!" : "Du hast einen Stern!"].concat([].map.call(d.querySelectorAll("p"), function (p) { return p.textContent; })), 900);
     var naechste = level[i + 1];
     reihe(d, [
         knopf("Nochmal", "links", "", function () { d.close(); }),
@@ -424,6 +456,7 @@ function geschafft(w) {
 function pause(weiter) {
     var d = fenster("Zeit für eine Pause?"); d.id = "pause";
     d.appendChild(el("p", "", "Du hast fünf Aufgaben geschafft. Trink etwas, streck dich und schau mal aus dem Fenster. Alles bleibt gespeichert."));
+    vorlesbar(d, ["Zeit für eine Pause?", d.querySelector("p").textContent]);
     var ok = false; d.addEventListener("close", function () { if (!ok) karte(); });
     reihe(d, [knopf("Pause machen", "haus", "gross", function () { d.close(); }), knopf("Weiterspielen", "weiter", "", function () { ok = true; d.close(); weiter(); })]);
 }
@@ -435,21 +468,21 @@ function passt(s, t) {
     var m = s.typ === "rampe" ? 180 : 360, d = Math.abs((s.dreh || 0) - t.dreh) % m; return Math.min(d, m - d) < 8;
 }
 function erfuellt(i) { return teile.some(function (t) { return passt(L.loesung[i], t); }); }
-$("tipp").onclick = function () {
-    if (lauf) return;
-    $("tipp").classList.remove("ruf"); Ton.spiele("klick"); wahl = null; zeigGriffe();
+$("tipp").onclick = function () { if (!lauf) { Ton.spiele("klick"); gibTipp(""); } };
+function gibTipp(vor) {
+    $("tipp").classList.remove("ruf"); wahl = null; zeigGriffe();
     var offenes = L.loesung.map(function (s, i) { return i; }).filter(function (i) { return !erfuellt(i); });
-    if (tipp.stufe < 1) { tipp.stufe = 1; sag(L.tipps.denk, true); }
-    else if (!offenes.length) sag("Es fehlt nicht viel! Schieb ein Teil ein kleines Stück.", true);
+    if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
+    else if (!offenes.length) sag(vor + "Es fehlt nicht viel! Schieb ein Teil ein kleines Stück.", true);
     else {
         if (tipp.ziel < 0) { tipp.ziel = offenes[0]; tipp.stufe = 1; }
         var s = L.loesung[tipp.ziel]; tipp.stufe = Math.min(3, tipp.stufe + 1);
-        if (tipp.stufe === 2) sag(rest(s.typ) > 0 ? "Nimm " + WER[s.typ] + ". " + s.wozu : "Du hast schon das richtige Teil: " + P.TYPEN[s.typ].name + ". Der Platz oder die Drehung stimmt noch nicht.", true);
+        if (tipp.stufe === 2) sag(vor + (rest(s.typ) > 0 ? "Nimm " + WER[s.typ] + ". " + s.wozu : "Du hast schon das richtige Teil: " + P.TYPEN[s.typ].name + ". Der Platz oder die Drehung stimmt noch nicht."), true);
         else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = rest(s.typ) > 0 ? null : teile.filter(function (t) { return t.typ === s.typ; })[0],
-                um = P.TYPEN[s.typ].dreh === "frei" ? (((s.dreh || 0) - ((da || v).dreh || 0)) % 360 + 540) % 360 - 180 : 0; sag(L.tipps.ort + (um ? " Dreh das Teil " + (Math.abs(um) <= 30 ? "ein Stück " : "") + "nach " + (um > 0 ? "rechts." : "links.") : ""), true); }
+                um = P.TYPEN[s.typ].dreh === "frei" ? (((s.dreh || 0) - ((da || v).dreh || 0)) % 360 + 540) % 360 - 180 : 0; sag(vor + L.tipps.ort + (um ? " Dreh das Teil " + (Math.abs(um) <= 30 ? "ein Stück " : "") + "nach " + (um > 0 ? "rechts." : "links.") : ""), true); }
     }
     zeigVorrat(); neuMalen = true;
-};
+}
 
 /* ── „Was passiert wohl?“ ────────────────────────────────── */
 var ANTWORTEN = [
@@ -476,6 +509,8 @@ $("frage").onclick = function () {
         a.appendChild(b);
     });
     d.appendChild(a); reihe(d, [knopf("Ohne Tipp weiter", "", "", function () { vermutung = ""; zeigFrage(); d.close(); })]);
+    // Beim Vorlesen leuchtet die Antwort auf, die gerade dran ist
+    vorlesbar(d, ["Was passiert wohl? Rate einfach!"].concat(ANTWORTEN.map(function (x) { return x.text + "."; })), 0, function (n) { [].forEach.call(a.children, function (b, i) { b.classList.toggle("dran", i === n - 1); }); });
 };
 
 /* ── Freies Bauen: unter eigenem Namen merken ────────────── */
@@ -502,7 +537,7 @@ $("merken").onclick = function () {
                 else { weg.classList.add("rot"); weg.appendChild(el("span", "", "Löschen?")); }
             });
             weg.setAttribute("aria-label", x.name + " löschen");
-            z.appendChild(knopf(x.name, "play", "", function () { merke(); teile = sauber(x.teile); wahl = spur = null; d.close(); geaendert(); sag("„" + x.name + "“ ist geladen."); }));
+            z.appendChild(knopf(x.name, "play", "", function () { merke(); teile = sauber(x.teile); wahl = spur = null; d.close(); geaendert(); sag("„" + x.name + "“ ist geladen.", false, "Deine Maschine ist geladen."); }));
             z.appendChild(weg); liste.appendChild(z);
         });
     }
@@ -511,8 +546,18 @@ $("merken").onclick = function () {
 };
 
 /* ── Einstellungen ───────────────────────────────────────── */
+function setzeHilfe(h) {
+    stand.hilfe = h; sichere(); if (!L || L.frei) return;
+    $("tipp").hidden = h === "keine"; $("tipp").classList.remove("ruf"); fehl = 0;
+    if (h === "keine") { tipp = { stufe: 0, ziel: -1 }; if (!lauf) { sag(L.aufgabe); zeigVorrat(); } neuMalen = true; }
+}
 function setzeLupe(an) { stand.lupe = an; $("lupe").setAttribute("aria-pressed", an ? "true" : "false"); sichere(); }
-$("lupe").onclick = function () { setzeLupe(!stand.lupe); Ton.spiele("klick"); };
+$("lupe").onclick = function () { setzeLupe(!stand.lupe); Ton.spiele("klick"); if (!lauf) lies(stand.lupe ? "Zeitlupe an." : "Zeitlupe aus."); };
+function setzeLesen(an) {
+    stand.lesen = an; Stimme.schalte(an); sichere(); zeigLesen();
+}
+function zeigLesen() { var b = $("vorlesen"); b.setAttribute("aria-pressed", stand.lesen ? "true" : "false"); b.querySelector("use").setAttribute("href", stand.lesen ? "#i-ohr" : "#i-stumm"); $("ohr").hidden = !Stimme.geht(); }
+$("vorlesen").onclick = function () { Ton.spiele("klick"); setzeLesen(!stand.lesen); lies("Hallo! Ab jetzt lese ich dir vor. Tipp auf die Mission mit dem blauen Rand."); };
 document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = function () {
     var d = fenster("Einstellungen"); d.id = "einstellungen";
     function schalter(text, an, tu) {
@@ -522,9 +567,16 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
     }
     schalter("Ton", stand.ton, function (an) { stand.ton = an; Ton.schalte(an); sichere(); });
     schalter("Zeitlupe", stand.lupe, setzeLupe);
+    schalter("Vorlesen", !!stand.lesen, function (an) { setzeLesen(an); lies("Vorlesen ist an."); });
+    var g = el("div", "stufen"), was = el("p", "klein"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "Hinweise"); g.appendChild(el("span", "", "Hinweise"));
+    Object.keys(HILFE).forEach(function (h) {
+        var b = el("button", "", HILFE[h][0]); b.dataset.h = h; b.onclick = function () { setzeHilfe(h); zeigStufe(); Ton.spiele("klick"); lies(["Hinweise: " + HILFE[h][0] + ".", HILFE[h][1]]); }; g.appendChild(b);
+    });
+    function zeigStufe() { g.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.h === stand.hilfe ? "true" : "false"); }); was.textContent = HILFE[stand.hilfe][1]; }
+    zeigStufe(); d.appendChild(g); d.appendChild(was);
     reihe(d, [knopf("Fortschritt löschen", "weg", "", function () {
         d.close(); var f = fenster("Wirklich alles löschen?"); f.id = "loeschen";
-        f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück."));
+        f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück.")); vorlesbar(f, ["Wirklich alles löschen?", "Alle Sterne und deine eigenen Maschinen sind dann weg."]);
         reihe(f, [knopf("Nein, behalten", "", "gross", function () { f.close(); }), knopf("Ja, löschen", "weg", "rot", function () {
             stand.sterne = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; sichere(); f.close(); karte();
         })]);
@@ -532,13 +584,17 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
 }; });
 $("zurKarte").onclick = function () { Ton.spiele("klick"); karte(); };
 
-/* ── Vorlesen, wenn der Browser eine deutsche Stimme hat ── */
-var synth = window.speechSynthesis;
-function stimme() { return synth ? synth.getVoices().filter(function (v) { return /^de/i.test(v.lang); })[0] : null; }
-function pruefeStimme() { $("ohr").hidden = !stimme(); }
-if (synth) { pruefeStimme(); if (synth.addEventListener) synth.addEventListener("voiceschanged", pruefeStimme); }
-function lies(text) { if (synth.speaking) { synth.cancel(); return; } var u = new SpeechSynthesisUtterance(text); u.voice = stimme(); u.lang = "de-DE"; u.rate = 0.9; synth.speak(u); }
-$("ohr").onclick = function () { lies($("text").textContent); };
+/* ── Vorlesen (Einstellungen, Lautsprecher in der Übersicht) ── */
+$("ohr").onclick = function () { if (Stimme.spricht()) Stimme.stopp(); else Stimme.sprich($("text").textContent); };
+Stimme.beiWechsel(function (an) { document.body.classList.toggle("spricht", an); });
+Stimme.beiStimmen(zeigLesen);
+Stimme.beiFehler(function () {      // keine deutsche Stimme: sagen, statt still zu bleiben
+    if (stand.lesen) setzeLesen(false);
+    if ($("stimmeFehlt")) return;
+    var d = fenster("Hier fehlt eine Stimme"); d.id = "stimmeFehlt";
+    d.appendChild(el("p", "", "Dieses Gerät kann gerade nicht vorlesen. Erwachsene können in den Geräte-Einstellungen unter „Sprachausgabe“ eine deutsche Stimme laden."));
+    reihe(d, [knopf("Gut", "", "gross", function () { d.close(); })]);
+});
 
 /* ── Handbewegung zeigt beim allerersten Mal das Ziehen ─── */
 var handZeit = 0;
@@ -645,9 +701,9 @@ function takt(jetzt) {
 /* ── Los geht's ──────────────────────────────────────────── */
 ["pointerdown", "keydown", "touchend"].forEach(function (n) { addEventListener(n, Ton.wecke, { capture: true, passive: true }); });
 bild.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-lade(); Ton.schalte(stand.ton); setzeLupe(stand.lupe);
+lade(); Ton.schalte(stand.ton); setzeLupe(stand.lupe); Stimme.schalte(!!stand.lesen); zeigLesen();
 window.tueftelTest = {
-    zustand: function () { return { level: L && L.id, teile: teile, laeuft: !!lauf, mass: mass, wahl: wahl, verlauf: verlauf.length, sterne: stand.sterne, reihe: stand.reihe, eigene: stand.eigene, ton: Ton.zustand(), gespielt: Ton.zaehler, lupe: stand.lupe, tipp: tipp }; },
+    zustand: function () { return { level: L && L.id, teile: teile, laeuft: !!lauf, mass: mass, wahl: wahl, verlauf: verlauf.length, sterne: stand.sterne, reihe: stand.reihe, eigene: stand.eigene, ton: Ton.zustand(), gespielt: Ton.zaehler, lupe: stand.lupe, tipp: tipp, lesen: stand.lesen, hilfe: stand.hilfe, fehl: fehl }; },
     lauf: function () { return lauf && lauf.w; }
 };
 fetch("data/tueftel-level.json" + FASSUNG).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {

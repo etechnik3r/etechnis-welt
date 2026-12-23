@@ -1,33 +1,13 @@
-// Start: node --test tests/tueftel-browser.test.js
+// Bedienung. Start: node --test tests/tueftel-browser.test.js   (alle Level lösen: tueftel-loesen.test.js)
 // Braucht Playwright mit Chromium (npm i -D playwright, falls nicht vorhanden).
 const test = require("node:test"), assert = require("node:assert");
-const { chromium } = require("playwright"), H = require("./hilfe.js"), server = require("./server.js");
-const GROESSEN = { pc: [1440, 900], tablet: [1024, 768], handy: [844, 390] };
-let srv, basis, br;
-test.before(async () => { srv = await server(0); basis = "http://localhost:" + srv.address().port; br = await chromium.launch(); });
-test.after(async () => { await br.close(); srv.close(); });
-async function seite(b, h, opt = {}) {
-    const c = await br.newContext({ viewport: { width: b, height: h }, serviceWorkers: "block", hasTouch: !!opt.touch }), p = await c.newPage();
-    p.fehler = []; p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning" && !/Service Worker registration blocked by Playwright/.test(m.text())) p.fehler.push(m.text()); }); p.on("pageerror", (e) => p.fehler.push(e.stack));
-    p.on("request", (r) => { if (!r.url().startsWith(basis) && !r.url().startsWith("data:")) p.fehler.push("fremd: " + r.url()); });
-    if (!opt.neu) await H.freischalten(p);
-    return p;
-}
-const zu = async (p) => { assert.deepEqual(p.fehler, []); await p.context().close(); };
+const H = require("./hilfe.js");
+const { seite, zu, basis: wo } = H.browser(test);
+const FREI = H.LEVEL.length;      // Kachel „Freies Bauen“ kommt nach allen Leveln
 
 test("Browser", { concurrency: 4 }, async (t) => {
-    const T = [];
+    const T = [], basis = wo();
     const pruefe = (name, f) => T.push(t.test(name, f));
-    for (const [name, [b, h]] of Object.entries(GROESSEN)) for (const teil of [0, 4]) pruefe(`${name}: Level ${teil + 1} bis ${teil + 4} mit der Maus lösen`, async () => {
-        const p = await seite(b, h);
-        for (let i = teil; i < teil + 4; i++) {
-            await H.oeffne(p, basis, i); await H.loese(p, H.LEVEL[i]);
-            assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), true, "Seite darf nicht scrollen");
-            await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 15000 });
-            assert.equal((await H.zustand(p)).sterne[H.LEVEL[i].id], 2);
-        }
-        await zu(p);
-    });
     pruefe("Touch: antippen, setzen, ziehen, drehen", async () => {
         const p = await seite(844, 390, { touch: true, neu: true }); await H.oeffne(p, basis, 0);
         await p.touchscreen.tap(...await H.mitteVon(p, ".stueck")); await p.touchscreen.tap(...await H.ort(p, 357, 235));
@@ -59,7 +39,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         assert.match(await p.locator("#text").textContent(), /nach unten gerutscht/); await zu(p);
     });
     pruefe("Handy: Beschriftungen mindestens 16 px und nicht abgeschnitten", async () => {
-        for (const [b, h] of [[844, 390], [667, 375], [390, 844]]) { const p = await seite(b, h); await H.oeffne(p, basis, 8);
+        for (const [b, h] of [[844, 390], [667, 375], [390, 844]]) { const p = await seite(b, h); await H.oeffne(p, basis, FREI);
             const eng = await p.evaluate(() => [...document.querySelectorAll(".stueck span, .links .knopf, .hoch")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > e.closest(".stueck, .links, .rechts").getBoundingClientRect().right + 1).map((e) => e.textContent.trim()));
             assert.deepEqual(eng, []);
             const q = p.locator(".quer"); if (await q.isVisible()) { const st = await p.locator("#start").boundingBox(), ba = await q.boundingBox(); assert.ok(st.y + st.height <= ba.y, "Banner verdeckt Start"); }
@@ -84,17 +64,17 @@ test("Browser", { concurrency: 4 }, async (t) => {
         assert.equal((await H.zustand(p)).sterne.luecke, 2); await zu(p);
     });
     pruefe("Ungültige Stelle: markiert, Start gesperrt", async () => {
-        const p = await seite(1024, 768); await H.oeffne(p, basis, 8);
+        const p = await seite(1024, 768); await H.oeffne(p, basis, FREI);
         for (const t of [["glocke", 300, 200], ["rampe", 300, 230]]) await H.setze(p, { typ: t[0], x: t[1], y: t[2] });
         await p.evaluate(() => { const s = JSON.parse(localStorage["ew-tueftel-v1"]); s.bau.frei = [{ typ: "kugel", x: 300, y: 200, dreh: 0 }, { typ: "rampe", x: 300, y: 200, dreh: 0 }]; localStorage["ew-tueftel-v1"] = JSON.stringify(s); });
-        await H.oeffne(p, basis, 8); await p.locator("#start").click();
+        await H.oeffne(p, basis, FREI); await p.locator("#start").click();
         assert.equal((await H.zustand(p)).laeuft, false); assert.match(await p.locator("#text").textContent(), /Kreuz/); await zu(p);
     });
     pruefe("Freies Bauen: merken, neu laden, laden, löschen", async () => {
-        const p = await seite(1440, 900, { neu: true }); await H.oeffne(p, basis, 8);
+        const p = await seite(1440, 900, { neu: true }); await H.oeffne(p, basis, FREI);
         await H.setze(p, { typ: "kugel", x: 300, y: 100 }); await H.setze(p, { typ: "ventilator", x: 150, y: 400 }, 0);
         await p.locator("#merken").click(); await p.fill("#maschinen input", "<b>Rakete</b>"); await p.keyboard.press("Enter");
-        await p.reload(); await p.waitForSelector("body[data-bereit]"); await p.locator(".feld").nth(8).click();
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); await p.locator(".feld").nth(FREI).click();
         assert.equal((await H.zustand(p)).teile.length, 2, "Bau bleibt nach Neuladen");
         await p.locator("#merken").click(); await p.getByText("Leeres Bild").click(); assert.equal((await H.zustand(p)).teile.length, 0);
         await p.locator("#merken").click(); await p.locator(".liste .knopf").first().click(); assert.equal((await H.zustand(p)).teile.length, 2);
@@ -104,12 +84,12 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Einstellungen: Ton, Zeitlupe, Löschen nur mit Rückfrage", async () => {
         const p = await seite(844, 390); await H.oeffne(p, basis); await p.locator("[data-rad]:visible").click();
         await p.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(p)).lupe, true);
-        await p.getByText("Fortschritt löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 8);
+        await p.getByText("Fortschritt löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, FREI);
         await p.getByText("Ja, löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 0);
-        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 6); await zu(p);
+        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 16); await zu(p);
     });
     pruefe("Bedienflächen und Schrift groß genug, auch auf dem kleinen Handy", async () => {
-        const p = await seite(667, 375); for (const nr of [0, 7, 8]) {
+        const p = await seite(667, 375); for (const nr of [0, 7, 17, FREI]) {
             await H.oeffne(p, basis, nr);
             const klein = await p.evaluate(() => [...document.querySelectorAll("#spiel button")].filter((b) => b.offsetParent && b.id !== "ohr").map((b) => { const r = b.getBoundingClientRect(); return [b.id || b.dataset.typ, r.width, r.height, parseFloat(getComputedStyle(b.querySelector("span") || b).fontSize), r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1]; }).filter((r) => r[1] < 43.5 || r[2] < 43.5 || r[3] < 14 || !r[4]));
             assert.deepEqual(klein, []);
@@ -140,10 +120,38 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.waitForFunction(() => document.querySelector("#bild").clientWidth > 700, null, { timeout: 2000 }); const r = await p.locator("#bild").boundingBox(); assert.ok(r.width > 700 && Math.abs(r.width / r.height - 1000 / 560) < 0.02); await zu(p);
     });
     pruefe("Service Worker: spielt offline weiter", async () => {
-        const c = await br.newContext(), p = await c.newPage(); await H.oeffne(p, basis);
+        const p = await seite(1280, 720, { neu: true, offline: true }), c = p.context(); await H.oeffne(p, basis);
         await p.waitForFunction(async () => { const k = await caches.keys(); return k.length && (await (await caches.open(k[0])).match("data/tueftel-level.json?v=" + document.querySelector("script[src]").src.split("?v=")[1])); });
         await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller);
-        await c.setOffline(true); await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal(await p.locator(".feld").count(), 9); await c.close();
+        await c.setOffline(true); await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal(await p.locator(".feld").count(), FREI + 1); await c.close();
+    });
+    pruefe("Vorlesen: Frage beim ersten Mal, dann Mission, Aufgabe, Hinweis und Sieg, nicht bei jedem Setzen", async () => {
+        const p = await seite(1024, 768, { neu: true }); await p.addInitScript(H.stimme); const gesagt = () => p.evaluate(() => gesagt.splice(0).join(" ")), hoert = (t) => p.waitForFunction((x) => gesagt.join(" ").includes(x), t, { timeout: 15000 });
+        await H.oeffne(p, basis); await p.locator(".feld").first().click(); await hoert("Soll ich dir vorlesen?"); await p.getByText("Ja, lies vor").click();
+        const l = H.LEVEL[0]; await hoert("dann wacht er auf"); await p.locator("#mission .gross").last().click(); await hoert("zur Glocke rollen"); await gesagt();
+        await H.setze(p, { typ: "rampe", x: 700, y: 450, dreh: 15 }, 15); await p.waitForTimeout(300); assert.equal(await gesagt(), "");
+        await p.locator("#start").click(); await hoert("Die Kugel kommt nicht bis zur Rampe"); await p.locator("#undo").click(); await H.loese(p, l); await gesagt();
+        await p.locator("#start").click(); await p.waitForSelector("#sieg"); await hoert("bis zur Glocke."); assert.match(await gesagt(), /Fips ist wach! Du hast zwei Sterne!/);
+        await p.waitForFunction(() => !speechSynthesis.speaking && !speechSynthesis.pending); await gesagt(); await p.locator("#sieg .ohr").click(); await hoert("Fips ist wach!"); await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).lesen, true);
+        await p.locator("#vorlesen").click(); await gesagt(); await p.locator(".feld").nth(1).click(); await p.waitForTimeout(300); assert.equal(await gesagt(), ""); assert.equal(await p.locator("#lesefrage").count(), 0); await zu(p);
+    });
+    pruefe("Vorlesen: Start, Fenster zu und Übersicht machen still; Antworten leuchten auf", async () => {
+        const p = await seite(1024, 768); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", JSON.stringify({ v: 1, lesen: true, sterne: { luecke: 2 } }))); await p.addInitScript(H.stimme); await H.oeffne(p, basis, 0);
+        await p.locator("#frage").click(); for (let i = 1; i <= 3; i++) await p.waitForFunction((n) => document.querySelector(`#vermuten .antworten button.dran:nth-child(${n})`), i); await p.keyboard.press("Escape"); await p.waitForFunction(() => !speechSynthesis.speaking, null, { timeout: 200 });
+        await p.locator("#tipp").click(); await p.waitForFunction(() => speechSynthesis.speaking); await p.locator("#start").click(); assert.equal(await p.evaluate(() => speechSynthesis.speaking), false);
+        await p.locator("#start").click({ delay: 500 }); await p.locator("#tipp").click(); await p.locator("#zurKarte").click(); await p.waitForFunction(() => !speechSynthesis.speaking && !speechSynthesis.pending, null, { timeout: 200 }); await zu(p);
+    });
+    pruefe("Vorlesen ohne deutsche Stimme: klarer Hinweis statt Stille", async () => {
+        const p = await seite(1024, 768); await p.addInitScript(H.stimme, "stumm"); await H.oeffne(p, basis); await p.locator("#vorlesen").click(); await p.waitForSelector("#stimmeFehlt"); assert.equal((await H.zustand(p)).lesen, false); await zu(p);
+    });
+    pruefe("Hinweise: Keine, Wenige, Viele", async () => {
+        const p = await seite(1024, 768), stelle = async (h) => { await p.locator("[data-rad]:visible").click(); await p.locator(`[data-h=${h}]`).click(); await p.locator("#einstellungen .gross").click(); };
+        const text = () => p.locator("#text").textContent(), lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return text(); };
+        await H.oeffne(p, basis, 2); assert.equal((await H.zustand(p)).hilfe, "viele"); await H.setze(p, { typ: "feder", x: 700, y: 470, dreh: 0 }, 0);
+        await stelle("keine"); assert.equal(await p.locator("#tipp").isVisible(), false); assert.match(await lauf(), /^Noch nicht geschafft/);
+        await stelle("wenige"); assert.equal(await p.locator("#tipp").isVisible(), true); for (let i = 0; i < 3; i++) assert.match(await lauf(), /Folge den Punkten/); assert.equal((await H.zustand(p)).tipp.stufe, 0);
+        await stelle("viele"); const s = []; for (let i = 0; i < 7; i++) { await lauf(); s.push((await H.zustand(p)).tipp.stufe); } assert.deepEqual(s, [0, 0, 1, 1, 2, 2, 3]); assert.match(await text(), /^Ich helfe dir/);
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).hilfe, "viele"); await zu(p);
     });
     pruefe("Startseite verlinkt das Spiel, bestehende Seiten ohne Fehler", async () => {
         const p = await seite(1280, 800); await p.goto(basis + "/index.html"); assert.equal(await p.locator('a[href="tueftelmaschine.html"]').count(), 2);

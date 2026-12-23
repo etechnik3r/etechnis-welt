@@ -15,7 +15,8 @@ Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein krit
 - `tueftelmaschine.html`, `css/tueftel.css`
 - `js/tueftel-physik.js` (Physik, läuft auch in Node), `js/tueftel-bild.js` (Teile, Kulisse), `js/tueftel-mission.js` (Missionsbilder, Aufträge), `js/tueftel-ton.js`, `js/tueftel-spiel.js` (Bedienung)
 - `data/tueftel-level.json`, `js/planck.min.js` (1.4.2, MIT)
-- Tests: `node --test tests/tueftel-physik.test.js` und `node --test tests/tueftel-browser.test.js`
+- `js/tueftel-stimme.js` (Vorlesen)
+- Tests, jeweils `node --test tests/…`: `tueftel-physik` (Sekunden), `tueftel-loesen` (alle Level im Browser), `tueftel-browser` (Bedienung), `tueftel-abkuerzung` (kein Level mit weniger Teilen lösbar)
 - Bei Änderungen an CSS/JS/JSON: `?v=` in HTML **und** `sw.js` erhöhen, dazu `CACHE` (ein Test prüft den Gleichstand).
 
 ## Entscheidungen und Annahmen
@@ -89,3 +90,19 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 - Ton nur technisch geprüft (Start erst nach Berührung), nicht angehört.
 - Nicht mit echten Kindern erprobt.
 - Klein: Namen werden ohne Hinweis auf 24 Zeichen gekürzt.
+
+# Ausbau: Vorlesen, Hinweis-Stufen, zehn neue Level
+
+## Plan und Entscheidungen
+- **Vorlesen** über die Sprachausgabe des Geräts (Web Speech API), lokale Stimmen zuerst. Keine Audiodateien, kein fremder Dienst im Code. Selbst vergebene Namen werden nicht vorgelesen.
+- Schalter in den Einstellungen und als Lautsprecher in der Übersicht. Beim ersten Spiel fragt Fips laut „Soll ich dir vorlesen?“, denn wer nicht lesen kann, findet keinen Schalter.
+- Vorgelesen werden Mission, Aufgabe, alle Hinweise und Tipps, die Antworten bei „Was passiert wohl?“ (die aktuelle leuchtet), Siegfenster, Pause, Aufträge und Teilenamen beim Antippen. Nicht bei jedem Setzen, das würde nerven.
+- Ohne deutsche Stimme erscheint ein Fenster mit Hinweis für Erwachsene.
+- **Hinweise:** „Keine“ (nur Ergebnis, kein Tipp-Knopf), „Wenige“ (woran es lag, Tipps auf Knopfdruck), „Viele“ (Voreinstellung: ab dem dritten Fehlversuch jedes zweite Mal von selbst ein Tipp, jedes Mal genauer).
+- **Level 9 bis 18** als zweites Kapitel mit eigenen Missionsbildern. Jedes hat eine neue Idee (umlenken, heben, Stoß, Doppelsprung, zurückwerfen, zwei Winde, …). Lösungen per Suche auf Robustheit ausgewählt.
+- Verworfen beim Entwurf: Ventilator vor Dominosteinen (bläst alle Steine direkt um, die übrigen Teile wären überflüssig).
+- Fehler in der Physik gefunden: Eine an die Glocke gelehnte Feder läutete von selbst. Behoben, mit Test.
+
+## Runden (Ausbau)
+| Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
+|---|---|---|---|---|

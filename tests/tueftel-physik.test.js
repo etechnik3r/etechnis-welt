@@ -3,15 +3,18 @@ const test = require("node:test"), assert = require("node:assert"), fs = require
 const wurzel = path.join(__dirname, "..");
 const P = require("../js/tueftel-physik.js");
 const LEVEL = JSON.parse(fs.readFileSync(path.join(wurzel, "data/tueftel-level.json"), "utf8")).level;
+const BILDER = require("../js/tueftel-mission.js").BILDER;
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("acht Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 8);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 8);
+test("18 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 18);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 18);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk, l.tipps.ort]) assert.ok(t && t.length > 3, l.id);
         assert.equal(l.fest.filter((t) => t.typ === "glocke").length, 1);
+        assert.ok(BILDER.includes(l.mission.bild), l.mission.bild);
+        assert.ok(l.loesung.every((t) => t.wozu), l.id);
     }
 });
 for (const l of LEVEL) {
@@ -51,8 +54,6 @@ for (const a of A) test("Auftrag " + a.id + " ist lösbar und nicht geschenkt", 
     const t = BEISPIEL[a.id]; for (const x of t) assert.equal(P.pruefe(x, t), "", x.typ);
     assert.equal(!!a.geschafft(P.rechne(t)), true); assert.equal(!!a.geschafft(P.rechne([])), false);
 });
-const suche = require("./abkuerzung.js");
-for (const l of LEVEL.filter((x) => x.par > 1)) test(`${l.id}: keine Abkürzung mit weniger Teilen (Stichprobe)`, () => assert.deepEqual(suche(l, 60, 400), []));
 test("Vorspulen nur, wenn nichts mehr passieren kann", () => {
     for (const l of LEVEL) for (const t of [l.fest, l.fest.concat(l.loesung), l.fest.concat(l.loesung.slice(0, 1))]) {
         const w = P.starte(t); let ab = 0;
@@ -77,6 +78,9 @@ test("Feder gibt nie mehr Energie zurück, als hineinging", () => {
     assert.ok(hoch > 100, "höher als der Start: " + hoch);
     assert.ok(hoch < 260, "Feder zu schlapp: " + hoch);
 });
+test("angelehnte Feder läutet die Glocke nicht", () => {
+    for (const f of [T("feder", 800, 440, 60), T("feder", 860, 440)]) assert.equal(gewinnt([T("glocke", 850, 340), f]), false);
+});
 test("Rampe schirmt den Wind ab", () => {
     const x = (mit) => { const w = P.starte([{ typ: "kugel", x: 400, y: 506 }, { typ: "ventilator", x: 200, y: 478, dreh: 0 }].concat(mit ? [{ typ: "rampe", x: 300, y: 430, dreh: 90 }] : [])); while (!w.fertig && w.zeit < 1) w.schritt(); return w.teile[0].koerper.getPosition().x * 100; };
     assert.ok(x(false) > 440); assert.ok(Math.abs(x(true) - 400) < 3);
@@ -95,7 +99,7 @@ test("Fassung ?v= ist in Seite und Service Worker gleich, alle Dateien sind da",
     for (const d of inHtml.concat("data/tueftel-level.json?v=" + [...v][0])) { assert.ok(sw.includes(`"${d}"`), d + " fehlt in sw.js"); assert.ok(fs.existsSync(path.join(wurzel, d.split("?")[0]))); }
 });
 test("keine fremden Server im Spiel", () => {
-    for (const d of ["tueftelmaschine.html", "css/tueftel.css", "js/tueftel-spiel.js", "js/tueftel-bild.js", "js/tueftel-ton.js", "js/tueftel-physik.js"]) {
+    for (const d of ["tueftelmaschine.html", "css/tueftel.css", "js/tueftel-spiel.js", "js/tueftel-bild.js", "js/tueftel-ton.js", "js/tueftel-stimme.js", "js/tueftel-physik.js"]) {
         const s = fs.readFileSync(path.join(wurzel, d), "utf8").replace(/http:\/\/www\.w3\.org\/\S+/g, "");
         assert.ok(!/https?:\/\//.test(s), d);
     }
