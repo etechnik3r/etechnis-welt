@@ -81,6 +81,25 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 26); const text = () => p.locator("#text").textContent(); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Nimm zuerst die Eisbahn/);
         await p.locator("#tipp").click(); const s = H.LEVEL[26].loesung[0]; await H.setze(p, s, 0); assert.match(await text(), /was noch fehlt\.$/); await zu(p);
     });
+    pruefe("Falsches Teil liegt noch im Bild: Fips lässt es erst wegnehmen, statt nur zu loben", async () => {
+        const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "rutsche"), s = H.LEVEL[i].loesung[0], text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
+        await H.setze(p, { typ: "rampe", x: s.x, y: s.y, dreh: 15 }, 0); await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 });
+        assert.match(await text(), /^Holz ist zu rau/); assert.equal((await H.zustand(p)).wahl.typ, "rampe", "Rampe ist gleich ausgewählt");
+        await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Nimm zuerst die Rampe weg/); await p.locator("#griffe [data-g=weg]").click();
+        await p.locator("#tipp").click(); assert.match(await text(), /^Nimm die Eisbahn/); await zu(p);
+    });
+    pruefe("Eisbahn blockiert die Kiste: Hinweis nennt das, nicht die roten Punkte", async () => {
+        const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "schubs"); await H.oeffne(p, basis, i);
+        await H.setze(p, { typ: "eis", x: 325, y: 285, dreh: 30 }, 0); await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 });
+        assert.match(await p.locator("#text").textContent(), /^Die Kiste bewegt sich nicht\./); await zu(p);
+    });
+    pruefe("Teil liegt schon im Bild: Tipp zeigt gleich den Platz, und nah dran sagt der dritte Fehlversuch die Drehung", async () => {
+        const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "schubs"), [a, b] = H.LEVEL[i].loesung, text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
+        const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); };
+        await H.setze(p, a, 0); await H.setze(p, { ...b, x: b.x + 130, y: b.y - 60, dreh: 0 }, 0); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Schieb die Eisbahn in den Kreis/);
+        const t = (await H.zustand(p)).teile[1]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, b.x, b.y)); await p.locator('#griffe [data-g="links"]').click(); await p.locator('#griffe [data-g="links"]').click();
+        await p.evaluate(() => 0); await lauf(); assert.match(await text(), /^Gute Stelle! Dreh die Eisbahn dreimal nach rechts\.$/); await zu(p);
+    });
     pruefe("Drehknopf gedrückt halten dreht weiter, kurz tippen dreht einmal", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.setze(p, { typ: "rampe", x: 480, y: 420, dreh: 0 }, 0);
         const b = p.locator('#griffe [data-g="rechts"]'), dreh = async () => (await H.zustand(p)).teile[0].dreh; von = await dreh(); await b.click(); assert.equal(await dreh(), von + 15);
@@ -240,7 +259,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await H.oeffne(p, basis, 2); assert.equal((await H.zustand(p)).hilfe, "viele"); await H.setze(p, { typ: "feder", x: 700, y: 470, dreh: 0 }, 0);
         await stelle("keine"); assert.equal(await p.locator("#tipp").isVisible(), false); assert.match(await lauf(), /^Noch nicht geschafft/);
         await stelle("wenige"); assert.equal(await p.locator("#tipp").isVisible(), true); for (let i = 0; i < 3; i++) assert.match(await lauf(), /roten Punkte/); assert.equal((await H.zustand(p)).tipp.stufe, 0);
-        await stelle("viele"); const s = []; for (let i = 0; i < 7; i++) { await lauf(); s.push((await H.zustand(p)).tipp.stufe); } assert.deepEqual(s, [0, 0, 1, 1, 2, 2, 3]); assert.match(await text(), /^Ich helfe dir/);
+        await stelle("viele"); const s = []; for (let i = 0; i < 7; i++) { await lauf(); s.push((await H.zustand(p)).tipp.stufe); } assert.deepEqual(s, [0, 0, 1, 1, 3, 3, 3], "Feder liegt schon im Bild, darum gleich der Platz statt „Nimm die Feder“"); assert.match(await text(), /^Ich helfe dir/);
         await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).hilfe, "viele"); await zu(p);
     });
     pruefe("Startseite verlinkt das Spiel, bestehende Seiten ohne Fehler", async () => {
