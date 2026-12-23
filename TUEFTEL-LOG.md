@@ -255,9 +255,9 @@ Weil keine wichtigen Befunde offen waren, die nächsten Runden aber alle Level p
 |---|---|---|
 | 29 Trampolin | Einführung | 1 |
 | 30 Hüpf, hüpf! | zweimal, niedriger | 2 |
-| 31 Abpraller | hin und zurück | 2 |
-| 32 Der Seilzug | Einführung | 1 |
-| 33 Schwer hebt leicht | richtige Masse wählen | 2 |
+| 31 Der Seilzug | Einführung | 1 |
+| 32 Schwer hebt leicht | richtige Masse wählen | 2 |
+| 33 Abpraller | hin und zurück | 2 |
 | 34 Sprung und Wurf | Trampolin + Wippe | 2 |
 | 35 Schubs die Reihe | Pendel, Steine, Trampolin | 2 |
 | 36 Kiste am Seil | Eis + Seilzug | 2 |
@@ -267,3 +267,17 @@ Weil keine wichtigen Befunde offen waren, die nächsten Runden aber alle Level p
 **Hilfen, Zahnrad „Wann hilft Fips?“:** Nie, Nur auf Knopfdruck, Erst später (Standard), Sofort. „Erst später“ zählt Versuche ohne Fortschritt: erst ab dem dritten sagt Fips, woran es liegt, ab dem fünften, was zu tun ist. Gleicher Aufbau noch einmal zählt halb. Sitzt ein Teil mehr, beginnt die Ruhe von vorn. Nach der letzten Tipp-Stufe legt Fips das Teil auf Wunsch selbst hin (zweiter Stern dann nur beim Lösen ohne diese Hilfe). Alte Einstellungen werden übernommen (viele → Erst später).
 
 **Freies Bauen:** vierzehn Teile; auf dem flachen Handy zwei Seiten („Mehr“).
+
+**Neue Reihenfolge (nach Runde 5):** In jedem Kapitel kommen erst die Einführungen mit einem Teil, dann die Kombinationen. „Anschubsen“ 4 → 6, „Aufzug aus Luft“ 10 → 9, „Schwung“ (Pendel) 25 → 23, „Abpraller“ 31 → 33. Teile je Kapitel: 1,2,1,1,1,2,2,3 / 1,1,2,2,2,2,2,2,3,4 / 1,2,1,1,1,2,2,2,2,4 / 1,2,1,2,2,2,2,2,3,4. Sterne hängen am Level, nicht an der Nummer. Level-Nummern in älteren Abschnitten dieses Logs meinen die alte Reihenfolge.
+
+### Runde 5 (alle 38 Level, elf Prüfer gleichzeitig): Kind 7, 6, 6, 3, 6, 5, 6, 5; Technik 7, Didaktik 7, Gestaltung 7
+31 von 38 Leveln gelöst. Offen blieben 13, 14, 16, 17, 18 (19 und 20 nicht gespielt), 27, 28, 36.
+**Behoben**
+- Fips blieb stumm, wenn ein Teil am falschen Platz lag. Jetzt: erst „Ist das schon der richtige Platz?“, dann die Richtung. Er nennt das Teil, das gut sitzt, und merkt, wenn es wieder weggeschoben wurde.
+- Hilfe sauber getrennt: Beobachtung, dann Grund, dann Rat, auch bei falschen Teilen und flachen Rampen.
+- Aufgabentexte verrieten die Lösung (12, 13, 14, 21 bis 25, 33, 34, 36). „Denk rückwärts“ durch eine konkrete Frage ersetzt.
+- Level 36: Seilzug klappte nur in einer einzigen Höhe, jetzt breiter Bereich. Level 35: Domino-Lücke doppelt so gutmütig.
+- „Nochmal“ zählte für die Pause doppelt. Teile rutschten ohne Erklärung ins Bild.
+- Handy quer: Namen im Vorrat von Level 38 abgeschnitten. Tablet hochkant: Start lag beim freien Bauen unter dem Rand.
+
+**Verworfen:** Level 27 „nicht lösbar“ (Wippe hat 60 Einheiten Spielraum, der Kreis wurde nicht benutzt). Zwei Sterne trotz Tipps (Absicht, nur Hinlegen kostet den Stern). Blasse Kugeln nach dem Lauf (zeigen, wo etwas liegen blieb, sperren nichts). „Sofort“ gibt den Kreis erst ab Versuch 3 (sonst löst es sich von selbst). Sprung zur Übersicht in Level 8 (ein anderer Prüfer hatte Befehle an diese Sitzung geschickt).

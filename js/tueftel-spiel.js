@@ -29,6 +29,7 @@ var teile = [], wahl = null;        // eingesetzte Teile, gewähltes Teil
 var zug = null, scharf = null;      // laufendes Ziehen, angetipptes Vorratsteil
 var verlauf = [];                   // für „Rückgängig“
 var lauf = null;                    // laufende Physik
+var amStueck = {};      // seit der letzten Pause gelöste Level
 var spur = null, tipp = null, vermutung = "", fehl = 0, fehlJe = {}, tippJe = {}, festJe = {}, geholfen = {};      // Fehlversuche je Aufgabe, auch nach Verlassen und Wiederkommen
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
@@ -203,7 +204,7 @@ function rest(typ) {
 var blatt = 0;      // flaches Handy: Der Vorrat beim freien Bauen hat zwei Seiten
 function zeigVorrat() {
     var flach = L.frei && innerHeight <= 430 && innerWidth > innerHeight, liste = !flach ? L.vorrat : blatt ? L.vorrat.slice(11) : L.vorrat.slice(0, 11);
-    var box = $("vorrat"), eng = innerHeight <= 520; box.textContent = ""; box.classList.toggle("viele", !!L.frei); $("spiel").classList.toggle("frei", !!L.frei);
+    var box = $("vorrat"), eng = innerHeight <= 520; box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
     liste.forEach(function (v) {
         var n = rest(v.typ), b = el("button", "stueck"), c = el("canvas");
         b.dataset.typ = v.typ; b.setAttribute("aria-label", P.TYPEN[v.typ].name + (L.frei ? "" : ", noch " + n));
@@ -311,13 +312,14 @@ function drinnen(t) {
     return dx || dy ? Object.assign({}, t, { x: t.x + dx, y: t.y + dy }) : t;
 }
 function setze(t, vorher) {
-    t = drinnen(fang(t)); var platz = naechsterPlatz(t, alle(), 45);
+    var wunsch = fang(t); t = drinnen(wunsch); var gerueckt = Math.hypot(t.x - wunsch.x, t.y - wunsch.y) > 60, platz = naechsterPlatz(t, alle(), 45);
     if (vorher) verlauf.push(vorher); else merke();
     if (!platz) { platz = P.stelleAb(t, alle()); Ton.spiele("nein"); }
     else Ton.spiele("setzen");
     var weit = Math.hypot(platz.x - t.x, P.TYPEN[t.typ].steht ? 0 : platz.y - t.y);
     teile.push(platz); wahl = platz;
     if (weit > 12) sag("Da war kein Platz. Das Teil sitzt jetzt daneben.", true);
+    else if (gerueckt) { var name = werfall(t.typ); sag((t.typ === "aufzug" && t.y < wunsch.y ? name + " braucht unten Platz für seine Schalen" : name + " passt dort nicht ganz ins Bild").replace(/^./, function (c) { return c.toUpperCase(); }) + " und ist ein Stück gerutscht.", true); }
     else if (platz.y - t.y > 120) sag((t.typ === "wippe" ? "Die Wippe" : "Der Dominostein") + " braucht Boden und ist nach unten gerutscht.", true);
     else sag(L.aufgabe);
     if (P.pruefe(platz, alle())) sagUngueltig(platz);
@@ -438,10 +440,14 @@ function fehlversuch(w) {
     if (stand.hilfe === "nie") text = "Noch nicht geschafft. Probier es nochmal!";
     else if (n && w.teile.some(function (o) { return o.benutzt && teile.indexOf(o.teil) >= 0 && (nein = L.vorrat.filter(function (v) { return v.typ === o.typ; })[0].nein); })) text = nein;
     else if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
-    else if (weiter) text = (weiter > 1 ? weiter + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! Wie geht es weiter?";
+    if (nein && stand.hilfe !== "nie") {      // falsches Teil: erst nur zuschauen, dann der Grund, dann der Rat
+        if (!dosis) text = nein = ""; else if (dosis < 2) text = nein = nein.replace(/ (Probier|Nimm) [^.!]*[.!]$/, "");
+    }
+    if (text) { /* steht schon fest */ }
+    else if (weiter) text = weiter;
     else if (dosis && (fehl > 1 || !gerade(w, "feder") && !gerade(w, "rampe")) && rat()) text = rat();
-    else if (gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt." + (dosis ? " Dreh sie!" : "");
-    else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis ? " Dreh sie schräg!" : "");
+    else if (dosis && gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt." + (dosis > 1 ? " Dreh sie!" : "");
+    else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = !dosis ? "Schau dir deine Rampe an. Was macht die Kugel dort?" : "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis > 1 ? " Dreh sie schräg!" : "");
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
@@ -467,11 +473,17 @@ var dosis = 2;
 function dosiere() {
     var da = zuordnung().filter(Boolean).length, bau = JSON.stringify(teile), f = festJe[L.id] = festJe[L.id] || { n: 0, da: 0, bau: "" }, mehr = da > f.da;
     if (mehr) f.n = 0; else f.n += teile.length && bau !== f.bau ? 1 : 0.5;      // Ratloses Wiederholen zählt halb
+    // Was ist neu richtig, was saß vorher schon richtig und ist jetzt weg?
+    var jetzt = zuordnung().map(Boolean), gut = f.gut || [], neu = jetzt.findIndex(function (x, i) { return x && !gut[i]; }), weg = da < f.da ? jetzt.findIndex(function (x, i) { return !x && gut[i]; }) : -1;
+    if (weg < 0) f.gut = jetzt;
     f.da = Math.max(f.da, da); f.bau = bau;
     dosis = stand.hilfe === "gleich" ? 2 : stand.hilfe !== "spaeter" ? 1 : f.n >= 5 ? 2 : f.n >= 3 ? 1 : 0;
     if (stand.hilfe === "spaeter" && da === L.loesung.length) dosis = Math.max(dosis, f.n ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen
-    return stand.hilfe === "spaeter" && mehr && da < L.loesung.length ? da : 0;
+    if (stand.hilfe !== "spaeter") return "";
+    if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
+    return mehr && neu >= 0 && da < L.loesung.length ? "Super, " + werfall(L.loesung[neu].typ) + " sitzt schon gut! Wie geht es weiter?" : "";
 }
+function werfall(typ) { return WER[typ].replace(/^den /, "der "); }
 // Was bewegt sich hier? raus: das Teil, das aus dem Bild verschwunden ist
 function laeufer(w, raus) { var o = w.teile.filter(function (x) { return P.SPUR[x.typ] && (!raus || x.draussen); })[0]; return o ? o.typ : "kugel"; }
 function vieleLaeufer(w) { var t = w.teile.filter(function (o) { return P.SPUR[o.typ]; }); return t.some(function (o) { return o.typ !== t[0].typ; }); }
@@ -482,12 +494,26 @@ function rat() {
     gemeint = null;
     var z = zuordnung(), da = z.filter(Boolean).length, i = z.findIndex(function (t, k) { return !t && rest(L.loesung[k].typ) > 0; }), weit = 5, text = schief();
     if (text) return text;
+    if (da < z.length && (text = platzRat(z))) return text;
     if (da && da < z.length) return i >= 0 && dosis > 1 ? (da > 1 ? da + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! Nimm noch " + NOCH[L.loesung[i].typ] + "." : "";
     if (da) z.forEach(function (t, k) {
         var x = L.loesung[k].x - t.x, y = P.TYPEN[t.typ].steht ? 0 : L.loesung[k].y - t.y, m = Math.max(Math.abs(x), Math.abs(y));
         if (m > weit) { weit = m; gemeint = t; text = "Fast geschafft! Schieb " + WER[t.typ] + " ein kleines Stück nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben."); }
     });
     return text && dosis < 2 ? "Fast geschafft! Es fehlt nur ein kleines Stück." : text;
+}
+// Ein Teil liegt an der falschen Stelle oder wird gar nicht gebraucht: erst nennen, später die Richtung sagen
+function platzRat(z) {
+    if (!dosis || stand.hilfe !== "spaeter") return "";      // „Sofort“ zeigt an dieser Stelle schon den Tipp mit Kreis
+    var frei = teile.filter(function (t) { return z.indexOf(t) < 0; }), offen = L.loesung.filter(function (x, i) { return !z[i]; }), s, t, best = 1e9;
+    offen.forEach(function (x) { frei.forEach(function (o) { var m = Math.hypot(o.x - x.x, o.y - x.y); if (o.typ === x.typ && m < best) { best = m; s = x; t = o; } }); });
+    if (t) {
+        gemeint = t; if (dosis < 2) return "Schau dir " + WER[t.typ] + " an. Ist das schon der richtige Platz?";
+        var x = s.x - t.x, y = P.TYPEN[t.typ].steht ? 0 : s.y - t.y; return "Schieb " + WER[t.typ] + " weiter nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben.");
+    }
+    t = frei.filter(function (o) { return !offen.some(function (x) { return x.typ === o.typ; }); })[0]; s = offen[0];
+    if (t && dosis > 1) { gemeint = t; return "Nimm " + WER[t.typ] + " weg, die Stelle passt nicht." + (rest(s.typ) > 0 ? " Probier dafür " + WER[s.typ] + "!" : ""); }
+    return "";
 }
 // Teil steht an der richtigen Stelle, ist aber falsch gedreht
 function schief() {
@@ -518,8 +544,9 @@ function konfetti() {
 // Sterne sofort beim Klingeln sichern, das Fenster kommt erst nach der Animation
 function buche() {
     var t = Date.now(), n = teile.length <= L.par && !geholfen[L.id] ? 2 : 1;
-    if (t - stand.zuletzt > 30 * 60000) stand.reihe = 0;
-    stand.reihe++; stand.zuletzt = t; stand.sterne[L.id] = Math.max(stand.sterne[L.id] || 0, n); lauf.gebucht = true;
+    if (t - stand.zuletzt > 30 * 60000) { stand.reihe = 0; amStueck = {}; }
+    if (!amStueck[L.id]) { amStueck[L.id] = 1; stand.reihe++; }      // „Nochmal“ zählt nicht doppelt
+    stand.zuletzt = t; stand.sterne[L.id] = Math.max(stand.sterne[L.id] || 0, n); lauf.gebucht = true;
 }
 function geschafft(w) {
     var l = L, i = level.indexOf(l), hilfe = geholfen[l.id], n = teile.length <= l.par && !hilfe ? 2 : 1, antwort = tippAntwort(w), behalten = sichere(); delete festJe[l.id]; fehl = fehlJe[l.id] = 0; tipp = { stufe: 0, ziel: -1 }; merkeFehl(); $("tipp").classList.remove("ruf");
@@ -541,7 +568,7 @@ function geschafft(w) {
         knopf(naechste ? "Weiter" : "Zur Übersicht", "weiter", "gross", function () {
             d.close();
             var weiter = function () { if (naechste) oeffne(naechste); else karte(); };
-            if (stand.reihe >= 5) { stand.reihe = 0; pause(weiter); } else weiter();
+            if (stand.reihe >= 5) { stand.reihe = 0; amStueck = {}; pause(weiter); } else weiter();
         })
     ]).lastChild.focus();
 }

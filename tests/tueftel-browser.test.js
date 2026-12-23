@@ -110,8 +110,19 @@ test("Browser", { concurrency: 4 }, async (t) => {
         assert.doesNotMatch(await lauf(), verraet); await schiebe(); assert.doesNotMatch(await lauf(), verraet); assert.equal(await ruft(), 0);
         await lauf(); assert.equal(await ruft(), 0, "Gleicher Aufbau noch einmal zählt nur halb");
         await schiebe(); assert.doesNotMatch(await lauf(), /Nimm noch|Ich helfe/); assert.equal(await ruft(), 1);
-        await schiebe(); await lauf(); await schiebe(); assert.match(await lauf(), /Soll ich dir helfen\? Drück auf Tipp!$/);
-        await H.setze(p, f, 0); assert.equal(await lauf(), "Ein Teil sitzt schon gut! Wie geht es weiter?"); await schiebe(); assert.doesNotMatch(await lauf(), verraet); await zu(p);
+        await schiebe(); await lauf(); await schiebe(); assert.equal(await lauf(), "Schieb die Wippe weiter nach rechts."); await schiebe(); assert.match(await lauf(), /^Schieb die Wippe weiter nach rechts\. Soll ich dir helfen\? Drück auf Tipp!$/);
+        await H.setze(p, f, 0); assert.equal(await lauf(), "Super, die Feder sitzt schon gut! Wie geht es weiter?"); await schiebe(); assert.doesNotMatch(await lauf(), verraet); await zu(p);
+    });
+    pruefe("Erst später: Wer ein richtiges Teil wieder wegschiebt, erfährt es; ein falscher Platz wird erst genannt, dann die Richtung", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("sprungwippe")], [f, w] = l.loesung; await H.oeffne(p, basis, nr("sprungwippe"));
+        const lauf = async () => { await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); return p.locator("#text").textContent(); };
+        const nach = async (typ, x) => { const t = (await H.zustand(p)).teile.find((t) => t.typ === typ); await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, x, t.y)); };
+        await H.setze(p, { ...w, x: w.x + 25 }, w.dreh); assert.equal(await lauf(), "Super, die Wippe sitzt schon gut! Wie geht es weiter?");
+        await nach("wippe", 500); assert.match(await lauf(), /^Vorher saß die Wippe schon richtig gut/); await p.locator("#undo").click(); assert.equal((await H.zustand(p)).teile[0].x, w.x + 25);
+        await nach("wippe", 480); for (const x of [460, 480]) { await lauf(); await nach("wippe", x); } await zu(p);
+        const q = await seite(1024, 768, { hilfe: "spaeter" }); await H.oeffne(q, basis, nr("sprungwippe")); const satz = [];
+        await H.setze(q, { ...w, x: 460 }, w.dreh); for (let i = 0; i < 6; i++) { await q.waitForTimeout(360); await q.locator("#start").click(); await q.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await q.locator("#text").textContent()); const t = (await H.zustand(q)).teile[0]; await H.ziehe(q, await H.ort(q, t.x, t.y), await H.ort(q, t.x + (i % 2 ? -20 : 20), t.y)); }
+        assert.deepEqual(satz.map((s) => /richtige Platz/.test(s) ? 1 : /^Schieb die Wippe weiter nach rechts/.test(s) ? 2 : 0), [0, 0, 1, 1, 2, 2], satz.join(" | ")); await zu(q);
     });
     pruefe("Teil sitzt im Kreis, überlappt aber ein anderes: kein Lob, sondern der Grund", async () => {
         const p = await seite(1024, 768), i = nr("finale2"), [e, w] = H.LEVEL[i].loesung; await H.oeffne(p, basis, i);
@@ -124,7 +135,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await H.setze(p, { typ: "rampe", x: 700, y: 120, dreh: 15 }, 15); await tipp(3); await p.getByText("Ich probiere es selbst").click(); assert.equal((await H.zustand(p)).teile[0].x, 700);
         await tipp(1); await p.getByText("Ja, hilf mir").click(); const z = await H.zustand(p); assert.equal(z.teile.length, 1); assert.equal(z.teile[0].x, H.LEVEL[i].loesung[0].x); assert.match(await p.locator("#text").textContent(), /^Schau, hier gehört die Rampe hin\. Drück auf Start!$/);
         await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); assert.equal((await H.zustand(p)).sterne.luecke, 1); assert.match(await p.locator("#sieg").textContent(), /ganz allein/);
-        await p.getByText("Nochmal").click(); await p.waitForFunction(() => !tueftelTest.zustand().teile.length); await H.loese(p, H.LEVEL[i]); await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); assert.equal((await H.zustand(p)).sterne.luecke, 2); await zu(p);
+        assert.equal((await H.zustand(p)).reihe, 1); await p.getByText("Nochmal").click(); await p.waitForFunction(() => !tueftelTest.zustand().teile.length); await H.loese(p, H.LEVEL[i]); await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); assert.equal((await H.zustand(p)).sterne.luecke, 2); assert.equal((await H.zustand(p)).reihe, 1, "Pause zählt verschiedene Level"); await zu(p);
     });
     pruefe("Hinlegen löst jedes Level, auch wenn der eigene Aufbau im Weg liegt", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" });
@@ -252,7 +263,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Pause nach fünf gelösten Leveln", async () => {
         const p = await seite(1440, 900, { neu: true }); await H.oeffne(p, basis, nr("luecke"));
         for (let i = 0; i < 5; i++) { await H.los(p); await H.loese(p, H.LEVEL[i]); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 15000 }); assert.equal(await p.locator("#pause").count(), 0); await p.locator("#sieg .gross").click(); }
-        await p.waitForSelector("#pause"); await p.getByText("Weiterspielen").click(); assert.equal((await H.zustand(p)).level, H.LEVEL[nr("rueckenwind")].id); await zu(p);
+        await p.waitForSelector("#pause"); await p.getByText("Weiterspielen").click(); assert.equal((await H.zustand(p)).level, H.LEVEL[5].id); await zu(p);
     });
     pruefe("Start/Zurück im Dauerfeuer, Größe ändern, kaputter Speicher", async () => {
         const p = await seite(1024, 768); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", '{"sterne":{"luecke":"x"},"eigene":[{"name":"x","teile":[{"typ":"constructor","x":300,"y":300}]}],"bau":{"luecke":[{"typ":"unsinn"},null,{"typ":"rampe","x":"a"}]}}'));
@@ -294,6 +305,24 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Vorlesen ohne deutsche Stimme: klarer Hinweis statt Stille", async () => {
         const p = await seite(1024, 768); await p.addInitScript(H.stimme, "stumm"); await H.oeffne(p, basis); await p.locator("#vorlesen").click(); await p.waitForSelector("#stimmeFehlt"); assert.equal((await H.zustand(p)).lesen, false); await zu(p);
+    });
+    pruefe("Fünf Teile passen auf dem flachen Handy samt Namen in den Vorrat, freies Bauen hochkant zeigt Start", async () => {
+        for (const [b, h] of [[844, 390], [667, 375]]) {
+            const p = await seite(b, h); await H.oeffne(p, basis, nr("finale3"));
+            const zu_ = await p.evaluate(() => [...document.querySelectorAll(".stueck")].filter((s) => { const r = s.getBoundingClientRect(), t = s.querySelector("span").getBoundingClientRect(), v = document.getElementById("vorrat").getBoundingClientRect(); return t.bottom > r.bottom + 1 || t.right > r.right + 1 || r.bottom > v.bottom + 1; }).map((s) => s.dataset.typ));
+            assert.deepEqual(zu_, [], b + "x" + h); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + "/vorrat-" + b + ".png" }); await zu(p);
+        }
+        const p = await seite(768, 1024); await H.oeffne(p, basis, FREI);
+        const s = await p.locator("#start").boundingBox(); assert.ok(s.y + s.height <= 1024, "Start endet bei " + (s.y + s.height)); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + "/frei-hoch.png" }); await zu(p);
+    });
+    pruefe("Erst später, falsches Teil: erst nur zuschauen, dann der Grund, dann der Rat", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), s = H.LEVEL[nr("schwer")].loesung[0]; await H.oeffne(p, basis, nr("schwer")); await H.setze(p, { ...s, typ: "kugel" }, 0); const satz = [];
+        for (let i = 0; i < 6; i++) { await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await p.locator("#text").textContent()); const t = (await H.zustand(p)).teile[0]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, t.x + (i % 2 ? -35 : 35), t.y)); }
+        assert.deepEqual(satz.map((s) => /Nimm eine andere/.test(s) ? 2 : /zu leicht/.test(s) ? 1 : 0), [0, 0, 1, 1, 2, 2], satz.join(" | ")); await zu(p);
+    });
+    pruefe("Rückt ein Teil weit ins Bild, sagt Fips warum", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, nr("seil")); const l = H.LEVEL[nr("seil")].loesung[0];
+        await H.setze(p, { ...l, x: 700, y: 500 }, l.dreh).catch(() => {}); assert.match(await p.locator("#text").textContent(), /^Der Seilzug braucht unten Platz/); await zu(p);
     });
     pruefe("Wann hilft Fips: Nie, Knopfdruck, Sofort", async () => {
         const p = await seite(1024, 768), stelle = async (h) => { await p.locator("[data-rad]:visible").click(); await p.locator(`[data-h=${h}]`).click(); await p.locator("#einstellungen .gross").click(); };
