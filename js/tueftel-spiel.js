@@ -10,12 +10,13 @@ var $ = function (id) { return document.getElementById(id); };
 var FASSUNG = (/\?v=\w+/.exec(document.currentScript.src) || [""])[0];
 var KEY = "ew-tueftel-v1", LUPE = 0.25, MAX_FREI = 60, RASTER = 5;
 var WER = { rampe: "die Rampe", domino: "den Dominostein", feder: "die Feder", wippe: "die Wippe", ventilator: "den Ventilator", kugel: "die Kugel", glocke: "die Glocke" };
+var NOCH = { rampe: "eine Rampe", domino: "einen Dominostein", feder: "eine Feder", wippe: "eine Wippe", ventilator: "einen Ventilator" };
 var KURZ = { rampe: "Rampe", domino: "Domino", feder: "Feder", wippe: "Wippe", ventilator: "Ventilator", kugel: "Kugel", glocke: "Glocke" };
 // Wie viel Fips hilft (Einstellungen)
 var HILFE = {
     keine: ["Keine", "Fips sagt nur, ob es geklappt hat. Der Tipp-Knopf ist weg."],
     wenige: ["Wenige", "Fips sagt, woran es lag. Tipps gibt es nur auf Knopfdruck."],
-    viele: ["Viele", "Fips sagt, woran es lag. Klappt es dreimal nicht, gibt er von selbst einen Tipp."]
+    viele: ["Viele", "Fips sagt, woran es lag und was noch fehlt. Klappt es dreimal nicht, gibt er von selbst einen Tipp."]
 };
 var KAPITEL = [[0, "Erste Erfindungen"], [8, "Große Abenteuer"]];
 var FREI = { id: "frei", frei: true, name: "Freies Bauen", aufgabe: "", fest: [], vorrat: Object.keys(WER).map(function (t) { return { typ: t, dreh: 0, anzahl: MAX_FREI }; }) };
@@ -110,7 +111,7 @@ function karte() {
     z.appendChild(el("span", "", "Freies Bauen")); b.appendChild(c); b.appendChild(z); b.appendChild(el("div", "neben", n + " von " + Mission.AUFTRAEGE.length + " Aufträgen"));
     b.onclick = $("zumBauen").onclick = function () { Ton.spiele("klick"); oeffne(FREI); };
     f.appendChild(b);
-    var ziel = f.querySelector(".dran"); if (ziel && ziel.getBoundingClientRect().bottom > innerHeight) ziel.scrollIntoView({ block: "center" });
+    var ziel = f.querySelector(".dran"); if (ziel && summe && ziel.getBoundingClientRect().bottom > innerHeight) ziel.scrollIntoView({ block: "center" });
     var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
 }
 
@@ -174,10 +175,10 @@ $("auftrag").onclick = function () {
 function geaendert() {
     stand.bau[L.id] = teile; sichere();
     zeigVorrat(); zeigGriffe(); neuMalen = true;
-    var fertig = tipp.ziel >= 0 && erfuellt(tipp.ziel, tipp.stufe === 3), lob = fertig && tipp.stufe === 3;
+    var fertig = tipp.ziel >= 0 && erfuellt(tipp.ziel, tipp.genau), lob = fertig && tipp.stufe === 3;
     if (fertig) { tipp = { stufe: 1, ziel: -1 }; zeigVorrat(); }
     $("start").classList.toggle("ruf", !L.frei && L === level[0] && !stand.sterne[L.id] && teile.length > 0 && !fehl);
-    if (lob) sag("Super, das passt genau!", true);
+    if (lob) { sag("Super, das sitzt! Drück auf Start und schau, was passiert.", true); }
     return lob;
 }
 function merke() { verlauf.push(JSON.stringify(teile)); if (verlauf.length > 100) verlauf.shift(); }
@@ -298,7 +299,7 @@ function setze(t, vorher) {
     else if (platz.y - t.y > 120) sag((t.typ === "wippe" ? "Die Wippe" : "Der Dominostein") + " braucht Boden und ist nach unten gerutscht.", true);
     else sag(L.aufgabe);
     if (P.pruefe(platz, alle())) sagUngueltig(platz);
-    if (!geaendert() && tipp.stufe === 3 && nah(L.loesung[tipp.ziel], platz, 10)) sag("Der Platz stimmt! Dreh das Teil jetzt, bis es zum hellen Bild passt.", true);
+    if (!geaendert() && tipp.genau && nah(L.loesung[tipp.ziel], platz, 10)) sag("Der Platz stimmt! Dreh das Teil jetzt, bis es zum hellen Bild passt.", true);
 }
 function sagUngueltig(t) {
     var grund = P.pruefe(t, alle());
@@ -330,6 +331,8 @@ function drehe(grad) {
     if (P.TYPEN[t.typ].dreh === "seite") t.dreh = t.dreh < 0 ? 15 : -15;
     else if (P.TYPEN[t.typ].dreh === "frei") { t.dreh = ((t.dreh + grad) % 360 + 540) % 360 - 180; if (t.dreh === -180) t.dreh = 180; }
     else return;
+    var andere = L.fest.concat(teile.filter(function (x) { return x !== wahl; }));
+    if (P.pruefe(t, andere)) t = naechsterPlatz(t, andere, 35) || t;      // gedreht zu groß für den Platz: ein Stück rücken
     teile[i] = wahl = t; Ton.spiele("dreh"); var lob = geaendert();
     if (P.pruefe(t, alle())) sagUngueltig(t); else if (!lob) sag(L.aufgabe);
 }
@@ -410,7 +413,7 @@ function fehlversuch(w) {
     if (n) fehlJe[L.id] = ++fehl;
     if (stand.hilfe === "keine") text = "Noch nicht geschafft. Probier es nochmal!";
     else if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
-    else if (fehl > 1 && schief()) text = schief();
+    else if (fehl > 1 && rat()) text = rat();
     else if (gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt. Dreh sie!";
     else if (gerade(w, "rampe") && a === "liegt") text = "Auf einer flachen Rampe rollt nichts von selbst los. Dreh sie schräg!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : "Schau auf die roten Punkte: Die Kugel trifft " + (ungenutzt.typ === "domino" ? "deinen Dominostein" : "deine " + KURZ[ungenutzt.typ]) + " nicht.";
@@ -422,6 +425,17 @@ function fehlversuch(w) {
     if (stand.hilfe === "viele" && n && fehl >= 3 && fehl % 2) { gibTipp("Ich helfe dir. ", text); return; }
     sag((antwort ? antwort + " " : "") + text, true);
     if (stand.hilfe !== "keine" && fehl >= 2) $("tipp").classList.add("ruf");
+}
+// Was ist als Nächstes dran? Drehen, noch ein Teil nehmen (nur bei „Viele“) oder ein Stück schieben
+function rat() {
+    var z = zuordnung(), da = z.filter(Boolean).length, i = z.findIndex(function (t, k) { return !t && rest(L.loesung[k].typ) > 0; }), weit = 5, text = schief();
+    if (text) return text;
+    if (da && da < z.length) return i >= 0 && stand.hilfe === "viele" ? (da > 1 ? da + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! Nimm noch " + NOCH[L.loesung[i].typ] + "." : "";
+    if (da) z.forEach(function (t, k) {
+        var x = L.loesung[k].x - t.x, y = P.TYPEN[t.typ].steht ? 0 : L.loesung[k].y - t.y, m = Math.max(Math.abs(x), Math.abs(y));
+        if (m > weit) { weit = m; text = "Fast geschafft! Schieb " + WER[t.typ] + " ein kleines Stück nach " + (Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts." : "links." : y > 0 ? "unten." : "oben."); }
+    });
+    return text;
 }
 // Teil steht an der richtigen Stelle, ist aber falsch gedreht
 function schief() {
@@ -482,9 +496,17 @@ function passt(s, t, genau) {
     if (P.TYPEN[s.typ].dreh !== "frei") return true;
     var m = s.typ === "rampe" ? 180 : 360, d = Math.abs((s.dreh || 0) - t.dreh) % m; return Math.min(d, m - d) < 8;
 }
-function erfuellt(i, genau) { return teile.some(function (t) { return passt(L.loesung[i], t, genau); }); }
-// Dritte Tipp-Stufe: In der Nähe des hellen Bildes rastet das Teil ein
-function fang(t) { var s = tipp.stufe === 3 && L.loesung[tipp.ziel]; return s && nah(s, t, 45) ? Object.assign({}, t, { x: s.x, y: s.y }) : t; }
+// Welches eigene Teil gehört zu welchem Teil der Lösung? Jedes zählt nur einmal, das nächste zuerst
+function zuordnung(genau) {
+    var frei = teile.slice();
+    return L.loesung.map(function (s) {
+        var t = frei.filter(function (t) { return passt(s, t, genau); }).sort(function (a, b) { return Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y); })[0];
+        if (t) frei.splice(frei.indexOf(t), 1); return t;
+    });
+}
+function erfuellt(i, genau) { return !!zuordnung(genau)[i]; }
+// Hat auch die dritte Tipp-Stufe nicht geholfen, erscheint das Teil als helles Bild, und das eigene rastet dort ein
+function fang(t) { var s = tipp.genau && L.loesung[tipp.ziel]; return s && nah(s, t, 45) ? Object.assign({}, t, { x: s.x, y: s.y }) : t; }
 $("tipp").onclick = function () { if (!lauf) { Ton.spiele("klick"); gibTipp(""); } };
 function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mit vorgelesen
     function sag(t, h) { zeigText(t, h, warum ? warum + " " + t : t); }
@@ -493,13 +515,14 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
     var fast = tipp.stufe && tipp.ziel < 0 && offenes() === undefined ? offenes(true) : -1;      // alles ungefähr richtig
     if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
     else if (fast === undefined) sag(vor + "Alles steht richtig, aber ein Teil ist zu viel. Nimm es weg.", true);
-    else if (fast >= 0) { tipp = { stufe: 3, ziel: fast }; sag(vor + "Es fehlt nicht viel! Schieb " + WER[L.loesung[fast].typ] + " genau auf das helle Bild.", true); }
+    else if (fast >= 0) { tipp = { stufe: 3, ziel: fast, genau: true }; sag(vor + "Es fehlt nicht viel! Schieb " + WER[L.loesung[fast].typ] + " genau auf das helle Bild.", true); }
     else {
         if (tipp.ziel < 0) { tipp.ziel = offenes(); tipp.stufe = 1; }
-        var s = L.loesung[tipp.ziel]; tipp.stufe = Math.min(3, tipp.stufe + 1);
+        var s = L.loesung[tipp.ziel]; if (tipp.stufe === 3 && fehl > tipp.fehl) tipp.genau = true;
+        if (tipp.stufe < 3) { tipp.stufe++; tipp.fehl = fehl; }
         if (tipp.stufe === 2) sag(vor + (rest(s.typ) > 0 ? "Nimm " + WER[s.typ] + ". " + s.wozu : "Du hast schon das richtige Teil: " + P.TYPEN[s.typ].name + ". Der Platz oder die Drehung stimmt noch nicht."), true);
         else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = rest(s.typ) > 0 ? null : teile.filter(function (t) { return t.typ === s.typ && !L.loesung.some(function (x) { return passt(x, t); }); })[0],
-                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0; sag(vor + L.tipps.ort + (um ? " Dreh das Teil nach " + (um > 0 ? "rechts" : "links") + ", bis es zum hellen Bild passt." : ""), true); }
+                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0; sag(vor + L.tipps.ort + (um ? " Dreh das Teil nach " + (um > 0 ? "rechts" : "links") + (tipp.genau ? ", bis es zum hellen Bild passt." : ".") : ""), true); }
     }
     zeigVorrat(); neuMalen = true;
 }
@@ -664,8 +687,8 @@ function male(jetzt) {
     });
     if (tipp.stufe === 3 && tipp.ziel >= 0) {
         var z = L.loesung[tipp.ziel];
-        ctx.beginPath(); ctx.arc(z.x, z.y, 74, 0, 7); ctx.fillStyle = "rgba(255,201,60,0.4)"; ctx.fill(); ctx.lineWidth = 5; ctx.setLineDash([14, 10]); ctx.strokeStyle = "#a86f00"; ctx.stroke(); ctx.setLineDash([]);
-        ctx.globalAlpha = 0.45; Bild.teil(ctx, z); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(z.x + (tipp.genau ? 0 : (tipp.ziel * 37 + z.x) % 24 - 12), z.y, 74, 0, 7); ctx.fillStyle = "rgba(255,201,60,0.4)"; ctx.fill(); ctx.lineWidth = 5; ctx.setLineDash([14, 10]); ctx.strokeStyle = "#a86f00"; ctx.stroke(); ctx.setLineDash([]);
+        if (tipp.genau) { ctx.globalAlpha = 0.45; Bild.teil(ctx, z); ctx.globalAlpha = 1; } else z = null;
     }
     L.fest.concat(teile, zug && zug.t && zug.drin ? [zug.zeig] : []).forEach(function (t) { if (t.typ === "ventilator") Bild.wind(ctx, t, 0.35, 0.35); });
     L.fest.forEach(function (t) { Bild.teil(ctx, Object.assign({ fest: true }, t)); if (t.typ === "kugel") Bild.halter(ctx, t.x, t.y); });

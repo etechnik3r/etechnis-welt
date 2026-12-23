@@ -16,7 +16,7 @@ Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein krit
 - `js/tueftel-physik.js` (Physik, läuft auch in Node), `js/tueftel-bild.js` (Teile, Kulisse), `js/tueftel-mission.js` (Missionsbilder, Aufträge), `js/tueftel-ton.js`, `js/tueftel-spiel.js` (Bedienung)
 - `data/tueftel-level.json`, `js/planck.min.js` (1.4.2, MIT)
 - `js/tueftel-stimme.js` (Vorlesen)
-- Tests, jeweils `node --test tests/…`: `tueftel-physik` (Sekunden), `tueftel-loesen` (alle Level im Browser), `tueftel-browser` (Bedienung), `tueftel-abkuerzung` (kein Level mit weniger Teilen lösbar)
+- Tests, jeweils `node --test tests/…`: `tueftel-physik` (Sekunden), `tueftel-loesen` (alle Level im Browser), `tueftel-tipps` (alle Level nur mit den Tipps), `tueftel-browser` (Bedienung), `tueftel-abkuerzung` (kein Level mit weniger Teilen lösbar)
 - Bei Änderungen an CSS/JS/JSON: `?v=` in HTML **und** `sw.js` erhöhen, dazu `CACHE` (ein Test prüft den Gleichstand).
 
 ## Entscheidungen und Annahmen
@@ -39,6 +39,7 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 1 | 6 | 8 | 7 | 7 |
 | 2 | 7 | 7 | 7 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
+| 4 | 5 | 8 | 8 | 8 |
 | 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
@@ -109,6 +110,7 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 | 1 | 8 | 8 | 7 | 8 |
 | 2 | 5 | 8 | 8 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
+| 4 | 5 | 8 | 8 | 8 |
 
 ### Runde 1
 **Behoben**
@@ -155,3 +157,18 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 - „Tipp 3 wiederholt sich“: Nach der letzten Stufe gibt es nichts Genaueres.
 - „‚Turm‘ und ‚turm‘ sind zwei Maschinen“: harmlos, nichts geht verloren.
 - Fehlende Bilder der Startseite ohne Netz: gab es schon vorher, die Startseite soll unverändert bleiben.
+
+### Runde 4: Kind 5, Technik 8, Didaktik 8, Gestaltung 8
+Hinweis: Der Umbau begann versehentlich, während Prüfer B noch lief. Ein Teil seiner Läufe galt dem neueren Stand.
+
+**Behoben**
+- Kritisch: Saß das erste Teil, sagte niemand, dass noch eins fehlt. Ab dem zweiten Fehlversuch sagt Fips jetzt, was als Nächstes dran ist: drehen, „Nimm noch eine Wippe“ (nur bei „Viele“) oder „Schieb die Wippe ein kleines Stück nach links“ (größte Verbesserung der Runde).
+- Dritte Tipp-Stufe zeigt wieder nur die ungefähre Stelle, wie verlangt. Das helle Bild mit Einrasten kommt erst, wenn es danach immer noch nicht klappt.
+- Beim Drehen dicht am Boden ragte die Feder aus dem Bild. Sie rückt jetzt von selbst auf den nächsten freien Platz (vom neuen Tipp-Test gefunden).
+- Übersicht ging auf kleinen Handys beim ersten Start verschoben auf.
+
+**Verworfen**
+- „Ungültige Stelle nicht markiert“: Beim Ziehen erscheint das rote Kreuz (Prüfer A bestätigt es).
+- „Start ohne Teile wird nicht vorgelesen“: wird es, sobald der Lauf zu Ende ist.
+- „Zurück in den ersten 0,45 Sekunden ohne Wirkung“: Absicht, schützt vor Doppeltipp.
+- „Endstellung nach Sieg hängt von der Zeitlupe ab“: betrifft nur die Feier nach dem Klingeln, nicht das Ergebnis.

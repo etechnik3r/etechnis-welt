@@ -61,13 +61,23 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 1); const l = H.LEVEL[1], [a, b] = l.loesung, text = () => p.locator("#text").textContent();
         await H.setze(p, a); await H.setze(p, { ...b, x: b.x + 20 }); await p.locator("#tipp").click(); await p.locator("#tipp").click();
         assert.match(await text(), /genau auf das helle Bild/); assert.equal((await H.zustand(p)).tipp.ziel, 1);
-        await H.ziehe(p, await H.ort(p, b.x + 20, b.y), await H.ort(p, b.x + 8, b.y)); assert.equal(await text(), "Super, das passt genau!");
+        await H.ziehe(p, await H.ort(p, b.x + 20, b.y), await H.ort(p, b.x + 8, b.y)); assert.match(await text(), /^Super, das sitzt!/);
         await H.setze(p, { typ: "domino", x: 900, y: 482 }); await p.locator("#tipp").click(); assert.match(await text(), /ein Teil ist zu viel/); await zu(p);
     });
     pruefe("Richtige Stelle, falsch gedreht: Hinweis nennt die Drehrichtung, auch nach Verlassen des Levels", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 9); await H.setze(p, { ...H.LEVEL[9].loesung[0], dreh: -60 }, 0);
         const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return p.locator("#text").textContent(); };
         await lauf(); await p.locator("#zurKarte").click(); await p.locator(".feld").nth(9).click(); assert.equal(await lauf(), "Gute Stelle! Dreh den Ventilator ein Stück nach links."); assert.equal((await H.zustand(p)).fehl, 2); await zu(p);
+    });
+    pruefe("Fehlversuch sagt, was als Nächstes dran ist: noch ein Teil, dann schieben", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 15); const [f, w] = H.LEVEL[15].loesung;
+        const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 15000 }); return p.locator("#text").textContent(); };
+        await H.setze(p, f, 0); await lauf(); assert.equal(await lauf(), "Ein Teil sitzt schon gut! Nimm noch eine Wippe.");
+        await H.setze(p, { ...w, x: w.x + 35 }); await lauf(); assert.equal(await lauf(), "Fast geschafft! Schieb die Wippe ein kleines Stück nach links."); await zu(p);
+    });
+    pruefe("Drehen dicht am Boden: Teil rückt hoch statt aus dem Bild zu ragen", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 2); await H.setze(p, { typ: "feder", x: 500, y: 498, dreh: 45 }, 0);
+        assert.doesNotMatch(await p.locator("#text").textContent(), /ragt|kein Platz/); assert.equal((await H.zustand(p)).teile[0].dreh, 45); await zu(p);
     });
     pruefe("Auf Start hämmern bricht den Lauf nicht ab", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]);

@@ -155,7 +155,7 @@ Teile platzieren, Start drücken, die Kettenreaktion soll die Glocke auslösen. 
 - **Level:** `data/tueftel-level.json`, getrennt vom Code. Jede Musterlösung wird per Test geprüft.
 - **Code:** `js/tueftel-physik.js` (läuft auch in Node), `-bild.js`, `-mission.js`, `-ton.js`, `-spiel.js`; Physik-Bibliothek lokal in `js/planck.min.js` (MIT).
 - **Vorlesen und Hinweise:** in den Einstellungen; Vorlesen nutzt die deutsche Stimme des Geräts (`js/tueftel-stimme.js`).
-- **Tests:** `node --test tests/tueftel-physik.test.js`, ebenso `-abkuerzung`, `-loesen` und `-browser` (die letzten beiden brauchen Playwright).
+- **Tests:** `node --test tests/tueftel-physik.test.js`, ebenso `-abkuerzung`, `-loesen`, `-tipps` und `-browser` (die letzten drei brauchen Playwright).
 - **Spielstand:** nur im Browser (`ew-tueftel-v1`), kein Konto, kein Tracking.
 - **Neue Fassung:** `?v=` in HTML und `sw.js` erhöhen, dazu `CACHE`. Hintergründe und Entscheidungen: `TUEFTEL-LOG.md`.
 
