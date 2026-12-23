@@ -441,12 +441,18 @@ function fehlversuch(w) {
     else if (n && w.teile.some(function (o) { return o.benutzt && teile.indexOf(o.teil) >= 0 && (nein = L.vorrat.filter(function (v) { return v.typ === o.typ; })[0].nein); })) text = nein;
     else if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
     if (nein && stand.hilfe !== "nie") {      // falsches Teil: erst nur zuschauen, dann der Grund, dann der Rat
-        if (!dosis) text = nein = ""; else if (dosis < 2) text = nein = nein.replace(/ (Probier|Nimm) [^.!]*[.!]$/, "");
+        var statt = { rampe: "eis", kugel: "eisen" }[falsches() && falsches().typ];
+        if (!dosis) text = nein = "";
+        else {
+            text = nein.replace(/ (Probier|Nimm) [^.!]*[.!]$/, "");
+            if (dosis > 1) text = statt && rest(statt) > 0 ? text + " Probier dafür " + WER[statt] + "!" : nein;
+            nein = text;
+        }
     }
     if (text) { /* steht schon fest */ }
     else if (weiter) text = weiter;
     else if (dosis && (fehl > 1 || !gerade(w, "feder") && !gerade(w, "rampe")) && rat()) text = rat();
-    else if (!dosis && gerade(w, "feder") && a === "liegt" && laeufer(w) === "kugel") text = "Die Kugel hüpft auf deiner Feder nur auf der Stelle. Woran liegt das?";
+    else if (dosis < 2 && a === "liegt" && huepfer(w)) text = "Die Kugel hüpft auf " + (huepfer(w) === "feder" ? "deiner Feder" : "deinem Trampolin") + " nur auf der Stelle. Woran liegt das?";
     else if (dosis && gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt." + (dosis > 1 ? " Dreh sie!" : "");
     else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = !dosis ? "Schau dir deine Rampe an. Was macht die Kugel dort?" : "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis > 1 ? " Dreh sie schräg!" : "");
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
@@ -460,7 +466,7 @@ function fehlversuch(w) {
     Ton.spiele("schade"); zeigVorrat();
     // „Sofort“: ab dem dritten Fehlversuch jedes zweite Mal ein Tipp, von Mal zu Mal genauer
     // Weiß Fips genau, was zu tun ist, sagt er das. Hat genau das schon einmal nicht gereicht, zeigt er es mit dem Tipp.
-    var klar = n && stand.hilfe !== "nie" && (text === nein || dosis && rat() && text.slice(-rat().length) === rat()), genau = klar && text !== letzterRat; letzterRat = genau ? text : "";
+    var klar = n && stand.hilfe !== "nie" && (text === nein || dosis && rat() && text.slice(-rat().length) === rat()), gleich = text.replace(" viel ", " "), genau = klar && gleich !== letzterRat; letzterRat = genau ? gleich : "";
     if (stand.hilfe === "gleich" && n && fehl >= 3 && fehl % 2 && !genau) { gibTipp("Ich helfe dir. ", text); return; }
     var ruft = stand.hilfe === "spaeter" ? festJe[L.id].n >= 3 : stand.hilfe !== "nie" && fehl >= 2;
     if (stand.hilfe === "spaeter" && festJe[L.id].n >= 5 && (!klar || !genau)) text += " Soll ich dir helfen? Drück auf Tipp!";
@@ -523,7 +529,8 @@ function platzRat(z) {
     offen.forEach(function (x) { frei.forEach(function (o) { var m = Math.hypot(o.x - x.x, o.y - x.y); if (o.typ === x.typ && m < best) { best = m; s = x; t = o; } }); });
     if (t) {
         gemeint = t; if (dosis < 2) return "Schau dir " + WER[t.typ] + " an. Ist das schon der richtige Platz?";
-        return "Schieb " + WER[t.typ] + " weiter nach " + richtung(s, t) + ".";
+        if (P.TYPEN[t.typ].dreh === "seite" && s.dreh < 0 !== t.dreh < 0) return "Kipp " + WER[t.typ] + " auf die andere Seite.";
+        return "Schieb " + WER[t.typ] + (Math.max(Math.abs(s.x - t.x), P.TYPEN[t.typ].steht ? 0 : Math.abs(s.y - t.y)) > 150 ? " viel" : "") + " weiter nach " + richtung(s, t) + ".";
     }
     t = frei.filter(function (o) { return !offen.some(function (x) { return x.typ === o.typ; }); })[0]; s = offen[0];
     if (t && dosis > 1) { gemeint = t; return "Nimm " + WER[t.typ] + " weg, die Stelle passt nicht." + (rest(s.typ) > 0 ? " Probier dafür " + WER[s.typ] + "!" : ""); }
@@ -540,6 +547,11 @@ function schief() {
 function drehwort(um) { return (MAL[Math.round(Math.abs(um) / 15)] || "") + " nach " + (um > 0 ? "rechts" : "links"); }
 function dreheNach(s, von) { var m = P.TYPEN[s.typ].spiegel ? 180 : 360; return (((s.dreh || 0) - von) % m + m * 1.5) % m - m / 2; }
 function gerade(w, typ) { return w.teile.some(function (o) { return o.typ === typ && o.benutzt && !o.teil.dreh && teile.indexOf(o.teil) >= 0; }); }
+// Flache Feder, flaches Trampolin: Die Kugel springt senkrecht und bleibt am Ende genau dort liegen
+function huepfer(w) {
+    var o = w.teile.filter(function (o) { return /^(feder|trampolin)$/.test(o.typ) && !o.teil.dreh && teile.indexOf(o.teil) >= 0 && w.spur.some(function (s) { var p = s && s[s.length - 1]; return p && Math.abs(p[0] - o.teil.x) < 60 && Math.abs(p[0] - s[0][0]) < 15 && p[1] < o.teil.y && o.teil.y - p[1] < 90 && p[1] - s[0][1] > 40; }); })[0];
+    return o ? o.typ : "";
+}
 function knapp(w) {
     var m = 1e9;      // zählt nur zu Glocken, die noch still sind, und nur, was sich wirklich bewegt hat
     w.teile.forEach(function (o) {
@@ -550,6 +562,15 @@ function knapp(w) {
 function steht(w) { return w.spur.some(Boolean) && !w.spur.some(function (s) { return s && s.some(function (p) { return Math.hypot(p[0] - s[0][0], p[1] - s[0][1]) > 24; }); }); }
 // Ein bewusst falsches Teil (zu rau, zu leicht) liegt noch im Bild
 function falsches() { return teile.filter(function (t) { var v = L.vorrat.filter(function (x) { return x.typ === t.typ; })[0]; return v && v.nein; })[0]; }
+// Ein überzähliges Teil, mit dem selbst die fertige Lösung nicht mehr klappt (rechnet nach, merkt sich das Ergebnis)
+function imWeg() {
+    var z = zuordnung();
+    return teile.filter(function (t) {
+        if (z.indexOf(t) >= 0 || teile.filter(function (o) { return o.typ === t.typ; }).length <= L.loesung.filter(function (s) { return s.typ === t.typ; }).length) return false;
+        var k = [L.id, "weg", t.typ, t.x, t.y, t.dreh].join(), a = L.fest.concat(L.loesung, t);
+        return k in geprueft ? geprueft[k] : geprueft[k] = a.some(function (x) { return P.pruefe(x, a); }) || !P.rechne(a, true, 20).gewonnen;
+    })[0];
+}
 function konfetti() {
     var k = el("div", "konfetti"), f = ["#e5484d", "#ffc93c", "#38a169", "#3b6fd4", "#8a4fd0"];
     for (var i = 0; i < 50; i++) { var s = el("i"); s.style.left = i * 2 + "%"; s.style.background = f[i % 5]; s.style.animationDelay = (i * 37 % 60) / 100 + "s"; k.appendChild(s); }
@@ -624,9 +645,10 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
     $("tipp").classList.remove("ruf"); wahl = null; zeigGriffe();
     function offenes(genau) { return L.loesung.map(function (s, i) { return i; }).filter(function (i) { return !erfuellt(i, genau); })[0]; }
     var fast = tipp.stufe && tipp.ziel < 0 && offenes() === undefined ? offenes(true) : -1;      // alles ungefähr richtig
+    var stoert = tipp.stufe ? falsches() || imWeg() : null;
     if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
-    else if (falsches() && tipp.weg === falsches() && !vor) { var f = falsches(); merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Drück noch einmal auf Tipp!", true); }
-    else if (falsches()) { wahl = tipp.weg = falsches(); zeigGriffe(); sag(vor + "Nimm zuerst " + WER[wahl.typ] + " weg. " + (L.vorrat.filter(function (v) { return v.typ === wahl.typ; })[0].nein.replace(/ (Probier|Nimm) [^.!]*[.!]$/, "")) + " Drück noch einmal auf Tipp, dann nehme ich " + (/^den /.test(WER[wahl.typ]) ? "ihn" : /^das /.test(WER[wahl.typ]) ? "es" : "sie") + " weg.", true); }
+    else if (stoert && tipp.weg === stoert && !vor) { var f = stoert; merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Drück noch einmal auf Tipp!", true); }
+    else if (stoert) { wahl = tipp.weg = stoert; zeigGriffe(); sag(vor + "Nimm zuerst " + WER[wahl.typ] + " weg. " + ((L.vorrat.filter(function (v) { return v.typ === wahl.typ; })[0].nein || "Das Teil ist hier im Weg.").replace(/ (Probier|Nimm) [^.!]*[.!]$/, "")) + " Drück noch einmal auf Tipp, dann nehme ich " + (/^den /.test(WER[wahl.typ]) ? "ihn" : /^das /.test(WER[wahl.typ]) ? "es" : "sie") + " weg.", true); }
     else if (fast === undefined) sag(vor + "Alles steht richtig, aber ein Teil ist zu viel. Nimm es weg.", true);
     else if (fast >= 0) { tipp = { stufe: 3, ziel: fast, genau: true, fehl: fehl }; sag(vor + "Es fehlt nicht viel! Schieb " + WER[L.loesung[fast].typ] + " genau auf das helle Bild.", true); }
     else {
@@ -754,7 +776,7 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
         d.close(); var f = fenster("Wirklich alles löschen?"); f.id = "loeschen";
         f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück.")); vorlesbar(f, ["Wirklich alles löschen?", "Alle Sterne und deine eigenen Maschinen sind dann weg."]);
         reihe(f, [knopf("Nein, behalten", "", "gross", function () { f.close(); }), knopf("Ja, löschen", "weg", "rot", function () {
-            stand.sterne = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; sichere(); f.close(); karte();
+            stand.sterne = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
         })]);
     }), knopf("Fertig", "", "gross", function () { d.close(); })]);
 }; });

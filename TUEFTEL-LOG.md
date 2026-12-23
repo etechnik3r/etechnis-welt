@@ -271,7 +271,7 @@ Weil keine wichtigen Befunde offen waren, die nächsten Runden aber alle Level p
 **Neue Reihenfolge (nach Runde 5):** In jedem Kapitel kommen erst die Einführungen mit einem Teil, dann die Kombinationen. „Anschubsen“ 4 → 6, „Aufzug aus Luft“ 10 → 9, „Schwung“ (Pendel) 25 → 23, „Abpraller“ 31 → 33. Teile je Kapitel: 1,2,1,1,1,2,2,3 / 1,1,2,2,2,2,2,2,3,4 / 1,2,1,1,1,2,2,2,2,4 / 1,2,1,2,2,2,2,2,3,4. Sterne hängen am Level, nicht an der Nummer. Level-Nummern in älteren Abschnitten dieses Logs meinen die alte Reihenfolge.
 
 ### Runde 5 (alle 38 Level, elf Prüfer gleichzeitig): Kind 7, 6, 6, 3, 6, 5, 6, 5; Technik 7, Didaktik 7, Gestaltung 7
-31 von 38 Leveln gelöst. Offen blieben 13, 14, 16, 17, 18 (19 und 20 nicht gespielt), 27, 28, 36.
+28 von 38 Leveln gelöst. Offen blieben 13, 14, 16, 17, 18 (19 und 20 nicht gespielt), 27, 28, 36.
 **Behoben**
 - Fips blieb stumm, wenn ein Teil am falschen Platz lag. Jetzt: erst „Ist das schon der richtige Platz?“, dann die Richtung. Er nennt das Teil, das gut sitzt, und merkt, wenn es wieder weggeschoben wurde.
 - Hilfe sauber getrennt: Beobachtung, dann Grund, dann Rat, auch bei falschen Teilen und flachen Rampen.
@@ -281,3 +281,16 @@ Weil keine wichtigen Befunde offen waren, die nächsten Runden aber alle Level p
 - Handy quer: Namen im Vorrat von Level 38 abgeschnitten. Tablet hochkant: Start lag beim freien Bauen unter dem Rand.
 
 **Verworfen:** Level 27 „nicht lösbar“ (Wippe hat 60 Einheiten Spielraum, der Kreis wurde nicht benutzt). Zwei Sterne trotz Tipps (Absicht, nur Hinlegen kostet den Stern). Blasse Kugeln nach dem Lauf (zeigen, wo etwas liegen blieb, sperren nichts). „Sofort“ gibt den Kreis erst ab Versuch 3 (sonst löst es sich von selbst). Sprung zur Übersicht in Level 8 (ein anderer Prüfer hatte Befehle an diese Sitzung geschickt).
+
+### Runde 6 (letzte, alle 38 Level): Kind 7, 6, 3, 6, 7, 5 (Nachprüfung 3), 6, 5, 6; Technik 8, Didaktik 6, Gestaltung 8
+Kind-Prüfer nach Leveln: 1–6, 7–11, 16–19, 12–15, 20–24, 25–28 (dann 26–28 neu), 29–33, 34–36, 37–38. 31 von 38 Leveln gelöst. Offen blieben 16, 17, 18, 19, 27, 28, 36; davon 18, 19 und 28 nach höchstens sechs Starts abgebrochen. Ein Nutzungslimit unterbrach die Runde, die zweite Hälfte lief auf einem neueren Stand.
+**Behoben**
+- Fips lobt und beurteilt ein Teil erst, wenn nachgerechnet ist, dass es dort klappen kann. „Vorher saß …“ kommt nur einmal (Level 27 hing daran fest).
+- Level 16: Eine überzählige Rampe fing die Kugel ab, der Tipp zur Feder half darum nichts. Fips rechnet jetzt nach, ob ein überzähliges Teil stört, und lässt es zuerst wegnehmen.
+- Level 27: Bei falsch gekippter Wippe hieß es „weiter nach rechts“. Jetzt zuerst „Kipp die Wippe auf die andere Seite.“ Weite Wege heißen „viel weiter“.
+- Falsches Teil: Fips nennt das passende („Probier dafür die Eisbahn!“) und kündigt das Wegnehmen an.
+- Kugel hüpft auf flacher Feder oder flachem Trampolin auf der Stelle: Fips sagt genau das.
+- Level 24: Kugel direkt an der Glocke gewann ohne Wind. Level 30: Trampoline stehen am Boden. Siegtext in Level 37, Heißluftballon in Level 9.
+- Pausenzähler nach „Fortschritt löschen“.
+
+**Verworfen:** Tipp-Taste anfangs sperren (wer drückt, will Hilfe; von selbst hält sich Fips zurück). Kugel rollt in Level 11 durch die andere (nachgerechnet, sie stößt sie an). Pendel schwingt in Level 35 nicht (ohne Pendel gewinnt das Level nicht, nach dem Lauf steht es wieder am Anfang). Kapitel 2 ohne neues Teil (es übt Kombinationen).

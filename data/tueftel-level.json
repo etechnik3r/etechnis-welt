@@ -207,7 +207,7 @@
       ],
       "tipps": {"denk": "Der Wind bläst dahin, wohin der Pfeil zeigt. Wohin muss die Kugel?", "ort": "Stell den Ventilator unter die Kugel, in den Kreis. Der Pfeil zeigt nach oben."},
       "warum": "Die Luft drückt von unten gegen die Kugel. Sie drückt stärker, als die Schwerkraft zieht. Darum steigt die Kugel hoch.",
-      "mission": {"bild": "ballon", "x": 810, "y": 170, "titel": "Auf in die Luft!", "text": "Der Ballon will abheben. Heb die Kugel hoch zur Glocke!", "erfolg": "Der Ballon fliegt!"}
+      "mission": {"bild": "ballon", "x": 810, "y": 170, "titel": "Auf in die Luft!", "text": "Der Heißluftballon will abheben. Heb die Kugel hoch zur Glocke!", "erfolg": "Der Heißluftballon fliegt!"}
     },
     {
       "id": "umkehr",
@@ -871,7 +871,7 @@
         {"typ": "rampe", "x": 820, "y": 200, "dreh": 15, "wozu": "Sie lenkt den Ballon nach links zur Glocke."}
       ],
       "tipps": {"denk": "Das sind zwei Aufgaben: eine für die Kugel, eine für den Ballon. Bau erst die eine, dann die andere."},
-      "warum": "Die schwere Kugel fällt und springt vom Trampolin wieder hoch. Der leichte Ballon steigt von selbst und gleitet unter der Rampe entlang.",
+      "warum": "Die Kugel fällt und springt vom Trampolin wieder hoch. Der leichte Ballon steigt von selbst und gleitet unter der Rampe entlang.",
       "mission": {"bild": "falter", "x": 330, "y": 130, "titel": "Fliegt, Schmetterlinge!", "text": "Zwei Schmetterlinge schlafen in ihren Puppen. Für jeden gibt es eine Glocke!", "erfolg": "Beide Schmetterlinge fliegen!"}
     },
     {

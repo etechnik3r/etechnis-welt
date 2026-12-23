@@ -110,7 +110,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         assert.doesNotMatch(await lauf(), verraet); await schiebe(); assert.doesNotMatch(await lauf(), verraet); assert.equal(await ruft(), 0);
         await lauf(); assert.equal(await ruft(), 0, "Gleicher Aufbau noch einmal zählt nur halb");
         await schiebe(); assert.doesNotMatch(await lauf(), /Nimm noch|Ich helfe/); assert.equal(await ruft(), 1);
-        await schiebe(); await lauf(); await schiebe(); assert.equal(await lauf(), "Schieb die Wippe weiter nach rechts."); await schiebe(); assert.match(await lauf(), /^Schieb die Wippe weiter nach rechts\. Soll ich dir helfen\? Drück auf Tipp!$/);
+        await schiebe(); await lauf(); await schiebe(); assert.equal(await lauf(), "Schieb die Wippe viel weiter nach rechts."); await schiebe(); assert.match(await lauf(), /^Schieb die Wippe weiter nach rechts\. Soll ich dir helfen\? Drück auf Tipp!$/);
         await H.setze(p, f, 0); assert.equal(await lauf(), "Super, die Feder sitzt schon gut! Wie geht es weiter?"); await schiebe(); assert.doesNotMatch(await lauf(), verraet); await zu(p);
     });
     pruefe("Erst später: Wer ein richtiges Teil wieder wegschiebt, erfährt es; ein falscher Platz wird erst genannt, dann die Richtung", async () => {
@@ -122,7 +122,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await nach("wippe", 480); for (const x of [460, 480]) { await lauf(); await nach("wippe", x); } await zu(p);
         const q = await seite(1024, 768, { hilfe: "spaeter" }); await H.oeffne(q, basis, nr("sprungwippe")); const satz = [];
         await H.setze(q, { ...w, x: 460 }, w.dreh); for (let i = 0; i < 6; i++) { await q.waitForTimeout(360); await q.locator("#start").click(); await q.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await q.locator("#text").textContent()); const t = (await H.zustand(q)).teile[0]; await H.ziehe(q, await H.ort(q, t.x, t.y), await H.ort(q, t.x + (i % 2 ? -20 : 20), t.y)); }
-        assert.deepEqual(satz.map((s) => /richtige Platz/.test(s) ? 1 : /^Schieb die Wippe weiter nach rechts/.test(s) ? 2 : 0), [0, 0, 1, 1, 2, 2], satz.join(" | ")); await zu(q);
+        assert.deepEqual(satz.map((s) => /richtige Platz/.test(s) ? 1 : /^Schieb die Wippe (viel )?weiter nach rechts/.test(s) ? 2 : 0), [0, 0, 1, 1, 2, 2], satz.join(" | ")); await zu(q);
     });
     pruefe("Teil sitzt im Kreis, überlappt aber ein anderes: kein Lob, sondern der Grund", async () => {
         const p = await seite(1024, 768), i = nr("finale2"), [e, w] = H.LEVEL[i].loesung; await H.oeffne(p, basis, i);
@@ -318,13 +318,30 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Erst später, falsches Teil: erst nur zuschauen, dann der Grund, dann der Rat", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), s = H.LEVEL[nr("schwer")].loesung[0]; await H.oeffne(p, basis, nr("schwer")); await H.setze(p, { ...s, typ: "kugel" }, 0); const satz = [];
         for (let i = 0; i < 6; i++) { await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await p.locator("#text").textContent()); const t = (await H.zustand(p)).teile[0]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, t.x + (i % 2 ? -35 : 35), t.y)); }
-        assert.deepEqual(satz.map((s) => /Nimm eine andere/.test(s) ? 2 : /zu leicht/.test(s) ? 1 : 0), [0, 0, 1, 1, 2, 2], satz.join(" | ")); await zu(p);
+        assert.deepEqual(satz.map((s) => /Probier dafür die Eisenkugel!/.test(s) ? 2 : /zu leicht/.test(s) ? 1 : 0), [0, 0, 1, 1, 2, 2], satz.join(" | ")); await zu(p);
     });
     pruefe("Kein Lob für ein Teil, mit dem es so nicht klappen kann", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), r = H.LEVEL[nr("anschubsen")].loesung[0]; await H.oeffne(p, basis, nr("anschubsen"));
         const lauf = async () => { await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); return p.locator("#text").textContent(); };
         await H.setze(p, { ...r, x: r.x - 35 }, 0); assert.doesNotMatch(await lauf(), /sitzt schon gut/);
         const t = (await H.zustand(p)).teile[0]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, r.x, r.y)); assert.equal(await lauf(), "Super, die Rampe sitzt schon gut! Wie geht es weiter?"); await zu(p);
+    });
+    pruefe("Falsch gekippte Wippe neben ihrem Platz: Fips sagt kippen, nicht schieben", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), w = H.LEVEL[nr("kistenwippe")].loesung[1]; await H.oeffne(p, basis, nr("kistenwippe")); await H.setze(p, { ...w, x: w.x - 60, dreh: -15 }, 15); const satz = [];
+        for (let i = 0; i < 6; i++) { await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await p.locator("#text").textContent()); const t = (await H.zustand(p)).teile[0]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, t.x + (i % 2 ? 20 : -20), t.y)); }
+        assert.match(satz[5], /^Kipp die Wippe auf die andere Seite\./, satz.join(" | ")); await zu(p);
+    });
+    pruefe("Kugel hüpft auf flachem Trampolin oder flacher Feder auf der Stelle: Fips sagt genau das", async () => {
+        for (const [id, wort] of [["sprung", "deinem Trampolin"], ["huepfer", "deiner Feder"]]) {
+            const p = await seite(1024, 768, { hilfe: "spaeter" }), s = H.LEVEL[nr(id)].loesung[0]; await H.oeffne(p, basis, nr(id)); await H.setze(p, { ...s, dreh: 0 }, 0);
+            await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 30000 }); assert.equal(await p.locator("#text").textContent(), "Die Kugel hüpft auf " + wort + " nur auf der Stelle. Woran liegt das?"); await zu(p);
+        }
+    });
+    pruefe("Überzählige Rampe fängt die Kugel ab: Der Tipp lässt erst sie wegnehmen", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), n = nr("sprungwippe"); await H.oeffne(p, basis, n); await H.setze(p, { typ: "rampe", x: 130, y: 170, dreh: 45 }, 0);
+        const tipp = async () => { await p.waitForTimeout(360); await p.locator("#tipp").click(); return p.locator("#text").textContent(); };
+        await tipp(); assert.match(await tipp(), /^Nimm zuerst die Rampe weg\. Das Teil ist hier im Weg\./); assert.match(await tipp(), /^Ich habe die Rampe für dich weggenommen/);
+        assert.equal((await H.zustand(p)).teile.length, 0); await H.setze(p, { typ: "rampe", x: 880, y: 100, dreh: 0 }, 0); assert.doesNotMatch(await tipp(), /im Weg/); await zu(p);
     });
     pruefe("Rückt ein Teil weit ins Bild, sagt Fips warum", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("seil")); const l = H.LEVEL[nr("seil")].loesung[0];
