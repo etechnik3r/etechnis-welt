@@ -858,7 +858,8 @@ function passeAn() {
     mass = Math.max(0.2, Math.min(b / P.B, h / P.H));
     var d = Math.min(2.5, devicePixelRatio || 1), W = Math.floor(P.B * mass), H = Math.floor(P.H * mass);
     bild.width = W * d; bild.height = H * d; bild.style.width = W + "px"; bild.style.height = H + "px"; bild.skala = d * mass; Bild.schatten(bild.skala);
-    if (hoch) ordne(); zeigGriffe(); neuMalen = true;
+    if (hoch) { enge.fuer = ""; ordne(); }      // erst jetzt stimmt die Bildhöhe, also neu messen
+    zeigGriffe(); neuMalen = true;
 }
 addEventListener("resize", passeAn);
 addEventListener("orientationchange", function () { setTimeout(passeAn, 400); });      // manche Handys melden die neue Größe erst später

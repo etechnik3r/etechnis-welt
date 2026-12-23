@@ -79,6 +79,13 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let i = 0; i < 3; i++) { assert.equal(await wo(), false, "Schritt " + i); await p.locator("#undo").click(); }
         assert.equal(await wo(), true); await zu(p);
     });
+    pruefe("Hochkant sieht nach dem Drehen wieder genauso aus wie vorher", async () => {
+        const p = await seite(390, 844); await H.oeffne(p, basis, nr("finale4"));
+        const wie = () => p.evaluate(() => [document.getElementById("spiel").className.trim(), Math.round(document.getElementById("start").getBoundingClientRect().height), Math.round(document.getElementById("vorrat").getBoundingClientRect().height)].join());
+        const vorher = await wie();
+        for (const [b, h] of [[844, 390], [390, 844], [1024, 768], [390, 844], [390, 700], [390, 844]]) { await p.setViewportSize({ width: b, height: h }); await p.waitForTimeout(500); if (h === 844) assert.equal(await wie(), vorher, "nach Drehen"); }
+        await zu(p);
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
