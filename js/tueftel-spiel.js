@@ -495,6 +495,7 @@ function fehlversuch(w) {
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt") text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
+    else if (reiheHaelt(w)) text = "Schau, welcher Dominostein als letzter umfällt. Was fehlt danach?";
     else if (stoss && !klemmt) text = der({ teile: [stoss[0]] }) + " stößt gegen eine Kante und bleibt hängen." + (dosis && teile.indexOf(stoss[1].teil) >= 0 ? " Dein Teil liegt zu tief." : dosis && teile.indexOf(stoss[2].teil) >= 0 ? " Dein Teil liegt zu hoch." : "");
     else if (laeufer(w) === "ballon" || klemmt) text = "Schau, wo der Ballon hängen bleibt. Was braucht er dort?";
     else text = "Schau, wo " + (laeufer(w) === "kiste" ? "die Kiste" : "die Kugel") + " liegen bleibt. Was braucht sie dort?";
@@ -503,7 +504,7 @@ function fehlversuch(w) {
     Ton.spiele("schade"); zeigVorrat();
     // „Sofort“: ab dem dritten Fehlversuch jedes zweite Mal ein Tipp, von Mal zu Mal genauer
     // Weiß Fips genau, was zu tun ist, sagt er das. Hat genau das schon einmal nicht gereicht, zeigt er es mit dem Tipp.
-    var klar = n && stand.hilfe !== "nie" && (text === nein || dosis && rat() && text.slice(-rat().length) === rat()), gleich = text.replace(" viel ", " "), genau = klar && gleich !== letzterRat; letzterRat = genau ? gleich : "";
+    var klar = n && stand.hilfe !== "nie" && (text === nein || dosis && rat() && text.slice(-rat().length) === rat()), gleich = text.replace(" viel ", " "), genau = klar && gleich !== letzterRat; letzterRat = klar ? gleich : "";
     if (stand.hilfe === "gleich" && n && fehl >= 3 && fehl % 2 && !genau) { gibTipp("Ich helfe dir. ", text); return; }
     var ruft = stand.hilfe === "spaeter" ? festJe[L.id].n >= 3 : stand.hilfe !== "nie" && fehl >= 2;
     if (stand.hilfe === "spaeter" && festJe[L.id].n >= 5 && (!klar || !genau)) text += " Soll ich dir helfen? Drück auf Tipp!";
@@ -557,7 +558,7 @@ function rat() {
     var k = z.findIndex(function (t, j) { return t && !traegt(t, j); });
     if (dosis && da < z.length && k >= 0) { gemeint = z[k]; return dosis < 2 ? "Fast! Bei " + wem(z[k].typ) + " fehlt nur ein kleines Stück." : "Schieb " + welche(z[k]) + " ein kleines Stück nach " + richtung(L.loesung[k], z[k]) + "."; }
     if (da < z.length && (text = platzRat(z))) return text;
-    if (da && da < z.length) return i >= 0 && dosis > 1 ? (da > 1 ? da + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! Nimm noch " + NOCH[L.loesung[i].typ] + "." : "";
+    if (da && da < z.length) return i >= 0 && dosis ? (da > 1 ? da + " Teile sitzen" : "Ein Teil sitzt") + " schon gut! " + (dosis > 1 ? "Nimm noch " + NOCH[L.loesung[i].typ] + "." : "Es fehlt noch etwas. Was könnte es sein?") : "";
     var kann = z.map(function (t, k) { var s = L.loesung[k], n = Object.assign({}, t, { x: s.x, y: s.y }); return !!t && !P.pruefe(n, L.fest.concat(teile.filter(function (o) { return o !== t; }), n)); }), egal = !kann.some(Boolean);
     if (da) z.forEach(function (t, k) {
         if (!egal && !kann[k]) return;      // dort steht noch ein anderes Teil im Weg, das zuerst rücken muss
@@ -614,6 +615,8 @@ function knapp(w) {
     });
     return m;
 }
+// Ein Teil der Dominosteine ist umgefallen, andere stehen noch
+function reiheHaelt(w) { var d = w.teile.filter(function (o) { return o.typ === "domino"; }), um = d.filter(function (o) { return Math.abs(o.koerper.getAngle()) > 0.3; }).length; return um > 0 && um < d.length; }
 function steht(w) { return w.spur.some(Boolean) && !w.spur.some(function (s) { return s && s.some(function (p) { return Math.hypot(p[0] - s[0][0], p[1] - s[0][1]) > 24; }); }); }
 // Ein bewusst falsches Teil (zu rau, zu leicht) liegt noch im Bild
 function falsches() { return teile.filter(function (t) { var v = L.vorrat.filter(function (x) { return x.typ === t.typ; })[0]; return v && v.nein; })[0]; }

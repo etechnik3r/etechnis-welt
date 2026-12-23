@@ -110,6 +110,15 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let i = 0; i < 2; i++) { await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
         assert.match(satz[1], /^Eine Glocke klingelt schon/); assert.doesNotMatch(satz.join(), /Kiste/); await zu(p);
     });
+    pruefe("Ein Teil sitzt, eins fehlt: Beide Hilfestufen kommen auch bei ratlosem Wiederholen weiter", async () => {
+        for (const [hilfe, n] of [["gleich", 3], ["spaeter", 7]]) {
+            const p = await seite(1024, 768, { hilfe }); await H.oeffne(p, basis, nr("umfaller")); await H.setze(p, H.LEVEL[nr("umfaller")].loesung[0]); const satz = [];
+            for (let i = 0; i < n; i++) { await p.waitForTimeout(350); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
+            if (hilfe === "gleich") assert.match(satz[2], /^Ich helfe dir/);
+            else { assert.match(satz[1], /welcher Dominostein als letzter umfällt/); assert.match(satz[6], /Es fehlt noch etwas/); }
+            await zu(p);
+        }
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
