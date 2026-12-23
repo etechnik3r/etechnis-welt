@@ -357,7 +357,7 @@ Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20:
 - „Sechsmal nach links“ bei der Rampe: -165° ist dasselbe wie 15°.
 
 ### Prüfrunde 3 (neun neue Prüfer, läuft)
-Bisher: Gestaltung 8, Kind 1–12: 6, 41–44: 7, 45–48: 7. Alle Finallevel von einem unabhängigen Prüfer selbst gelöst. Schwierigkeit 1–12: 2, 2, 2, 3, 3, 3, 4, 4, 4, 3, 5, 5.
+Bisher: Gestaltung 8, Kind 1–12: 6, 13–22: 6, 41–44: 7, 45–48: 7. Alle Finallevel von einem unabhängigen Prüfer selbst gelöst. Schwierigkeit 1–12: 2, 2, 2, 3, 3, 3, 4, 4, 4, 3, 5, 5.
 
 **Behoben**
 - Hängt eine Kugel an der Kante eines höheren Teils, nennt Fips die Ursache (Tests).
@@ -365,3 +365,8 @@ Bisher: Gestaltung 8, Kind 1–12: 6, 41–44: 7, 45–48: 7. Alle Finallevel vo
 - Eine Glocke klingelt, der Ballon klemmt: Fips spricht vom Ballon (Test).
 - Feuerwerk ging mit zwei, Pokal mit drei Teilen. Hängende Wand und Pfosten ergänzt. Neue Suche: Teile der Musterlösung festhalten, überall ein weiteres probieren.
 - Level 45 nennt sich nicht mehr „Meisterstück“.
+- Zwei Kugeln (Level 18): Die Wippe hatte nur 25 Pixel Spielraum, jetzt 45 (Test).
+
+**Verworfen**
+- „Kein Pausenvorschlag nach fünf Leveln“: Er kommt beim Drücken auf „Weiter“. Der Prüfer hatte die Level direkt angewählt (Browsertest vorhanden).
+- Feuerwerk mit zwei Teilen ist noch an wenigen einzelnen Stellen möglich. Das bleibt als eigener Weg erlaubt.

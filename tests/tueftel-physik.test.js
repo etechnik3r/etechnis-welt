@@ -185,3 +185,8 @@ test("Stößt die Kugel gegen eine höhere Kante, erkennt das Spiel die Ursache,
     assert.equal(lauf("muehlband", [{ typ: "band", x: 200, y: 260, dreh: 15 }, { typ: "rampe", x: 390, y: 285, dreh: 30 }])[2].typ, "rampe");
     assert.equal(lauf("luecke", []), null);      // fällt auf den Boden
 });
+test("Zwei Kugeln: Die Wippe darf mindestens 40 Pixel daneben stehen", () => {
+    const l = LEVEL.find((l) => l.id === "zweikugeln"), gut = [];
+    for (let x = 495; x <= 625; x += 5) { const t = l.loesung.map((t) => t.typ === "wippe" ? { ...t, x } : t), a = l.fest.concat(t); if (!t.some((q) => P.pruefe(q, a)) && P.rechne(a, true, 18).gewonnen) gut.push(x); }
+    assert.ok(gut.length >= 9, gut.join(" "));
+});

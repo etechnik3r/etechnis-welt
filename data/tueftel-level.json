@@ -371,10 +371,10 @@
       "fest": [
         {"typ": "kugel", "x": 240, "y": 93},
         {"typ": "brett", "x": 330, "y": 120, "b": 260, "h": 18},
-        {"typ": "brett", "x": 535, "y": 170, "b": 18, "h": 260},
+        {"typ": "brett", "x": 545, "y": 170, "b": 18, "h": 260},
         {"typ": "brett", "x": 702, "y": 412, "b": 18, "h": 224},
-        {"typ": "kugel", "x": 654, "y": 460},
-        {"typ": "glocke", "x": 604, "y": 336}
+        {"typ": "kugel", "x": 634, "y": 460},
+        {"typ": "glocke", "x": 599, "y": 336}
       ],
       "vorrat": [
         {"typ": "rampe", "dreh": 0, "anzahl": 1},
@@ -384,7 +384,7 @@
       "par": 2,
       "loesung": [
         {"typ": "ventilator", "x": 130, "y": 75, "dreh": 0, "wozu": "Er schiebt die obere Kugel an."},
-        {"typ": "wippe", "x": 555, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
+        {"typ": "wippe", "x": 550, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
       ],
       "tipps": {"denk": "Eine Kugel liegt schon nah bei der Glocke. Welches Teil kann sie hochwerfen, wenn die andere darauf fällt?"},
       "warum": "Der Wind schiebt die obere Kugel an. Sie fällt auf die Wippe, und die wirft die untere Kugel hoch. Eins löst das andere aus.",
