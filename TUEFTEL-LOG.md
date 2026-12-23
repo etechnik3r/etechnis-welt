@@ -1,0 +1,33 @@
+# Tüftelmaschine: Arbeitslog
+
+Nach einer Kontext-Komprimierung zuerst lesen.
+
+## Stand
+Kern, acht Level (Missionen), freies Bauen, Tests: fertig. Danach Prüfschleife, siehe „Runden“.
+
+## Repo-Analyse
+- Statische Seite auf GitHub Pages, Deployment durch Push auf `main`, kein Build.
+- `sw.js`: HTML network-first (sofort aktuell), CSS/JS/JSON cache-first. Neue Fassung über `CACHE`-Version, `js/app.js` zeigt dann „Neue Version verfügbar“.
+- Lernseite `programmieren-lernen.html` ist hell und eigenständig ohne Seitenleiste. Diesem Muster folgt das Spiel.
+- Navigation: nur `index.html` hat Seitenleiste mit allen Themen und Karten unter „Themen im Überblick“.
+
+## Dateien
+- `tueftelmaschine.html`, `css/tueftel.css`
+- `js/tueftel-physik.js` (Physik, läuft auch in Node), `js/tueftel-bild.js` (Teile, Kulisse), `js/tueftel-mission.js` (Missionsbilder, Aufträge), `js/tueftel-ton.js`, `js/tueftel-spiel.js` (Bedienung)
+- `data/tueftel-level.json`, `js/planck.min.js` (1.4.2, MIT)
+- Tests: `node --test tests/tueftel-physik.test.js` und `node --test tests/tueftel-browser.test.js`
+- Bei Änderungen an CSS/JS/JSON: `?v=` in HTML **und** `sw.js` erhöhen, dazu `CACHE` (ein Test prüft den Gleichstand).
+
+## Entscheidungen und Annahmen
+- **Planck.js statt Matter.js:** Matter.js hat keine kontinuierliche Kollisionserkennung (schnelle Kugeln können dünne Teile durchschlagen) und nähert Kreise als Vielecke an. Planck.js (Box2D) hat CCD, echte Kreise, Dreh- und Schubgelenke mit Anschlag. Ebenfalls MIT und lokal eingebunden.
+- Fester Schritt 1/240 s. Teile werden vor dem Start sortiert, damit gleicher Aufbau unabhängig von der Bau-Reihenfolge gleich rechnet.
+- Feder ist passiv (F = −k·x mit Dämpfung): Sie gibt nur zurück, was hineinging.
+- Dominosteine und Wippen rasten auf die Fläche darunter ein. Rampe, Feder und Ventilator hängen an der Wand.
+- Dominosteine lassen sich nicht drehen (schräge Steine fielen sofort um). Die Wippe wechselt nur die Seite.
+- „Was passiert wohl?“ fragt nach dem Ausgang des aktuellen Aufbaus (klingelt / bleibt stehen / rollt hinaus), so ist die Antwort immer überprüfbar.
+- Immer die nächsten zwei ungelösten Level sind offen, damit niemand festhängt.
+- Nachtrag vom Auftraggeber: hochwertige, kindgerechte Grafik und konkrete Missionen. Umgesetzt mit Fuchs Fips, acht Missionen mit sichtbarer Wirkung im Bullauge, Rang-Balken und sechs prüfbaren Aufträgen im freien Bauen.
+- Navigationseintrag = Zeile in der Seitenleiste und Karte in der Themenübersicht, sonst bleiben die Seiten unverändert.
+- Hochkant auf dem Handy ist spielbar, ein Hinweis empfiehlt Querformat.
+
+## Runden
