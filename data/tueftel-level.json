@@ -956,7 +956,8 @@
         {"typ": "brett", "x": 585, "y": 265, "b": 170, "h": 18},
         {"typ": "kugel", "x": 640, "y": 238},
         {"typ": "kugel", "x": 886, "y": 460},
-        {"typ": "glocke", "x": 836, "y": 334}
+        {"typ": "glocke", "x": 836, "y": 334},
+        {"typ": "brett", "x": 775, "y": 330, "b": 18, "h": 150}
       ],
       "vorrat": [
         {"typ": "feder", "dreh": 0, "anzahl": 1},
@@ -1095,10 +1096,10 @@
         {"typ": "brett", "x": 241, "y": 221, "b": 52, "h": 18},
         {"typ": "eisen", "x": 243, "y": 194},
         {"typ": "kugel", "x": 650, "y": 460},
-        {"typ": "glocke", "x": 680, "y": 150, "alle": true},
+        {"typ": "glocke", "x": 680, "y": 130, "alle": true},
         {"typ": "ballon", "x": 780, "y": 440},
         {"typ": "glocke", "x": 935, "y": 45, "alle": true},
-        {"typ": "brett", "x": 610, "y": 122, "b": 18, "h": 225},
+        {"typ": "brett", "x": 610, "y": 135, "b": 18, "h": 250},
         {"typ": "brett", "x": 738, "y": 155, "b": 18, "h": 290}
       ],
       "vorrat": [
@@ -1134,7 +1135,7 @@
         {"typ": "glocke", "x": 895, "y": 355, "alle": true},
         {"typ": "ballon", "x": 905, "y": 270},
         {"typ": "glocke", "x": 745, "y": 30, "alle": true},
-        {"typ": "brett", "x": 650, "y": 469, "b": 18, "h": 110}
+        {"typ": "brett", "x": 675, "y": 430, "b": 18, "h": 188}
       ],
       "vorrat": [
         {"typ": "band", "dreh": -15, "anzahl": 1},

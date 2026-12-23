@@ -356,17 +356,25 @@ Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20:
 - Rohr in 45°-Schritten, Fips räumt ein falsches Teil nach Ankündigung weg, zwei Sterne trotz Tipps, Hilfe-Fenster über dem Kreis: so gewollt.
 - „Sechsmal nach links“ bei der Rampe: -165° ist dasselbe wie 15°.
 
-### Prüfrunde 3 (neun neue Prüfer, läuft)
-Bisher: Gestaltung 8, Kind 1–12: 6, 13–22: 6, 41–44: 7, 45–48: 7. Alle Finallevel von einem unabhängigen Prüfer selbst gelöst. Schwierigkeit 1–12: 2, 2, 2, 3, 3, 3, 4, 4, 4, 3, 5, 5.
+### Prüfrunde 3 (neun neue Prüfer)
+Gestaltung 8, Technik 8, Didaktik/Physik 6, Kind 1–12: 6, 13–22: 6, 23–32: 6, 33–40: 7, 41–44: 7, 45–48: 7. Alle Level von den Prüfern selbst gelöst, keins aufgegeben.
 
 **Behoben**
+- Reihenfolge ab Level 11 nach der Schwierigkeit, die die Prüfer beim Spielen vergeben haben (Seilzug, Zickzack, Kerzen, Eis für Fips weiter vorn).
+- Hilfe „Sofort“: Der automatische Tipp blieb aus, wenn ein Teil saß und das Kind nur wiederholte (Test).
+- Hilfe „Erst später“: mittlere Stufe ergänzt, bei Dominosteinen passende Beobachtung (Test).
 - Hängt eine Kugel an der Kante eines höheren Teils, nennt Fips die Ursache (Tests).
 - „Es fehlen noch … Teile“ zählt nur, wenn keine weiteren eigenen Teile im Bild sind.
 - Eine Glocke klingelt, der Ballon klemmt: Fips spricht vom Ballon (Test).
-- Feuerwerk ging mit zwei, Pokal mit drei Teilen. Hängende Wand und Pfosten ergänzt. Neue Suche: Teile der Musterlösung festhalten, überall ein weiteres probieren.
-- Level 45 nennt sich nicht mehr „Meisterstück“.
-- Zwei Kugeln (Level 18): Die Wippe hatte nur 25 Pixel Spielraum, jetzt 45 (Test).
+- Feuerwerk, Kugelbahn, die Glocken in finale3 und das Finale gingen mit weniger Teilen. Geschlossen (Test). Gefunden mit einer neuen Suche: Teile der Musterlösung festhalten, überall ein weiteres probieren.
+- Zwei Kugeln: Die Wippe hatte nur 25 Pixel Spielraum, jetzt 45 (Test).
+- Zwei Tabs mit derselben Aufgabe: Teile gehen nicht mehr verloren (Test).
+- Level 45 nennt sich nicht mehr „Meisterstück“. Erklärung bei zwei Glocken berichtigt.
 
 **Verworfen**
-- „Kein Pausenvorschlag nach fünf Leveln“: Er kommt beim Drücken auf „Weiter“. Der Prüfer hatte die Level direkt angewählt (Browsertest vorhanden).
-- Feuerwerk mit zwei Teilen ist noch an wenigen einzelnen Stellen möglich. Das bleibt als eigener Weg erlaubt.
+- „Kein Pausenvorschlag nach fünf Leveln“: Er kommt beim Drücken auf „Weiter“. Die Prüfer hatten die Level direkt angewählt (Browsertest vorhanden).
+- „Drehknopf fehlt nach dem Ablegen“: nachgestellt, er ist sofort da. Nur nach einem Start muss man das Teil antippen.
+- „Leerer Name bei Deine Maschinen“: wird abgewiesen.
+- „Sackgasse beim Seilzug“: Der Hinweis stimmt, das Kippen gehört zur Lösung.
+- Spielfeld hochkant klein: nutzt schon die volle Breite, dafür gibt es den Hinweis zum Drehen.
+- Feuerwerk ist noch an wenigen einzelnen Stellen mit zwei Teilen möglich. Das bleibt als eigener Weg erlaubt.

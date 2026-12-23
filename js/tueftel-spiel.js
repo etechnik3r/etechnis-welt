@@ -61,6 +61,10 @@ function sichere() {
 addEventListener("storage", function (e) {
     if (e.key !== KEY || !e.newValue) return;
     stand.sterne = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
+    if (L && $("karte").hidden) {      // dieselbe Aufgabe in beiden Tabs offen: auch die Teile übernehmen, aber nicht mitten im Lauf oder beim Ziehen
+        if (lauf || zug) stand.bau[L.id] = teile;
+        else if (JSON.stringify(sauber(stand.bau[L.id])) !== JSON.stringify(sauber(teile))) { merke(); teile = sauber(stand.bau[L.id]); wahl = null; geaendert(); }
+    }
     if (!$("karte").hidden && !document.querySelector("dialog[open]")) karte();
 });
 

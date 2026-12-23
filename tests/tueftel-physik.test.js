@@ -190,3 +190,12 @@ test("Zwei Kugeln: Die Wippe darf mindestens 40 Pixel daneben stehen", () => {
     for (let x = 495; x <= 625; x += 5) { const t = l.loesung.map((t) => t.typ === "wippe" ? { ...t, x } : t), a = l.fest.concat(t); if (!t.some((q) => P.pruefe(q, a)) && P.rechne(a, true, 18).gewonnen) gut.push(x); }
     assert.ok(gut.length >= 9, gut.join(" "));
 });
+test("Lange Level: Ein Teil der Lösung plus ein anderes an naheliegender Stelle reicht nicht", () => {
+    const faelle = [["gross", [1], [["feder", 530, 500, 0]], [["rampe", 160, 170, 30]]], ["kugelbahn", [0], [["feder", 440, 470, 15], ["feder", 425, 435, 15], ["feder", 470, 440, 15]]],
+        ["finale3", [3], [["pendel", 560, 140, -15], ["pendel", 545, 140, -15], ["pendel", 560, 125, -15]]], ["finale4", [0, 3], [["band", 715, 440, 15], ["rohr", 740, 440, -45], ["rohr", 740, 470, 0], ["trampolin", 740, 440, 15], ["trampolin", 740, 470, 0]]]];
+    const teil = ([typ, x, y, dreh]) => ({ typ, x, y, dreh });
+    for (const [id, da, dazu, statt] of faelle) for (const t of dazu) {
+        const l = LEVEL.find((l) => l.id === id), a = l.fest.concat(statt ? statt.map(teil) : da.map((i) => l.loesung[i]), teil(t));
+        assert.ok(a.some((q) => P.pruefe(q, a)) || !P.rechne(a, true, 18).gewonnen, id + " " + t);
+    }
+});
