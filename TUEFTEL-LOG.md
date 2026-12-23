@@ -113,7 +113,7 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 - Level 14 ging mit einem einzigen schrägen Ventilator. Wand höher, Glocke versetzt; die Suche prüft Ventilatoren jetzt dreimal so fein. Die anderen mehrteiligen Level zusätzlich mit doppelt feinem Raster geprüft: keine Abkürzung.
 - Siegsatz in Level 2 („bleiben fast an ihrem Platz“) war irreführend, neu gefasst. Ebenso Level 9 (wiederholte nur den Tipp).
 - Level 17 und 18: Der Text sagt jetzt, dass ein Teil übrig bleibt.
-- Knopf während des Laufs heißt „Stopp“ mit Quadrat statt „Zurück“.
+- „Zurück“ während des Laufs war mit „zurück zur Übersicht“ verwechselbar. Der Name ist vorgegeben und bleibt, der Pfeil wurde zum Rückspul-Symbol.
 - Neu laden führt zurück ins offene Level (steht in der Adresse). Der Aufbau war schon immer gespeichert, man landete nur in der Übersicht.
 - Der selbsttätige Tipp verschluckte beim Vorlesen, woran es lag. Jetzt kommt beides.
 - „blasse Kugel“ heißt „helle Kugel“; Fenster ohne Stimme mit Bild.

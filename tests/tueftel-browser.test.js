@@ -148,8 +148,8 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (const h of [H.LEVEL[9].id, "quatsch"]) { await p.goto(basis + "/tueftelmaschine.html?" + h + "#" + h); await p.waitForSelector("body[data-bereit]"); assert.equal((await H.zustand(p)).level, null); }
         await zu(p);
     });
-    pruefe("Knopf heißt während des Laufs Stopp", async () => {
-        const p = await seite(844, 390); await H.oeffne(p, basis, 0); await p.locator("#start").click(); assert.equal(await p.locator("#start span").textContent(), "Stopp"); await p.waitForTimeout(500); await p.locator("#start").click(); assert.equal(await p.locator("#start span").textContent(), "Start"); await zu(p);
+    pruefe("Knopf spult während des Laufs zurück, die Teile bleiben", async () => {
+        const p = await seite(844, 390); await H.oeffne(p, basis, 0); await p.locator("#start").click(); assert.equal(await p.locator("#start span").textContent(), "Zurück"); await p.waitForTimeout(500); await p.locator("#start").click(); assert.equal(await p.locator("#start span").textContent(), "Start"); await zu(p);
     });
     pruefe("Vorlesen ohne deutsche Stimme: klarer Hinweis statt Stille", async () => {
         const p = await seite(1024, 768); await p.addInitScript(H.stimme, "stumm"); await H.oeffne(p, basis); await p.locator("#vorlesen").click(); await p.waitForSelector("#stimmeFehlt"); assert.equal((await H.zustand(p)).lesen, false); await zu(p);

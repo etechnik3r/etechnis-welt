@@ -378,7 +378,7 @@ function starte() {
     schliesseZug(); scharf = wahl = null; spur = null; Stimme.stopp();
     lauf = { w: P.starte(geordnet()), rest: 0, gehoert: 0, seit: performance.now() };
     Ton.spiele("start"); if (teile.concat(L.fest).some(function (t) { return t.typ === "ventilator"; })) Ton.spiele("wind");
-    $("start").classList.add("zurueck"); $("start").classList.remove("ruf"); $("start").querySelector("use").setAttribute("href", "#i-stopp"); $("start").querySelector("span").textContent = "Stopp";
+    $("start").classList.add("zurueck"); $("start").classList.remove("ruf"); $("start").querySelector("use").setAttribute("href", "#i-spulen"); $("start").querySelector("span").textContent = "Zurück";
     $("buehne").classList.add("laeuft"); $("tipp").disabled = $("frage").disabled = $("merken").disabled = $("auftrag").disabled = true; $("hand").hidden = true;
     sag(L.frei ? "Schau genau hin!" : "Schau genau hin: Was passiert der Reihe nach?"); zeigVorrat(); zeigGriffe();
 }
@@ -393,7 +393,7 @@ var letzterStart = -1e9;
 $("start").onclick = function () {
     var t = performance.now(); if (t - letzterStart < 450 || zug) return; letzterStart = t;      // Doppeltipp zählt einmal
     if (!lauf) starte();
-    else if (lauf.gebucht) geschafft(beende());      // Sieg geht nie verloren, auch wenn jemand sofort „Stopp“ drückt
+    else if (lauf.gebucht) geschafft(beende());      // Sieg geht nie verloren, auch wenn jemand sofort „Zurück“ drückt
     else { beende(); zeigVorrat(); sag(L.aufgabe); }
 };
 function tippAntwort(w) {
