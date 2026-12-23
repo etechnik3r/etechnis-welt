@@ -320,7 +320,7 @@ function starte(teile) {
         tmp.forEach(function (k) {
             var glocke = k[0].getUserData() === "glocke" ? k[3] : k[1].getUserData() === "glocke" ? k[4] : null;
             var andere = glocke === k[3] ? k[4] : k[3];
-            if (glocke && andere && k[2] > 0.15) {
+            if (glocke && andere && andere.typ !== "feder" && k[2] > 0.15) {      // eine angelehnte Feder läutet nicht von selbst
                 w.melde("glocke", glocke.teil, k[2]);
                 glocke.klang = w.zeit;
                 if (!w.gewonnen) { w.gewonnen = true; w.siegZeit = w.zeit; }

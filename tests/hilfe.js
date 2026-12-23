@@ -16,4 +16,28 @@ async function oeffne(p, basis, nr) { await p.goto(basis + "/tueftelmaschine.htm
 async function los(p) { const k = p.locator("#mission .gross").last(); if (await k.count()) { await k.click(); await p.waitForSelector("#mission", { state: "detached" }); } }
 const ALLE = Object.fromEntries(LEVEL.map((l) => [l.id, 1]));
 const freischalten = (p) => p.addInitScript((s) => { if (!localStorage.getItem("ew-tueftel-v1")) localStorage.setItem("ew-tueftel-v1", JSON.stringify({ v: 1, sterne: s })); }, ALLE);
-module.exports = { LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten };
+// Server und Browser für eine Testdatei; seite() öffnet ein sauberes Fenster und sammelt jeden Konsolenfehler
+function browser(test) {
+    const assert = require("node:assert"), { chromium } = require("playwright"), server = require("./server.js"); let srv, br, basis;
+    test.before(async () => { srv = await server(0); basis = "http://localhost:" + srv.address().port; br = await chromium.launch(); });
+    test.after(async () => { await br.close(); srv.close(); });
+    return {
+        basis: () => basis,
+        async seite(b, h, opt = {}) {
+            const c = await br.newContext({ viewport: { width: b, height: h }, serviceWorkers: opt.offline ? "allow" : "block", hasTouch: !!opt.touch }), p = await c.newPage();
+            p.fehler = []; p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning" && !/Service Worker registration blocked by Playwright/.test(m.text())) p.fehler.push(m.text()); }); p.on("pageerror", (e) => p.fehler.push(e.stack));
+            p.on("request", (r) => { if (!r.url().startsWith(basis) && !r.url().startsWith("data:")) p.fehler.push("fremd: " + r.url()); });
+            if (!opt.neu) await freischalten(p);
+            return p;
+        },
+        async zu(p) { assert.deepEqual(p.fehler, []); await p.context().close(); }
+    };
+}
+// Ersatz für die Sprachausgabe (im Testbrowser gibt es keine Stimmen): merkt sich alles Gesagte in window.gesagt
+function stimme(art) {
+    window.gesagt = []; let reihe = [], jetzt = null; const stimmen = art === "stumm" ? [{ lang: "en-US", name: "Englisch", localService: true }] : [{ lang: "de-DE", name: "Test", localService: true }];
+    const weiter = () => { if (jetzt || !reihe.length) return; const u = jetzt = reihe.shift(); if (art === "stumm") { jetzt = null; reihe = []; u.onerror({ error: "language-unavailable" }); return; } gesagt.push(u.text); u.onstart(); setTimeout(() => { if (jetzt !== u) return; jetzt = null; u.onend(); weiter(); }, 400); };
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => stimmen, speak: (u) => { reihe.push(u); setTimeout(weiter, 0); }, cancel: () => { const u = jetzt; reihe = []; jetzt = null; if (u) setTimeout(() => u.onerror({ error: "interrupted" }), 0); }, resume() {}, paused: false, get speaking() { return !!jetzt; }, get pending() { return reihe.length > 0; }, addEventListener() {} } });
+}
+module.exports = { LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten, browser, stimme };

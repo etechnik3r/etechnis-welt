@@ -45,7 +45,7 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .fortschritt > span { display: flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
 .bahn { flex: 1; height: 16px; border-radius: 8px; background: #dcebf4; overflow: hidden; } .bahn i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(#ffd96b, #f2ae0c); }
 .szene { display: block; margin: 0 auto 4px; } dialog p.gross { font-size: 24px; font-weight: 800; line-height: 1.15; }
-.auftraege { display: grid; gap: 8px; text-align: left; } .auftraege div { display: flex; align-items: center; gap: 12px; background: #eef6fb; border-radius: 14px; padding: 9px 12px; font-size: 17px; font-weight: 600; line-height: 1.2; }
+.auftraege { display: grid; gap: 8px; text-align: left; } .auftraege button { text-align: left; color: inherit; display: flex; align-items: center; gap: 12px; background: #eef6fb; border-radius: 14px; padding: 9px 12px; font-size: 17px; font-weight: 600; line-height: 1.2; }
 .auftraege .da { background: #e2f6e7; } .auftraege .stern { flex: 0 0 auto; width: 34px; height: 34px; }
 .stern { width: 26px; height: 26px; fill: #fff; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; }
 .stern.da { fill: #ffc93c; stroke: #8a6200; }
@@ -87,6 +87,8 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .start { min-height: 104px; border-radius: 22px; background: linear-gradient(#25a452, #157a36); box-shadow: 0 5px 14px rgba(20, 90, 45, 0.35); border-bottom: 7px solid var(--go-d); color: #fff; font-size: 23px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .start svg.i { width: 44px; height: 44px; }
 .start:hover { filter: brightness(1.08); }
+.achtung { background: var(--gelb); border: 3px solid #a86f00; border-radius: 14px; padding: 8px 12px; font-weight: 700; }
+#stimmeFehlt > .i { width: 64px; height: 64px; }
 .start.zurueck { background: linear-gradient(#cf5316, #a83a08); border-color: var(--stop-d); }
 .start.ruf { animation: ruf 1.2s ease-in-out infinite; }
 #frage { margin-top: auto; }
@@ -101,6 +103,18 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 
 /* Fenster */
 dialog { margin: auto; border: 0; border-radius: 26px; padding: 22px 28px 24px; width: min(540px, 94vw); max-height: 96vh; max-height: 96dvh; overflow: auto; text-align: center; color: var(--text); background: #fff; }
+/* Vorlesen und Hinweise */
+.kopf { gap: 10px; } .kopf h1 { margin-right: auto; }
+#vorlesen[aria-pressed=true] { background: var(--blau); border-color: var(--blau-d); color: #fff; }
+.kapitel { grid-column: 1 / -1; font-size: 21px; margin: 6px 0 -4px; } .kapitel:first-child { margin-top: 0; }
+#zumBauen { min-height: 46px; padding-block: 4px; }
+dialog { position: fixed; } dialog .ohr { position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; border-radius: 50%; background: #e6f0ff; color: var(--blau-d); display: grid; place-items: center; } dialog .ohr[hidden] { display: none; }
+#vermuten > h2, #vermuten > p { padding-inline: 58px; }
+.sagen #ohr { border-radius: 50%; } .spricht .ohr, .spricht #ohr { background: var(--blau); color: #fff; animation: spricht 0.9s ease-in-out infinite alternate; } @keyframes spricht { to { box-shadow: 0 0 0 7px rgba(36, 104, 201, 0.25); } }
+.antworten .dran { border-color: var(--blau); background: #e6f0ff; box-shadow: 0 0 0 4px #b9d4f8; }
+.stufen { display: grid; grid-template-columns: 1fr repeat(3, auto); align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px 6px 16px; border-radius: 16px; background: #eef6fb; font-weight: 700; margin-top: 8px; text-align: left; }
+.stufen button { min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #fff; border: 3px solid var(--line); font-weight: 700; } .stufen button[aria-pressed=true] { background: var(--blau); border-color: var(--blau-d); color: #fff; }
+dialog p.klein { font-size: 16px; margin: 6px 4px 0; text-align: left; }
 dialog::backdrop { background: rgba(25, 70, 105, 0.45); }
 dialog h2 { font-size: 28px; line-height: 1.15; margin-bottom: 8px; }
 dialog p { font-size: 19px; margin: 8px 0; }
@@ -144,10 +158,12 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     #sieg[open], #mission[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; width: min(620px, 94vw); }
     #sieg > *, #mission > * { grid-column: 2; } #sieg .szene, #mission .szene { grid-column: 1; grid-row: 1 / span 3; } #sieg .btns, #mission .btns { grid-column: 1 / -1; }
     .griffe button { width: 48px; height: 48px; }
+    #einstellungen[open] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; width: min(640px, 94vw); } #einstellungen > * { grid-column: 1 / -1; } #einstellungen .schalter { grid-column: auto; padding: 0 8px 0 12px; }
     dialog { padding: 12px 20px 14px; } dialog h2 { font-size: 23px; margin-bottom: 4px; } dialog p { font-size: 17px; margin: 5px 0; } dialog p.gross { font-size: 20px; }
     dialog .sterne .stern { width: 38px; height: 38px; } .btns { margin-top: 8px; } .btns .gross { min-height: 50px; }
 }
 @media (max-height: 380px) and (orientation: landscape) { .stueck canvas { zoom: 0.8; } }
+@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) { :root { --rand: 98px; } .links .knopf, .hoch { padding-inline: 1px; } .links .knopf span, .hoch span { letter-spacing: -0.02em; } }
 /* Hochkant: Vorrat und Knöpfe unter dem Bild */
 @media (orientation: portrait) {
     .spiel { height: auto; min-height: 100dvh; grid-template: "leiste" auto "mitte" auto "links" auto "rechts" auto / minmax(0, 1fr); align-content: start; }
@@ -166,7 +182,8 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .stueck span, .links .knopf, .hoch { font-size: 16px; } .stueck { padding-inline: 0; min-width: 0; } .stueck span { letter-spacing: -0.02em; }
     .spiel { padding-bottom: 60px; gap: 12px 8px; } .start, .hoch { min-height: 108px; } .leiste { gap: 6px; } .leiste .knopf { padding-inline: 10px; }
     .quer { display: block; position: fixed; left: 0; right: 0; bottom: 0; background: var(--gelb); padding: 10px; text-align: center; font-weight: 700; font-size: 16px; }
-    .felder { grid-template-columns: 1fr 1fr; }
+    .felder { grid-template-columns: 1fr 1fr; } .kopf h1 { font-size: 21px; } #vorlesen span { display: none; } .fortschritt { flex-wrap: wrap; } .bahn { order: 5; flex-basis: 100%; }
+    .stufen { grid-template-columns: repeat(3, 1fr); } .stufen > span { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .konfetti { display: none; }

@@ -15,7 +15,8 @@ Fertig. Prüfschleife nach Runde 4 beendet: alle Prüfer mindestens 8, kein krit
 - `tueftelmaschine.html`, `css/tueftel.css`
 - `js/tueftel-physik.js` (Physik, läuft auch in Node), `js/tueftel-bild.js` (Teile, Kulisse), `js/tueftel-mission.js` (Missionsbilder, Aufträge), `js/tueftel-ton.js`, `js/tueftel-spiel.js` (Bedienung)
 - `data/tueftel-level.json`, `js/planck.min.js` (1.4.2, MIT)
-- Tests: `node --test tests/tueftel-physik.test.js` und `node --test tests/tueftel-browser.test.js`
+- `js/tueftel-stimme.js` (Vorlesen)
+- Tests, jeweils `node --test tests/…`: `tueftel-physik` (Sekunden), `tueftel-loesen` (alle Level im Browser), `tueftel-tipps` (alle Level nur mit den Tipps), `tueftel-folgsam` (tut nur, was Fips sagt), `tueftel-browser` (Bedienung), `tueftel-abkuerzung` (kein Level mit weniger Teilen lösbar)
 - Bei Änderungen an CSS/JS/JSON: `?v=` in HTML **und** `sw.js` erhöhen, dazu `CACHE` (ein Test prüft den Gleichstand).
 
 ## Entscheidungen und Annahmen
@@ -38,6 +39,9 @@ Prüfer laufen mit Haiku (sicher unter der Obergrenze „höchstens Sonnet 5.5�
 | 1 | 6 | 8 | 7 | 7 |
 | 2 | 7 | 7 | 7 | 8 |
 | 3 | 6 | 8 | 7 | 8 |
+| 4 | 5 | 8 | 8 | 8 |
+| 5 | 6 | 7 | 7 | 8 |
+| 6 | 5 | 8 | 8 | 8 |
 | 4 | 8 | 8 | 8 | 8 |
 
 ### Runde 1
@@ -89,3 +93,116 @@ Verworfen: Bühne im Hochkantformat größer (nutzt schon die volle Breite, Hinw
 - Ton nur technisch geprüft (Start erst nach Berührung), nicht angehört.
 - Nicht mit echten Kindern erprobt.
 - Klein: Namen werden ohne Hinweis auf 24 Zeichen gekürzt.
+
+# Ausbau: Vorlesen, Hinweis-Stufen, zehn neue Level
+
+## Plan und Entscheidungen
+- **Vorlesen** über die Sprachausgabe des Geräts (Web Speech API), lokale Stimmen zuerst. Keine Audiodateien, kein fremder Dienst im Code. Selbst vergebene Namen werden nicht vorgelesen.
+- Schalter in den Einstellungen und als Lautsprecher in der Übersicht. Beim ersten Spiel fragt Fips laut „Soll ich dir vorlesen?“, denn wer nicht lesen kann, findet keinen Schalter.
+- Vorgelesen werden Mission, Aufgabe, alle Hinweise und Tipps, die Antworten bei „Was passiert wohl?“ (die aktuelle leuchtet), Siegfenster, Pause, Aufträge und Teilenamen beim Antippen. Nicht bei jedem Setzen, das würde nerven.
+- Ohne deutsche Stimme erscheint ein Fenster mit Hinweis für Erwachsene.
+- **Hinweise:** „Keine“ (nur Ergebnis, kein Tipp-Knopf), „Wenige“ (woran es lag, Tipps auf Knopfdruck), „Viele“ (Voreinstellung: ab dem dritten Fehlversuch jedes zweite Mal von selbst ein Tipp, jedes Mal genauer).
+- **Level 9 bis 18** als zweites Kapitel mit eigenen Missionsbildern. Jedes hat eine neue Idee (umlenken, heben, Stoß, Doppelsprung, zurückwerfen, zwei Winde, …). Lösungen per Suche auf Robustheit ausgewählt.
+- Verworfen beim Entwurf: Ventilator vor Dominosteinen (bläst alle Steine direkt um, die übrigen Teile wären überflüssig).
+- Fehler in der Physik gefunden: Eine an die Glocke gelehnte Feder läutete von selbst. Behoben, mit Test.
+
+## Runden (Ausbau)
+| Runde | A Kind | B Technik | C Didaktik | D Gestaltung |
+|---|---|---|---|---|
+| 1 | 8 | 8 | 7 | 8 |
+| 2 | 5 | 8 | 8 | 8 |
+| 3 | 6 | 8 | 7 | 8 |
+| 4 | 5 | 8 | 8 | 8 |
+| 5 | 6 | 7 | 7 | 8 |
+| 6 | 5 | 8 | 8 | 8 |
+
+### Runde 1
+**Behoben**
+- Level 14 ging mit einem einzigen schrägen Ventilator. Wand höher, Glocke versetzt; die Suche prüft Ventilatoren jetzt dreimal so fein. Die anderen mehrteiligen Level zusätzlich mit doppelt feinem Raster geprüft: keine Abkürzung.
+- Siegsatz in Level 2 („bleiben fast an ihrem Platz“) war irreführend, neu gefasst. Ebenso Level 9 (wiederholte nur den Tipp).
+- Level 17 und 18: Der Text sagt jetzt, dass ein Teil übrig bleibt.
+- „Zurück“ während des Laufs war mit „zurück zur Übersicht“ verwechselbar. Der Name ist vorgegeben und bleibt, der Pfeil wurde zum Rückspul-Symbol.
+- Neu laden führt zurück ins offene Level (steht in der Adresse). Der Aufbau war schon immer gespeichert, man landete nur in der Übersicht.
+- Der selbsttätige Tipp verschluckte beim Vorlesen, woran es lag. Jetzt kommt beides.
+- „blasse Kugel“ heißt „helle Kugel“; Fenster ohne Stimme mit Bild.
+
+**Verworfen**
+- „Level 11 bis 16 haben alle zwei Teile, das ist flach“: Jedes führt eine neue Idee ein, die Zahl der Teile bleibt dabei absichtlich gleich.
+- „Level 2 ist von Anfang an offen“: Absicht, damit niemand an einem Level festhängt.
+- „Fenster ohne Stimme hilft Kindern nicht“: Ohne Stimme kann das Spiel nicht sprechen, der Hinweis richtet sich an Erwachsene.
+- „Ungültige Stellen nicht markiert“: Beim Ziehen erscheint ein rotes Kreuz, beim Loslassen rutscht das Teil daneben.
+
+### Runde 2: Kind 5, Technik 8, Didaktik 8, Gestaltung 8
+**Behoben**
+- Kritisch: Wer den Tipps folgte, scheiterte in Level 12, 13, 15 und 16 trotzdem. Die Lage verzeiht ±10 bis 20 px, die Drehung aber nicht, und der Tipp sagte nur „ein Stück nach rechts“. Jetzt liegt im Kreis ein helles Bild des Teils in der richtigen Drehung, das eigene Teil rastet dort ein, und Fips sagt „Der Platz stimmt! Dreh …“ und „Super, das passt genau!“.
+- Steht alles nur ungefähr richtig, zeigt der Tipp die genaue Stelle. Steht alles richtig und ein Teil ist zu viel, sagt er das.
+- Neuer Test: alle 18 Level nur mit Tipps lösen, Teile rund 20 px danebengelegt.
+- Hinweis bei liegen gebliebener Kugel fragt jetzt konkret („Was braucht sie dort?“), Beschreibung der Stufe „Viele“ steht für sich, „mit dem roten Kreuz“.
+
+**Verworfen (nachgestellt)**
+- „Speicherfehler ohne Meldung“: Die Meldung steht im Siegfenster, Test vorhanden.
+- „Spielfeld im Hochformat vergrößern“: nutzt schon die volle Breite.
+- „Drei Tipps verraten die Lösung“: So ist es verlangt, und wer noch nicht lesen kann, braucht einen sicheren Ausweg.
+- „Aufträge als Textblock“: Es ist eine Liste mit Sternen, jeder Eintrag lässt sich antippen und vorlesen.
+- „Level 2 und 5 durch Probieren lösbar“ (11 % und 5 %): Einführungslevel, dort soll Ausprobieren klappen.
+
+### Runde 3: Kind 6, Technik 8, Didaktik 7, Gestaltung 8
+**Behoben**
+- Level 12 bis 14: Man sah nicht, wohin Feder und Ventilator schieben. Das gewählte Teil hat jetzt einen großen Schubpfeil, der sich mitdreht (größte Verbesserung der Runde).
+- Teil an der richtigen Stelle, aber falsch gedreht: ab dem zweiten Fehlversuch „Gute Stelle! Dreh die Feder ein Stück nach links.“
+- „Die Kugel kommt nicht bis zur Rampe“ klang, als wäre die Rampe das Ziel. Jetzt: „Schau auf die roten Punkte: Die Kugel trifft deine Rampe nicht.“
+- Fehlversuche zählen je Level weiter, auch wenn man zwischendurch in der Übersicht war. Vorher kam die Hilfe dann nie.
+- Zeitlupe zeigt „an“ auch als Text, nicht nur als Farbe.
+- Hämmern auf „Start“ bricht den Lauf nicht mehr ab.
+- Kleine Handys quer (667 × 375): schmalere Randspalten, größeres Spielfeld.
+
+**Verworfen**
+- „Siegfenster kommt spät“: Davor läuft 2,4 Sekunden das Missionsbild (Ballon fliegt, Tor geht auf). Das ist die Belohnung; ein Tipp auf „Zurück“ öffnet das Fenster sofort.
+- „Tipp 3 wiederholt sich“: Nach der letzten Stufe gibt es nichts Genaueres.
+- „‚Turm‘ und ‚turm‘ sind zwei Maschinen“: harmlos, nichts geht verloren.
+- Fehlende Bilder der Startseite ohne Netz: gab es schon vorher, die Startseite soll unverändert bleiben.
+
+### Runde 4: Kind 5, Technik 8, Didaktik 8, Gestaltung 8
+Hinweis: Der Umbau begann versehentlich, während Prüfer B noch lief. Ein Teil seiner Läufe galt dem neueren Stand.
+
+**Behoben**
+- Kritisch: Saß das erste Teil, sagte niemand, dass noch eins fehlt. Ab dem zweiten Fehlversuch sagt Fips jetzt, was als Nächstes dran ist: drehen, „Nimm noch eine Wippe“ (nur bei „Viele“) oder „Schieb die Wippe ein kleines Stück nach links“ (größte Verbesserung der Runde).
+- Dritte Tipp-Stufe zeigt wieder nur die ungefähre Stelle, wie verlangt. Das helle Bild mit Einrasten kommt erst, wenn es danach immer noch nicht klappt.
+- Beim Drehen dicht am Boden ragte die Feder aus dem Bild. Sie rückt jetzt von selbst auf den nächsten freien Platz (vom neuen Tipp-Test gefunden).
+- Übersicht ging auf kleinen Handys beim ersten Start verschoben auf.
+
+**Verworfen**
+- „Ungültige Stelle nicht markiert“: Beim Ziehen erscheint das rote Kreuz (Prüfer A bestätigt es).
+- „Start ohne Teile wird nicht vorgelesen“: wird es, sobald der Lauf zu Ende ist.
+- „Zurück in den ersten 0,45 Sekunden ohne Wirkung“: Absicht, schützt vor Doppeltipp.
+- „Endstellung nach Sieg hängt von der Zeitlupe ab“: betrifft nur die Feier nach dem Klingeln, nicht das Ergebnis.
+
+### Runde 5: Kind 6, Technik 7, Didaktik 7, Gestaltung 8
+Beobachtung: Prüfer A öffnete für jeden Versuch die Seite neu (seine Skripte zeigen das). Für das Spiel war es jedes Mal der erste Versuch, die aufbauende Hilfe kam nie. In Runde 6 bekommt A deshalb die Vorgabe, ein Level am Stück zu spielen und bei Ratlosigkeit den Tipp-Knopf zu nutzen, wie es ein Kind täte.
+
+**Behoben**
+- Hinweise zu Drehung, fehlendem Teil und „ein Stück schieben“ kommen schon beim ersten Fehlversuch. Fehlversuche überstehen ein Neuladen.
+- „Wenige“ sagt nur noch, woran es lag („Die Drehung stimmt noch nicht“). Richtung und fehlendes Teil nennt Fips nur bei „Viele“.
+- Meldung bei vollem Speicher stand da, wurde aber von zwei Prüfern übersehen (auch auf dem eigenen Bild). Jetzt gelb und mit Folge: „Wenn du die Seite schließt, sind sie weg.“
+- Aufgabentexte von Level 17 und 18 nennen das Ziel.
+
+**Verworfen**
+- „Level 1 geht auch mit flacher Rampe“: Erstes Level, soll leicht sein. Der Siegsatz stimmt trotzdem, die festen Rampen davor sind schräg.
+- „Wippe gewinnt in beiden Stellungen“: Einführungslevel, der Lernkern ist der Platz zwischen den Kugeln.
+- „Hinweis-Stufe 1 im Bild markieren“: Der Denkanstoß soll den Ort gerade nicht verraten. Wer nicht liest, hört ihn.
+
+### Runde 6 (letzte): Kind 5, Technik 8, Didaktik 8, Gestaltung 8
+Das Ziel „jeder Prüfer mindestens 8“ ist bei A nicht erreicht, die Höchstzahl an Runden aber schon. Prüfer A löste 3 von 10 neuen Leveln (15 bis 18 kaum gespielt). Die Änderungen unten hat kein Prüfer mehr gesehen.
+
+**Behoben**
+- Hinweise nennen die genaue Drehung („Dreh die Rampe zweimal nach links“), und das gemeinte Teil wird gleich ausgewählt.
+- Tipp-Stufe bleibt erhalten, wenn man zwischendurch in der Übersicht war. Wechsel der Hinweis-Stufe beginnt wieder beim Denkanstoß.
+- „Nimm noch eine Rampe“, wenn schon eine liegt.
+- Eigenes Teil während des Laufs anfassen hält die Maschine an. Vorher passierte nichts.
+- Lautsprecher verdeckte in „Was passiert wohl?“ Text (Test über alle Fenster und vier Größen).
+- „Hier fehlt eine Stimme“ kommt nicht mehr, wenn das Gerät nur einmal langsam ist. Doppeltipp-Sperre 0,3 statt 0,45 Sekunden.
+- Siegsatz von Level 1 stimmt auch mit flacher Rampe.
+
+**Nachweis:** `tests/tueftel-folgsam.test.js` spielt ohne die Lösung zu benutzen, nur nach Fips' Sätzen, dem sichtbaren Kreis und dem hellen Bild. Alle 18 Level gelöst, höchstens 4 Starts und 8 Tipps.
+
+**Nicht geprüft:** echte Kinder, echte Geräte, echte deutsche Stimme.
