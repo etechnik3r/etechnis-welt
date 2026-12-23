@@ -355,3 +355,13 @@ Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20:
 - Kugel hänge auf der Rampenkante: Die Rampe steht höher als das Band, der Stoß ist richtig, und Fips nennt die Lösung.
 - Rohr in 45°-Schritten, Fips räumt ein falsches Teil nach Ankündigung weg, zwei Sterne trotz Tipps, Hilfe-Fenster über dem Kreis: so gewollt.
 - „Sechsmal nach links“ bei der Rampe: -165° ist dasselbe wie 15°.
+
+### Prüfrunde 3 (neun neue Prüfer, läuft)
+Bisher: Gestaltung 8, Kind 1–12: 6, 41–44: 7, 45–48: 7. Alle Finallevel von einem unabhängigen Prüfer selbst gelöst. Schwierigkeit 1–12: 2, 2, 2, 3, 3, 3, 4, 4, 4, 3, 5, 5.
+
+**Behoben**
+- Hängt eine Kugel an der Kante eines höheren Teils, nennt Fips die Ursache (Tests).
+- „Es fehlen noch … Teile“ zählt nur, wenn keine weiteren eigenen Teile im Bild sind.
+- Eine Glocke klingelt, der Ballon klemmt: Fips spricht vom Ballon (Test).
+- Feuerwerk ging mit zwei, Pokal mit drei Teilen. Hängende Wand und Pfosten ergänzt. Neue Suche: Teile der Musterlösung festhalten, überall ein weiteres probieren.
+- Level 45 nennt sich nicht mehr „Meisterstück“.

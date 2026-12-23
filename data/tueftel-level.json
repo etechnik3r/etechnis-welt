@@ -927,7 +927,8 @@
         {"typ": "brett", "x": 790, "y": 430, "b": 380, "h": 18},
         {"typ": "domino", "x": 700, "y": 379},
         {"typ": "domino", "x": 840, "y": 379},
-        {"typ": "glocke", "x": 920, "y": 317}
+        {"typ": "glocke", "x": 920, "y": 317},
+        {"typ": "brett", "x": 680, "y": 235, "b": 18, "h": 190}
       ],
       "vorrat": [
         {"typ": "rampe", "dreh": 0, "anzahl": 1},
@@ -1029,7 +1030,7 @@
     {
       "id": "finale",
       "name": "Die Riesenmaschine",
-      "aufgabe": "Das Meisterstück! Vier Teile brauchst du bis zur Glocke, eins bleibt übrig.",
+      "aufgabe": "Eine lange Kette! Vier Teile brauchst du bis zur Glocke, eins bleibt übrig.",
       "fest": [
         {"typ": "kugel", "x": 50, "y": 55},
         {"typ": "brett", "x": 395, "y": 259, "b": 310, "h": 18},
@@ -1132,7 +1133,8 @@
         {"typ": "brett", "x": 772, "y": 280, "b": 18, "h": 150},
         {"typ": "glocke", "x": 895, "y": 355, "alle": true},
         {"typ": "ballon", "x": 905, "y": 270},
-        {"typ": "glocke", "x": 745, "y": 30, "alle": true}
+        {"typ": "glocke", "x": 745, "y": 30, "alle": true},
+        {"typ": "brett", "x": 650, "y": 469, "b": 18, "h": 110}
       ],
       "vorrat": [
         {"typ": "band", "dreh": -15, "anzahl": 1},
