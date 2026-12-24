@@ -473,3 +473,10 @@ Acht neue Teile. Wasser: Wassertank (Stoß gegen einen roten Knopf öffnet den H
 - „Über die hohe Wand“ (altes Level) ging mit einem Teil, Brett ergänzt (Test).
 
 **Offen:** Im freien Bauen blättert man bis zur Gruppe Licht, auf kleinen Handys mit fünf Tipps. Neun offene Tanks auf einmal rechnen auf dem Handy spürbar. Spiegel-Level verlangen genaues Zielen, die roten Punkte helfen dabei. Mit echten Kindern noch nicht getestet.
+
+## Version, Entwicklermodus und Spiegelhilfe (24.12.2026)
+- **Version** steht unten in den Einstellungen (Zahnrad), gleich wie in der App (Test). Bei neuer Fassung `VERSION` in `js/tueftel-spiel.js` und `APP_VERSION` in `js/app.js` erhöhen.
+- **Entwicklermodus:** Fünfmal schnell auf die Version tippen öffnet alle Level und zeigt eine Auswahlliste mit „Öffnen“. Er bleibt gespeichert, bis man ihn dort ausschaltet. Gelöste Level zählen ganz normal.
+- **Spiegel leichter:** Er rückt nahe am Strahl von selbst mit der Mitte darauf, dreht in 45°-Schritten und richtet sich bis zu 22° fein aus, wenn er so ein Ziel trifft. Der Laser richtet sich genauso aus. Am Ziel erscheint ein Haken. Die Reflexion bleibt echt. Im ersten Spiegel-Level gewinnen jetzt 1,9 % statt 0,11 % der Stellungen auf dem Raster, eine Abkürzung mit nur einem Spiegel gibt es nirgends.
+
+**Annahmen:** Keine Rechenaufgabe für Erwachsene vor dem Entwicklermodus, weil er nichts löscht. Das Forscherlabor öffnet er nicht. Keine eigene Prüfrunde, weil der Umfang klein ist.

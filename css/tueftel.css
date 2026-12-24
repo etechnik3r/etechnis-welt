@@ -274,3 +274,11 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
 @media (max-height: 340px) and (orientation: landscape) { .labor .kopf .knopf { min-height: 44px; } #laborSagt { padding: 5px 8px; line-height: 1.15; } .pult { gap: 4px; } }
 .wahl .ruf { animation: ruf 1s ease-in-out infinite alternate; } @media (prefers-reduced-motion: reduce) { .wahl .ruf { animation: none; box-shadow: 0 0 0 5px rgba(255, 160, 0, 0.8); } }
 @media (max-height: 520px) and (orientation: landscape) { #erforscht[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; } #erforscht > * { grid-column: 2; } #erforscht .szene { grid-column: 1; grid-row: 1 / span 3; } #erforscht h2 { padding: 10px 50px 12px; } #erforscht .btns { grid-column: 1 / -1; } }
+
+/* Versionsanzeige und Entwicklermodus in den Einstellungen */
+.version { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 18px; border: 0; background: none; color: #44586b; font: inherit; font-size: 14px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.entwicklerteil { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; padding: 10px; border: 2px dashed #44586b; border-radius: 12px; }
+.entwicklerteil[hidden] { display: none; }
+.entwicklerteil strong { flex: 1 1 100%; }
+.entwicklerteil select { flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 0 8px; font: inherit; border: 2px solid #44586b; border-radius: 10px; background: #fff; color: inherit; }
+.entwickler { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border: 2px dashed #44586b; border-radius: 12px; background: #fff; }
