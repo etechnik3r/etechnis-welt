@@ -5,7 +5,7 @@
    ============================================================ */
 (function () {
 "use strict";
-var VERSION = "2026.12.24.7";      // gleich wie APP_VERSION in app.js, ein Test passt auf
+var VERSION = "2026.12.24.8";      // gleich wie APP_VERSION in app.js, ein Test passt auf
 var P = TueftelPhysik, Bild = TueftelBild, Mission = TueftelMission, Ton = TueftelTon, Stimme = TueftelStimme;
 var $ = function (id) { return document.getElementById(id); };
 var FASSUNG = (/\?v=\w+/.exec(document.currentScript.src) || [""])[0];
@@ -39,7 +39,7 @@ var spur = null, tipp = null, vermutung = "", fehl = 0, fehlJe = {}, tippJe = {}
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
 /* ── Spielstand (nur in diesem Browser) ──────────────────── */
-var stand = { sterne: {}, gesehen: {}, siege: {}, labor: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", entwickler: false, reihe: 0, zuletzt: 0 };
+var stand = { sterne: {}, gesehen: {}, siege: {}, labor: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", entwickler: false, voll: false, reihe: 0, zuletzt: 0 };
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
@@ -64,11 +64,11 @@ function lade() {
     Object.keys(s.gesehen && typeof s.gesehen === "object" ? s.gesehen : stand.sterne).forEach(function (k) { if (stand.sterne[k] || /^labor-/.test(k)) stand.gesehen[k] = 1; });
     if (s.labor && typeof s.labor === "object") TueftelVersuche.ALLE.forEach(function (x) { var g = s.labor[x.id]; if (g) x.stufen.forEach(function (q) { if (g[q.id]) (stand.labor[x.id] = stand.labor[x.id] || {})[q.id] = 1; }); });
     if (s.auftraege && typeof s.auftraege === "object") Mission.AUFTRAEGE.forEach(function (a) { if (s.auftraege[a.id]) stand.auftraege[a.id] = 1; });
-    stand.ton = s.ton !== false; stand.lupe = !!s.lupe; stand.entwickler = s.entwickler === true;
+    stand.ton = s.ton !== false; stand.lupe = !!s.lupe; stand.voll = s.voll === true; stand.entwickler = s.entwickler === true;
     stand.lesen = typeof s.lesen === "boolean" ? s.lesen : null; if (FRUEHER.hasOwnProperty(s.hilfe)) stand.hilfe = FRUEHER[s.hilfe]; else if (HILFE.hasOwnProperty(s.hilfe)) stand.hilfe = s.hilfe;
 }
 function sichere() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, labor: stand.labor, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe, entwickler: stand.entwickler })); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, labor: stand.labor, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe, entwickler: stand.entwickler, voll: stand.voll })); return true; }
     catch (e) { return false; }
 }
 
@@ -261,7 +261,14 @@ function zeigLuecke(l) {
 /* ── Aufgabe öffnen ──────────────────────────────────────── */
 // Offene Aufgabe steht in der Adresse: Nach dem Neuladen geht es dort weiter, wo das Kind war
 function adresse(id) { history.replaceState(null, "", location.pathname + location.search + (id && "#" + id)); }
+// Vollbild: blendet auf Android die Leisten des Browsers aus. Das iPhone kann das nicht, dort fehlt der Schalter
+function kannVoll() { return !!document.fullscreenEnabled && matchMedia("(pointer: coarse)").matches && !matchMedia("(display-mode: standalone)").matches; }
+function vollbild(an) {
+    if (an && !document.fullscreenElement) { var v = document.documentElement.requestFullscreen({ navigationUI: "hide" }); if (v) v.catch(function () {}); }
+    if (!an && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+}
 function oeffne(l) {
+    if (stand.voll && kannVoll()) vollbild(true);      // nach dem Wechsel in eine andere App wieder groß
     if (stand.lesen === null && Stimme.da()) { frageLesen(function () { oeffne(l); }); return; }
     if (L) tippJe[L.id] = tipp;
     adresse(l.id); beende(); L = l; teile = sauber(stand.bau[l.id]); wahl = scharf = spur = null; verlauf = []; fehl = +fehlJe[l.id] || 0; vermutung = "";
@@ -345,6 +352,7 @@ function rest(typ) {
 }
 var blatt = 0;      // flaches Handy: Der Vorrat beim freien Bauen hat zwei Seiten
 function zeigVorrat() {
+    $("spiel").classList.toggle("frei", !!L.frei); if (L.frei) ordne();      // erst anordnen, dann messen
     var box = $("vorrat"), eng = innerHeight <= 520, je = 0, liste = L.vorrat, reihen = 5;      // größte Gruppe mit acht Teilen und der Knopf „Mehr“
     // Freies Bauen quer: Bilder so groß, dass alle Reihen samt Namen Platz haben. Wird es dafür zu klein, gibt es Blätter
     var bh = Math.floor((box.clientHeight - 10) / reihen) - 31, reihe1 = eng ? 47 : 59, flach = L.frei && innerWidth > innerHeight && (eng ? box.clientHeight < 47 * reihen : bh < 28);
@@ -357,7 +365,7 @@ function zeigVorrat() {
         if (je !== jeVorher && zuletzt) blatt = Math.max(0, blaetter.findIndex(function (b) { return b[1].indexOf(zuletzt) >= 0; }));      // nach dem Drehen des Geräts bleibt dieselbe Gruppe offen
         if (blatt >= blaetter.length) blatt = 0; jeVorher = je; zuletzt = blaetter[blatt][1][0]; liste = blaetter[blatt][1].map(function (t) { return L.vorrat.filter(function (v) { return v.typ === t; })[0]; });
     }
-    box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
+    box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4);
     liste.forEach(function (v) {
         var n = rest(v.typ), b = el("button", "stueck"), c = el("canvas");
         b.dataset.typ = v.typ; b.setAttribute("aria-label", P.TYPEN[v.typ].name + (L.frei ? "" : ", noch " + n));
@@ -381,15 +389,27 @@ function zeigVorrat() {
 // Kein Teil darf abgeschnitten sein, sonst ist das Level unlösbar. Darum nachmessen statt schätzen:
 // Passt der Vorrat nicht, wird er zweispaltig; reicht auch das nicht, rutscht „Rückgängig“ in die obere Leiste.
 var enge = { fuer: "", stufe: 0 };      // je Level und Fenstergröße nur enger werden, sonst springt alles bei jedem Satz von Fips
+// Schmales Handy quer: Die rechte Spalte kostet Bildbreite. Dann rückt Start unter den Vorrat, das Bild wird ein Viertel größer.
+function schmal() {
+    var c = getComputedStyle($("spiel")), b = innerWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+    return innerWidth > innerHeight && innerHeight <= 520 && innerHeight >= (L.frei ? 300 : 260) && (b - (L.frei ? 310 : 236)) * P.H / P.B < innerHeight - 62;
+}
 function ordne() {
     if (!L || $("spiel").hidden) return;
-    var fuer = [L.id, innerWidth, innerHeight].join(); if (enge.fuer !== fuer) enge = { fuer: fuer, stufe: 0 };
+    var fuer = [L.id, innerWidth, innerHeight].join(); if (enge.fuer !== fuer) enge = { fuer: fuer, stufe: schmal() ? -3 : 0 };      // unter null: schmale Anordnung
     var s = $("spiel"), box = $("vorrat"), re = $("start").parentNode, undo = $("undo"), quer = innerWidth >= innerHeight;
-    function stufe(zwei, knapp) {
-        s.classList.toggle("zwei", zwei); s.classList.toggle("knapp", knapp);
-        var ort = knapp ? $("tipp").parentNode : box.parentNode; if (undo.parentNode !== ort) ort.insertBefore(undo, knapp ? $("tipp") : null);
+    var leiste = $("tipp").parentNode, lupe = $("lupe"), frage = $("frage");
+    function hin(b, ort, vor) { if (b.parentNode !== ort || vor && b.nextElementSibling !== vor) ort.insertBefore(b, vor || null); }
+    function stufe(zwei, knapp, schlank) {
+        s.classList.toggle("zwei", zwei); s.classList.toggle("knapp", knapp); s.classList.toggle("schlank", !!schlank); s.classList.toggle("dicht", schlank > 1);
+        if (schlank) { hin(frage, leiste, leiste.lastElementChild); hin(lupe, re, $("start")); hin(undo, re, lupe); return; }
+        if (frage.parentNode !== re) { re.appendChild(lupe); re.appendChild(frage); }
+        hin(undo, knapp ? leiste : box.parentNode, knapp ? $("tipp") : null);
     }
     function passt() { return quer ? box.scrollHeight <= box.clientHeight + 1 && re.scrollHeight <= re.clientHeight + 1 : re.getBoundingClientRect().bottom + scrollY <= innerHeight - 40; }
+    for (; enge.stufe < 0; enge.stufe++) {      // erst normal, dann mit kleineren Bildern im Vorrat, dann zwei Spalten
+        stufe(enge.stufe === -1, false, enge.stufe === -3 ? 1 : 2); if (L.frei || passt()) return;
+    }
     for (; ; enge.stufe++) {
         if (enge.stufe === 1 && !quer) continue;
         stufe(quer && enge.stufe > 0, enge.stufe > 1); if (enge.stufe > 1 || L.frei && quer || passt()) return;
@@ -429,12 +449,11 @@ bild.addEventListener("pointerdown", function (e) {
     zug = { id: e.pointerId, alt: t, x0: e.clientX, y0: e.clientY, dx: o.x - t.x, dy: o.y - t.y };
 });
 function finde(o, liste, genau) {
-    var pads = genau ? [1] : [1, 24 / mass];
-    for (var k = 0; k < pads.length; k++) for (var i = liste.length - 1; i >= 0; i--) {
-        var q = P.kasten(o.x, o.y, pads[k] * 2, pads[k] * 2);
-        if (P.umriss(liste[i]).some(function (u) { return P.tiefe(q, u) > 0; })) return liste[i];
-    }
-    return null;
+    // Genau getroffen zählt zuerst. Sonst nimmt der Finger im Umkreis von 24 px das Teil, das am nächsten liegt
+    function nahe(t, r) { var q = P.kasten(o.x, o.y, r * 2, r * 2); return Math.max.apply(null, P.umriss(t).map(function (u) { return P.tiefe(q, u); })); }
+    for (var i = liste.length - 1; i >= 0; i--) if (nahe(liste[i], 1) > 0) return liste[i];
+    var best = null, tief = 0; if (!genau) liste.forEach(function (t) { var d = nahe(t, 24 / mass); if (d > tief) { tief = d; best = t; } });
+    return best;
 }
 addEventListener("pointermove", function (e) {
     if (!zug || e.pointerId !== zug.id) return;
@@ -520,7 +539,7 @@ function zeigGriffe() {
     var bahn = wahl.typ === "kanone" ? P.flugbahn(wahl, alle()) : [];
     if (/^(spiegel|laser)$/.test(wahl.typ)) P.strahlen(alle()).forEach(function (l) { l.punkte.forEach(function (q, i, p) { for (var u = 0; i && u < 1; u += 0.05) bahn.push([p[i - 1][0] + (q[0] - p[i - 1][0]) * u, p[i - 1][1] + (q[1] - p[i - 1][1]) * u]); }); });
     [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60], [2, 2], [W - b, 2], [2, H - h], [W - b, H - h], [x0 - b, y1], [x1, y1], [mx - b / 2, y1 + 60]].forEach(function (p, i) {
-        var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i + Math.max(0, Math.hypot(x + b / 2 - mx, y + h / 2 - my) - (b + h) / 2 - (r.b + r.h) * mass / 4) / 4;      // nah am Teil, sonst gehört es für Kinder nicht zusammen
+        var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i + Math.max(0, Math.hypot(x + b / 2 - mx, y + h / 2 - my) - (b + h) / 2 - (r.b + r.h) * mass / 4) / 2;      // nah am Teil, sonst gehört es für Kinder nicht zusammen
         alle().forEach(function (t) { P.umriss(t).forEach(function (u) { if (P.tiefe(k, u) > 0) last += t === wahl || t.typ === "schwebe" && wahl.typ === "spiegel" ? 60 : 25; }); });
         var s = schubpfeil(wahl); if (s && P.tiefe(k, P.kasten(wahl.x + s[0] * 82, wahl.y + s[1] * 82, 40, 40)) > 0) last += 40;      // Pfeil frei lassen
         bahn.forEach(function (q) { if (P.tiefe(k, P.kasten(q[0], q[1], 8, 8)) > 0) last += 4; });      // Flugbahn frei lassen
@@ -965,7 +984,7 @@ function hatBallon() { return L.fest.some(function (t) { return t.typ === "ballo
 function zeigFrage() {
     var a = ANTWORTEN.filter(function (x) { return x.wenn === vermutung; })[0], f = $("frage");
     f.classList.toggle("getippt", !!a); $("frageBild").hidden = !a; f.querySelector("svg").style.display = a ? "none" : "";
-    $("frageText").textContent = a ? "Dein Tipp" : "Was passiert wohl?";
+    $("frageText").textContent = a ? "Dein Tipp" : "Was passiert wohl?"; f.setAttribute("aria-label", $("frageText").textContent);
     if (a) maleAntwort($("frageBild"), a, 70);
 }
 $("frage").onclick = function () {
@@ -1040,6 +1059,7 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
     schalter("Ton", stand.ton, function (an) { stand.ton = an; Ton.schalte(an); sichere(); });
     schalter("Zeitlupe", stand.lupe, setzeLupe);
     schalter("Vorlesen", !!stand.lesen, function (an) { setzeLesen(an); lies("Vorlesen ist an."); });
+    if (kannVoll()) schalter("Vollbild", stand.voll && !!document.fullscreenElement, function (an) { stand.voll = an; sichere(); vollbild(an); });
     var g = el("div", "stufen"), was = el("p", "klein"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "Wann hilft Fips?"); g.appendChild(el("span", "", "Wann hilft Fips?"));
     Object.keys(HILFE).forEach(function (h) {
         var b = el("button", "", HILFE[h][0]); b.dataset.h = h; b.onclick = function () { setzeHilfe(h); zeigStufe(); Ton.spiele("klick"); lies(["Fips hilft: " + HILFE[h][0] + ".", HILFE[h][1]]); }; g.appendChild(b);
@@ -1095,7 +1115,7 @@ function bewegeHand(t) {
 function passeAn() {
     if ($("spiel").hidden) return;
     document.documentElement.style.setProperty("--hoehe", innerHeight + "px");      // ältere Browser rechnen die Adressleiste sonst nicht ab
-    zeigVorrat(); var m = $("mitte"), hoch = innerHeight > innerWidth, b = m.clientWidth - 8, h = hoch ? innerHeight * 0.6 : m.clientHeight - 8;
+    zeigVorrat(); var m = $("mitte"), hoch = innerHeight > innerWidth, b = m.clientWidth, h = hoch ? innerHeight * 0.6 : m.clientHeight;
     mass = Math.max(0.2, Math.min(b / P.B, h / P.H));
     var d = Math.min(2.5, devicePixelRatio || 1), W = Math.floor(P.B * mass), H = Math.floor(P.H * mass);
     bild.width = W * d; bild.height = H * d; bild.style.width = W + "px"; bild.style.height = H + "px"; bild.skala = d * mass; Bild.schatten(bild.skala);
@@ -1129,9 +1149,9 @@ function wegweiser(t, z) {
     });
 }
 function male(jetzt) {
-    ctx.setTransform(bild.skala, 0, 0, bild.skala, 0, 0); Bild.hintergrund(ctx, bild.width, bild.height); maleMission();
+    ctx.setTransform(bild.skala, 0, 0, bild.skala, 0, 0); Bild.hintergrund(ctx, bild.width, bild.height);
     Bild.merkeZaehne(alle().concat(zug && zug.t && zug.drin ? [zug.zeig] : []));
-    if (lauf) { maleLauf(); return; }
+    if (lauf) { maleLauf(); maleMission(); return; }
     if (spur) nass.forEach(function (s) {
         var weg = 99; s.forEach(function (p, i) { if (i) weg += Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]); if (weg > 20) { weg = 0; ctx.beginPath(); ctx.arc(p[0], p[1], 4.6, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.beginPath(); ctx.arc(p[0], p[1], 3.4, 0, 7); ctx.fillStyle = "#1f7fd6"; ctx.fill(); } });
     });
@@ -1211,10 +1231,12 @@ function schwung(t) {
     [["#fff", 12], ["#2468c9", 6]].forEach(function (f) { ctx.strokeStyle = f[0]; ctx.lineWidth = f[1]; ctx.setLineDash([16, 14]); ctx.beginPath(); ctx.arc(0, 0, m.arm, a, e, s > 0); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x - 20 * Math.cos(r - 0.6), y - 20 * Math.sin(r - 0.6)); ctx.lineTo(x, y); ctx.lineTo(x - 20 * Math.cos(r + 0.6), y - 20 * Math.sin(r + 0.6)); ctx.stroke(); });
     ctx.restore();
 }
-function maleMission() {      // Bullauge zeigt, was die Glocke auslöst
-    if (L.frei) return;
-    var g = L.fest.filter(function (t) { return t.typ === "glocke"; }), m = L.mission, w = lauf && lauf.w;
-    Mission.fenster(ctx, m.x, m.y, 84, m.bild, w && w.gewonnen ? (performance.now() - lauf.sieg) / 900 : 0, performance.now() / 1000, g);
+function maleMission() {      // Beim Klingeln springt das Missionsbild groß aus der Glocke. Vorher bleibt das Feld frei
+    if (L.frei || !lauf.sieg) return;
+    var t = (performance.now() - lauf.sieg) / 1000, g = lauf.w.teile.filter(function (o) { return o.klang !== undefined; }).sort(function (a, b) { return b.klang - a.klang; })[0].teil;
+    var u = ruhig.matches ? 1 : Math.min(1, Math.max(0, (t - 0.35) / 0.45)), e = 1 - Math.pow(1 - u, 3), y = g.y + 40; if (!u) return;
+    ctx.fillStyle = "rgba(255,255,255," + 0.6 * e + ")"; ctx.fillRect(0, 0, P.B, P.H);
+    Mission.fenster(ctx, g.x + (P.B / 2 - g.x) * e, y + (P.H / 2 - y) * e, 30 + 200 * e, L.mission.bild, ruhig.matches ? 1 : Math.max(0, (t - 0.9) / 0.9), t);
 }
 function rand(t, farbe, dick) { ctx.lineJoin = "round"; ctx.lineWidth = dick; ctx.strokeStyle = farbe; P.umriss(t).forEach(function (u) { ctx.beginPath(); u.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); }); }
 // Der Aufzug hängt hinten an der Wand, Kugeln fallen davor vorbei. Räder liegen dahinter, das Glasrohr liegt davor
@@ -1267,9 +1289,9 @@ function takt(jetzt) {
         if (w.gewonnen && !lauf.sieg) { lauf.sieg = jetzt; if (!L.frei) { buche(); sichere(); } }
         if (L.frei && w.schritte - (lauf.geprueft || 0) > 60) { lauf.geprueft = w.schritte; pruefeAuftraege(w); }
         male(jetzt);
-        if (w.gewonnen && !L.frei) { if (jetzt - lauf.sieg > 2400) { beende(); geschafft(w); } }
+        if (w.gewonnen && !L.frei) { if (jetzt - lauf.sieg > 2700) { beende(); geschafft(w); } }
         else if (w.fertig) { lauf.aus = lauf.aus || jetzt; if (jetzt - lauf.aus > 500) { if (L.frei) pruefeAuftraege(w); var neuer = lauf.auftrag; beende(); if (L.frei) { zeigVorrat(); if (neuer) sag("Geschafft! " + L.aufgabe, true); else sag(w.gewonnen ? "Klingeling! Und was baust du jetzt?" : w.teile.some(function (o) { return o.drueck && o.los === undefined; }) ? nochAus(w.teile.filter(function (o) { return o.drueck && o.los === undefined; })[0]) : "Fertig gelaufen. Verändere etwas und probier es nochmal!"); } else fehlversuch(w); } }
-    } else if (neuMalen || !L.frei && jetzt - gemalt > 60) { gemalt = jetzt; neuMalen = false; male(jetzt); }
+    } else if (neuMalen || !L.frei && jetzt - gemalt > 250) { gemalt = jetzt; neuMalen = false; male(jetzt); }
 }
 
 /* ── Los geht's ──────────────────────────────────────────── */

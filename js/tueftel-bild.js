@@ -420,23 +420,13 @@ function halter(c, t, offen) {
     rund(c, -11, -17, 22, 11, 4); voll(c, lin(c, 0, -17, 0, -6, ["#f4f8fb", "#8fa2b3"]), "#4a5d70", 2); c.restore();
 }
 
-/* ── Werkstatt als Kulisse: hell und blass, damit die Teile vorn stehen ── */
+/* ── Ruhiger Hintergrund: Nur die Teile sollen auffallen ── */
 function kulisse(c) {
-    var B = P.B, H = P.H, Y = P.BODEN, x, y;
-    c.fillStyle = lin(c, 0, 0, 0, Y, ["#fff8e6", "#fdeccb"]); c.fillRect(0, 0, B, H);
-    c.fillStyle = "rgba(190,130,60,0.10)"; for (x = 0; x < B; x += 125) c.fillRect(x, 0, 2, Y);      // Bretterwand
-    c.fillStyle = "rgba(170,115,55,0.2)"; for (x = 25; x < B; x += 50) for (y = 25; y < Y - 30; y += 50) { c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
-    // Blasse Werkzeuge an der Lochwand
-    c.save(); c.globalAlpha = 0.13; c.fillStyle = c.strokeStyle = "#8a5a22"; c.lineCap = "round";
-    c.lineWidth = 9; c.beginPath(); c.moveTo(905, 60); c.lineTo(905, 135); c.stroke(); rund(c, 875, 42, 60, 22, 6); c.fill();       // Hammer
-    c.lineWidth = 11; c.beginPath(); c.arc(955, 66, 15, 2.2, 7.2); c.moveTo(955, 82); c.lineTo(955, 140); c.stroke();               // Schlüssel
-    c.restore();
-    var g = c.createLinearGradient(0, 0, 620, 520); g.addColorStop(0, "rgba(255,255,255,0.75)"); g.addColorStop(1, "rgba(255,255,255,0)");       // Sonnenlicht
-    c.fillStyle = g; c.beginPath(); c.moveTo(40, 0); c.lineTo(330, 0); c.lineTo(720, Y); c.lineTo(330, Y); c.fill();
-    c.fillStyle = lin(c, 0, Y - 60, 0, Y, ["rgba(150,90,30,0)", "rgba(150,90,30,0.16)"]); c.fillRect(0, Y - 60, B, 60);
-    c.fillStyle = lin(c, 0, Y, 0, H, ["#d59a5b", "#a86a30"]); c.fillRect(0, Y, B, H - Y);
-    c.fillStyle = "rgba(90,50,15,0.4)"; for (x = 90; x < B; x += 160) c.fillRect(x, Y + 3, 2.5, H);
-    c.fillStyle = "#ffdca6"; c.fillRect(0, Y, B, 4); c.fillStyle = "#6e4118"; c.fillRect(0, Y - 1.500, B, 2.4);
+    var B = P.B, H = P.H, Y = P.BODEN;
+    c.fillStyle = lin(c, 0, 0, 0, Y, ["#fffaf0", "#fdf0d8"]); c.fillRect(0, 0, B, H);
+    c.fillStyle = lin(c, 0, Y - 26, 0, Y, ["rgba(150,90,30,0)", "rgba(150,90,30,0.12)"]); c.fillRect(0, Y - 26, B, 26);
+    c.fillStyle = lin(c, 0, Y, 0, H, ["#d9a366", "#bd8145"]); c.fillRect(0, Y, B, H - Y);
+    c.fillStyle = "#7d4d20"; c.fillRect(0, Y - 1, B, 2.4);
 }
 var fertigBild = null;
 function hintergrund(c, breite, hoehe) {       // Kulisse nur einmal je Größe zeichnen
