@@ -35,7 +35,7 @@ var spur = null, tipp = null, vermutung = "", fehl = 0, fehlJe = {}, tippJe = {}
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
 /* ── Spielstand (nur in diesem Browser) ──────────────────── */
-var stand = { sterne: {}, gesehen: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
+var stand = { sterne: {}, gesehen: {}, siege: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
@@ -47,6 +47,7 @@ function lade() {
     if (!s || typeof s !== "object") return;
     if (s.sterne && typeof s.sterne === "object") Object.keys(s.sterne).forEach(function (k) { var n = +s.sterne[k]; if (n > 0) stand.sterne[k] = Math.min(2, n); });
     if (s.bau && typeof s.bau === "object") Object.keys(s.bau).forEach(function (k) { stand.bau[k] = sauber(s.bau[k]); });
+    if (s.siege && typeof s.siege === "object") Object.keys(s.siege).forEach(function (k) { stand.siege[k] = sauber(s.siege[k]); });
     if (Array.isArray(s.eigene)) stand.eigene = s.eigene.filter(function (e) { return e && typeof e.name === "string"; })
         .map(function (e) { return { name: e.name.slice(0, 24), teile: sauber(e.teile) }; });
     // Albumbilder, die das Kind schon angeschaut hat. Wer vor dem Album schon gespielt hat, bekommt nicht alles als „neu“ gezeigt
@@ -56,20 +57,20 @@ function lade() {
     stand.lesen = typeof s.lesen === "boolean" ? s.lesen : null; if (FRUEHER.hasOwnProperty(s.hilfe)) stand.hilfe = FRUEHER[s.hilfe]; else if (HILFE.hasOwnProperty(s.hilfe)) stand.hilfe = s.hilfe;
 }
 function sichere() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
     catch (e) { return false; }
 }
 
 // Ist das Spiel in zwei Tabs offen, übernimmt jeder den Stand des anderen, sonst gingen beim nächsten Speichern Sterne verloren
 addEventListener("storage", function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    stand.sterne = {}; stand.gesehen = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
+    stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
     if (L && $("karte").hidden) {      // dieselbe Aufgabe in beiden Tabs offen: auch die Teile übernehmen, aber nicht mitten im Lauf oder beim Ziehen
         if (lauf || zug) stand.bau[L.id] = teile;
         else if (JSON.stringify(sauber(stand.bau[L.id])) !== JSON.stringify(sauber(teile))) { merke(); teile = sauber(stand.bau[L.id]); wahl = null; geaendert(); }
     }
-    if (document.querySelector("dialog[open]")) return;
-    if (!$("karte").hidden) karte(); else if (!$("album").hidden) zeigBlatt();
+    var auf = document.querySelector("dialog[open]"), neu = function () { if (!$("karte").hidden) karte(); else if (!$("album").hidden) zeigBlatt(); };
+    if (auf) auf.addEventListener("close", neu, { once: true }); else neu();
 });
 
 // Fehlversuche überstehen ein Neuladen, aber nicht das Schließen der Seite
@@ -93,7 +94,9 @@ function lies(text, warte, beiTeil) { if (Stimme.an()) Stimme.sprich(text, warte
 function vorlesbar(d, text, warte, beiTeil) {
     var b = el("button", "ohr"); b.appendChild(icon("ohr")); b.setAttribute("aria-label", "Vorlesen"); b.hidden = !Stimme.geht();
     b.onclick = function () { if (Stimme.spricht()) Stimme.stopp(); else Stimme.sprich(text, 0, beiTeil); }; d.appendChild(b);
-    d.addEventListener("close", Stimme.stopp); lies(text, warte, beiTeil);
+    // „close“ meldet der Browser erst nachträglich. Da spricht vielleicht schon die nächste Aufgabe: also gleich beim Schließen verstummen
+    var zu = d.close, selbst = false; d.close = function () { selbst = true; Stimme.stopp(); zu.call(d); };
+    d.addEventListener("close", function () { if (!selbst) Stimme.stopp(); }); lies(text, warte, beiTeil);
 }
 function wackel(e) { e.classList.remove("wackel"); void e.offsetWidth; e.classList.add("wackel"); }
 function fenster(titel) {
@@ -153,8 +156,12 @@ function album(k) {
     $("spiel").hidden = $("karte").hidden = $("hand").hidden = true; $("album").hidden = false; scrollTo(0, 0);
     if (k === undefined) { KAPITEL.some(function (x, i) { if (kapitelLevel(i).some(istNeu)) { k = i; return true; } }); }      // zuerst dorthin, wo ein neues Bild klebt
     if (k !== undefined) blattNr = k;
-    if (blattNr < 0) blattNr = Math.max(0, KAPITEL.findIndex(function (x, i) { return !istVoll(i); }));      // sonst dorthin, wo es weitergeht
-    zeigBlatt();
+    if (blattNr < 0) {      // sonst dorthin, wo es weitergeht. Aber nie zuerst eine leere Seite, wenn es schon Bilder gibt
+        blattNr = Math.max(0, KAPITEL.findIndex(function (x, i) { return !istVoll(i); }));
+        if (blattNr && !kapitelLevel(blattNr).some(function (l) { return stand.sterne[l.id]; })) blattNr--;
+    }
+    zeigBlatt(); $("albumZu").focus({ preventScroll: true });
+    var n = document.querySelector(".neues"); if (n) n.parentNode.scrollIntoView({ block: "nearest" });
 }
 function zeigBlatt() {
     var da = level.filter(function (l) { return stand.sterne[l.id]; }).length, voll = istVoll(blattNr), b = $("bilder"), laeufer = [];
@@ -166,7 +173,7 @@ function zeigBlatt() {
         if (n) {
             c = el("canvas"); k = Bild.leinwand(c, 130, 130); c.style.width = c.style.height = ""; Mission.fenster(k, 65, 65, 56, l.mission.bild, 1, 0.6); z.appendChild(c); laeufer.push([k, l.mission.bild]);
             z.appendChild(el("span", "", l.mission.titel)); z.appendChild(sterne(n)); if (istNeu(l)) z.appendChild(el("i", "neues", "Neu!"));
-        } else { z.appendChild(el("b", "", "?")).setAttribute("aria-hidden", "true"); z.appendChild(el("span", "", "Mission " + (level.indexOf(l) + 1))); z.setAttribute("aria-label", "Noch kein Bild: Mission " + (level.indexOf(l) + 1)); }
+        } else { z.appendChild(el("b", "", "?")).setAttribute("aria-hidden", "true"); z.appendChild(el("span", "", (level.indexOf(l) + 1) + ". " + l.mission.titel)); z.setAttribute("aria-label", "Noch kein Bild: Mission " + (level.indexOf(l) + 1) + ", " + l.mission.titel); }
         z.onclick = function () { Ton.spiele("klick"); if (n) zeigKlebebild(l); else zeigLuecke(l); };
         b.appendChild(z);
     });
@@ -184,20 +191,41 @@ function bewege(laeufer) {
 }
 function blaettere(um) { Ton.spiele("klick"); Stimme.stopp(); blattNr = Math.max(0, Math.min(KAPITEL.length - 1, blattNr + um)); zeigBlatt(); lies(KAPITEL[blattNr][1]); }
 $("zumAlbum").onclick = function () { Ton.spiele("klick"); album(); lies("Dein Album. Tipp auf ein Bild!"); };
-$("albumZu").onclick = function () { Ton.spiele("klick"); karte(); };
+$("albumZu").onclick = function () { Ton.spiele("klick"); karte(); $("zumAlbum").focus({ preventScroll: true }); };
 $("blattVor").onclick = function () { blaettere(-1); };
 $("blattNach").onclick = function () { blaettere(1); };
-addEventListener("keydown", function (e) { if (!$("album").hidden && !document.querySelector("dialog[open]") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) blaettere(e.key === "ArrowLeft" ? -1 : 1); });
+addEventListener("keydown", function (e) {
+    if ($("album").hidden || document.querySelector("dialog[open]") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape") $("albumZu").onclick();
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight")) blaettere(e.key === "ArrowLeft" ? -1 : 1);
+});
+function maschinenbild(l, eigene) {
+    var c = el("canvas"), k = c.getContext("2d"), a; c.width = 640; c.height = 358; k.scale(0.64, 0.64); Bild.hintergrund(k); Bild.merkeZaehne(l.fest.concat(eigene));
+    Mission.fenster(k, l.mission.x, l.mission.y, 84, l.mission.bild, 1, 0.6, l.fest.filter(function (t) { return t.typ === "glocke"; }));
+    a = l.fest.map(function (t) { return Object.assign({ fest: true }, t); }).concat(eigene);
+    a.forEach(function (t) { if (t.typ === "ventilator") Bild.wind(k, t, 0.35, 0.35); });
+    hinten(a).forEach(function (t) { Bild.teil(k, t); Bild.halter(k, t); });
+    return c;
+}
+// Der Erklärsatz gilt für den vorgesehenen Weg. Wer anders baut, bekommt einen passenden Satz.
+function erklaere(l, w, eigene) {
+    var ueblich = l.loesung.every(function (s) { return w.teile.some(function (o) { return o.typ === s.typ && o.benutzt && eigene.indexOf(o.teil) >= 0; }); });
+    return ueblich ? l.warum : "Du hast einen eigenen Weg gefunden! Auch hier gibt jedes Teil seine Bewegung an das nächste weiter.";
+}
 function zeigKlebebild(l) {      // groß und in Bewegung, dazu der Satz, warum es klappt
-    var d = fenster(l.mission.titel); d.id = "klebebild"; d.insertBefore(lebendig(l.mission.bild, 1, !ruhig.matches), d.firstChild);
-    d.appendChild(el("p", "", l.mission.erfolg)); d.appendChild(el("p", "warum", l.warum));
-    vorlesbar(d, [l.mission.titel, l.mission.erfolg, l.warum]);
+    var d = fenster(l.mission.titel), paar = el("div", "paar"), eigene = stand.siege[l.id], w = null; d.id = "klebebild";
+    if (!eigene && stand.bau[l.id]) eigene = stand.bau[l.id];      // Spielstand von vor dem Album: Der letzte Bau zählt, wenn er klappt
+    if (eigene) { w = P.rechne(l.fest.concat(eigene), true, 25); if (!w.gewonnen) eigene = w = null; }
+    var satz = w ? erklaere(l, w, eigene) : l.warum, f = el("figure"); f.appendChild(maschinenbild(l, eigene || [])); f.appendChild(el("figcaption", "", eigene ? "Deine Maschine" : "Die Aufgabe"));
+    paar.appendChild(lebendig(l.mission.bild, 1, true)); paar.appendChild(f); d.insertBefore(paar, d.firstChild);
+    d.appendChild(el("p", "", l.mission.erfolg)); d.appendChild(el("p", "warum", satz));
+    vorlesbar(d, [l.mission.titel, l.mission.erfolg, satz]);
     reihe(d, [knopf("Nochmal spielen", "play", "", function () { d.close(); oeffne(l); }), knopf("Zurück", "album", "gross", function () { d.close(); })]).lastChild.focus();
 }
 function zeigLuecke(l) {
     var i = level.indexOf(l), auf = offen(i), d = fenster("Hier fehlt noch ein Bild"), text = auf ? "Schaffe Mission " + (i + 1) + ", dann klebt es hier." : "Mission " + (i + 1) + " ist noch zu. Schaffe erst die Missionen davor."; d.id = "fehlt";
     d.appendChild(el("p", "", text)); vorlesbar(d, ["Hier fehlt noch ein Bild.", text]);
-    reihe(d, [knopf("Zurück", "album", auf ? "" : "gross", function () { d.close(); })].concat(auf ? knopf("Hin da!", "play", "gross", function () { d.close(); oeffne(l); }) : [])).lastChild.focus();
+    reihe(d, [knopf("Zurück", "album", "", function () { d.close(); })].concat(knopf(auf ? "Hin da!" : "Nächste Mission", "play", "gross", function () { d.close(); oeffne(auf ? l : level.filter(function (x) { return !stand.sterne[x.id]; })[0]); }))).lastChild.focus();
 }
 
 /* ── Aufgabe öffnen ──────────────────────────────────────── */
@@ -239,7 +267,7 @@ function briefing(l) {
 // Missionsbild, das sich bewegt, solange es zu sehen ist
 function lebendig(art, f, vonVorn) {      // vonVorn: Die Szene passiert noch einmal, wie beim Klingeln
     var c = el("canvas", "szene"), g = innerHeight <= 520 ? 116 : 190, k = Bild.leinwand(c, g, g), seit = performance.now();
-    (function weiter(t) { if (t && !c.isConnected) return; k.clearRect(0, 0, g, g); Mission.fenster(k, g / 2, g / 2, g / 2 - 11, art, vonVorn ? f * Math.min(1, Math.max(0, ((t || seit) - seit - 500) / 1200)) : f, ((t || seit) - seit) / 1000); requestAnimationFrame(weiter); })();
+    (function weiter(t) { if (t && !c.isConnected) return; k.clearRect(0, 0, g, g); Mission.fenster(k, g / 2, g / 2, g / 2 - 11, art, vonVorn && !ruhig.matches ? f * Math.min(1, Math.max(0, ((t || seit) - seit - 500) / 1200)) : f, ((t || seit) - seit) / 1000); if (!ruhig.matches) requestAnimationFrame(weiter); })();
     return c;
 }
 function naechsterAuftrag() {
@@ -716,36 +744,36 @@ function buche() {
     var t = Date.now(), n = teile.length <= L.par && !geholfen[L.id] ? 2 : 1;
     if (t - stand.zuletzt > 30 * 60000) { stand.reihe = 0; amStueck = {}; }
     if (!amStueck[L.id]) { amStueck[L.id] = 1; stand.reihe++; }      // „Nochmal“ zählt nicht doppelt
-    neuesBild = !stand.sterne[L.id];
+    neuesBild = !stand.sterne[L.id]; stand.siege[L.id] = sauber(teile);      // klebt als „Deine Maschine“ im Album
     stand.zuletzt = t; stand.sterne[L.id] = Math.max(stand.sterne[L.id] || 0, n); lauf.gebucht = true;
 }
 function geschafft(w) {
     var l = L, i = level.indexOf(l), hilfe = geholfen[l.id], n = teile.length <= l.par && !hilfe ? 2 : 1, antwort = tippAntwort(w), behalten = sichere(); delete festJe[l.id]; fehl = fehlJe[l.id] = 0; tipp = { stufe: 0, ziel: -1 }; merkeFehl(); $("tipp").classList.remove("ruf");
     Ton.spiele("sieg"); konfetti(); zeigVorrat(); sag(l.aufgabe);
     var d = fenster(l.mission.erfolg); d.id = "sieg"; d.insertBefore(lebendig(l.mission.bild, 1), d.firstChild); d.insertBefore(sterne(n), d.lastChild);
+    var insAlbum = function () { d.close(); nachPause(function () { album(blatt); }); };
     var blatt = KAPITEL.filter(function (k) { return k[0] <= i; }).length - 1, voll = neuesBild && istVoll(blatt);
-    if (neuesBild) { var z = el("p", "insAlbum"); z.appendChild(icon("album")); z.appendChild(el("span", "", voll ? "Die Seite „" + KAPITEL[blatt][1] + "“ im Album ist voll!" : "Neues Bild in deinem Album!")); d.appendChild(z); }
+    if (neuesBild) { var z = el("button", "insAlbum"); z.onclick = insAlbum; z.appendChild(icon("album")); z.appendChild(el("span", "", voll ? "Die Seite „" + KAPITEL[blatt][1] + "“ im Album ist voll!" : "Neues Bild in deinem Album!")); d.appendChild(z); }
     neuesBild = false;
     if (antwort) d.appendChild(el("p", "", antwort));
-    // Der Erklärsatz gilt für den vorgesehenen Weg. Wer anders baut, bekommt einen passenden Satz.
-    var ueblich = l.loesung.every(function (s) { return w.teile.some(function (o) { return o.typ === s.typ && o.benutzt && teile.indexOf(o.teil) >= 0; }); });
-    d.appendChild(el("p", "warum", ueblich ? l.warum : "Du hast einen eigenen Weg gefunden! Auch hier gibt jedes Teil seine Bewegung an das nächste weiter."));
+    d.appendChild(el("p", "warum", erklaere(l, w, teile)));
     if (hilfe) {      // beim nächsten Mal wieder bei null, dann zählt es für den zweiten Stern
         d.appendChild(el("p", "", "Fips hat dir geholfen. Schaffst du es noch einmal ganz allein? Dann bekommst du zwei Sterne."));
         d.addEventListener("close", function () { delete geholfen[l.id]; stand.bau[l.id] = []; sichere(); if (L === l) { teile = []; wahl = null; verlauf = []; geaendert(); } });
     } else if (n < 2) d.appendChild(el("p", "", "Den zweiten Stern gibt es mit " + (l.par === 1 ? "nur einem Teil." : "höchstens " + l.par + " Teilen.")));
     if (!behalten) d.appendChild(el("p", "achtung", "Achtung: Deine Sterne lassen sich gerade nicht speichern. Wenn du die Seite schließt, sind sie weg."));
-    vorlesbar(d, [l.mission.erfolg, n === 2 ? "Du hast zwei Sterne!" : "Du hast einen Stern!"].concat([].map.call(d.querySelectorAll("p"), function (p) { return p.textContent; })), 900);
+    vorlesbar(d, [l.mission.erfolg, n === 2 ? "Du hast zwei Sterne!" : "Du hast einen Stern!"].concat([].map.call(d.querySelectorAll("p, .insAlbum"), function (p) { return p.textContent; })), 900);
     var naechste = level[i + 1];
     reihe(d, [
-        voll ? knopf("Album", "album", "", function () { d.close(); album(blatt); }) : knopf("Nochmal", "links", "", function () { d.close(); }),
+        voll ? knopf("Album", "album", "", insAlbum) : knopf("Nochmal", "links", "", function () { d.close(); }),
         knopf(naechste ? "Weiter" : "Zur Übersicht", "weiter", "gross", function () {
             d.close();
             var weiter = function () { if (naechste) oeffne(naechste); else karte(); };
-            if (stand.reihe >= 5) { stand.reihe = 0; amStueck = {}; pause(weiter); } else weiter();
+            nachPause(weiter);
         })
     ]).lastChild.focus();
 }
+function nachPause(weiter) { if (stand.reihe >= 5) { stand.reihe = 0; amStueck = {}; pause(weiter); } else weiter(); }
 function pause(weiter) {
     var d = fenster("Zeit für eine Pause?"); d.id = "pause";
     d.appendChild(el("p", "", "Du hast schon richtig viel geschafft! Trink etwas, streck dich und schau mal aus dem Fenster. Alles bleibt gespeichert."));
@@ -919,7 +947,7 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
         d.close(); var f = fenster("Wirklich alles löschen?"); f.id = "loeschen";
         f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück.")); vorlesbar(f, ["Wirklich alles löschen?", "Alle Sterne und deine eigenen Maschinen sind dann weg."]);
         reihe(f, [knopf("Nein, behalten", "", "gross", function () { f.close(); }), knopf("Ja, löschen", "weg", "rot", function () {
-            stand.sterne = {}; stand.gesehen = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
+            blattNr = -1; stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
         })]);
     }), knopf("Fertig", "", "gross", function () { d.close(); })]);
 }; });
