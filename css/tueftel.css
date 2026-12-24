@@ -213,3 +213,36 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .konfetti { display: none; }
     .ruf, .tipp.ruf, .start.ruf, .stueck.ruf { animation: none; box-shadow: 0 0 0 6px rgba(255, 160, 0, 0.8); }
 }
+
+/* Album */
+#fehlt h2, #fehlt p { padding-inline: 50px; }
+.paar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 6px; padding-right: 44px; } .paar .szene { flex: none; margin: 0; width: 150px !important; height: 150px !important; } .paar figure { flex: 0 1 270px; min-width: 0; } .paar figure canvas { display: block; width: 100%; height: auto; border-radius: 12px; border: 3px solid #e2c48f; } .paar figcaption { font-size: 16px; font-weight: 700; color: var(--muted); }
+#zumAlbum { position: relative; min-height: 46px; padding-block: 4px; } #albumNeu { position: absolute; top: -9px; right: -9px; min-width: 28px; height: 28px; line-height: 28px; padding: 0 6px; border-radius: 14px; background: #b3261e; color: #fff; font-size: 16px; font-style: normal; text-align: center; }
+#albumZahl { font-size: 18px; } .zurueck { transform: scaleX(-1); }
+.buch { background: #fffaf0; border: 3px solid #e2c48f; border-radius: 22px; padding: 14px 16px 18px; box-shadow: 0 5px 14px rgba(40, 90, 120, 0.2), inset 14px 0 18px -14px rgba(120, 80, 20, 0.35); }
+.voll .buch { border-color: #f2ae0c; box-shadow: 0 0 0 5px #ffe9a8, 0 5px 14px rgba(40, 90, 120, 0.2); }
+.blaettern { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; text-align: center; } .blaettern h2 { font-size: 23px; line-height: 1.15; } .blaettern small { display: block; font-size: 16px; font-weight: 650; color: var(--muted); margin-top: 3px; }
+.bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 12px; }
+.klebe > span { max-width: 100%; letter-spacing: -0.02em; overflow-wrap: anywhere; } .klebe { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 8px 2px 10px; border-radius: 16px; background: #fff; border: 2px solid #ecdcbd; font-weight: 700; font-size: 16px; line-height: 1.15; } .klebe:hover { border-color: var(--blau); }
+.klebe canvas, .klebe > b { width: 116px; height: 116px; } .klebe > b { display: grid; place-items: center; margin: 0; border-radius: 50%; border: 4px dashed #c9ab74; color: #8a6a34; font-size: 46px; } .klebe.leer { background: none; border-style: dashed; color: #6b5226; }
+.klebe .sterne .stern { width: 26px; height: 26px; } .klebe .neues { position: absolute; top: 5px; right: 5px; background: #b3261e; color: #fff; border-radius: 12px; padding: 3px 9px; font-style: normal; transform: rotate(8deg); }
+.insAlbum { margin: 4px auto; min-height: 44px; padding: 4px 14px; border-radius: 14px; background: #e6f0ff; font-size: 18px; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; color: var(--blau-d); }
+@media (orientation: portrait) and (max-width: 600px) { .bilder { grid-template-columns: 1fr 1fr; } .buch { padding: 10px; } #albumZahl { font-size: 16px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+    .klebe canvas, .klebe > b { width: 92px; height: 92px; }
+    #klebebild[open] { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 18px; align-items: center; width: min(660px, 96vw); } #klebebild > * { grid-column: 2; } #klebebild .paar { grid-column: 1; grid-row: 1 / span 4; flex-direction: column; gap: 6px; margin: 0; } #klebebild .paar .szene { width: 100px !important; height: 100px !important; } #klebebild .paar figure { flex: none; width: 100%; }
+}
+#album:not([hidden]) ~ .quer { display: none; }
+@media (max-width: 760px) and (orientation: landscape) { .fortschritt { gap: 10px; padding-inline: 12px; } .fortschritt .knopf svg.i { display: none; } .bahn { min-width: 40px; } }
+/* Schmale Handys hochkant: Kacheln und Kopfzeile dürfen nicht über den Rand ragen */
+@media (orientation: portrait) and (max-width: 600px) { .felder, .bilder { grid-template-columns: repeat(2, minmax(0, 1fr)); } .zeile span { min-width: 0; overflow-wrap: break-word; hyphens: auto; } }
+@media (max-width: 385px) { .kopf { gap: 6px; } .kopf h1 { font-size: 17px; } .karte { padding-inline: 10px; } .fortschritt { gap: 8px; padding-inline: 10px; font-size: 16px; } }
+@media (max-width: 335px) { .karte > .kopf .knopf { padding: 0 7px; min-width: 46px; } }
+@media (orientation: portrait) and (max-width: 600px) { #klebebild { padding: 16px 16px 18px; } .paar { gap: 8px; padding-right: 0; margin-top: 46px; } .paar .szene { width: 104px !important; height: 104px !important; } #klebebild p { font-size: 17px; margin: 5px 0; } }
+@media (max-height: 520px) and (orientation: landscape) { .paar { padding-right: 0; } #klebebild h2 { padding-right: 50px; } }
+@media (max-height: 520px) and (orientation: landscape) { #klebebild h2 + p { padding-inline: 46px; } #klebebild h2 { padding-left: 50px; } }
+@media (max-height: 340px) and (orientation: landscape) {
+    #klebebild[open] { grid-template-columns: 150px minmax(0, 1fr); column-gap: 10px; padding: 8px 12px 10px; } #klebebild .paar .szene { width: 84px !important; height: 84px !important; } #klebebild h2 { font-size: 20px; margin: 0; } #klebebild p { font-size: 16px; line-height: 1.2; margin: 3px 0; } #klebebild .warum { padding: 6px 8px; }
+    #klebebild .btns { flex-wrap: nowrap; gap: 8px; margin-top: 5px; } #klebebild .btns .knopf { font-size: 16px; min-height: 46px; padding: 0 8px; gap: 5px; } #klebebild .btns svg.i { width: 22px; height: 22px; } dialog .ohr { width: 46px; height: 46px; top: 8px; right: 8px; }
+}
+@media (max-width: 385px) { .blaettern { gap: 6px; } .blaettern h2 { font-size: 19px; min-width: 0; } }

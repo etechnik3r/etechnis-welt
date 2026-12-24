@@ -412,3 +412,18 @@ Ungelöst blieben beim Prüfer 37 und 38 (alte Zählung: schwerhebt, zweiwinde) 
 - Die letzten vier Level sind sehr schwer. Ob sie für Kinder zu schwer sind, muss ein echtes Kind zeigen.
 - Nicht getestet: echte Handys und Tablets, echte Kinder, der Klang der Vorlesestimme.
 - In den Leveln mit zwei Teilen ähneln sich einige Ideen. Nächster Ausbau eher neue Aufgabenarten als noch mehr Level.
+
+## Ausbau „Album“ (24.12.2026)
+Jede geschaffte Mission klebt als Bild im Album, eine Seite je Kapitel. Volle Seiten bekommen einen Goldrand, und alle Bilder bewegen sich. Antippen zeigt das Bild groß, dazu die eigene Maschine des Kindes und den Erklärsatz. Gespeichert unter `gesehen` und `siege` im selben Spielstand.
+
+**Annahmen:** Alte Spielstände zeigen ihre Bilder sofort, aber nicht als „neu“. Fehlt dort die gespeicherte Siegmaschine, zählt der letzte Bau, wenn er klappt, sonst erscheint nur die Aufgabe.
+
+**Eine Prüfrunde (Kind, Technik, Gestaltung), behoben:**
+- Vorlesen blieb nach „Weiter“ und „Hin da!“ stumm (bestand schon vorher, Test).
+- Übersicht ragte auf Handys unter 376 px Breite über den Rand (bestand schon vorher, Test).
+- Erklärsatz ohne Maschine daneben: Jetzt klebt die eigene Maschine dabei. Wer anders gebaut hat, bekommt den passenden Satz (Test).
+- Album öffnete auf einer leeren Seite, neues Bild lag unter dem Rand, Lautsprecher verdeckte Text.
+- „Neues Bild in deinem Album!“ führt jetzt direkt dorthin. Gesperrte Plätze führen zur nächsten Mission.
+- Pause nach fünf Missionen kommt auch auf dem Weg ins Album. Zwei Tabs, Escape, Tastenkürzel und reduzierte Bewegung berichtigt.
+
+**Verworfen:** Konfetti fällt kurz über das Album (stört nicht). Erklärsätze kürzen (gleicher Text wie nach dem Sieg, wird vorgelesen).
