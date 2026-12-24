@@ -853,15 +853,15 @@
       "aufgabe": "Die Glocke hängt hinter der hohen Wand. Bring die Kugel dorthin!",
       "fest": [
         {"typ": "kugel", "x": 270, "y": 330},
-        {"typ": "brett", "x": 430, "y": 382, "b": 20, "h": 284},
-        {"typ": "glocke", "x": 640, "y": 330}
+        {"typ": "brett", "x": 400, "y": 387, "b": 20, "h": 274},
+        {"typ": "glocke", "x": 560, "y": 370}
       ],
       "vorrat": [
         {"typ": "ventilator", "dreh": 0, "anzahl": 2}
       ],
       "par": 2,
       "loesung": [
-        {"typ": "ventilator", "x": 295, "y": 410, "dreh": -90, "wozu": "Er hebt die Kugel hoch."},
+        {"typ": "ventilator", "x": 270, "y": 415, "dreh": -90, "wozu": "Er hebt die Kugel hoch."},
         {"typ": "ventilator", "x": 215, "y": 170, "dreh": 0, "wozu": "Er schiebt die Kugel über die Wand."}
       ],
       "tipps": {"denk": "Die Kugel muss erst nach oben und dann zur Seite. Wohin muss jeder Pfeil zeigen?", "ort": "Zieh den Ventilator in den Kreis. Achte auf den Pfeil."},

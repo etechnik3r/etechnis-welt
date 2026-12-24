@@ -197,11 +197,19 @@ function geaendert() {
     stand.bau[L.id] = teile; sichere();
     zeigVorrat(); zeigGriffe(); neuMalen = true;
     var fertig = tipp.ziel >= 0 && erfuellt(tipp.ziel, tipp.genau), lob = fertig && tipp.stufe === 3 && !teile.some(function (t) { return P.pruefe(t, alle()); });      // kein Lob, solange sich Teile überlappen
+    if (lob && !falsches() && rueckeZurecht()) { stand.bau[L.id] = teile; sichere(); }
     if (fertig) { tipp = { stufe: 1, ziel: -1 }; zeigVorrat(); }
     $("start").classList.toggle("ruf", !L.frei && L === level[0] && !stand.sterne[L.id] && teile.length > 0 && !fehl);
     if (lob && falsches()) sag("Super, das sitzt! Nimm jetzt noch " + WER[falsches().typ] + " weg.", true);
     else if (lob) { sag("Super, das sitzt! Drück auf Start und schau, was " + (L.loesung.some(function (s, i) { return !erfuellt(i); }) ? "noch fehlt." : "passiert."), true); }
     return lob;
+}
+// Mit Fips' Hilfe sitzt jetzt alles, aber jedes Teil vielleicht ein paar Pixel daneben: Dann rückt er sie genau hin.
+// Sonst sagt er „Super, das sitzt!“, und es klappt trotzdem nicht.
+function rueckeZurecht() {
+    var z = zuordnung(); if (!z.every(Boolean) || P.rechne(alle(), true, 18).gewonnen) return false;
+    z.forEach(function (t, i) { var s = L.loesung[i]; t.x = s.x; t.y = s.y; if (s.dreh !== undefined) t.dreh = s.dreh; });
+    return true;
 }
 function merke() { verlauf.push(JSON.stringify(teile)); if (verlauf.length > 100) verlauf.shift(); }
 function alle() { return L.fest.concat(teile); }
@@ -531,7 +539,7 @@ function dosiere() {
     if (stand.hilfe !== "spaeter") return "";
     if (z.every(Boolean)) dosis = Math.max(dosis, f.n >= 2 ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen, aber einmal darf das Kind selbst schauen
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
-    if (!mehr || neu < 0 || da >= L.loesung.length) return "";
+    if (!mehr || neu < 0 || da >= L.loesung.length || z.every(Boolean)) return "";      // alles da, nur nicht genau genug: dann sagt rat(), dass ein kleines Stück fehlt
     var wer = werfall(L.loesung[neu].typ), fehlt = L.loesung.length - da;
     if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! Wie geht es weiter?";
     // Lange Maschinen: sagen, was so bleiben soll und wie weit es noch ist. Liegen noch andere eigene Teile da, zählt Fips nicht: Sie können auf eigenem Weg helfen
@@ -740,7 +748,7 @@ function legeHin() {
     var s = L.loesung[tipp.ziel], t = { typ: s.typ, x: s.x, y: s.y, dreh: s.dreh || 0 }, da = tippTeil(); merke();
     teile = teile.filter(function (o) { return o !== da && P.pruefe(t, [o]) !== "belegt"; });
     if (rest(s.typ) < 1) { var zuviel = teile.filter(function (o) { return o.typ === s.typ; })[0]; teile = teile.filter(function (o) { return o !== zuviel; }); }
-    teile.push(t); wahl = null; geholfen[L.id] = true; Ton.spiele("setzen"); geaendert();
+    teile.push(t); wahl = null; geholfen[L.id] = true; rueckeZurecht(); Ton.spiele("setzen"); geaendert();
     sag("Schau, hier gehört " + WER[s.typ].replace("den ", "der ") + " hin. " + (L.loesung.some(function (x, i) { return !erfuellt(i); }) ? "Schaffst du den Rest allein?" : "Drück auf Start!"), true);
 }
 

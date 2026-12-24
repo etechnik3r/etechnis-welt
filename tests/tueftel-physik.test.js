@@ -199,3 +199,8 @@ test("Lange Level: Ein Teil der Lösung plus ein anderes an naheliegender Stelle
         assert.ok(a.some((q) => P.pruefe(q, a)) || !P.rechne(a, true, 18).gewonnen, id + " " + t);
     }
 });
+test("Zwei Ventilatoren: Genau unter der Kugel klappt es, auch mit etwas Spielraum", () => {
+    const l = LEVEL.find((l) => l.id === "zweiwinde"); let gut = 0, n = 0;
+    for (const x of [260, 270, 280]) for (const y of [400, 415, 430]) for (const [ox, oy] of [[215, 170], [195, 190], [235, 150]]) { n++; if (P.rechne(l.fest.concat({ typ: "ventilator", x, y, dreh: -90 }, { typ: "ventilator", x: ox, y: oy, dreh: 0 }), true, 9).gewonnen) gut++; }
+    assert.ok(gut >= n * 0.85, gut + "/" + n);
+});

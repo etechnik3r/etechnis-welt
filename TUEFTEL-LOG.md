@@ -387,3 +387,28 @@ Hinweis: Die zwei Prüfer für 41–48 liefen mit einem größeren Modell als an
 - „Sackgasse beim Seilzug“: Der Hinweis stimmt, das Kippen gehört zur Lösung.
 - Spielfeld hochkant klein: nutzt schon die volle Breite, dafür gibt es den Hinweis zum Drehen.
 - Feuerwerk ist noch an wenigen einzelnen Stellen mit zwei Teilen möglich. Das bleibt als eigener Weg erlaubt.
+
+### Prüfrunde 4 (neun neue Prüfer, letzte Runde nach Absprache)
+Technik 8, Gestaltung 8, Didaktik/Physik 7, Kind 1–10: 6, 11–20: 5, 21–30: 6, 31–40: ohne Zahl, 41–44: 6, 45–48: 4.
+Ungelöst blieben beim Prüfer 37 und 38 (alte Zählung: schwerhebt, zweiwinde) sowie 47 und 48. 40 wurde nur angespielt.
+
+**Behoben**
+- Sackgasse: Teil genau im Kreis, Fips lobt, und es klappt trotzdem nicht, weil das andere Teil ein paar Pixel daneben steht. Jetzt rückt Fips beim letzten Teil alle richtigen Teile genau hin (Test).
+- Zwei Ventilatoren: Genau unter der Kugel gewann der Ventilator nie. Wand und Glocke versetzt, jetzt klappen 33 von 36 naheliegenden Aufbauten, einer allein reicht weiterhin nicht (Tests).
+- „Erst später“ nennt die Richtung erst beim zweiten knappen Fehlversuch (Test).
+- Der Tipp nennt den Grund auch, wenn das Teil schon im Bild liegt.
+- Nimmt Fips ein störendes Teil weg, sagt er, wie man es zurückholt.
+- Finale: Fehlt nur der Ballon, spricht Fips nicht mehr von der Eisenkugel (Test).
+- Reihenfolge nach den Werten aus Runde 3 und 4: Zahnrad früher, Eisbahn vor Seilzug, Kerzen und Zwei Kugeln weiter hinten.
+
+**Verworfen**
+- „Eisenkugel fällt durch die Schale“: Sie drückt die Schale nach unten. Nach dem Lauf steht der Seilzug wieder am Anfang, nur der rote Endpunkt bleibt unten.
+- „Gleicher Aufbau, anderes Ergebnis“ in Kerzen: Es lag eine zusätzliche Rampe im Weg.
+- „Start reagiert beim Hämmern nicht“: gewollt, schnelle Tipps zählen einmal.
+- Wippe waagrecht stellen: Sie muss schräg stehen, damit eine Seite oben ist.
+- Zwei Sterne trotz Tipps: so gewollt, nur „Ja, hilf mir“ kostet einen Stern.
+
+**Offen**
+- Die letzten vier Level sind sehr schwer. Ob sie für Kinder zu schwer sind, muss ein echtes Kind zeigen.
+- Nicht getestet: echte Handys und Tablets, echte Kinder, der Klang der Vorlesestimme.
+- In den Leveln mit zwei Teilen ähneln sich einige Ideen. Nächster Ausbau eher neue Aufgabenarten als noch mehr Level.

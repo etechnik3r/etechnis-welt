@@ -140,6 +140,15 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (let i = 0; i < 2; i++) { await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
         assert.match(satz[1], /^Eine Glocke klingelt schon.*Ballon/); assert.doesNotMatch(satz.join(), /Eisenkugel/); await zu(p);
     });
+    pruefe("Folgt das Kind dem Kreis, klappt es auch, wenn das andere Teil etwas daneben steht", async () => {
+        for (const id of ["zweiwinde", "sprungwippe", "schwerhebt"]) {
+            const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr(id)], [a, b] = l.loesung, v = (t) => l.vorrat.find((v) => v.typ === t.typ).dreh || 0; await H.oeffne(p, basis, nr(id));
+            await H.setze(p, { ...a, x: a.x + 30, y: a.y + (a.typ === "ventilator" ? 25 : 0) }, v(a));      // sitzt laut Fips, aber ungenau
+            for (let k = 0; k < 3; k++) { await p.locator("#tipp").click(); await p.waitForTimeout(80); }
+            await H.setze(p, { ...b, x: b.x + 15 }, v(b)); assert.match(await p.locator("#text").textContent(), /^Super, das sitzt! Drück auf Start und schau, was passiert\./, id);
+            await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 25000 }); await zu(p);
+        }
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
