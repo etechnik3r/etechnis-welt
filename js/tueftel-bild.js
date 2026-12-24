@@ -250,7 +250,9 @@ var MALE = {
         var m = MASS.tuer, b = m.b / 2, h = m.h / 2, q = o.auf === undefined ? 0 : Math.min(1, o.auf / 0.35), i;
         c.fillStyle = "rgba(43,58,117,0.16)"; c.fillRect(-b, -h, m.b, m.h); [-1, 1].forEach(function (s) { strich(c, "#2b3a75", 3, [[s * (b + 1), -h], [s * (b + 1), h]]); });
         c.save(); c.beginPath(); c.rect(-b - 2, -h, m.b + 4, m.h); c.clip(); c.translate(0, -q * (m.h - 10)); rund(c, -b + 1, -h + 1, m.b - 2, m.h - 2, 3); voll(c, lin(c, -b, 0, b, 0, ["#ffd27a", "#f0a030", "#b86c0c"]), "#5e3600", 2.6); for (i = -1; i < 2; i++) strich(c, "#5e3600", 3, [[-b + 3, i * 34 + 8], [b - 3, i * 34 - 8]]); c.restore();
-        c.save(); c.translate(0, -h - m.auge); c.beginPath(); c.arc(0, 0, m.auge - 1, 0, 7); voll(c, "#3e4bb0", "#141a4d", 2.6); c.beginPath(); c.ellipse(0, 0, 11, q ? 9 : 6, 0, 0, 7); c.fillStyle = "#fff"; c.fill(); c.beginPath(); c.arc(0, 0, 5, 0, 7); c.fillStyle = q ? "#38a169" : "#e5262f"; c.fill(); c.beginPath(); c.arc(-1.5, -1.5, 1.6, 0, 7); c.fillStyle = "#fff"; c.fill(); c.restore();
+        c.save(); c.translate(0, -h - m.auge); c.beginPath(); c.arc(0, 0, m.auge - 1, 0, 7); voll(c, "#3e4bb0", "#141a4d", 2.6); if (q) { c.beginPath(); c.ellipse(0, 0, 11.5, 10, 0, 0, 7); c.fillStyle = "#fff"; c.fill(); c.beginPath(); c.arc(0, 0, 5.5, 0, 7); c.fillStyle = "#1f8a4c"; c.fill(); c.beginPath(); c.arc(-1.5, -1.5, 1.8, 0, 7); c.fillStyle = "#fff"; c.fill(); }
+        else { c.beginPath(); c.arc(0, -3, 9.5, 0.35, Math.PI - 0.35); c.lineWidth = 3.4; c.strokeStyle = "#fff"; c.stroke(); [-6, 0, 6].forEach(function (x) { strich(c, "#fff", 2.4, [[x, x ? 5 : 7], [x * 1.3, x ? 9.5 : 12]]); }); }      // zu: schläft mit Wimpern
+        c.restore();
     },
     schwebe: function (c, o) {
         var m = MASS.schwebe; if (o.geplatzt !== undefined) { fetzen(c, o.geplatzt, 0, -m.oben); return; }

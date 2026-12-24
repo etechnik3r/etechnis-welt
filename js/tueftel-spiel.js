@@ -26,7 +26,7 @@ var FREI = { id: "frei", frei: true, name: "Freies Bauen", aufgabe: "", fest: []
 
 // Freies Bauen: Vorrat in Gruppen, je Gruppe mindestens ein Blatt
 var GRUPPEN = [["Rollen", ["kugel", "eisen", "kiste", "rampe", "eis", "band", "rohr", "glocke"]], ["Schubsen", ["domino", "feder", "wippe", "trampolin", "pendel", "ventilator", "ballon", "kanone"]], ["Wasser", ["tank", "schlauch", "becken", "eimer", "aufzug", "muehlrad", "zahnrad"]], ["Licht", ["laser", "spiegel", "tuer", "schwebe"]]];
-var level = [], L = null;           // alle Aufgaben, aktuelle Aufgabe
+var jeVorher = 0, zuletzt = "", level = [], L = null;           // alle Aufgaben, aktuelle Aufgabe
 var teile = [], wahl = null;        // eingesetzte Teile, gewähltes Teil
 var zug = null, scharf = null;      // laufendes Ziehen, angetipptes Vorratsteil
 var verlauf = [];                   // für „Rückgängig“
@@ -352,7 +352,8 @@ function zeigVorrat() {
     }
     var blaetter = []; if (L.frei) {
         GRUPPEN.forEach(function (g) { for (var i = 0, n = je || 99; i < g[1].length; i += n) blaetter.push([g[0], g[1].slice(i, i + n)]); });
-        if (blatt >= blaetter.length) blatt = 0; liste = blaetter[blatt][1].map(function (t) { return L.vorrat.filter(function (v) { return v.typ === t; })[0]; });
+        if (je !== jeVorher && zuletzt) blatt = Math.max(0, blaetter.findIndex(function (b) { return b[1].indexOf(zuletzt) >= 0; }));      // nach dem Drehen des Geräts bleibt dieselbe Gruppe offen
+        if (blatt >= blaetter.length) blatt = 0; jeVorher = je; zuletzt = blaetter[blatt][1][0]; liste = blaetter[blatt][1].map(function (t) { return L.vorrat.filter(function (v) { return v.typ === t; })[0]; });
     }
     box.textContent = ""; box.classList.toggle("viele", !!L.frei); box.classList.toggle("voll", !L.frei && liste.length > 4); $("spiel").classList.toggle("frei", !!L.frei);
     liste.forEach(function (v) {
@@ -513,7 +514,7 @@ function zeigGriffe() {
     if (/^(spiegel|laser)$/.test(wahl.typ)) P.strahlen(alle()).forEach(function (l) { l.punkte.forEach(function (q, i, p) { for (var u = 0; i && u < 1; u += 0.05) bahn.push([p[i - 1][0] + (q[0] - p[i - 1][0]) * u, p[i - 1][1] + (q[1] - p[i - 1][1]) * u]); }); });
     [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60], [2, 2], [W - b, 2], [2, H - h], [W - b, H - h]].forEach(function (p, i) {
         var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i;
-        alle().forEach(function (t) { P.umriss(t).forEach(function (u) { if (P.tiefe(k, u) > 0) last += t === wahl ? 60 : 25; }); });
+        alle().forEach(function (t) { P.umriss(t).forEach(function (u) { if (P.tiefe(k, u) > 0) last += t === wahl || t.typ === "schwebe" && wahl.typ === "spiegel" ? 60 : 25; }); });
         var s = schubpfeil(wahl); if (s && P.tiefe(k, P.kasten(wahl.x + s[0] * 82, wahl.y + s[1] * 82, 40, 40)) > 0) last += 40;      // Pfeil frei lassen
         bahn.forEach(function (q) { if (P.tiefe(k, P.kasten(q[0], q[1], 8, 8)) > 0) last += 4; });      // Flugbahn frei lassen
         if (!best || last < best[2]) best = [x, y, last];
@@ -626,12 +627,25 @@ function tippAntwort(w) {
     return ok ? "Deine Vermutung stimmt!" : "Anders als vermutet. So lernen Forscher!";
 }
 function nochAus(o) { return { kanone: "Die Konfetti-Kanone hat nicht gezündet.", tank: "Der Wassertank ist noch zu.", laser: "Der Laser ist noch aus." }[o.typ] + " Etwas muss gegen einen roten Knopf stoßen!"; }
+// Welches Glied der Kette aus Wasser, Licht und Konfetti fehlt als erstes?
+function kette(w) {
+    function da(typ) { return w.teile.filter(function (o) { return o.typ === typ; }); }
+    function aus(typ) { return da(typ).filter(function (o) { return o.los === undefined; })[0]; }
+    var tank = da("tank").length > 0, flach = tank && !aus("tank") && gerade(w, "rampe"), rad = da("muehlrad")[0], kanone = aus("kanone"), dunkel = da("schwebe").concat(da("tuer")).some(function (o) { return !o.fertig; });
+    if (tank && aus("tank")) return nochAus(aus("tank"));
+    if (tank && (da("becken").some(function (o) { return !o.pegel; }) || da("eimer").some(function (o) { return !o.voll; }))) return flach ? "Auf deiner flachen Rampe bleibt das Wasser liegen. Wohin soll es fließen?" : "Das Wasser läuft daneben. Die blauen Punkte zeigen dir seinen Weg!";
+    if (tank && rad && !rad.gedreht) return rad.benutzt ? "Das Wasser trifft das Mühlrad genau in der Mitte. So dreht es sich nicht!" : "Das Wasser trifft das Mühlrad nicht. Schau auf die blauen Punkte!";
+    if (aus("laser")) return nochAus(aus("laser"));
+    if (da("laser").length && dunkel) return "Der Laserstrahl trifft noch nicht. Achte auf die roten Punkte!";
+    if (kanone && (tank || da("laser").length)) return w.teile.some(function (o) { var p = o.koerper.getPosition(); return o.beweglich && (o.typ === "kugel" || o.typ === "eisen") && Math.abs(p.x * 100 - kanone.teil.x) < 45 && p.y * 100 < kanone.teil.y && p.y * 100 > kanone.teil.y - 110; }) ? "Die Kugel liegt oben auf der Kanone. Sie muss aber einen roten Knopf treffen!" : nochAus(kanone);
+    return "";
+}
 function fehlversuch(w) {
     var antwort = tippAntwort(w), n = teile.length, text, nein, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang(), still = w.teile.filter(function (o) { return o.drueck && o.los === undefined; })[0], stoss = a === "liegt" && w.kante();
     // Eine Glocke klingelt schon, aber nicht durch den Ballon: Dann geht es jetzt um ihn, nicht um die Kiste, die richtig angekommen ist
     var laut = w.teile.filter(function (o) { return o.klang !== undefined; }), klemmt = laut.length && w.teile.some(function (o) { return o.typ === "ballon" && !o.draussen; }) && !laut.some(function (o) { return o.von === "ballon"; });
     if (n) { fehlJe[L.id] = ++fehl; merkeFehl(); }
-    var weiter = dosiere();
+    var bruch = kette(w), weiter = dosiere(bruch);
     if (stand.hilfe === "nie") text = "Noch nicht geschafft. Probier es nochmal!";
     else if (n && w.teile.some(function (o) { return o.benutzt && teile.indexOf(o.teil) >= 0 && (nein = L.vorrat.filter(function (v) { return v.typ === o.typ; })[0].nein); })) text = nein;
     else if (!n) text = "So geht es ohne deine Teile aus. Was fehlt?";
@@ -649,11 +663,10 @@ function fehlversuch(w) {
     else if (dosis && (fehl > 1 || !gerade(w, "feder") && !gerade(w, "rampe")) && rat()) text = rat();
     else if (dosis < 2 && a === "liegt" && huepfer(w)) text = "Die Kugel hüpft auf " + (huepfer(w) === "feder" ? "deiner Feder" : "deinem Trampolin") + " nur auf der Stelle. Woran liegt das?";
     else if (dosis && gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt." + (dosis > 1 ? " Dreh sie!" : "");
+    else if (bruch && !(gerade(w, "rampe") && w.teile.some(function (o) { return o.typ === "tank" && o.los === undefined; })) && w.teile.some(function (o) { return o.typ === "tank" || o.typ === "laser"; })) text = bruch;
     else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = !dosis ? "Schau dir deine Rampe an. Was macht die Kugel dort?" : "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis > 1 ? " Dreh sie schräg!" : "");
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
     else if (still) text = nochAus(still);
-    else if (w.teile.some(function (o) { return o.lichtziel && !o.fertig; }) && w.teile.some(function (o) { return o.typ === "laser"; })) text = "Der Laserstrahl trifft noch nicht. Achte auf die roten Punkte!";
-    else if (w.teile.some(function (o) { return o.typ === "tank"; }) && w.teile.some(function (o) { return (o.typ === "becken" && !o.pegel) || o.typ === "eimer" && !o.voll; })) text = "Das Wasser läuft daneben. Die blauen Punkte zeigen dir seinen Weg!";
     else if (w.teile.some(function (o) { return o.verstopft; })) text = "Vor der Kanone ist kein Platz. Die Kugel kommt nicht heraus!";
     else if (w.teile.some(function (o) { return o.typ === "kanone" && o.los !== undefined && teile.indexOf(o.teil) >= 0; })) text = "Die Kanone hat geschossen, aber nicht getroffen. Ziel anders oder ändere die Stärke!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
@@ -679,7 +692,7 @@ function fehlversuch(w) {
 // Wie viel verrät Fips? 0 = nur, was zu sehen war, 1 = woran es liegt, 2 = was genau zu tun ist.
 // „Erst später“ zählt Versuche ohne Fortschritt: Sitzt ein Teil mehr als vorher, darf das Kind wieder in Ruhe tüfteln.
 var dosis = 2;
-function dosiere() {
+function dosiere(bruch) {
     // jetzt: welche Lösungsplätze sind mit einem Teil besetzt, mit dem es wirklich klappt
     var z = zuordnung(), jetzt = z.map(function (t, i) { return !!t && traegt(t, i); }), da = jetzt.filter(Boolean).length;
     var bau = JSON.stringify(teile), f = festJe[L.id] = festJe[L.id] || { n: 0, da: 0, bau: "", gut: [] }, mehr = da > f.da, gut = f.gut;
@@ -693,9 +706,10 @@ function dosiere() {
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
     if (!mehr || neu < 0 || da >= L.loesung.length || z.every(Boolean)) return "";      // alles da, nur nicht genau genug: dann sagt rat(), dass ein kleines Stück fehlt
     var wer = werfall(L.loesung[neu].typ), fehlt = L.loesung.length - da;
-    if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! " + (teile.length >= L.loesung.length && L.loesung[neu].typ !== "kanone" && teile.some(function (t) { return t.typ === "kanone"; }) ? "Jetzt kommt es auf die Kanone an: Ziel anders oder ändere die Stärke!" : "Wie geht es weiter?");
+    var alles = teile.length >= L.loesung.length, anders = L.loesung.filter(function (t, i) { return !jetzt[i]; })[0];
+    if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! " + (alles && bruch ? bruch : teile.length >= L.loesung.length && L.loesung[neu].typ !== "kanone" && teile.some(function (t) { return t.typ === "kanone"; }) ? "Jetzt kommt es auf die Kanone an: Ziel anders oder ändere die Stärke!" : alles && anders.typ !== L.loesung[neu].typ && teile.some(function (t) { return t.typ === anders.typ; }) ? "Jetzt kommt es auf " + WER[anders.typ] + " an!" : alles ? "Aber ein anderes Teil passt noch nicht." : "Wie geht es weiter?");
     // Lange Maschinen: sagen, was so bleiben soll und wie weit es noch ist. Liegen noch andere eigene Teile da, zählt Fips nicht: Sie können auf eigenem Weg helfen
-    return "Super, " + wer + " sitzt! Lass " + { die: "sie", der: "ihn", das: "es" }[wer.slice(0, 3)] + " so." + (teile.length > da ? "" : fehlt > 1 ? " Es fehlen noch " + ["zwei", "drei"][fehlt - 2] + " Teile." : " Jetzt fehlt nur noch ein Teil.");
+    return "Super, " + wer + " sitzt! Lass " + { die: "sie", der: "ihn", das: "es" }[wer.slice(0, 3)] + " so." + (alles && bruch ? " " + bruch : teile.length > da ? "" : fehlt > 1 ? " Es fehlen noch " + ["zwei", "drei"][fehlt - 2] + " Teile." : " Jetzt fehlt nur noch ein Teil.");
 }
 function wem(typ) { return WER[typ].replace(/^die /, "der ").replace(/^(den|das) /, "dem "); }
 function richtung(s, t) { var x = s.x - t.x, y = P.TYPEN[t.typ].steht ? 0 : s.y - t.y; return Math.abs(x) >= Math.abs(y) ? x > 0 ? "rechts" : "links" : y > 0 ? "unten" : "oben"; }

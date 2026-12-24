@@ -528,6 +528,7 @@
       "aufgabe": "So hoch war noch keine Wand! Die Kugel muss oben drüber.",
       "fest": [
         {"typ": "kugel", "x": 130, "y": 400},
+        {"typ": "brett", "x": 200, "y": 340, "b": 200, "h": 14},
         {"typ": "brett", "x": 610, "y": 309, "b": 20, "h": 430},
         {"typ": "glocke", "x": 800, "y": 290}
       ],
@@ -551,6 +552,8 @@
       "fest": [
         {"typ": "kugel", "x": 60, "y": 40},
         {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "brett", "x": 253, "y": 300, "b": 10, "h": 190},
+        {"typ": "brett", "x": 327, "y": 325, "b": 10, "h": 140},
         {"typ": "becken", "x": 290, "y": 464},
         {"typ": "kugel", "x": 290, "y": 497},
         {"typ": "glocke", "x": 290, "y": 330}
@@ -560,11 +563,58 @@
       ],
       "par": 1,
       "loesung": [
-        {"typ": "rampe", "x": 110, "y": 150, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf am Tank."}
+        {"typ": "rampe", "x": 115, "y": 130, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf am Tank."}
       ],
       "tipps": {"denk": "Die Kugel fällt links am Tank vorbei. Wie kommt sie zum roten Knopf?"},
       "warum": "Das Wasser hebt die Kugel hoch. Sie ist leichter als gleich viel Wasser, darum schwimmt sie.",
       "mission": {"bild": "ente", "x": 760, "y": 250, "titel": "Die Ente will baden!", "text": "Die Badewanne ist leer. Lass die Glocke klingeln, dann läuft Wasser hinein!", "erfolg": "Quak! Die Ente plantscht vergnügt!"}
+    },
+    {
+      "id": "schlauch",
+      "name": "Der Schlauch",
+      "aufgabe": "Ein neues Teil: der Schlauch! Er bringt das Wasser an dem Brett vorbei.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "brett", "x": 300, "y": 340, "b": 260, "h": 16},
+        {"typ": "becken", "x": 470, "y": 464},
+        {"typ": "kugel", "x": 470, "y": 497},
+        {"typ": "glocke", "x": 470, "y": 330}
+      ],
+      "vorrat": [
+        {"typ": "schlauch", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "schlauch", "x": 290, "y": 300, "dreh": 15, "wozu": "Oben läuft das Wasser hinein, unten kommt es über dem Becken heraus."}
+      ],
+      "tipps": {"denk": "Der gelbe Trichter fängt das Wasser auf. Wo muss er stehen?"},
+      "warum": "Im Schlauch läuft das Wasser um die Kurve. Das klappt, weil sein Ende tiefer liegt als sein Anfang.",
+      "mission": {"bild": "feuerwehr", "x": 790, "y": 230, "titel": "Das Lagerfeuer ist zu groß!", "text": "Die Funken fliegen schon weit. Ruf mit der Glocke die Feuerwehr!", "erfolg": "Tatütata! Das Feuer ist gelöscht!"}
+    },
+    {
+      "id": "rinne",
+      "name": "Wasser auf der Rampe",
+      "aufgabe": "Das Becken steht zu weit rechts. Leite das Wasser dorthin!",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "becken", "x": 560, "y": 464},
+        {"typ": "kugel", "x": 560, "y": 497},
+        {"typ": "glocke", "x": 560, "y": 330}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "rampe", "x": 350, "y": 260, "dreh": 30, "wozu": "Auf ihr läuft das Wasser nach rechts zum Becken."}
+      ],
+      "tipps": {"denk": "Wasser läuft immer bergab. Wie kommt es vom Tank nach rechts?"},
+      "warum": "Wasser fließt immer nach unten. Eine schräge Rampe wird so zur Wasserrinne.",
+      "mission": {"bild": "kaktus", "x": 820, "y": 240, "titel": "Der Kaktus hat Durst!", "text": "Seit Wochen hat es nicht geregnet. Hol mit der Glocke eine Regenwolke!", "erfolg": "Plitsch! Der Kaktus blüht!"}
     },
     {
       "id": "schwimmt",
@@ -594,53 +644,6 @@
       "mission": {"bild": "pirat", "x": 800, "y": 230, "titel": "Das Piratenschiff sitzt fest!", "text": "Es ist Ebbe, und das Schiff liegt im Sand. Ruf mit der Glocke die Flut!", "erfolg": "Ahoi! Das Schiff schwimmt wieder!"}
     },
     {
-      "id": "rinne",
-      "name": "Wasser auf der Rampe",
-      "aufgabe": "Das Becken steht zu weit rechts. Leite das Wasser dorthin!",
-      "fest": [
-        {"typ": "kugel", "x": 40, "y": 80},
-        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
-        {"typ": "tank", "x": 290, "y": 130},
-        {"typ": "becken", "x": 560, "y": 464},
-        {"typ": "kugel", "x": 560, "y": 497},
-        {"typ": "glocke", "x": 560, "y": 330}
-      ],
-      "vorrat": [
-        {"typ": "rampe", "dreh": 0, "anzahl": 1}
-      ],
-      "par": 1,
-      "loesung": [
-        {"typ": "rampe", "x": 350, "y": 260, "dreh": 30, "wozu": "Auf ihr läuft das Wasser nach rechts zum Becken."}
-      ],
-      "tipps": {"denk": "Wasser läuft immer bergab. Wie kommt es vom Tank nach rechts?"},
-      "warum": "Wasser fließt immer nach unten. Eine schräge Rampe wird so zur Wasserrinne.",
-      "mission": {"bild": "kaktus", "x": 820, "y": 240, "titel": "Der Kaktus hat Durst!", "text": "Seit Wochen hat es nicht geregnet. Hol mit der Glocke eine Regenwolke!", "erfolg": "Plitsch! Der Kaktus blüht!"}
-    },
-    {
-      "id": "schlauch",
-      "name": "Der Schlauch",
-      "aufgabe": "Ein neues Teil: der Schlauch! Er bringt das Wasser an dem Brett vorbei.",
-      "fest": [
-        {"typ": "kugel", "x": 40, "y": 80},
-        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
-        {"typ": "tank", "x": 290, "y": 130},
-        {"typ": "brett", "x": 300, "y": 340, "b": 260, "h": 16},
-        {"typ": "becken", "x": 470, "y": 464},
-        {"typ": "kugel", "x": 470, "y": 497},
-        {"typ": "glocke", "x": 470, "y": 330}
-      ],
-      "vorrat": [
-        {"typ": "schlauch", "dreh": 15, "anzahl": 1}
-      ],
-      "par": 1,
-      "loesung": [
-        {"typ": "schlauch", "x": 290, "y": 300, "dreh": 15, "wozu": "Oben läuft das Wasser hinein, unten kommt es über dem Becken heraus."}
-      ],
-      "tipps": {"denk": "Der gelbe Trichter fängt das Wasser auf. Wo muss er stehen?"},
-      "warum": "Im Schlauch läuft das Wasser um die Kurve. Das klappt, weil sein Ende tiefer liegt als sein Anfang.",
-      "mission": {"bild": "feuerwehr", "x": 790, "y": 230, "titel": "Das Lagerfeuer ist zu groß!", "text": "Die Funken fliegen schon weit. Ruf mit der Glocke die Feuerwehr!", "erfolg": "Tatütata! Das Feuer ist gelöscht!"}
-    },
-    {
       "id": "eimer",
       "name": "Der schwere Eimer",
       "aufgabe": "Ein neues Teil: der Eimer! Die Kiste soll hoch zur Glocke.",
@@ -650,7 +653,9 @@
         {"typ": "tank", "x": 290, "y": 90},
         {"typ": "aufzug", "x": 395, "y": 215, "dreh": 15},
         {"typ": "kiste", "x": 500, "y": 387},
-        {"typ": "glocke", "x": 560, "y": 230}
+        {"typ": "glocke", "x": 560, "y": 230},
+        {"typ": "brett", "x": 565, "y": 188, "b": 110, "h": 14},
+        {"typ": "brett", "x": 615, "y": 235, "b": 10, "h": 108}
       ],
       "vorrat": [
         {"typ": "eimer", "anzahl": 1}
@@ -731,8 +736,8 @@
         {"typ": "spiegel", "x": 330, "y": 180, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."}
       ],
       "tipps": {"denk": "Die roten Punkte zeigen den Weg vom Strahl. Dreh den Spiegel und schau, wohin sie wandern!"},
-      "warum": "Ein Spiegel wirft das Licht zurück, genauso schräg, wie es ankommt. Wichtig: Schau nie in einen echten Laser, das schadet den Augen!",
-      "mission": {"bild": "gluehwurm", "x": 890, "y": 180, "titel": "Das Glühwürmchen leuchtet nicht!", "text": "Es findet im Dunkeln nicht nach Hause. Knips mit der Glocke sein Licht an!", "erfolg": "Bling! Das Glühwürmchen strahlt!"}
+      "warum": "Ein Spiegel wirft das Licht zurück, genauso schräg, wie es ankommt. Mit zwei Spiegeln kannst du sogar um die Ecke schauen.",
+      "mission": {"bild": "gluehwurm", "x": 890, "y": 180, "titel": "Das Glühwürmchen leuchtet nicht!", "text": "Knips mit der Glocke sein Licht an! Übrigens: Ein echter Laser ist kein Spielzeug. Schau nie hinein und ziele nie auf Menschen oder Tiere!", "erfolg": "Bling! Das Glühwürmchen strahlt!"}
     },
     {
       "id": "lichttuer",
@@ -741,21 +746,21 @@
       "fest": [
         {"typ": "kugel", "x": 40, "y": 80},
         {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
-        {"typ": "brett", "x": 700, "y": 380, "b": 330, "h": 16},
-        {"typ": "rampe", "x": 610, "y": 340, "dreh": 15},
-        {"typ": "kugel", "x": 550, "y": 295},
-        {"typ": "tuer", "x": 760, "y": 312},
-        {"typ": "glocke", "x": 925, "y": 410}
+        {"typ": "brett", "x": 700, "y": 234, "b": 330, "h": 16},
+        {"typ": "rampe", "x": 610, "y": 194, "dreh": 15},
+        {"typ": "kugel", "x": 550, "y": 149},
+        {"typ": "tuer", "x": 760, "y": 166},
+        {"typ": "glocke", "x": 925, "y": 290}
       ],
       "vorrat": [
         {"typ": "laser", "dreh": 0, "anzahl": 1}
       ],
       "par": 1,
       "loesung": [
-        {"typ": "laser", "x": 210, "y": 90, "dreh": 105, "wozu": "Die Kugel schaltet ihn ein, und sein Strahl trifft das Auge."}
+        {"typ": "laser", "x": 210, "y": 90, "dreh": 90, "wozu": "Die Kugel schaltet ihn ein, und sein Strahl trifft das Auge."}
       ],
       "tipps": {"denk": "Wo kommt die Kugel links vorbei? Dort muss der Laser stehen, damit sie den Knopf trifft."},
-      "warum": "Das Auge ist ein Lichtsensor. Er merkt, wenn Licht auf ihn fällt, und macht die Tür auf. So etwas steckt auch in Türen im Supermarkt.",
+      "warum": "Das Auge ist ein Lichtsensor. Er merkt, wenn Licht auf ihn fällt, und macht die Tür auf. Lichtsensoren stecken auch in Straßenlaternen. Sie merken, wann es dunkel wird.",
       "mission": {"bild": "fledermaus", "x": 420, "y": 440, "titel": "Die Fledermaus verschläft die Nacht!", "text": "Der Mond scheint schon, und alle fliegen los. Weck sie mit der Glocke!", "erfolg": "Flatter! Die Fledermaus dreht ihre Runden!"}
     },
     {
@@ -779,13 +784,13 @@
         {"typ": "spiegel", "x": 830, "y": 60, "dreh": 45, "wozu": "Er lenkt den Strahl nach unten zum Ballon."}
       ],
       "tipps": {"denk": "Ganz oben ist über der Wand noch Platz. Wohin muss der erste Spiegel?"},
-      "warum": "Licht läuft immer geradeaus. Mit zwei Spiegeln kommt es um ein Hindernis herum. So funktioniert auch das Fernrohr in einem U-Boot.",
+      "warum": "Licht läuft immer geradeaus. Mit zwei Spiegeln kommt es um ein Hindernis herum. So funktioniert auch das Sehrohr von einem U-Boot.",
       "mission": {"bild": "chamaeleon", "x": 660, "y": 250, "titel": "Das Chamäleon ist ganz grau!", "text": "Es hat seine Farben vergessen. Bring sie mit der Glocke zurück!", "erfolg": "Toll! Das Chamäleon schillert bunt!"}
     },
     {
       "id": "lichtkanone",
       "name": "Licht und Konfetti",
-      "aufgabe": "Der Ballon hält eine Kugel fest. Was kann sie danach auslösen?",
+      "aufgabe": "Lass den Ballon platzen! Seine Kugel soll dann die Kanone zünden.",
       "fest": [
         {"typ": "kugel", "x": 70, "y": 370},
         {"typ": "rampe", "x": 130, "y": 440, "dreh": 30},
@@ -805,8 +810,8 @@
         {"typ": "kanone", "x": 535, "y": 470, "dreh": 15, "kraft": 3, "wozu": "Die fallende Kugel trifft ihren Knopf, und sie schießt über die Wand."}
       ],
       "tipps": {"denk": "Die Kugel fällt vom Ballon gerade herunter. Welcher rote Knopf könnte dort warten?"},
-      "warum": "Licht lässt den Ballon platzen, die Kugel fällt, die Feder schießt. In jeder Maschine löst eins das Nächste aus.",
-      "mission": {"bild": "einhorn", "x": 120, "y": 170, "titel": "Das Einhorn hat keinen Glitzer!", "text": "Seine Mähne ist ganz blass. Zaubere mit der Glocke den Glitzer herbei!", "erfolg": "Wieher! Alles glitzert und funkelt!"}
+      "warum": "Das Licht lässt den Ballon platzen, die Kugel fällt auf den Knopf, und die Kanone schießt. So löst eins das Nächste aus.",
+      "mission": {"bild": "einhorn", "x": 885, "y": 370, "titel": "Das Einhorn hat keinen Glitzer!", "text": "Seine Mähne ist ganz blass. Zaubere mit der Glocke den Glitzer herbei!", "erfolg": "Wieher! Alles glitzert und funkelt!"}
     },
     {
       "id": "wasserlicht",
@@ -832,7 +837,7 @@
         {"typ": "spiegel", "x": 520, "y": 124, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."}
       ],
       "tipps": {"denk": "Fang beim Wasser an. Schau dann, wohin die roten Punkte zeigen."},
-      "warum": "Das Wasser hebt die Kugel hoch, die Kugel drückt den Knopf. So werden aus kleinen Schritten eine lange Kettenreaktion.",
+      "warum": "Das Wasser hebt die Kugel hoch, die Kugel drückt den Knopf. So wird aus kleinen Schritten eine lange Kettenreaktion.",
       "mission": {"bild": "sternwarte", "x": 890, "y": 440, "titel": "Die Sternwarte ist dunkel!", "text": "Heute zieht ein Komet vorbei. Öffne mit der Glocke das große Dach!", "erfolg": "Wow! Der Komet ist zu sehen!"}
     },
     {
@@ -1327,8 +1332,8 @@
         {"typ": "becken", "x": 470, "y": 464},
         {"typ": "kugel", "x": 470, "y": 497},
         {"typ": "laser", "x": 520, "y": 336, "dreh": 0},
-        {"typ": "schwebe", "x": 750, "y": 160},
-        {"typ": "glocke", "x": 750, "y": 330}
+        {"typ": "schwebe", "x": 850, "y": 110},
+        {"typ": "glocke", "x": 850, "y": 330}
       ],
       "vorrat": [
         {"typ": "rampe", "dreh": 0, "anzahl": 1},
@@ -1339,11 +1344,11 @@
       "loesung": [
         {"typ": "rampe", "x": 120, "y": 140, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf am Tank."},
         {"typ": "schlauch", "x": 280, "y": 235, "dreh": 15, "wozu": "Er bringt das Wasser am Brett vorbei ins Becken."},
-        {"typ": "spiegel", "x": 520, "y": 124, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."}
+        {"typ": "spiegel", "x": 520, "y": 74, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."}
       ],
       "tipps": {"denk": "Geh der Reihe nach vor: erst der Tank, dann das Becken, zuletzt der Laser."},
       "warum": "Schwung, Wasser und Licht helfen zusammen. Auch in echten Maschinen gibt ein Teil dem nächsten das Startzeichen.",
-      "mission": {"bild": "seifenblasen", "x": 890, "y": 440, "titel": "Die Seifenblasenmaschine streikt!", "text": "Alle Kinder warten schon. Starte sie mit der Glocke!", "erfolg": "Blubb! Überall schillern Seifenblasen!"}
+      "mission": {"bild": "seifenblasen", "x": 690, "y": 420, "titel": "Die Seifenblasenmaschine streikt!", "text": "Alle Kinder warten schon. Starte sie mit der Glocke!", "erfolg": "Blubb! Überall schillern Seifenblasen!"}
     },
     {
       "id": "gross",

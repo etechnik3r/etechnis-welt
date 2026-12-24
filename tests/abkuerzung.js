@@ -3,7 +3,7 @@
 const P = require("../js/tueftel-physik.js"), LEVEL = require("../data/tueftel-level.json").level;
 const unberuehrt = require("./unberuehrt.js");
 function suche(l, raster, paare, teil0, von) {
-    let nr = 0; const treffer = [], T = P.TYPEN, drehungen = (typ) => T[typ].grenze ? Array.from({ length: 11 }, (_, i) => i * 15 - 75) : T[typ].dreh === "frei" ? Array.from({ length: T[typ].spiegel ? 12 : 24 }, (_, i) => i * 15 - 165) : T[typ].dreh === "seite" ? [15, -15] : [0];
+    let nr = 0; const treffer = [], T = P.TYPEN, drehungen = (typ) => T[typ].grenze ? Array.from({ length: T[typ].grenze / 7.5 + 1 }, (_, i) => i * 15 - T[typ].grenze) : T[typ].dreh === "frei" ? Array.from({ length: T[typ].spiegel ? 12 : 24 }, (_, i) => i * 15 - 165) : T[typ].dreh === "seite" ? [15, -15] : [0];
     const teil = (typ, x, y, dreh, andere, kraft) => { const t = P.stelleAb({ typ, x, y, dreh, kraft }, andere); return P.pruefe(t, andere.concat(t)) ? null : t; };
     const egal = unberuehrt(l.fest), gewinnt = (t) => P.rechne(l.fest.concat(t), true).gewonnen;
     if (l.par > 1) for (const v of l.vorrat) for (const dreh of drehungen(v.typ)) for (const kraft of T[v.typ].stufen ? [1, 2, 3] : [undefined]) for (let x = 20, fein = v.typ === "ventilator" ? raster / 3 : raster; x < 990; x += T[v.typ].steht ? 5 : fein) {

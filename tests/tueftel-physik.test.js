@@ -137,7 +137,7 @@ test("Zahnrad rastet neben einem und zwischen zwei Rädern ein", () => {
 test("Neue Teile kommen erst einzeln, dann zu zweit; ab Level 34 braucht jedes Level mindestens zwei Teile", () => {
     // Drei Kapitel führen Kanone, Wasser und Licht ein: erst je ein Teil, am Ende zwei zusammen
     assert.deepEqual(LEVEL.slice(20, 25).map((l) => [l.id, l.par]), [["knopf", 1], ["luftknopf", 1], ["zielen", 1], ["kette", 2], ["hohewand", 2]]);
-    assert.deepEqual(LEVEL.slice(25, 32).map((l) => [l.id, l.par]), [["hahn", 1], ["schwimmt", 1], ["rinne", 1], ["schlauch", 1], ["eimer", 1], ["wasserrad", 1], ["uferlos", 2]]);
+    assert.deepEqual(LEVEL.slice(25, 32).map((l) => [l.id, l.par]), [["hahn", 1], ["schlauch", 1], ["rinne", 1], ["schwimmt", 1], ["eimer", 1], ["wasserrad", 1], ["uferlos", 2]]);
     assert.deepEqual(LEVEL.slice(32, 37).map((l) => [l.id, l.par]), [["spiegel", 1], ["lichttuer", 1], ["zweispiegel", 2], ["lichtkanone", 2], ["wasserlicht", 2]]);
     LEVEL.forEach((l, i) => assert.ok(i < 34 ? l.par <= 2 : l.par >= 2, l.id)); assert.ok(LEVEL.slice(57).every((l) => l.par >= 3)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
     const da = new Set(LEVEL.slice(0, 34).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
@@ -160,6 +160,15 @@ test("Licht: Einfallswinkel gleich Ausfallswinkel, auch über zwei Spiegel", () 
         assert.ok(Math.abs(((a - (2 * dreh + 90)) % 360 + 540) % 360 - 180) < 0.5, dreh + "° → " + a);
     }
     const zwei = P.strahlen([T("laser", 330, 472, 0), T("spiegel", 330, 60, -45), T("spiegel", 830, 60, 45), T("schwebe", 830, 330)])[0]; assert.equal(zwei.spiegel.length, 2); assert.equal(zwei.ziel.typ, "schwebe");
+});
+test("Laser: verdeckte Mündung bleibt dunkel, nur das Auge öffnet die Tür", () => {
+    for (const y of [421, 425, 429, 433]) { const s = P.strahlen([T("laser", 300, 472, 0), T("rampe", 300, y, 0)])[0]; assert.equal(s.ziel.typ, "rampe"); assert.ok(s.punkte.every((q) => q[1] > 400)); }
+    assert.equal(P.rechne([T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 90), T("tuer", 700, 464)], false, 14).teile[3].auf, undefined);
+});
+test("Wasser und Licht werden wirklich gebraucht, ein Eimer füllt sich auch unten im Becken", () => {
+    const L1 = (id) => LEVEL.find((l) => l.id === id).fest; assert.equal(gewinnt(L1("hahn").concat(T("rampe", 80, 160, -135))), false); assert.equal(gewinnt(L1("eimer").concat(T("eimer", 580, 60))), false);
+    assert.equal(gewinnt(L1("hohewand").concat({ ...T("kanone", 180, 420, 30), kraft: 3 })), false);
+    assert.equal(P.rechne(HAHN.concat(T("becken", 290, 464), T("eimer", 290, 494)), false, 14).teile[4].voll, 1);
 });
 test("Laser: leuchtet erst nach dem Stoß, lässt Ballons platzen und öffnet die Lichttür", () => {
     const l = (t) => P.rechne(LASER.concat(t), false, 14); assert.notEqual(l(T("ballon", 330, 200)).teile[3].geplatzt, undefined); assert.equal(P.rechne([LASER[2], T("ballon", 330, 200)], false, 14).teile[1].geplatzt, undefined);

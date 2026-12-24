@@ -543,9 +543,9 @@ function wasserweg(w, tank) {
         for (i = 0; i < w.teile.length && !ende; i++) {
             o = w.teile[i]; if (o === tank || weg[i]) continue;
             var a = o.teil, m = MASS[o.typ];
-            if (o.rad) { if (Math.hypot(x - a.x, y - a.y) < (m.reich || m.r)) { weg[i] = 1; if (Math.abs(x - a.x) > 8) treib.push([o, x > a.x ? 1 : -1]); benutzt.push(o); } }
+            if (o.rad) { if (Math.hypot(x - a.x, y - a.y) < (m.reich || m.r)) { weg[i] = 1; if (Math.abs(x - a.x) > 8) { var seite = x > a.x ? 1 : -1; treib.push([o, seite]); merke(); vx = seite * 70; vy *= 0.2; } benutzt.push(o); } }      // prallt an den Schaufeln ab
             else if (o.typ === "schlauch") { if (Math.abs(x - a.x) < m.b / 2 && Math.abs(y - a.y) < m.h / 2) { weg[i] = 1; benutzt.push(o); schlauchbogen(a).forEach(function (q) { x = q[0]; y = q[1]; merke(); }); vx = a.dreh < 0 ? -90 : 90; vy = 60; } }
-            else if (o.typ === "becken") { if (Math.abs(x - a.x) < m.b / 2 - m.wand && y > a.y - m.h / 2 && y < a.y + m.h / 2) { ziel = o; y = Math.max(y, a.y + m.h / 2 - m.wand - o.pegel); merke(); ende = true; } }
+            else if (o.typ === "becken") { if (Math.abs(x - a.x) < m.b / 2 && y > a.y - m.h / 2 && y < a.y + m.h / 2) { x = Math.max(a.x - m.b / 2 + m.wand + 3, Math.min(a.x + m.b / 2 - m.wand - 3, x)); if (y < a.y + m.h / 2 - m.wand - o.pegel) continue; ziel = o; y = Math.max(y, a.y + m.h / 2 - m.wand - o.pegel); merke(); ende = true; } }
             else if (o.typ === "eimer") { var q = o.koerper.getPosition(); if (!o.draussen && Math.abs(x - q.x * M) < m.b / 2 - 2 && Math.abs(y - q.y * M) < m.h / 2 && Math.abs(o.koerper.getAngle()) < 0.6) { ziel = o; y = q.y * M + m.h / 2 - m.wand - o.voll * (m.h - 14); merke(); ende = true; } }
             else if (NASS[o.typ]) {
                 var u = o.kanten = o.kanten || umriss(a); if (Math.abs(x - a.x) > 330 && o.typ !== "brett") continue; for (k = 0; k < u.length; k++) if (drin(u[k], x, y)) {
@@ -578,6 +578,9 @@ var GLAS = { rohr: 1, becken: 1, schlauch: 1 };      // Licht geht hindurch
 // Strahl eines Lasers: Punkte in px und das Teil, auf dem er endet. Einfallswinkel = Ausfallswinkel
 function lichtweg(w, laser) {
     var t = laser.teil, g = (t.dreh || 0) * RAD, r = new pl.Vec2(Math.sin(g), -Math.cos(g)), a = new pl.Vec2(t.x / M + r.x * MASS.laser.vorn / M, t.y / M + r.y * MASS.laser.vorn / M), p = [[a.x * M, a.y * M]], spiegel = [], ziel = null, n;
+    // Liegt etwas direkt auf der Mündung, kommt kein Licht heraus
+    var zu = w.teile.filter(function (o) { if (o === laser || GLAS[o.typ] || o.draussen) return false; for (var k = o.koerper; k; k = k === o.koerper ? o.blatt : null) for (var f = k.isActive() && k.getFixtureList(); f; f = f.getNext()) if (f.testPoint(a)) return true; return false; })[0];
+    if (zu) return { punkte: p.concat(p), ziel: zu, spiegel: spiegel };
     for (n = 0; n < 14; n++) {
         var b = new pl.Vec2(a.x + r.x * 14, a.y + r.y * 14), treffer = null;
         w.welt.rayCast(a, b, function (fx, punkt, normale, anteil) { var o = w.vonKoerper(fx.getBody()); if (o && (o === laser && !n || GLAS[o.typ])) return -1; treffer = { o: o, p: punkt.clone(), n: normale.clone() }; return anteil; });
@@ -708,6 +711,7 @@ function starte(teile) {
         laser.forEach(function (o) {
             if (o.los === undefined) return;
             var g = o.weg = lichtweg(w, o), z = g.ziel; g.spiegel.forEach(function (s) { s.benutzt = true; });
+            if (z && z.typ === "tuer" && g.punkte[g.punkte.length - 1][1] > z.teil.y - MASS.tuer.h / 2) z = null;      // nur das Auge zählt, nicht das Türblatt
             if (z !== o.auf) { o.auf = z; o.warm = 0; }
             if (!z || !z.lichtziel && z.typ !== "ballon" || z.fertig) return;
             o.warm += dt; w.fliesst = true; if (o.warm < 0.3) return;      // kurz aufwärmen, damit man den Strahl vorher sieht
