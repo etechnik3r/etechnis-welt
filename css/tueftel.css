@@ -234,4 +234,5 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
 @media (max-width: 760px) and (orientation: landscape) { .fortschritt { gap: 10px; padding-inline: 12px; } .fortschritt .knopf svg.i { display: none; } .bahn { min-width: 40px; } }
 /* Schmale Handys hochkant: Kacheln und Kopfzeile dürfen nicht über den Rand ragen */
 @media (orientation: portrait) and (max-width: 600px) { .felder, .bilder { grid-template-columns: repeat(2, minmax(0, 1fr)); } .zeile span { min-width: 0; overflow-wrap: break-word; hyphens: auto; } }
-@media (max-width: 385px) { .kopf { gap: 6px; } .kopf h1 { font-size: 18px; } .karte { padding-inline: 10px; } }
+@media (max-width: 385px) { .kopf { gap: 6px; } .kopf h1 { font-size: 17px; } .karte { padding-inline: 10px; } .fortschritt { gap: 8px; padding-inline: 10px; font-size: 16px; } }
+@media (max-width: 335px) { .karte > .kopf .knopf { padding: 0 7px; min-width: 46px; } }
