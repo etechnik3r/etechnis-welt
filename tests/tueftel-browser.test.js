@@ -187,9 +187,9 @@ test("Browser", { concurrency: 4 }, async (t) => {
             await p.locator("#zumAlbum").tap(); assert.match(await p.locator("#blattTitel").textContent(), /Neue Werkzeuge/); let n = 0;
             await p.locator(".klebe").nth(9).tap(); assert.match(await p.locator("#fehlt").textContent(), /noch zu/); await p.locator("#fehlt .btns button").first().tap();
             await p.locator("#blattVor").tap(); assert.equal(await p.locator("#blattVor").isDisabled(), true); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b);
-            for (let i = 0; i < 5; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length + 3);      // dazu drei Forscher-Sticker
+            for (let i = 0; i < 6; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length + 3);      // dazu drei Forscher-Sticker
             const klein = await p.evaluate(() => [...document.querySelectorAll("#album button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length); assert.equal(klein, 0);
-            for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
+            for (let i = 0; i < 5; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
         }
     });
     const laborLauf = async (p, stufe, antwort) => { await p.locator("#laborStufen button").nth(stufe).click(); await p.locator("#laborAntworten button").nth(antwort).click(); await p.waitForFunction(() => tueftelTest.labor().ergebnis, null, { timeout: 25000 }); return (await p.evaluate(() => tueftelTest.labor())).ergebnis; };
@@ -199,7 +199,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         for (const n of [2, 3, 1, 2]) { await knopf("kraft").click(); assert.equal((await k()).kraft, n); assert.match(await p.locator("#text").textContent(), new RegExp(`^Stärke ${n} von 3`)); }
         await p.locator("#undo").click(); assert.equal((await k()).kraft, 1); await p.mouse.click(...await H.ort(p, 500, 490)); await p.keyboard.press("s"); assert.equal((await k()).kraft, 2);
         for (let i = 0; i < 7; i++) await knopf("rechts").click(); assert.equal((await k()).dreh, 75); assert.match(await p.locator("#text").textContent(), /^Weiter geht es nicht/); await p.locator("#undo").click(); assert.equal((await k()).dreh, 60);
-        await p.reload(); await p.waitForSelector("body[data-bereit]"); await p.locator(".feld").nth(nr("zielen")).click(); await H.los(p); const t = await k(); assert.deepEqual([t.kraft, t.dreh], [2, 60]);
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); await H.los(p); const t = await k(); assert.deepEqual([t.kraft, t.dreh], [2, 60]);
         await p.locator(".stueck").waitFor(); assert.equal(await p.locator("#griffe").isVisible(), false); await zu(p);
     });
     pruefe("Konfetti-Kanone: andere Teile haben keinen Stärke-Knopf, Fips nennt Stärke und fehlenden Auslöser", async () => {
@@ -208,8 +208,8 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await H.setze(p, { ...l.loesung[1], kraft: 2 }); const lauf = async () => { await p.waitForTimeout(350); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); };
         await lauf(); assert.match(await text(), /Gute Stelle! Stell die Konfetti-Kanone auf Stärke 3\./);
         await p.locator("#griffe [data-g=kraft]").click(); await p.waitForTimeout(350); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); await zu(p);
-        const q = await seite(1024, 768); await H.oeffne(q, basis, nr("knopf")); await H.setze(q, { typ: "rampe", x: 170, y: 440, dreh: -30 }); await q.locator("#start").click(); await q.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 });
-        assert.match(await q.locator("#text").textContent(), /roten Knopf|roten Punkte/); await zu(q);
+        const q = await seite(1024, 768, { hilfe: "spaeter" }); await H.oeffne(q, basis, nr("knopf")); await H.setze(q, { typ: "rampe", x: 170, y: 440, dreh: -30 }); await q.locator("#start").click(); await q.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 });
+        assert.match(await q.locator("#text").textContent(), /Kanone hat nicht gezündet/); await zu(q);
     });
     pruefe("Forscherlabor: erst ab drei Missionen, wird einmal angeboten und unterbricht nie", async () => {
         const p = await mitStand(1024, 768, 2, { stand: { gesehen: { luecke: 1 } } }); await H.oeffne(p, basis); assert.equal(await p.locator("#labortuer").isVisible(), false);
