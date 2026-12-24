@@ -1131,6 +1131,247 @@
       "mission": {"bild": "muehle", "x": 560, "y": 450, "titel": "Dreh die Windmühle!", "text": "Der Müller will Mehl mahlen. Die Glocke löst die Bremse der Mühle.", "erfolg": "Die Mühle dreht sich!"}
     },
     {
+      "id": "strom",
+      "name": "Strom an!",
+      "aufgabe": "Neue Teile: Batterie und Fahrstuhl! Lass die Kugel gegen einen roten Knopf rollen.",
+      "fest": [
+        {"typ": "kugel", "x": 60, "y": 40},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "lift", "x": 470, "y": 290, "dreh": 15},
+        {"typ": "kugel", "x": 470, "y": 262},
+        {"typ": "glocke", "x": 600, "y": 150}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "rampe", "x": 115, "y": 130, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf an der Batterie."}
+      ],
+      "tipps": {"denk": "Die Batterie wartet auf einen Stoß. Wie kommt die Kugel dorthin?"},
+      "warum": "In der Batterie steckt Energie. Durch das Kabel fließt Strom zum Fahrstuhl, und er fährt hoch.",
+      "mission": {"bild": "baumhaus", "x": 820, "y": 300, "titel": "Im Baumhaus ist es dunkel!", "text": "Knips mit der Glocke das Licht an! Übrigens: Diese Batterie ist ein Spielzeug. An echte Steckdosen und Kabel gehen nur Erwachsene!", "erfolg": "Klick! Im Baumhaus wird es gemütlich!"}
+    },
+    {
+      "id": "kabel",
+      "name": "Die Kabelrolle",
+      "aufgabe": "Ein neues Teil: die Kabelrolle! Der Strom kommt nicht bis zum Fahrstuhl.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "lift", "x": 660, "y": 330, "dreh": 15},
+        {"typ": "kugel", "x": 660, "y": 302},
+        {"typ": "glocke", "x": 790, "y": 190}
+      ],
+      "vorrat": [
+        {"typ": "kabel", "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "kabel", "x": 470, "y": 240, "wozu": "Sie bringt den Strom von der Batterie zum Fahrstuhl."}
+      ],
+      "tipps": {"denk": "Der gelbe Kreis zeigt, wie weit ein Kabel reicht. Wo passt die Rolle dazwischen?"},
+      "warum": "Im Kabel stecken zwei Drähte: einer hin und einer zurück. Nur in einem geschlossenen Kreis fließt Strom.",
+      "mission": {"bild": "ampel", "x": 380, "y": 420, "titel": "Die Ampel ist aus!", "text": "Niemand weiß, wer fahren darf. Schalte sie mit der Glocke wieder ein!", "erfolg": "Ping! Die Ampel leuchtet wieder!"}
+    },
+    {
+      "id": "fahrstuhl",
+      "name": "Alles einsteigen!",
+      "aufgabe": "Die Kugel will nach oben. Stell den Fahrstuhl so hin, dass sie einsteigen kann!",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "kabel", "x": 420, "y": 300},
+        {"typ": "kugel", "x": 600, "y": 330},
+        {"typ": "glocke", "x": 705, "y": 150}
+      ],
+      "vorrat": [
+        {"typ": "lift", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "lift", "x": 600, "y": 400, "dreh": 15, "wozu": "Er fängt die Kugel auf und fährt sie hoch zur Glocke."}
+      ],
+      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Was sollte unter ihr stehen?"},
+      "warum": "Zum Hochheben braucht man Energie. Beim Fahrstuhl kommt sie aus dem Strom.",
+      "mission": {"bild": "kaese", "x": 860, "y": 330, "titel": "Die Maus kommt nicht an den Käse!", "text": "Der Tisch ist viel zu hoch. Hilf ihr mit der Glocke hinauf!", "erfolg": "Mampf! Die Maus lässt es sich schmecken!"}
+    },
+    {
+      "id": "motor",
+      "name": "Der Motor",
+      "aufgabe": "Ein neues Teil: der Motor! Mit Strom dreht er das Mühlrad.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "muehlrad", "x": 350, "y": 340},
+        {"typ": "brett", "x": 480, "y": 420, "b": 190, "h": 16},
+        {"typ": "kugel", "x": 420, "y": 394},
+        {"typ": "glocke", "x": 700, "y": 440}
+      ],
+      "vorrat": [
+        {"typ": "motor", "dreh": -15, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "motor", "x": 350, "y": 250, "dreh": 15, "wozu": "Er dreht das Mühlrad, und das schiebt die Kugel an."}
+      ],
+      "tipps": {"denk": "Die Zähne müssen sich berühren. Die roten Pfeile zeigen, wie herum der Motor läuft."},
+      "warum": "Ein Motor macht aus Strom Bewegung. Zwei Zahnräder nebeneinander drehen sich immer entgegengesetzt.",
+      "mission": {"bild": "waschbaer", "x": 820, "y": 220, "titel": "Der Waschbär wartet auf seine Socken!", "text": "Die Waschmaschine steht still. Wirf sie mit der Glocke an!", "erfolg": "Schleuder! Alle Socken sind sauber!"}
+    },
+    {
+      "id": "getriebe",
+      "name": "Das Zahnrad dazwischen",
+      "aufgabe": "Der Motor kommt nicht bis zum Mühlrad. Was fehlt dazwischen?",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "motor", "x": 330, "y": 300, "dreh": -15},
+        {"typ": "muehlrad", "x": 510, "y": 300},
+        {"typ": "brett", "x": 640, "y": 380, "b": 190, "h": 16},
+        {"typ": "kugel", "x": 580, "y": 354},
+        {"typ": "glocke", "x": 790, "y": 400}
+      ],
+      "vorrat": [
+        {"typ": "zahnrad", "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "zahnrad", "x": 420, "y": 300, "wozu": "Es gibt die Drehung vom Motor an das Mühlrad weiter."}
+      ],
+      "tipps": {"denk": "Schau auf die Lücke zwischen Motor und Mühlrad. Welches Teil hat auch Zähne?"},
+      "warum": "Zahnräder geben die Bewegung weiter. Mit einem Rad dazwischen drehen sich die beiden äußeren gleich herum.",
+      "mission": {"bild": "turmuhr", "x": 860, "y": 190, "titel": "Die Turmuhr ist stehen geblieben!", "text": "Keiner weiß, wie spät es ist. Bring sie mit der Glocke in Gang!", "erfolg": "Dong! Die Uhr geht wieder richtig!"}
+    },
+    {
+      "id": "solar",
+      "name": "Strom aus Licht",
+      "aufgabe": "Ein neues Teil: die Solarzelle! Sie macht Strom, wenn Licht auf sie fällt.",
+      "fest": [
+        {"typ": "kugel", "x": 70, "y": 370},
+        {"typ": "rampe", "x": 130, "y": 440, "dreh": 30},
+        {"typ": "laser", "x": 330, "y": 472, "dreh": 0},
+        {"typ": "spiegel", "x": 330, "y": 150, "dreh": -45},
+        {"typ": "lift", "x": 760, "y": 350, "dreh": 15},
+        {"typ": "kugel", "x": 760, "y": 322},
+        {"typ": "glocke", "x": 890, "y": 210}
+      ],
+      "vorrat": [
+        {"typ": "solar", "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "solar", "x": 665, "y": 150, "wozu": "Sie fängt das Licht ein und macht daraus Strom für den Fahrstuhl."}
+      ],
+      "tipps": {"denk": "Die roten Punkte zeigen den Weg vom Licht. Wo kann die Solarzelle es auffangen, nah genug am Fahrstuhl?"},
+      "warum": "Eine Solarzelle macht aus Licht Strom. Auf vielen Dächern macht sie das mit Sonnenlicht.",
+      "mission": {"bild": "schildkroete", "x": 560, "y": 380, "titel": "Der Schildkröte ist kalt!", "text": "Ihre Wärmelampe ist aus. Schalte sie mit der Glocke ein!", "erfolg": "Ahh! So schön warm!"}
+    },
+    {
+      "id": "dynamo",
+      "name": "Der Dynamo",
+      "aufgabe": "Ein neues Teil: der Dynamo! Wenn ihn etwas dreht, macht er Strom.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "muehlrad", "x": 350, "y": 320},
+        {"typ": "lift", "x": 620, "y": 400, "dreh": 15},
+        {"typ": "kugel", "x": 620, "y": 372},
+        {"typ": "glocke", "x": 750, "y": 260}
+      ],
+      "vorrat": [
+        {"typ": "dynamo", "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "dynamo", "x": 440, "y": 320, "wozu": "Das Mühlrad dreht ihn, und er macht Strom für den Fahrstuhl."}
+      ],
+      "tipps": {"denk": "Das Wasser dreht das Mühlrad. Was könnte sich noch mitdrehen?"},
+      "warum": "Der Dynamo ist ein umgekehrter Motor: Er macht aus Bewegung Strom. So arbeiten Wasserkraftwerke und Windräder.",
+      "mission": {"bild": "fahrrad", "x": 890, "y": 130, "titel": "Fips fährt im Dunkeln!", "text": "Sein Fahrradlicht geht nicht. Mach es mit der Glocke an!", "erfolg": "Hell! Fips kommt sicher nach Hause!"}
+    },
+    {
+      "id": "oben",
+      "name": "Hoch und hinüber",
+      "aufgabe": "Erst nach oben, dann nach rechts! Zwei Teile bringen die Kugel zur Glocke.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "kabel", "x": 400, "y": 280},
+        {"typ": "kugel", "x": 480, "y": 300},
+        {"typ": "glocke", "x": 830, "y": 330}
+      ],
+      "vorrat": [
+        {"typ": "lift", "dreh": 15, "anzahl": 1},
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "lift", "x": 480, "y": 360, "dreh": 15, "wozu": "Er fährt die Kugel nach oben."},
+        {"typ": "rampe", "x": 632, "y": 240, "dreh": 30, "wozu": "Auf ihr rollt die Kugel hinüber zur Glocke."}
+      ],
+      "tipps": {"denk": "Der Fahrstuhl wirft die Kugel oben nach rechts ab. Was fängt sie dort auf?"},
+      "warum": "Oben hat die Kugel viel Energie. Beim Hinunterrollen wird daraus Schwung.",
+      "mission": {"bild": "eichhorn", "x": 880, "y": 150, "titel": "Das Eichhörnchen sucht seine Nüsse!", "text": "Der Winter kommt bald. Hilf ihm mit der Glocke beim Sammeln!", "erfolg": "Knusper! Der Vorrat ist voll!"}
+    },
+    {
+      "id": "stromkanone",
+      "name": "Mit Strom gezündet",
+      "aufgabe": "Die Glocke steckt in einem Kasten, der unten offen ist. Strom kann die Kanone zünden!",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "brett", "x": 560, "y": 98, "b": 110, "h": 14},
+        {"typ": "brett", "x": 512, "y": 190, "b": 14, "h": 170},
+        {"typ": "brett", "x": 608, "y": 190, "b": 14, "h": 170},
+        {"typ": "glocke", "x": 560, "y": 130}
+      ],
+      "vorrat": [
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "kanone", "dreh": 15, "anzahl": 1, "kraft": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "kabel", "x": 420, "y": 308, "wozu": "Sie bringt den Strom von der Batterie zur Kanone."},
+        {"typ": "kanone", "x": 560, "y": 472, "dreh": 0, "kraft": 3, "wozu": "Sie schießt gerade nach oben in den Kasten."}
+      ],
+      "tipps": {"denk": "Von wo kommt die Kugel in den Kasten? Und wie kommt der Strom zur Kanone?"},
+      "warum": "Strom ist blitzschnell. Er kann etwas auslösen, das weit weg steht, zum Beispiel eine Türklingel.",
+      "mission": {"bild": "tannenbaum", "x": 840, "y": 300, "titel": "Der Weihnachtsbaum leuchtet nicht!", "text": "Gleich kommen die Gäste. Schalte mit der Glocke die Lichterkette ein!", "erfolg": "Oh! Der ganze Baum funkelt!"}
+    },
+    {
+      "id": "stromlicht",
+      "name": "Strom macht Licht",
+      "aufgabe": "Bring den Strom zum Laser und das Licht zum Ballon!",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "laser", "x": 560, "y": 472, "dreh": 0},
+        {"typ": "schwebe", "x": 850, "y": 200},
+        {"typ": "glocke", "x": 850, "y": 340}
+      ],
+      "vorrat": [
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "spiegel", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "kabel", "x": 420, "y": 310, "wozu": "Sie bringt den Strom von der Batterie zum Laser."},
+        {"typ": "spiegel", "x": 560, "y": 160, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."}
+      ],
+      "tipps": {"denk": "Erst braucht der Laser Strom. Wohin leuchtet er dann?"},
+      "warum": "Eine Lampe macht aus Strom Licht. Eine Solarzelle macht es genau andersherum.",
+      "mission": {"bild": "kino", "x": 690, "y": 370, "titel": "Im Kino ist die Leinwand schwarz!", "text": "Alle warten auf den Film. Starte ihn mit der Glocke!", "erfolg": "Film ab! Die Ente ist der Star!"}
+    },
+    {
       "id": "muehlband",
       "name": "Band und Mühle",
       "aufgabe": "Die obere Kugel soll die untere anschubsen. Aber sie ist viel zu weit weg!",
@@ -1587,6 +1828,296 @@
       "tipps": {"denk": "Das sind zwei Aufgaben: eine für die Kugel, eine für den Ballon. Drück nach jedem Teil auf Start und schau, wie weit es klappt."},
       "warum": "Drehen, schubsen, tragen, lenken, steigen: So viele Bewegungen in einer einzigen Maschine! Jedes Teil gibt seinen Schwung weiter.",
       "mission": {"bild": "pokal", "x": 510, "y": 130, "titel": "Der goldene Pokal!", "text": "Unter dem Tuch wartet der Preis für den besten Tüftler. Zwei Glocken lüften es!", "erfolg": "Du bist Tüftelmeister!"}
+    },
+    {
+      "id": "wasserkraft",
+      "name": "Das Wasserkraftwerk",
+      "aufgabe": "Aus Wasser soll Strom werden! Bau das Kraftwerk fertig.",
+      "fest": [
+        {"typ": "kugel", "x": 60, "y": 40},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "muehlrad", "x": 350, "y": 320},
+        {"typ": "lift", "x": 800, "y": 400, "dreh": 15},
+        {"typ": "kugel", "x": 800, "y": 372},
+        {"typ": "glocke", "x": 925, "y": 260}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1},
+        {"typ": "dynamo", "anzahl": 1},
+        {"typ": "kabel", "anzahl": 1}
+      ],
+      "par": 3,
+      "loesung": [
+        {"typ": "rampe", "x": 115, "y": 130, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf am Tank."},
+        {"typ": "dynamo", "x": 440, "y": 320, "wozu": "Das Mühlrad dreht ihn, und er macht Strom."},
+        {"typ": "kabel", "x": 620, "y": 330, "wozu": "Sie bringt den Strom bis zum Fahrstuhl."}
+      ],
+      "tipps": {"denk": "Geh der Reihe nach vor: Wasser, Mühlrad, Dynamo, Kabel, Fahrstuhl."},
+      "warum": "Fallendes Wasser dreht das Rad, das Rad dreht den Dynamo, und der macht Strom. So läuft es auch am Staudamm.",
+      "mission": {"bild": "toaster", "x": 560, "y": 140, "titel": "Der Toaster ist kalt!", "text": "Zum Frühstück gibt es nur weiches Brot. Heize ihn mit der Glocke an!", "erfolg": "Pling! Der Toast ist knusprig!"}
+    },
+    {
+      "id": "sonnenlift",
+      "name": "Der Sonnenfahrstuhl",
+      "aufgabe": "Mit Licht nach oben! Bau Spiegel, Solarzelle und Fahrstuhl ein.",
+      "fest": [
+        {"typ": "kugel", "x": 70, "y": 370},
+        {"typ": "rampe", "x": 130, "y": 440, "dreh": 30},
+        {"typ": "laser", "x": 330, "y": 472, "dreh": 0},
+        {"typ": "kugel", "x": 740, "y": 270},
+        {"typ": "glocke", "x": 865, "y": 145}
+      ],
+      "vorrat": [
+        {"typ": "spiegel", "dreh": 0, "anzahl": 1},
+        {"typ": "solar", "anzahl": 1},
+        {"typ": "lift", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 3,
+      "loesung": [
+        {"typ": "spiegel", "x": 330, "y": 150, "dreh": -45, "wozu": "Er lenkt den Strahl zur Seite."},
+        {"typ": "solar", "x": 610, "y": 150, "wozu": "Sie macht aus dem Licht Strom."},
+        {"typ": "lift", "x": 740, "y": 340, "dreh": 15, "wozu": "Er fängt die Kugel auf und fährt sie hoch."}
+      ],
+      "tipps": {"denk": "Unter der Kugel fehlt etwas. Und woher bekommt es Strom?"},
+      "warum": "Licht wird zu Strom, und Strom wird zu Bewegung. Energie verschwindet nie, sie verwandelt sich nur.",
+      "mission": {"bild": "sonnenblume", "x": 540, "y": 400, "titel": "Die Sonnenblume lässt den Kopf hängen!", "text": "Seit Tagen ist es grau. Hol mit der Glocke die Sonne hervor!", "erfolg": "Strahlend schön! Die Blume lacht!"}
+    },
+    {
+      "id": "kettenkraft",
+      "name": "Kraft auf Umwegen",
+      "aufgabe": "Der Motor hat keinen Strom, und das Mühlrad ist weit weg. Was fehlt?",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "motor", "x": 440, "y": 340, "dreh": 15},
+        {"typ": "muehlrad", "x": 710, "y": 340},
+        {"typ": "brett", "x": 840, "y": 420, "b": 190, "h": 16},
+        {"typ": "kugel", "x": 780, "y": 394},
+        {"typ": "glocke", "x": 963, "y": 440}
+      ],
+      "vorrat": [
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "zahnrad", "anzahl": 2}
+      ],
+      "par": 3,
+      "loesung": [
+        {"typ": "kabel", "x": 360, "y": 260, "wozu": "Sie bringt den Strom zum Motor."},
+        {"typ": "zahnrad", "x": 530, "y": 340, "wozu": "Es nimmt die Drehung vom Motor auf."},
+        {"typ": "zahnrad", "x": 620, "y": 340, "wozu": "Es gibt die Drehung an das Mühlrad weiter."}
+      ],
+      "tipps": {"denk": "Fang beim Mühlrad an und geh rückwärts. Welche Teile haben Zähne?"},
+      "warum": "Jedes Zahnrad dreht die Richtung um. Bei vier Rädern in einer Reihe drehen sich das erste und das letzte verschieden herum.",
+      "mission": {"bild": "achterbahn", "x": 860, "y": 160, "titel": "Die Achterbahn steckt fest!", "text": "Fips sitzt ganz oben. Gib der Bahn mit der Glocke neuen Schwung!", "erfolg": "Huiii! Alle kreischen vor Freude!"}
+    },
+    {
+      "id": "stromschuss",
+      "name": "Vom Wasser zum Konfetti",
+      "aufgabe": "Unter dem Tank ist alles leer. Bau ein Kraftwerk, das die Kanone zündet!",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "kanone", "x": 820, "y": 472, "dreh": -15, "kraft": 3},
+        {"typ": "glocke", "x": 490, "y": 110}
+      ],
+      "vorrat": [
+        {"typ": "muehlrad", "anzahl": 1},
+        {"typ": "dynamo", "anzahl": 1},
+        {"typ": "kabel", "anzahl": 1}
+      ],
+      "par": 3,
+      "loesung": [
+        {"typ": "muehlrad", "x": 350, "y": 320, "wozu": "Das Wasser dreht es."},
+        {"typ": "dynamo", "x": 440, "y": 320, "wozu": "Das Mühlrad dreht ihn, und er macht Strom."},
+        {"typ": "kabel", "x": 630, "y": 396, "wozu": "Sie bringt den Strom bis zur Kanone."}
+      ],
+      "tipps": {"denk": "Was dreht sich, wenn Wasser darauf fällt? Und was macht daraus Strom?"},
+      "warum": "Das Kraftwerk steht links und die Kanone rechts. Mit einem Kabel kann Strom weit reisen.",
+      "mission": {"bild": "gitarre", "x": 900, "y": 200, "titel": "Die Rockband hat keinen Strom!", "text": "Das Konzert fängt gleich an. Schalte mit der Glocke die Verstärker ein!", "erfolg": "Rock'n'Roll! Die Bühne bebt!"}
+    },
+    {
+      "id": "beide",
+      "name": "Eine Batterie für zwei",
+      "aufgabe": "Zwei Glocken und nur eine Batterie! Beide müssen klingeln.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "muehlrad", "x": 350, "y": 380},
+        {"typ": "brett", "x": 480, "y": 460, "b": 190, "h": 16},
+        {"typ": "kugel", "x": 420, "y": 434},
+        {"typ": "glocke", "x": 690, "y": 430, "alle": true},
+        {"typ": "kugel", "x": 760, "y": 250},
+        {"typ": "glocke", "x": 870, "y": 60, "alle": true}
+      ],
+      "vorrat": [
+        {"typ": "motor", "dreh": -15, "anzahl": 1},
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "lift", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 3,
+      "loesung": [
+        {"typ": "motor", "x": 350, "y": 290, "dreh": 15, "wozu": "Er dreht das Mühlrad für die untere Glocke."},
+        {"typ": "kabel", "x": 550, "y": 250, "wozu": "Sie bringt den Strom weiter nach rechts."},
+        {"typ": "lift", "x": 760, "y": 310, "dreh": 15, "wozu": "Er fährt die obere Kugel zur Glocke."}
+      ],
+      "tipps": {"denk": "Unten hilft das Mühlrad. Was braucht die Kugel rechts oben?"},
+      "warum": "Eine Batterie kann mehrere Geräte zugleich antreiben. In echt ist sie dann schneller leer.",
+      "mission": {"bild": "pandas", "x": 890, "y": 380, "titel": "Die Pandas können nicht wippen!", "text": "Ihre Wippe klemmt. Löse sie mit beiden Glocken!", "erfolg": "Hoch und runter! Die Pandas lachen!"}
+    },
+    {
+      "id": "staffel",
+      "name": "Der Staffellauf",
+      "aufgabe": "Die erste Kugel fährt hoch und soll dann die zweite Batterie einschalten.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "lift", "x": 480, "y": 300, "dreh": 15},
+        {"typ": "kugel", "x": 480, "y": 272},
+        {"typ": "batterie", "x": 770, "y": 265},
+        {"typ": "brett", "x": 732, "y": 150, "b": 10, "h": 130},
+        {"typ": "kugel", "x": 895, "y": 370},
+        {"typ": "glocke", "x": 785, "y": 140}
+      ],
+      "vorrat": [
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "rampe", "dreh": 0, "anzahl": 1},
+        {"typ": "lift", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 3,
+      "loesung": [
+        {"typ": "kabel", "x": 390, "y": 250, "wozu": "Sie bringt den Strom zum ersten Fahrstuhl."},
+        {"typ": "rampe", "x": 625, "y": 250, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum Knopf der zweiten Batterie."},
+        {"typ": "lift", "x": 895, "y": 410, "dreh": -15, "wozu": "Er fährt die zweite Kugel zur Glocke."}
+      ],
+      "tipps": {"denk": "Oben fällt die Kugel nach rechts. Wie erreicht sie den roten Knopf? Und wohin soll die zweite Kugel?"},
+      "warum": "Wie beim Staffellauf gibt eine Kugel an die nächste weiter. Jeder Fahrstuhl hat dafür seine eigene Batterie.",
+      "mission": {"bild": "drohne", "x": 600, "y": 425, "titel": "Das Paket kommt nicht an!", "text": "Die Drohne schläft noch auf der Wiese. Starte sie mit der Glocke!", "erfolg": "Brumm! Das Paket ist unterwegs!"}
+    },
+    {
+      "id": "lichtwerk",
+      "name": "Die Lichtshow",
+      "aufgabe": "Strom, Licht und eine hohe Wand! Vier Teile fehlen noch.",
+      "fest": [
+        {"typ": "kugel", "x": 40, "y": 80},
+        {"typ": "rampe", "x": 105, "y": 135, "dreh": 15},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "laser", "x": 400, "y": 472, "dreh": 0},
+        {"typ": "brett", "x": 520, "y": 307, "b": 20, "h": 434},
+        {"typ": "schwebe", "x": 800, "y": 240},
+        {"typ": "glocke", "x": 960, "y": 390}
+      ],
+      "vorrat": [
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "spiegel", "dreh": 0, "anzahl": 2},
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 4,
+      "loesung": [
+        {"typ": "kabel", "x": 330, "y": 300, "wozu": "Sie bringt den Strom zum Laser."},
+        {"typ": "spiegel", "x": 400, "y": 60, "dreh": -45, "wozu": "Er lenkt den Strahl über die Wand."},
+        {"typ": "spiegel", "x": 800, "y": 60, "dreh": 45, "wozu": "Er lenkt den Strahl nach unten zum Ballon."},
+        {"typ": "rampe", "x": 830, "y": 390, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zur Glocke."}
+      ],
+      "tipps": {"denk": "Folge erst dem Strom, dann dem Licht und zuletzt der Kugel."},
+      "warum": "Strom wird zu Licht, das Licht lässt den Ballon platzen, und die Kugel rollt los. Vier kleine Schritte, eine große Wirkung.",
+      "mission": {"bild": "theater", "x": 650, "y": 400, "titel": "Der Vorhang klemmt!", "text": "Das Publikum wartet, und Fips spielt den König. Öffne mit der Glocke den Vorhang!", "erfolg": "Bravo! Alle klatschen!"}
+    },
+    {
+      "id": "anstoss",
+      "name": "Der lange Anlauf",
+      "aufgabe": "Zwei Batterien, drei Kugeln und ein Mühlrad. Was startet was?",
+      "fest": [
+        {"typ": "kugel", "x": 60, "y": 40},
+        {"typ": "brett", "x": 256, "y": 362, "b": 16, "h": 324},
+        {"typ": "brett", "x": 348, "y": 82, "b": 14, "h": 164},
+        {"typ": "batterie", "x": 282, "y": 145},
+        {"typ": "muehlrad", "x": 350, "y": 340},
+        {"typ": "brett", "x": 480, "y": 420, "b": 190, "h": 16},
+        {"typ": "kugel", "x": 420, "y": 394},
+        {"typ": "batterie", "x": 860, "y": 440},
+        {"typ": "kugel", "x": 900, "y": 290},
+        {"typ": "glocke", "x": 778, "y": 130}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 2},
+        {"typ": "motor", "dreh": -15, "anzahl": 1},
+        {"typ": "lift", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 4,
+      "loesung": [
+        {"typ": "rampe", "x": 115, "y": 130, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zur ersten Batterie."},
+        {"typ": "motor", "x": 350, "y": 250, "dreh": 15, "wozu": "Er dreht das Mühlrad, und das schiebt die zweite Kugel an."},
+        {"typ": "rampe", "x": 660, "y": 450, "dreh": 15, "wozu": "Auf ihr rollt die Kugel zum Knopf der zweiten Batterie."},
+        {"typ": "lift", "x": 900, "y": 330, "dreh": -15, "wozu": "Er fährt die letzte Kugel zur Glocke."}
+      ],
+      "tipps": {"denk": "Geh rückwärts: Die Glocke hängt oben. Wer bringt die letzte Kugel dorthin?"},
+      "warum": "In einer Kettenreaktion löst jeder Schritt den nächsten aus. Fehlt nur einer, bleibt alles stehen.",
+      "mission": {"bild": "elektroauto", "x": 600, "y": 215, "titel": "Das Elektroauto ist leer!", "text": "Der Ausflug ans Meer muss warten. Lade es mit der Glocke auf!", "erfolg": "Summ! Das Auto flitzt los!"}
+    },
+    {
+      "id": "umweg",
+      "name": "Energie auf Reisen",
+      "aufgabe": "Wasser macht Strom, und Strom macht Licht. Und dann?",
+      "fest": [
+        {"typ": "kugel", "x": 60, "y": 40},
+        {"typ": "brett", "x": 256, "y": 362, "b": 16, "h": 324},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "muehlrad", "x": 350, "y": 320},
+        {"typ": "laser", "x": 490, "y": 472, "dreh": 0},
+        {"typ": "lift", "x": 790, "y": 310, "dreh": 15},
+        {"typ": "kugel", "x": 790, "y": 282},
+        {"typ": "glocke", "x": 915, "y": 140}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1},
+        {"typ": "dynamo", "anzahl": 1},
+        {"typ": "spiegel", "dreh": 0, "anzahl": 1},
+        {"typ": "solar", "anzahl": 1}
+      ],
+      "par": 4,
+      "loesung": [
+        {"typ": "rampe", "x": 115, "y": 130, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf am Tank."},
+        {"typ": "dynamo", "x": 440, "y": 320, "wozu": "Das Mühlrad dreht ihn, und er macht Strom für den Laser."},
+        {"typ": "spiegel", "x": 490, "y": 110, "dreh": -45, "wozu": "Er lenkt den Strahl zur Solarzelle."},
+        {"typ": "solar", "x": 685, "y": 110, "wozu": "Sie macht aus dem Licht wieder Strom für den Fahrstuhl."}
+      ],
+      "tipps": {"denk": "Vier Teile, vier Verwandlungen: Bewegung, Strom, Licht und noch einmal Strom."},
+      "warum": "Energie kann sich immer wieder verwandeln. Bei jedem Schritt wird aber ein bisschen davon zu Wärme.",
+      "mission": {"bild": "marsauto", "x": 650, "y": 390, "titel": "Das Marsauto antwortet nicht!", "text": "Es steht ganz allein auf dem Mars. Weck es mit der Glocke!", "erfolg": "Piep! Das Marsauto rollt weiter!"}
+    },
+    {
+      "id": "kraftwerk",
+      "name": "Das große Kraftwerk",
+      "aufgabe": "Dein Meisterstück: Fünf Teile fehlen in dieser Maschine!",
+      "fest": [
+        {"typ": "kugel", "x": 60, "y": 40},
+        {"typ": "brett", "x": 256, "y": 362, "b": 16, "h": 324},
+        {"typ": "tank", "x": 290, "y": 130},
+        {"typ": "muehlrad", "x": 350, "y": 320},
+        {"typ": "laser", "x": 665, "y": 472, "dreh": 0},
+        {"typ": "schwebe", "x": 800, "y": 190},
+        {"typ": "glocke", "x": 960, "y": 330}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 2},
+        {"typ": "dynamo", "anzahl": 1},
+        {"typ": "kabel", "anzahl": 1},
+        {"typ": "spiegel", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 5,
+      "loesung": [
+        {"typ": "rampe", "x": 115, "y": 130, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf am Tank."},
+        {"typ": "dynamo", "x": 440, "y": 320, "wozu": "Das Mühlrad dreht ihn, und er macht Strom."},
+        {"typ": "kabel", "x": 555, "y": 360, "wozu": "Sie bringt den Strom bis zum Laser."},
+        {"typ": "spiegel", "x": 665, "y": 154, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."},
+        {"typ": "rampe", "x": 830, "y": 330, "dreh": 30, "wozu": "Auf ihr rollt die letzte Kugel zur Glocke."}
+      ],
+      "tipps": {"denk": "Bau immer nur einen Schritt und probier ihn aus. Erst das Wasser, dann der Strom, dann das Licht."},
+      "warum": "Schwerkraft, Wasser, Strom und Licht arbeiten zusammen. Genau so denken Ingenieurinnen und Ingenieure!",
+      "mission": {"bild": "raumstation", "x": 910, "y": 110, "titel": "Die Raumstation ist ohne Strom!", "text": "Fips schwebt im Dunkeln. Schalte mit der Glocke alles wieder ein!", "erfolg": "Hallo Erde! Alle Lichter sind an!"}
     }
   ]
 }
