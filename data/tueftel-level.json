@@ -263,26 +263,6 @@
       "mission": {"bild": "katze", "x": 810, "y": 170, "titel": "Futter für Mimi!", "text": "Katze Mimi hat Hunger. Wirf die untere Kugel hoch zur Glocke!", "erfolg": "Mimi schnurrt!"}
     },
     {
-      "id": "seil",
-      "name": "Der Seilzug",
-      "aufgabe": "Ein neues Teil: der Seilzug! Heb die untere Kugel hoch zur Glocke.",
-      "fest": [
-        {"typ": "eisen", "x": 395, "y": 60},
-        {"typ": "kugel", "x": 605, "y": 436},
-        {"typ": "glocke", "x": 645, "y": 70}
-      ],
-      "vorrat": [
-        {"typ": "aufzug", "dreh": 15, "anzahl": 1}
-      ],
-      "par": 1,
-      "loesung": [
-        {"typ": "aufzug", "x": 500, "y": 260, "dreh": 15, "wozu": "Zieht etwas die eine Schale nach unten, geht die andere hoch."}
-      ],
-      "tipps": {"denk": "Der Seilzug hat zwei Schalen. Unter welcher Kugel muss die obere hängen, unter welcher die untere?"},
-      "warum": "Beide Schalen hängen an einem Seil. Die schwere Eisenkugel zieht die eine nach unten, darum geht die andere mit der leichten Kugel hoch.",
-      "mission": {"bild": "segel", "x": 850, "y": 240, "titel": "Hoch das Segel!", "text": "Das Schiff will losfahren. Die Glocke zieht das Segel hoch!", "erfolg": "Volle Fahrt voraus!"}
-    },
-    {
       "id": "rutsche",
       "name": "Rutschpartie",
       "aufgabe": "Bring die Kiste zur Glocke! Sie kann nicht rollen, nur rutschen.",
@@ -302,6 +282,26 @@
       "tipps": {"denk": "Holz ist rau, Eis ist glatt. Worauf rutscht die Kiste besser?"},
       "warum": "Holz ist rau und bremst die Kiste. Das nennt man Reibung. Eis ist sehr glatt, darum rutscht die Kiste weiter.",
       "mission": {"bild": "pinguin", "x": 830, "y": 170, "titel": "Der Pinguin will rutschen!", "text": "Der Pinguin wartet oben auf der Rutsche. Die Glocke gibt das Signal!", "erfolg": "Hui, der Pinguin rutscht!"}
+    },
+    {
+      "id": "seil",
+      "name": "Der Seilzug",
+      "aufgabe": "Ein neues Teil: der Seilzug! Heb die untere Kugel hoch zur Glocke.",
+      "fest": [
+        {"typ": "eisen", "x": 395, "y": 60},
+        {"typ": "kugel", "x": 605, "y": 436},
+        {"typ": "glocke", "x": 645, "y": 70}
+      ],
+      "vorrat": [
+        {"typ": "aufzug", "dreh": 15, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "aufzug", "x": 500, "y": 260, "dreh": 15, "wozu": "Zieht etwas die eine Schale nach unten, geht die andere hoch."}
+      ],
+      "tipps": {"denk": "Der Seilzug hat zwei Schalen. Unter welcher Kugel muss die obere hängen, unter welcher die untere?"},
+      "warum": "Beide Schalen hängen an einem Seil. Die schwere Eisenkugel zieht die eine nach unten, darum geht die andere mit der leichten Kugel hoch.",
+      "mission": {"bild": "segel", "x": 850, "y": 240, "titel": "Hoch das Segel!", "text": "Das Schiff will losfahren. Die Glocke zieht das Segel hoch!", "erfolg": "Volle Fahrt voraus!"}
     },
     {
       "id": "aufwaerts",
@@ -388,35 +388,6 @@
       "mission": {"bild": "krokodil", "x": 850, "y": 170, "titel": "Zähne putzen!", "text": "Das Krokodil hat gelbe Zähne. Läute die Glocke für die Zahnbürste!", "erfolg": "Blitzblank! Das Krokodil strahlt."}
     },
     {
-      "id": "steinkugel",
-      "name": "Steine und Sprung",
-      "aufgabe": "Die Steine schubsen die Kugel vom Brett. Wie kommt sie über die Wand?",
-      "fest": [
-        {"typ": "kugel", "x": 50, "y": 55},
-        {"typ": "rampe", "x": 115, "y": 150, "dreh": 15},
-        {"typ": "brett", "x": 395, "y": 259, "b": 310, "h": 18},
-        {"typ": "domino", "x": 270, "y": 208},
-        {"typ": "domino", "x": 412, "y": 208},
-        {"typ": "domino", "x": 480, "y": 208},
-        {"typ": "kugel", "x": 530, "y": 232},
-        {"typ": "brett", "x": 730, "y": 474, "b": 20, "h": 100},
-        {"typ": "glocke", "x": 850, "y": 340}
-      ],
-      "vorrat": [
-        {"typ": "domino", "anzahl": 1},
-        {"typ": "rampe", "dreh": 0, "anzahl": 1},
-        {"typ": "feder", "dreh": 0, "anzahl": 1}
-      ],
-      "par": 2,
-      "loesung": [
-        {"typ": "domino", "x": 350, "y": 208, "wozu": "Er schließt die Lücke in der Reihe."},
-        {"typ": "feder", "x": 610, "y": 455, "dreh": 15, "wozu": "Sie wirft die Kugel über die Wand."}
-      ],
-      "tipps": {"denk": "Mach erst die Reihe ganz. Schau dann, wohin die Kugel fällt."},
-      "warum": "Der letzte Stein schubst die Kugel vom Brett. Beim Fallen wird sie immer schneller. Dann wirft die Feder sie über die Wand.",
-      "mission": {"bild": "kuchen", "x": 850, "y": 140, "titel": "Kerzen an!", "text": "Fips hat Geburtstag. Die Glocke macht die Kerzen an.", "erfolg": "Alles Gute, Fips!"}
-    },
-    {
       "id": "schubs",
       "name": "Schwung und Eis",
       "aufgabe": "Das Pendel stößt die Kiste an. Worauf rutscht sie bis zur Glocke?",
@@ -465,28 +436,6 @@
       "tipps": {"denk": "Die Kugel rollt links herunter und muss zurück nach rechts. Welches Teil kann sie zurückwerfen?"},
       "warum": "Die Feder wird gedrückt und schubst die Kugel zurück. Die Kugel wirft den ersten Stein um, und der stößt den nächsten an.",
       "mission": {"bild": "schneemann", "x": 870, "y": 170, "titel": "Ein Hut für den Schneemann!", "text": "Der Schneemann hat noch keinen Hut. Lass die Glocke klingeln!", "erfolg": "Der Hut sitzt!"}
-    },
-    {
-      "id": "zweisprung",
-      "name": "Hüpf, hüpf!",
-      "aufgabe": "Zwei Wände, zwei Trampoline. Wo landet die Kugel nach dem ersten Sprung?",
-      "fest": [
-        {"typ": "kugel", "x": 120, "y": 60},
-        {"typ": "brett", "x": 330, "y": 404, "b": 20, "h": 240},
-        {"typ": "brett", "x": 630, "y": 447, "b": 20, "h": 154},
-        {"typ": "glocke", "x": 730, "y": 370}
-      ],
-      "vorrat": [
-        {"typ": "trampolin", "dreh": 0, "anzahl": 2}
-      ],
-      "par": 2,
-      "loesung": [
-        {"typ": "trampolin", "x": 120, "y": 480, "dreh": 15, "wozu": "Es wirft die Kugel über die erste Wand."},
-        {"typ": "trampolin", "x": 510, "y": 480, "dreh": 0, "wozu": "Es wirft die Kugel über die zweite Wand."}
-      ],
-      "tipps": {"denk": "Bau erst den ersten Sprung. Die roten Punkte zeigen dir, wo das zweite Trampolin hin muss."},
-      "warum": "Bei jedem Sprung geht etwas Schwung verloren. Darum ist der zweite Sprung niedriger als der erste.",
-      "mission": {"bild": "mond", "x": 850, "y": 160, "titel": "Hüpf auf dem Mond!", "text": "Fips ist auf dem Mond gelandet. Die Glocke gibt das Zeichen zum Hüpfen!", "erfolg": "Fips hüpft über den Mond!"}
     },
     {
       "id": "pendeldomino",
@@ -543,6 +492,28 @@
       "mission": {"bild": "schnecke", "x": 820, "y": 190, "titel": "Schneckenwecker", "text": "Die Schnecke steckt im Haus. Weck sie mit der Glocke!", "erfolg": "Guten Morgen, kleine Schnecke!"}
     },
     {
+      "id": "zweisprung",
+      "name": "Hüpf, hüpf!",
+      "aufgabe": "Zwei Wände, zwei Trampoline. Wo landet die Kugel nach dem ersten Sprung?",
+      "fest": [
+        {"typ": "kugel", "x": 120, "y": 60},
+        {"typ": "brett", "x": 330, "y": 404, "b": 20, "h": 240},
+        {"typ": "brett", "x": 630, "y": 447, "b": 20, "h": 154},
+        {"typ": "glocke", "x": 730, "y": 370}
+      ],
+      "vorrat": [
+        {"typ": "trampolin", "dreh": 0, "anzahl": 2}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "trampolin", "x": 120, "y": 480, "dreh": 15, "wozu": "Es wirft die Kugel über die erste Wand."},
+        {"typ": "trampolin", "x": 510, "y": 480, "dreh": 0, "wozu": "Es wirft die Kugel über die zweite Wand."}
+      ],
+      "tipps": {"denk": "Bau erst den ersten Sprung. Die roten Punkte zeigen dir, wo das zweite Trampolin hin muss."},
+      "warum": "Bei jedem Sprung geht etwas Schwung verloren. Darum ist der zweite Sprung niedriger als der erste.",
+      "mission": {"bild": "mond", "x": 850, "y": 160, "titel": "Hüpf auf dem Mond!", "text": "Fips ist auf dem Mond gelandet. Die Glocke gibt das Zeichen zum Hüpfen!", "erfolg": "Fips hüpft über den Mond!"}
+    },
+    {
       "id": "abpraller",
       "name": "Abpraller",
       "aufgabe": "Die Glocke hängt unter dem Brett. Schick die Kugel hin und wieder zurück!",
@@ -587,30 +558,33 @@
       "mission": {"bild": "wal", "x": 860, "y": 140, "titel": "Weck den Wal!", "text": "Der Wal schläft tief im Meer. Weck ihn mit der Glocke!", "erfolg": "Der Wal ist wach!"}
     },
     {
-      "id": "anschubsen",
-      "name": "Anschubsen",
-      "aufgabe": "Die Kugel soll die Dominosteine umwerfen.",
+      "id": "steinkugel",
+      "name": "Steine und Sprung",
+      "aufgabe": "Die Steine schubsen die Kugel vom Brett. Wie kommt sie über die Wand?",
       "fest": [
-        {"typ": "kugel", "x": 180, "y": 120},
-        {"typ": "brett", "x": 650, "y": 409, "b": 440, "h": 18},
-        {"typ": "domino", "x": 470, "y": 358},
-        {"typ": "domino", "x": 530, "y": 358},
-        {"typ": "domino", "x": 680, "y": 358},
-        {"typ": "domino", "x": 740, "y": 358},
-        {"typ": "glocke", "x": 815, "y": 296}
+        {"typ": "kugel", "x": 50, "y": 55},
+        {"typ": "rampe", "x": 115, "y": 150, "dreh": 15},
+        {"typ": "brett", "x": 395, "y": 259, "b": 310, "h": 18},
+        {"typ": "domino", "x": 270, "y": 208},
+        {"typ": "domino", "x": 412, "y": 208},
+        {"typ": "domino", "x": 480, "y": 208},
+        {"typ": "kugel", "x": 530, "y": 232},
+        {"typ": "brett", "x": 730, "y": 474, "b": 20, "h": 100},
+        {"typ": "glocke", "x": 850, "y": 340}
       ],
       "vorrat": [
+        {"typ": "domino", "anzahl": 1},
         {"typ": "rampe", "dreh": 0, "anzahl": 1},
-        {"typ": "domino", "anzahl": 2}
+        {"typ": "feder", "dreh": 0, "anzahl": 1}
       ],
       "par": 2,
       "loesung": [
-        {"typ": "rampe", "x": 235, "y": 200, "dreh": 30, "wozu": "Sie lenkt die Kugel zu den Steinen."},
-        {"typ": "domino", "x": 605, "y": 358, "wozu": "Er schließt die Lücke in der Reihe."}
+        {"typ": "domino", "x": 350, "y": 208, "wozu": "Er schließt die Lücke in der Reihe."},
+        {"typ": "feder", "x": 610, "y": 455, "dreh": 15, "wozu": "Sie wirft die Kugel über die Wand."}
       ],
-      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Was lenkt sie zu den Steinen?"},
-      "warum": "Je höher die Kugel startet, desto mehr Energie hat sie. Beim Rollen wird daraus Schwung, und der wirft den ersten Stein um.",
-      "mission": {"bild": "truhe", "x": 850, "y": 120, "titel": "Öffne die Schatztruhe!", "text": "Was ist wohl in der Truhe? Die Glocke öffnet das Schloss.", "erfolg": "Der Schatz ist da!"}
+      "tipps": {"denk": "Mach erst die Reihe ganz. Schau dann, wohin die Kugel fällt."},
+      "warum": "Der letzte Stein schubst die Kugel vom Brett. Beim Fallen wird sie immer schneller. Dann wirft die Feder sie über die Wand.",
+      "mission": {"bild": "kuchen", "x": 850, "y": 140, "titel": "Kerzen an!", "text": "Fips hat Geburtstag. Die Glocke macht die Kerzen an.", "erfolg": "Alles Gute, Fips!"}
     },
     {
       "id": "schubser",
@@ -635,30 +609,30 @@
       "mission": {"bild": "zug", "x": 850, "y": 140, "titel": "Abfahrt!", "text": "Der Zug wartet auf das Signal. Lass die Glocke klingeln!", "erfolg": "Der Zug fährt los!"}
     },
     {
-      "id": "zweikugeln",
-      "name": "Zwei Kugeln",
-      "aufgabe": "Zwei Kugeln! Was muss zuerst passieren, damit die untere hochfliegt?",
+      "id": "anschubsen",
+      "name": "Anschubsen",
+      "aufgabe": "Die Kugel soll die Dominosteine umwerfen.",
       "fest": [
-        {"typ": "kugel", "x": 240, "y": 93},
-        {"typ": "brett", "x": 330, "y": 120, "b": 260, "h": 18},
-        {"typ": "brett", "x": 545, "y": 170, "b": 18, "h": 260},
-        {"typ": "brett", "x": 702, "y": 412, "b": 18, "h": 224},
-        {"typ": "kugel", "x": 634, "y": 460},
-        {"typ": "glocke", "x": 599, "y": 336}
+        {"typ": "kugel", "x": 180, "y": 120},
+        {"typ": "brett", "x": 650, "y": 409, "b": 440, "h": 18},
+        {"typ": "domino", "x": 470, "y": 358},
+        {"typ": "domino", "x": 530, "y": 358},
+        {"typ": "domino", "x": 680, "y": 358},
+        {"typ": "domino", "x": 740, "y": 358},
+        {"typ": "glocke", "x": 815, "y": 296}
       ],
       "vorrat": [
         {"typ": "rampe", "dreh": 0, "anzahl": 1},
-        {"typ": "wippe", "dreh": 15, "anzahl": 1},
-        {"typ": "ventilator", "dreh": 0, "anzahl": 1}
+        {"typ": "domino", "anzahl": 2}
       ],
       "par": 2,
       "loesung": [
-        {"typ": "ventilator", "x": 130, "y": 75, "dreh": 0, "wozu": "Er schiebt die obere Kugel an."},
-        {"typ": "wippe", "x": 550, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
+        {"typ": "rampe", "x": 235, "y": 200, "dreh": 30, "wozu": "Sie lenkt die Kugel zu den Steinen."},
+        {"typ": "domino", "x": 605, "y": 358, "wozu": "Er schließt die Lücke in der Reihe."}
       ],
-      "tipps": {"denk": "Eine Kugel liegt schon nah bei der Glocke. Welches Teil kann sie hochwerfen, wenn die andere darauf fällt?"},
-      "warum": "Der Wind schiebt die obere Kugel an. Sie fällt auf die Wippe, und die wirft die untere Kugel hoch. Eins löst das andere aus.",
-      "mission": {"bild": "blume", "x": 830, "y": 180, "titel": "Lass die Blume blühen!", "text": "Die Blume hat Durst. Erst klingelt die Glocke, dann kommt Wasser.", "erfolg": "Die Blume blüht!"}
+      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Was lenkt sie zu den Steinen?"},
+      "warum": "Je höher die Kugel startet, desto mehr Energie hat sie. Beim Rollen wird daraus Schwung, und der wirft den ersten Stein um.",
+      "mission": {"bild": "truhe", "x": 850, "y": 120, "titel": "Öffne die Schatztruhe!", "text": "Was ist wohl in der Truhe? Die Glocke öffnet das Schloss.", "erfolg": "Der Schatz ist da!"}
     },
     {
       "id": "ecke",
@@ -846,6 +820,32 @@
       "tipps": {"denk": "Zieh erst den Seilzug ins Bild. In seine leere Schale muss etwas Schweres fallen."},
       "warum": "Die Eisenkugel ist viel schwerer als die andere Kugel. Darum saust ihre Schale nach unten und die andere nach oben.",
       "mission": {"bild": "kran", "x": 840, "y": 240, "titel": "Hilf dem Kranführer!", "text": "Das Vogelhaus soll nach oben. Die Glocke startet den Kran!", "erfolg": "Das Vogelhaus schwebt!"}
+    },
+    {
+      "id": "zweikugeln",
+      "name": "Zwei Kugeln",
+      "aufgabe": "Zwei Kugeln! Was muss zuerst passieren, damit die untere hochfliegt?",
+      "fest": [
+        {"typ": "kugel", "x": 240, "y": 93},
+        {"typ": "brett", "x": 330, "y": 120, "b": 260, "h": 18},
+        {"typ": "brett", "x": 545, "y": 170, "b": 18, "h": 260},
+        {"typ": "brett", "x": 702, "y": 412, "b": 18, "h": 224},
+        {"typ": "kugel", "x": 634, "y": 460},
+        {"typ": "glocke", "x": 599, "y": 336}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1},
+        {"typ": "wippe", "dreh": 15, "anzahl": 1},
+        {"typ": "ventilator", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "ventilator", "x": 130, "y": 75, "dreh": 0, "wozu": "Er schiebt die obere Kugel an."},
+        {"typ": "wippe", "x": 550, "y": 474, "dreh": 15, "wozu": "Sie wirft die untere Kugel hoch."}
+      ],
+      "tipps": {"denk": "Eine Kugel liegt schon nah bei der Glocke. Welches Teil kann sie hochwerfen, wenn die andere darauf fällt?"},
+      "warum": "Der Wind schiebt die obere Kugel an. Sie fällt auf die Wippe, und die wirft die untere Kugel hoch. Eins löst das andere aus.",
+      "mission": {"bild": "blume", "x": 830, "y": 180, "titel": "Lass die Blume blühen!", "text": "Die Blume hat Durst. Erst klingelt die Glocke, dann kommt Wasser.", "erfolg": "Die Blume blüht!"}
     },
     {
       "id": "zweiwinde",
