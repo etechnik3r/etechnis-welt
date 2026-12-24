@@ -245,3 +245,4 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     #klebebild[open] { grid-template-columns: 150px minmax(0, 1fr); column-gap: 10px; padding: 8px 12px 10px; } #klebebild .paar .szene { width: 84px !important; height: 84px !important; } #klebebild h2 { font-size: 20px; margin: 0; } #klebebild p { font-size: 16px; line-height: 1.2; margin: 3px 0; } #klebebild .warum { padding: 6px 8px; }
     #klebebild .btns { flex-wrap: nowrap; gap: 8px; margin-top: 5px; } #klebebild .btns .knopf { font-size: 16px; min-height: 46px; padding: 0 8px; gap: 5px; } #klebebild .btns svg.i { width: 22px; height: 22px; } dialog .ohr { width: 46px; height: 46px; top: 8px; right: 8px; }
 }
+@media (max-width: 385px) { .blaettern { gap: 6px; } .blaettern h2 { font-size: 19px; min-width: 0; } }

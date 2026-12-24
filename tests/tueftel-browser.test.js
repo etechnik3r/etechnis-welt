@@ -178,7 +178,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Vorlesen: Nach „Weiter“ und „Hin da!“ wird die nächste Mission vorgelesen", async () => {
         const p = await seite(1024, 768, { neu: true }); await p.addInitScript(H.stimme); await p.addInitScript(() => localStorage.setItem("ew-tueftel-v1", '{"v":1,"lesen":true,"sterne":{}}'));
         await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]); await p.locator("#start").click(); await p.waitForSelector("#sieg"); await p.locator("#sieg .gross").click(); await p.waitForSelector("#mission");
-        const titel = await p.locator("#mission h2").textContent(), hoert = (n) => p.waitForFunction(([x, n]) => gesagt.filter((s) => s.includes(x)).length >= n, [titel.slice(0, 12), n], { timeout: 6000 }); await hoert(1); await p.waitForTimeout(300);
+        const titel = await p.locator("#mission p.gross").textContent(), hoert = (n) => p.waitForFunction(([x, n]) => gesagt.filter((s) => s.includes(x)).length >= n, [titel.slice(0, 12), n], { timeout: 6000 }); await hoert(1); await p.waitForTimeout(300);
         await H.los(p); await p.locator("#zurKarte").click(); await p.locator("#zumAlbum").click(); await p.locator(".klebe").nth(1).click(); await p.evaluate(() => { gesagt.length = 0; }); await p.locator("#fehlt .gross").click(); await p.waitForSelector("#mission"); await hoert(1); await zu(p);
     });
     pruefe("Album: leere Plätze sagen, was zu tun ist, Blättern endet am Rand, alles passt aufs Handy", async () => {
