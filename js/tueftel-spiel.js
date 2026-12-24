@@ -29,12 +29,13 @@ var teile = [], wahl = null;        // eingesetzte Teile, gewähltes Teil
 var zug = null, scharf = null;      // laufendes Ziehen, angetipptes Vorratsteil
 var verlauf = [];                   // für „Rückgängig“
 var lauf = null;                    // laufende Physik
+var neuesBild = false;  // Diese Mission gerade zum ersten Mal geschafft
 var amStueck = {};      // seit der letzten Pause gelöste Level
 var spur = null, tipp = null, vermutung = "", fehl = 0, fehlJe = {}, tippJe = {}, festJe = {}, geholfen = {};      // Fehlversuche je Aufgabe, auch nach Verlassen und Wiederkommen
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
 /* ── Spielstand (nur in diesem Browser) ──────────────────── */
-var stand = { sterne: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
+var stand = { sterne: {}, gesehen: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
@@ -48,24 +49,27 @@ function lade() {
     if (s.bau && typeof s.bau === "object") Object.keys(s.bau).forEach(function (k) { stand.bau[k] = sauber(s.bau[k]); });
     if (Array.isArray(s.eigene)) stand.eigene = s.eigene.filter(function (e) { return e && typeof e.name === "string"; })
         .map(function (e) { return { name: e.name.slice(0, 24), teile: sauber(e.teile) }; });
+    // Albumbilder, die das Kind schon angeschaut hat. Wer vor dem Album schon gespielt hat, bekommt nicht alles als „neu“ gezeigt
+    Object.keys(s.gesehen && typeof s.gesehen === "object" ? s.gesehen : stand.sterne).forEach(function (k) { if (stand.sterne[k]) stand.gesehen[k] = 1; });
     if (s.auftraege && typeof s.auftraege === "object") Mission.AUFTRAEGE.forEach(function (a) { if (s.auftraege[a.id]) stand.auftraege[a.id] = 1; });
     stand.ton = s.ton !== false; stand.lupe = !!s.lupe;
     stand.lesen = typeof s.lesen === "boolean" ? s.lesen : null; if (FRUEHER.hasOwnProperty(s.hilfe)) stand.hilfe = FRUEHER[s.hilfe]; else if (HILFE.hasOwnProperty(s.hilfe)) stand.hilfe = s.hilfe;
 }
 function sichere() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
     catch (e) { return false; }
 }
 
 // Ist das Spiel in zwei Tabs offen, übernimmt jeder den Stand des anderen, sonst gingen beim nächsten Speichern Sterne verloren
 addEventListener("storage", function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    stand.sterne = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
+    stand.sterne = {}; stand.gesehen = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
     if (L && $("karte").hidden) {      // dieselbe Aufgabe in beiden Tabs offen: auch die Teile übernehmen, aber nicht mitten im Lauf oder beim Ziehen
         if (lauf || zug) stand.bau[L.id] = teile;
         else if (JSON.stringify(sauber(stand.bau[L.id])) !== JSON.stringify(sauber(teile))) { merke(); teile = sauber(stand.bau[L.id]); wahl = null; geaendert(); }
     }
-    if (!$("karte").hidden && !document.querySelector("dialog[open]")) karte();
+    if (document.querySelector("dialog[open]")) return;
+    if (!$("karte").hidden) karte(); else if (!$("album").hidden) zeigBlatt();
 });
 
 // Fehlversuche überstehen ein Neuladen, aber nicht das Schließen der Seite
@@ -113,7 +117,7 @@ function kartenbild(art, f) {
 function karte() {
     if (L) tippJe[L.id] = tipp;
     beende(); L = null; schliesseZug(); Stimme.stopp(); adresse("");
-    $("spiel").hidden = true; $("karte").hidden = false; $("hand").hidden = true;
+    $("spiel").hidden = $("album").hidden = true; $("karte").hidden = false; $("hand").hidden = true;
     var f = $("felder"), dran = false, summe = 0; f.textContent = "";
     level.forEach(function (l, i) {
         KAPITEL.forEach(function (k) { if (k[0] === i) f.appendChild(el("h2", "kapitel", k[1])); });
@@ -132,7 +136,68 @@ function karte() {
     b.onclick = $("zumBauen").onclick = function () { Ton.spiele("klick"); oeffne(FREI); };
     f.appendChild(b);
     var ziel = f.querySelector(".dran"); if (ziel && summe && ziel.getBoundingClientRect().bottom > innerHeight) ziel.scrollIntoView({ block: "center" });
-    var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
+    var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; zeigNeue(); $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
+}
+
+/* ── Album: Jede geschaffte Mission klebt hier als Bild ──── */
+var blattNr = -1, ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+function kapitelLevel(k) { return level.slice(KAPITEL[k][0], KAPITEL[k + 1] ? KAPITEL[k + 1][0] : level.length); }
+function istVoll(k) { return kapitelLevel(k).every(function (l) { return stand.sterne[l.id]; }); }
+function istNeu(l) { return !!stand.sterne[l.id] && !stand.gesehen[l.id]; }
+function zeigNeue() {
+    var n = level.filter(istNeu).length; $("albumNeu").hidden = !n; $("albumNeu").textContent = n;
+    $("zumAlbum").setAttribute("aria-label", "Album" + (n ? ", " + n + (n === 1 ? " neues Bild" : " neue Bilder") : ""));
+}
+function album(k) {
+    beende(); L = null; schliesseZug(); Stimme.stopp(); adresse("album");
+    $("spiel").hidden = $("karte").hidden = $("hand").hidden = true; $("album").hidden = false; scrollTo(0, 0);
+    if (k === undefined) { KAPITEL.some(function (x, i) { if (kapitelLevel(i).some(istNeu)) { k = i; return true; } }); }      // zuerst dorthin, wo ein neues Bild klebt
+    if (k !== undefined) blattNr = k;
+    if (blattNr < 0) blattNr = Math.max(0, KAPITEL.findIndex(function (x, i) { return !istVoll(i); }));      // sonst dorthin, wo es weitergeht
+    zeigBlatt();
+}
+function zeigBlatt() {
+    var da = level.filter(function (l) { return stand.sterne[l.id]; }).length, voll = istVoll(blattNr), b = $("bilder"), laeufer = [];
+    $("albumZahl").textContent = da + " von " + level.length + " Bildern"; b.textContent = "";
+    $("blattTitel").textContent = KAPITEL[blattNr][1]; $("blattTitel").appendChild(el("small", "", voll ? ruhig.matches ? "Seite voll!" : "Seite voll! Alle Bilder bewegen sich." : "Seite " + (blattNr + 1) + " von " + KAPITEL.length));
+    $("blattVor").disabled = !blattNr; $("blattNach").disabled = blattNr === KAPITEL.length - 1; $("album").classList.toggle("voll", voll);
+    kapitelLevel(blattNr).forEach(function (l) {
+        var n = stand.sterne[l.id], z = el("button", "klebe" + (n ? "" : " leer")), c, k;
+        if (n) {
+            c = el("canvas"); k = Bild.leinwand(c, 130, 130); c.style.width = c.style.height = ""; Mission.fenster(k, 65, 65, 56, l.mission.bild, 1, 0.6); z.appendChild(c); laeufer.push([k, l.mission.bild]);
+            z.appendChild(el("span", "", l.mission.titel)); z.appendChild(sterne(n)); if (istNeu(l)) z.appendChild(el("i", "neues", "Neu!"));
+        } else { z.appendChild(el("b", "", "?")).setAttribute("aria-hidden", "true"); z.appendChild(el("span", "", "Mission " + (level.indexOf(l) + 1))); z.setAttribute("aria-label", "Noch kein Bild: Mission " + (level.indexOf(l) + 1)); }
+        z.onclick = function () { Ton.spiele("klick"); if (n) zeigKlebebild(l); else zeigLuecke(l); };
+        b.appendChild(z);
+    });
+    var frisch = kapitelLevel(blattNr).filter(istNeu); if (frisch.length) { frisch.forEach(function (l) { stand.gesehen[l.id] = 1; }); sichere(); }
+    if (voll && !ruhig.matches) bewege(laeufer);
+}
+// Volle Seite: Alle Bilder leben. 25 Bilder je Sekunde reichen und schonen den Akku
+function bewege(laeufer) {
+    var zuletzt = 0;
+    (function weiter(t) {
+        if (t && (!laeufer[0][0].canvas.isConnected || $("album").hidden)) return;
+        if (t && t - zuletzt >= 40 && !document.querySelector("dialog[open]")) { zuletzt = t; laeufer.forEach(function (x) { x[0].clearRect(0, 0, 130, 130); Mission.fenster(x[0], 65, 65, 56, x[1], 1, 0.6 + t / 1000); }); }
+        requestAnimationFrame(weiter);
+    })();
+}
+function blaettere(um) { Ton.spiele("klick"); Stimme.stopp(); blattNr = Math.max(0, Math.min(KAPITEL.length - 1, blattNr + um)); zeigBlatt(); lies(KAPITEL[blattNr][1]); }
+$("zumAlbum").onclick = function () { Ton.spiele("klick"); album(); lies("Dein Album. Tipp auf ein Bild!"); };
+$("albumZu").onclick = function () { Ton.spiele("klick"); karte(); };
+$("blattVor").onclick = function () { blaettere(-1); };
+$("blattNach").onclick = function () { blaettere(1); };
+addEventListener("keydown", function (e) { if (!$("album").hidden && !document.querySelector("dialog[open]") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) blaettere(e.key === "ArrowLeft" ? -1 : 1); });
+function zeigKlebebild(l) {      // groß und in Bewegung, dazu der Satz, warum es klappt
+    var d = fenster(l.mission.titel); d.id = "klebebild"; d.insertBefore(lebendig(l.mission.bild, 1, !ruhig.matches), d.firstChild);
+    d.appendChild(el("p", "", l.mission.erfolg)); d.appendChild(el("p", "warum", l.warum));
+    vorlesbar(d, [l.mission.titel, l.mission.erfolg, l.warum]);
+    reihe(d, [knopf("Nochmal spielen", "play", "", function () { d.close(); oeffne(l); }), knopf("Zurück", "album", "gross", function () { d.close(); })]).lastChild.focus();
+}
+function zeigLuecke(l) {
+    var i = level.indexOf(l), auf = offen(i), d = fenster("Hier fehlt noch ein Bild"), text = auf ? "Schaffe Mission " + (i + 1) + ", dann klebt es hier." : "Mission " + (i + 1) + " ist noch zu. Schaffe erst die Missionen davor."; d.id = "fehlt";
+    d.appendChild(el("p", "", text)); vorlesbar(d, ["Hier fehlt noch ein Bild.", text]);
+    reihe(d, [knopf("Zurück", "album", auf ? "" : "gross", function () { d.close(); })].concat(auf ? knopf("Hin da!", "play", "gross", function () { d.close(); oeffne(l); }) : [])).lastChild.focus();
 }
 
 /* ── Aufgabe öffnen ──────────────────────────────────────── */
@@ -146,7 +211,7 @@ function oeffne(l) {
     // Gespeicherter Bau muss noch zum Vorrat passen (falls sich das Level geändert hat)
     if (!l.frei) l.vorrat.forEach(function (v) { var n = 0; teile = teile.filter(function (t) { return t.typ !== v.typ || ++n <= v.anzahl; }); });
     teile = teile.filter(function (t) { return l.vorrat.some(function (v) { return v.typ === t.typ; }); });
-    $("karte").hidden = true; $("spiel").hidden = false;
+    $("karte").hidden = $("album").hidden = true; $("spiel").hidden = false;
     $("auftrag").hidden = !l.frei;
     $("tipp").hidden = !!l.frei || stand.hilfe === "nie"; $("merken").hidden = !l.frei; $("frage").style.display = l.frei ? "none" : "";
     $("tipp").classList.remove("ruf");
@@ -172,9 +237,9 @@ function briefing(l) {
     reihe(d, [knopf("Los!", "play", "gross", function () { d.close(); })]).lastChild.focus();
 }
 // Missionsbild, das sich bewegt, solange es zu sehen ist
-function lebendig(art, f) {
+function lebendig(art, f, vonVorn) {      // vonVorn: Die Szene passiert noch einmal, wie beim Klingeln
     var c = el("canvas", "szene"), g = innerHeight <= 520 ? 116 : 190, k = Bild.leinwand(c, g, g), seit = performance.now();
-    (function weiter(t) { if (t && !c.isConnected) return; k.clearRect(0, 0, g, g); Mission.fenster(k, g / 2, g / 2, g / 2 - 11, art, f, ((t || seit) - seit) / 1000); requestAnimationFrame(weiter); })();
+    (function weiter(t) { if (t && !c.isConnected) return; k.clearRect(0, 0, g, g); Mission.fenster(k, g / 2, g / 2, g / 2 - 11, art, vonVorn ? f * Math.min(1, Math.max(0, ((t || seit) - seit - 500) / 1200)) : f, ((t || seit) - seit) / 1000); requestAnimationFrame(weiter); })();
     return c;
 }
 function naechsterAuftrag() {
@@ -651,12 +716,16 @@ function buche() {
     var t = Date.now(), n = teile.length <= L.par && !geholfen[L.id] ? 2 : 1;
     if (t - stand.zuletzt > 30 * 60000) { stand.reihe = 0; amStueck = {}; }
     if (!amStueck[L.id]) { amStueck[L.id] = 1; stand.reihe++; }      // „Nochmal“ zählt nicht doppelt
+    neuesBild = !stand.sterne[L.id];
     stand.zuletzt = t; stand.sterne[L.id] = Math.max(stand.sterne[L.id] || 0, n); lauf.gebucht = true;
 }
 function geschafft(w) {
     var l = L, i = level.indexOf(l), hilfe = geholfen[l.id], n = teile.length <= l.par && !hilfe ? 2 : 1, antwort = tippAntwort(w), behalten = sichere(); delete festJe[l.id]; fehl = fehlJe[l.id] = 0; tipp = { stufe: 0, ziel: -1 }; merkeFehl(); $("tipp").classList.remove("ruf");
     Ton.spiele("sieg"); konfetti(); zeigVorrat(); sag(l.aufgabe);
     var d = fenster(l.mission.erfolg); d.id = "sieg"; d.insertBefore(lebendig(l.mission.bild, 1), d.firstChild); d.insertBefore(sterne(n), d.lastChild);
+    var blatt = KAPITEL.filter(function (k) { return k[0] <= i; }).length - 1, voll = neuesBild && istVoll(blatt);
+    if (neuesBild) { var z = el("p", "insAlbum"); z.appendChild(icon("album")); z.appendChild(el("span", "", voll ? "Die Seite „" + KAPITEL[blatt][1] + "“ im Album ist voll!" : "Neues Bild in deinem Album!")); d.appendChild(z); }
+    neuesBild = false;
     if (antwort) d.appendChild(el("p", "", antwort));
     // Der Erklärsatz gilt für den vorgesehenen Weg. Wer anders baut, bekommt einen passenden Satz.
     var ueblich = l.loesung.every(function (s) { return w.teile.some(function (o) { return o.typ === s.typ && o.benutzt && teile.indexOf(o.teil) >= 0; }); });
@@ -669,7 +738,7 @@ function geschafft(w) {
     vorlesbar(d, [l.mission.erfolg, n === 2 ? "Du hast zwei Sterne!" : "Du hast einen Stern!"].concat([].map.call(d.querySelectorAll("p"), function (p) { return p.textContent; })), 900);
     var naechste = level[i + 1];
     reihe(d, [
-        knopf("Nochmal", "links", "", function () { d.close(); }),
+        voll ? knopf("Album", "album", "", function () { d.close(); album(blatt); }) : knopf("Nochmal", "links", "", function () { d.close(); }),
         knopf(naechste ? "Weiter" : "Zur Übersicht", "weiter", "gross", function () {
             d.close();
             var weiter = function () { if (naechste) oeffne(naechste); else karte(); };
@@ -850,7 +919,7 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
         d.close(); var f = fenster("Wirklich alles löschen?"); f.id = "loeschen";
         f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück.")); vorlesbar(f, ["Wirklich alles löschen?", "Alle Sterne und deine eigenen Maschinen sind dann weg."]);
         reihe(f, [knopf("Nein, behalten", "", "gross", function () { f.close(); }), knopf("Ja, löschen", "weg", "rot", function () {
-            stand.sterne = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
+            stand.sterne = {}; stand.gesehen = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
         })]);
     }), knopf("Fertig", "", "gross", function () { d.close(); })]);
 }; });
@@ -1026,7 +1095,7 @@ window.tueftelTest = {
 fetch("data/tueftel-level.json" + FASSUNG).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     level = d.level; Mission.fips(Bild.leinwand($("fips"), 46, 46), 23, 26, 0.42, 1, 0);
     var wo = location.hash.slice(1), hier = wo === "frei" ? FREI : level.filter(function (l, i) { return l.id === wo && offen(i); })[0];
-    karte(); if (hier) oeffne(hier);
+    karte(); if (hier) oeffne(hier); else if (wo === "album") album();
     requestAnimationFrame(takt); document.body.dataset.bereit = "1";
 }).catch(function () { $("felder").appendChild(el("p", "", "Die Aufgaben konnten nicht geladen werden. Bitte lade die Seite neu.")); });
 

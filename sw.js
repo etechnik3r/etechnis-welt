@@ -4,7 +4,7 @@
    geänderten Service Worker, installiert ihn und die Seite zeigt
    das "Neue Version verfügbar"-Banner (siehe js/app.js).
    ============================================================ */
-const CACHE = "ew-cache-v39";
+const CACHE = "ew-cache-v40";
 
 // Kern-Dateien (App-Shell). Relative Pfade, damit es auch unter
 // einem Unterverzeichnis (GitHub Pages) funktioniert.
@@ -19,15 +19,15 @@ const CORE = [
     "dienstplan-apotheke.html",
     "programmieren-lernen.html",
     "tueftelmaschine.html",
-    "css/tueftel.css?v=6",
-    "js/planck.min.js?v=6",
-    "js/tueftel-physik.js?v=6",
-    "js/tueftel-bild.js?v=6",
-    "js/tueftel-mission.js?v=6",
-    "js/tueftel-ton.js?v=6",
-    "js/tueftel-stimme.js?v=6",
-    "js/tueftel-spiel.js?v=6",
-    "data/tueftel-level.json?v=6",
+    "css/tueftel.css?v=7",
+    "js/planck.min.js?v=7",
+    "js/tueftel-physik.js?v=7",
+    "js/tueftel-bild.js?v=7",
+    "js/tueftel-mission.js?v=7",
+    "js/tueftel-ton.js?v=7",
+    "js/tueftel-stimme.js?v=7",
+    "js/tueftel-spiel.js?v=7",
+    "data/tueftel-level.json?v=7",
     "css/site.css",
     "css/tools.css",
     "js/app.js",

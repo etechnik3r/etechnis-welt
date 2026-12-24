@@ -149,6 +149,38 @@ test("Browser", { concurrency: 4 }, async (t) => {
             await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 25000 }); await zu(p);
         }
     });
+    const mitStand = async (b, h, n, mehr = {}) => {      // die ersten n Missionen sind geschafft
+        const p = await seite(b, h, { neu: true, touch: mehr.touch }); await p.addInitScript((s) => { if (!localStorage.getItem("ew-tueftel-v1")) localStorage.setItem("ew-tueftel-v1", s); }, JSON.stringify({ v: 1, lesen: false, sterne: Object.fromEntries(H.LEVEL.slice(0, n).map((l) => [l.id, 1])), ...mehr.stand })); return p;
+    };
+    pruefe("Album: neues Bild wird gemeldet, klebt auf der richtigen Seite und ist danach nicht mehr neu", async () => {
+        const p = await mitStand(1024, 768, 0, { stand: { gesehen: {} } }); await H.oeffne(p, basis, 0); await H.loese(p, H.LEVEL[0]); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.match(await p.locator("#sieg").textContent(), /Neues Bild in deinem Album!/);
+        await p.locator("#sieg .btns button").first().click(); await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.doesNotMatch(await p.locator("#sieg").textContent(), /Neues Bild/);      // nur beim ersten Mal
+        await p.locator("#sieg .btns button").first().click(); await p.locator("#zurKarte").click(); assert.equal(await p.locator("#albumNeu").textContent(), "1"); await p.reload(); await p.waitForSelector("body[data-bereit]");
+        await p.goto(basis + "/tueftelmaschine.html"); await p.waitForSelector("body[data-bereit]"); if (await p.locator("#karte").isHidden()) await p.locator("#zurKarte").click();
+        await p.locator("#zumAlbum").click(); assert.equal(await p.locator("#albumZahl").textContent(), "1 von " + H.LEVEL.length + " Bildern"); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); assert.equal(await p.locator(".neues").count(), 1);
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal(await p.locator("#album").isVisible(), true); assert.equal(await p.locator(".neues").count(), 0);
+        await p.locator("#albumZu").click(); assert.equal(await p.locator("#albumNeu").isVisible(), false); await zu(p);
+    });
+    pruefe("Album: volle Seite wird gefeiert und bewegt sich, Bild geht groß auf, von dort geht es zur Mission", async () => {
+        const p = await mitStand(844, 390, 10), eins = H.LEVEL[0]; await p.addInitScript((id) => { const s = JSON.parse(localStorage.getItem("ew-tueftel-v1")); if (!sessionStorage.x) { sessionStorage.x = 1; delete s.sterne[id]; localStorage.setItem("ew-tueftel-v1", JSON.stringify(s)); } }, eins.id);
+        await H.oeffne(p, basis, 0); await H.loese(p, eins); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.match(await p.locator("#sieg").textContent(), /Die Seite „Erste Erfindungen“ im Album ist voll!/);
+        await p.locator("#sieg .btns button", { hasText: "Album" }).click(); assert.equal(await p.locator(".klebe:not(.leer)").count(), 10); assert.match(await p.locator("#blattTitel").textContent(), /Seite voll/);
+        const bild = () => p.evaluate(() => document.querySelectorAll(".klebe canvas")[1].toDataURL()), vorher = await bild(); await p.waitForFunction((v) => document.querySelectorAll(".klebe canvas")[1].toDataURL() !== v, vorher, { timeout: 5000 });
+        await p.locator(".klebe").nth(1).click(); assert.ok((await p.locator("#klebebild").textContent()).includes(H.LEVEL[1].warum)); await p.keyboard.press("Escape");
+        await p.locator(".klebe").nth(1).click(); await p.locator("#klebebild button", { hasText: "Nochmal spielen" }).click(); assert.equal((await H.zustand(p)).level, H.LEVEL[1].id); assert.equal(await p.locator("#album").isVisible(), false);
+        await zu(p);
+    });
+    pruefe("Album: leere Plätze sagen, was zu tun ist, Blättern endet am Rand, alles passt aufs Handy", async () => {
+        for (const [b, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [360, 640], [1024, 768]]) {
+            const p = await mitStand(b, h, 12, { touch: true }); await H.oeffne(p, basis); const breit = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); assert.ok(await breit(), "Übersicht " + b); assert.equal(await p.locator("#albumNeu").isVisible(), false);      // alter Spielstand: nichts blinkt
+            await p.locator("#zumAlbum").tap(); assert.match(await p.locator("#blattTitel").textContent(), /Neue Werkzeuge/); let n = 0;
+            await p.locator(".klebe").nth(9).tap(); assert.match(await p.locator("#fehlt").textContent(), /noch zu/); await p.locator("#fehlt .gross").tap();
+            await p.locator("#blattVor").tap(); assert.equal(await p.locator("#blattVor").isDisabled(), true); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b);
+            for (let i = 0; i < 4; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length);
+            const klein = await p.evaluate(() => [...document.querySelectorAll("#album button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length); assert.equal(klein, 0);
+            for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
+        }
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
