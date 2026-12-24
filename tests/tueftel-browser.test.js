@@ -187,12 +187,33 @@ test("Browser", { concurrency: 4 }, async (t) => {
             await p.locator("#zumAlbum").tap(); assert.match(await p.locator("#blattTitel").textContent(), /Neue Werkzeuge/); let n = 0;
             await p.locator(".klebe").nth(9).tap(); assert.match(await p.locator("#fehlt").textContent(), /noch zu/); await p.locator("#fehlt .btns button").first().tap();
             await p.locator("#blattVor").tap(); assert.equal(await p.locator("#blattVor").isDisabled(), true); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b);
-            for (let i = 0; i < 5; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length + 3);      // dazu drei Forscher-Sticker
+            for (let i = 0; i < 6; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length + 3);      // dazu drei Forscher-Sticker
             const klein = await p.evaluate(() => [...document.querySelectorAll("#album button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length); assert.equal(klein, 0);
-            for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
+            for (let i = 0; i < 5; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
         }
     });
     const laborLauf = async (p, stufe, antwort) => { await p.locator("#laborStufen button").nth(stufe).click(); await p.locator("#laborAntworten button").nth(antwort).click(); await p.waitForFunction(() => tueftelTest.labor().ergebnis, null, { timeout: 25000 }); return (await p.evaluate(() => tueftelTest.labor())).ergebnis; };
+    pruefe("Konfetti-Kanone: Stärke wechseln, rückgängig, speichern, Drehgrenze", async () => {
+        const p = await seite(1024, 768), k = async () => (await H.zustand(p)).teile[0], knopf = (g) => p.locator(`#griffe [data-g=${g}]`); await H.oeffne(p, basis, nr("zielen"));
+        await H.setze(p, { typ: "kanone", x: 500, y: 470, dreh: 0 }); assert.equal((await k()).kraft, 1); assert.match(await knopf("kraft").getAttribute("aria-label"), /Stärke 1 von 3/);
+        for (const n of [2, 3, 1, 2]) { const vor = await knopf("kraft").boundingBox(); await knopf("kraft").click(); assert.equal((await k()).kraft, n); assert.deepEqual(await knopf("kraft").boundingBox(), vor, "Knopf springt"); assert.match(await p.locator("#text").textContent(), new RegExp(`^Stärke ${n} von 3`)); }
+        await p.locator("#undo").click(); assert.equal((await k()).kraft, 1); await p.mouse.click(...await H.ort(p, 500, 490)); await p.keyboard.press("s"); assert.equal((await k()).kraft, 2);
+        for (let i = 0; i < 7; i++) await knopf("rechts").click(); assert.equal((await k()).dreh, 75); assert.match(await p.locator("#text").textContent(), /^Tiefer zielt die Kanone nicht/); await p.locator("#undo").click(); assert.equal((await k()).dreh, 60);
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); await H.los(p); const t = await k(); assert.deepEqual([t.kraft, t.dreh], [2, 60]);
+        await p.locator(".stueck").waitFor(); assert.equal(await p.locator("#griffe").isVisible(), false); await zu(p);
+    });
+    pruefe("„Zurück“ steht während des Laufs nicht in Spiegelschrift", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await p.locator("#start").click(); assert.equal(await p.locator("#start span").textContent(), "Zurück"); assert.equal(await p.locator("#start").evaluate((e) => getComputedStyle(e).transform), "none"); await zu(p);
+    });
+    pruefe("Konfetti-Kanone: andere Teile haben keinen Stärke-Knopf, Fips nennt Stärke und fehlenden Auslöser", async () => {
+        const p = await seite(1024, 768, { hilfe: "gleich" }), text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, nr("hohewand")); const l = H.LEVEL[nr("hohewand")];
+        await H.setze(p, l.loesung[0]); assert.equal(await p.locator("#griffe [data-g=kraft]").isVisible(), false); assert.equal(await p.locator("#griffe [data-g=weg]").isVisible(), true);
+        await H.setze(p, { ...l.loesung[1], kraft: 2 }); const lauf = async () => { await p.waitForTimeout(350); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); };
+        await lauf(); assert.match(await text(), /Gute Stelle! Stell die Konfetti-Kanone auf Stärke 3\./);
+        await p.locator("#griffe [data-g=kraft]").click(); await p.waitForTimeout(350); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); await zu(p);
+        const q = await seite(1024, 768, { hilfe: "spaeter" }); await H.oeffne(q, basis, nr("knopf")); await H.setze(q, { typ: "rampe", x: 170, y: 440, dreh: -30 }); await q.locator("#start").click(); await q.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 });
+        assert.match(await q.locator("#text").textContent(), /Kanone hat nicht gezündet/); await zu(q);
+    });
     pruefe("Forscherlabor: erst ab drei Missionen, wird einmal angeboten und unterbricht nie", async () => {
         const p = await mitStand(1024, 768, 2, { stand: { gesehen: { luecke: 1 } } }); await H.oeffne(p, basis); assert.equal(await p.locator("#labortuer").isVisible(), false);
         await p.locator(".feld").nth(2).click(); await H.los(p); await H.loese(p, H.LEVEL[2]); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); assert.match(await p.locator("#sieg").textContent(), /Neuer Versuch im Forscherlabor!/); assert.equal(await p.evaluate(() => document.activeElement.textContent), "Weiter");
@@ -300,7 +321,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Flaches Handy: Alle Teile beim freien Bauen erreichbar, die hinteren über „Mehr“", async () => {
         const p = await seite(667, 375); await H.oeffne(p, basis, FREI); const alle = async () => p.locator(".stueck[data-typ]").evaluateAll((b) => b.map((x) => x.dataset.typ));
-        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 18);
+        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 19);
         await H.setze(p, { typ: "aufzug", x: 400, y: 200, dreh: 0 }, 0); assert.equal((await H.zustand(p)).teile[0].typ, "aufzug"); await p.screenshot({ path: process.env.BILD || "/dev/null", type: "png" }); await zu(p);
     });
     pruefe("Alter Spielstand: Hinweis-Stufen werden übernommen", async () => {
@@ -394,7 +415,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
                 for (const [typ, gut, wie] of r) { assert.ok(gut, `${b}x${h} ${typ} ${wie}`); if (typ) da.add(typ); }
                 const m = p.locator(".stueck.mehr"); if (!await m.count() || (await m.textContent()) === "Zurück") break; await m.click();
             }
-            assert.equal(da.size, 18, b + "x" + h); await zu(p);
+            assert.equal(da.size, 19, b + "x" + h); await zu(p);
         }
     });
     pruefe("Einstellungen: Ton, Zeitlupe, Löschen nur mit Rückfrage", async () => {
@@ -519,7 +540,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         return !r.width || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > Math.min(k.bottom, innerHeight) + 1 || !o || !e.contains(o);
     }).map((e) => e.dataset.typ || e.id));
     const LANG = "Eine Glocke klingelt schon, die andere noch nicht. Schau auf die roten Punkte: Der Ballon trifft deinen Dominostein nicht. Soll ich dir helfen? Drück auf Tipp!";
-    for (const [von, bis] of [[0, 16], [16, 32], [32, 48]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
+    for (const [von, bis] of [[0, 14], [14, 28], [28, 41], [41, 53]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
         const p = await seite(412, 700, { touch: true }), schlecht = [];
         for (let i = von; i < bis; i++) {
             await p.setViewportSize({ width: 412, height: 700 }); await H.oeffne(p, basis, i);

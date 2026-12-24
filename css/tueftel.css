@@ -84,6 +84,9 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .griffe { position: absolute; display: flex; gap: 8px; z-index: 2; }
 .griffe button { width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 3px solid var(--blau); color: var(--blau); display: grid; place-items: center; touch-action: none; box-shadow: 0 3px 8px rgba(20, 50, 80, 0.3); }
 .griffe button:active { background: #d9e8ff; }
+.griffe [data-g=kraft] svg { width: 32px; height: 26px; }
+.griffe [data-g=kraft] path { fill: #fff; stroke: currentColor; stroke-width: 2; }
+.griffe [data-n="1"] path:nth-child(-n+1), .griffe [data-n="2"] path:nth-child(-n+2), .griffe [data-n="3"] path { fill: #ffc21f; }
 .griffe [data-g=weg] { color: #a32020; border-color: #a32020; }
 .start { min-height: 104px; border-radius: 22px; background: linear-gradient(#25a452, #157a36); box-shadow: 0 5px 14px rgba(20, 90, 45, 0.35); border-bottom: 7px solid var(--go-d); color: #fff; font-size: 23px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .start svg.i { width: 44px; height: 44px; }
@@ -218,7 +221,7 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
 #fehlt h2, #fehlt p { padding-inline: 50px; }
 .paar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 6px; padding-right: 44px; } .paar .szene { flex: none; margin: 0; width: 150px !important; height: 150px !important; } .paar figure { flex: 0 1 270px; min-width: 0; } .paar figure canvas { display: block; width: 100%; height: auto; border-radius: 12px; border: 3px solid #e2c48f; } .paar figcaption { font-size: 16px; font-weight: 700; color: var(--muted); }
 #zumAlbum { position: relative; min-height: 46px; padding-block: 4px; } #albumNeu { position: absolute; top: -9px; right: -9px; min-width: 28px; height: 28px; line-height: 28px; padding: 0 6px; border-radius: 14px; background: #b3261e; color: #fff; font-size: 16px; font-style: normal; text-align: center; }
-#albumZahl { font-size: 18px; } .zurueck { transform: scaleX(-1); }
+#albumZahl { font-size: 18px; } svg.zurueck { transform: scaleX(-1); }
 .buch { background: #fffaf0; border: 3px solid #e2c48f; border-radius: 22px; padding: 14px 16px 18px; box-shadow: 0 5px 14px rgba(40, 90, 120, 0.2), inset 14px 0 18px -14px rgba(120, 80, 20, 0.35); }
 .voll .buch { border-color: #f2ae0c; box-shadow: 0 0 0 5px #ffe9a8, 0 5px 14px rgba(40, 90, 120, 0.2); }
 .blaettern { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; text-align: center; } .blaettern h2 { font-size: 23px; line-height: 1.15; } .blaettern small { display: block; font-size: 16px; font-weight: 650; color: var(--muted); margin-top: 3px; }

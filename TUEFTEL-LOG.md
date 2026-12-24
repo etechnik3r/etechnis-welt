@@ -441,3 +441,19 @@ Drei freiwillige Versuche: „Hoch hinaus“ (Rampe schubst Kiste), „Kugelrenn
 - „Sticker holen!“ blieb während eines Laufs sichtbar, Tastaturfokus ging verloren.
 
 **Offen:** Bei 568×320 muss man nach dem Lauf etwas scrollen. Ob das Labor Kindern Spaß macht, muss ein echtes Kind zeigen, davon hängen weitere Versuche ab.
+
+## Ausbau „Konfetti-Kanone“ (24.12.2026)
+Neues Teil mit geladener Kugel: Stößt etwas gegen einen der beiden roten Knöpfe am Sockel, fliegt sie heraus. Drei Stärken, Drehung bis 75° zu jeder Seite, gepunktete Flugbahn beim Zielen. Dazu Kapitel 3 „Die Konfetti-Kanone“ mit fünf Leveln (Platz 21 bis 25) und fünf neuen Missionsbildern, jetzt 53 Level. Auch im freien Bauen.
+
+**Annahmen:** Der Knopf sitzt fest am Sockel, sonst käme bei steilem Rohr nichts an ihn heran. In alten Leveln gibt es die Kanone nicht, sie würde vieles zu leicht machen. Wer alte Level schon gelöst hat, behält alles, die neuen sind einfach die nächsten offenen.
+
+**Eine Prüfrunde (Kind, Technik, Gestaltung mit Didaktik), behoben:**
+- Eigene Kugel fiel durch die Kanone, wenn sie dicht vor der Mündung abprallte. Jetzt rutscht sie ins Rohr zurück (Test).
+- Vorschau kannte die Decke bei Ballons nicht und endete am Seilzug-Balken (Test).
+- Aufträge zählten eine nie abgeschossene Kugel mit (Test).
+- „Zurück“ stand während des Laufs in Spiegelschrift. Der Fehler war seit dem Album live (Test).
+- Rote Knöpfe waren schwer zu erkennen, die geladene Kugel sah selbst wie ein Knopf aus. Stärke jetzt als Balken statt als Sterne.
+- Bedienknöpfe lagen auf der Kanone oder sprangen beim Zielen (Test).
+- Fips sagt nach einem Fehlschuss, dass es ums Zielen geht. Erklärsätze genauer, Leuchtturm-Mission (gab es schon) gegen ein Ufo getauscht.
+
+**Offen:** Von Level 23 zu 24 wird es spürbar schwerer. Eine fest hängende Kanone hat keinen sichtbaren Halter, so wie die anderen Teile auch.
