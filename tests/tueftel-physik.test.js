@@ -12,9 +12,9 @@ test("Jede Mission hat einen eigenen Titel und ein eigenes Bild, keine Szene üb
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("48 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 48);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 48);
+test("53 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 53);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 53);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk]) assert.ok(t && t.length > 3, l.id);      // tipps.ort ist freiwillig, sonst schreibt das Spiel den Satz
         const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
@@ -132,9 +132,11 @@ test("Zahnrad rastet neben einem und zwischen zwei Rädern ein", () => {
     const a = T("zahnrad", 300, 250), b = T("zahnrad", 480, 250), eins = P.stelleAb(T("zahnrad", 405, 235), [a]); assert.ok(Math.abs(Math.hypot(eins.x - 300, eins.y - 250) - 90) < 1);
     const zwei = P.stelleAb(T("zahnrad", 405, 235), [a, b]); assert.deepEqual([zwei.x, zwei.y], [390, 250]); assert.deepEqual(P.stelleAb(T("zahnrad", 600, 100), [a]), T("zahnrad", 600, 100));
 });
-test("Ab Kapitel 3 braucht jedes Level mindestens zwei Teile, davor kommt jedes Teil einmal allein vor", () => {
-    LEVEL.forEach((l, i) => assert.ok(i < 20 ? l.par <= 2 : l.par >= 2, l.id)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
-    const da = new Set(LEVEL.slice(0, 20).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
+test("Ab Level 24 braucht jedes Level mindestens zwei Teile, jedes Teil kommt davor einmal leicht vor", () => {
+    // Level 21 bis 25 führen die Konfetti-Kanone ein: erst auslösen, dann selbst zielen, dann beides
+    assert.deepEqual(LEVEL.slice(20, 25).map((l) => [l.id, l.par]), [["knopf", 1], ["luftknopf", 1], ["zielen", 1], ["kette", 2], ["hohewand", 2]]);
+    LEVEL.forEach((l, i) => assert.ok(i < 23 ? l.par <= 2 : l.par >= 2, l.id)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
+    const da = new Set(LEVEL.slice(0, 23).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
 });
 test("Seilzug: Schwer zieht leicht hoch, gleich schwer kaum, beide Schalen gehen gleich weit", () => {
     const hoch = (typ) => Math.min(...P.rechne([T("aufzug", 500, 260, 15), T(typ, 395, 200), T("kugel", 605, 436)]).spur[2].map((q) => q[1]));
@@ -219,3 +221,22 @@ test("Labor: Zahnräder drehen sich abwechselnd, obwohl nur das erste angetriebe
 test("Labor: Jeder Aufbau hat eine Frage, einen Erklärsatz und eine Antwort, die zum Ergebnis passt", () => {
     for (const v of V.ALLE) for (const s of v.stufen) { assert.ok(v.frage(s).endsWith("?") && s.satz && v.merke); assert.ok(v.antworten.some((a) => a.id === versuch(v.id, s.id).ergebnis)); }
 });
+
+const KAN = (x, y, dreh, kraft) => ({ typ: "kanone", x, y, dreh, kraft });
+test("Konfetti-Kanone: Alles, was sich bewegt, löst sie aus, Anlehnen und falsche Stellen nicht", () => {
+    const los = (t) => P.rechne(t.concat(KAN(500, 472, 0, 1)), false, 9).teile.find((o) => o.ladung).los !== undefined;
+    const ja = { kugel: [T("kugel", 260, 400), T("rampe", 320, 470, 30)], eisen: [T("eisen", 260, 400), T("rampe", 320, 470, 30)], kiste: [T("kiste", 330, 420), T("eis", 360, 470, 15)], domino: [T("domino", 385, 482), T("domino", 330, 482), T("kugel", 190, 370), T("rampe", 245, 440, 30)], pendel: [T("pendel", 425, 350, -15)], vonRechts: [T("kugel", 740, 400), T("rampe", 680, 470, -30)] };
+    for (const [n, t] of Object.entries(ja)) assert.ok(los(t), n);
+    assert.ok(P.rechne([KAN(500, 250, 0, 1), T("ballon", 545, 480)], false, 9).teile[0].los, "Ballon von unten");
+    assert.equal(los([]), false); assert.equal(los([T("kugel", 430, 506)]), false, "liegt nur daneben"); assert.equal(los([T("kugel", 500, 200)]), false, "fällt oben aufs Rohr");
+});
+test("Konfetti-Kanone: mehr Stärke heißt höher, die Vorschau zeigt genau die Flugbahn", () => {
+    const hoch = []; for (const kraft of [1, 2, 3]) for (const dreh of [0, 30, -45]) {
+        const k = KAN(500, 472, dreh, kraft), r = dreh < 0 ? 1 : -1, a = [k, T("kugel", 500 + r * 240, 400), T("rampe", 500 + r * 180, 470, r * -30)]      // Auslöser immer hinter der Kanone
+            , w = P.rechne(a, false, 4), s = w.spur[3], b = P.flugbahn(k, a); if (!dreh) hoch.push(472 - Math.min(...s.map((q) => q[1])));
+        assert.ok(Math.abs(Math.min(...s.map((q) => q[1])) - Math.min(...b.map((q) => q[1]))) <= 3, kraft + " " + dreh);
+        for (const q of s.slice(0, 25).filter((q) => q[0] > 0 && q[0] < 1000)) assert.ok(b.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 12) || Math.hypot(q[0] - 500, q[1] - 472) < 50 || q[1] > 480, kraft + " " + dreh + " " + q);
+    }
+    assert.ok(hoch[0] > 140 && hoch[1] > hoch[0] + 80 && hoch[2] > hoch[1] + 120, String(hoch));
+});
+test("Konfetti-Kanone: eine nicht ausgelöste Kugel zählt nirgends als Läufer im Bild", () => { const w = P.rechne([KAN(500, 472, 0, 2)]); assert.equal(w.ausgang(), "liegt"); assert.equal(w.spur.filter(Boolean).length, 0); });

@@ -438,6 +438,113 @@
       "mission": {"bild": "schneemann", "x": 870, "y": 170, "titel": "Ein Hut für den Schneemann!", "text": "Der Schneemann hat noch keinen Hut. Lass die Glocke klingeln!", "erfolg": "Der Hut sitzt!"}
     },
     {
+      "id": "knopf",
+      "name": "Der rote Knopf",
+      "aufgabe": "Ein neues Teil: die Konfetti-Kanone! Lass die Kugel gegen einen roten Knopf rollen.",
+      "fest": [
+        {"typ": "kugel", "x": 150, "y": 200},
+        {"typ": "kanone", "x": 560, "y": 472, "dreh": 30, "kraft": 2},
+        {"typ": "glocke", "x": 700, "y": 215}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "rampe", "x": 170, "y": 440, "dreh": 30, "wozu": "Auf ihr rollt die Kugel zum roten Knopf."}
+      ],
+      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Wie kommt sie zum roten Knopf der Kanone?"},
+      "warum": "In der Kanone steckt eine gespannte Feder. Ein Schubs auf den Knopf lässt sie los, und sie schleudert die zweite Kugel heraus.",
+      "mission": {"bild": "clown", "x": 890, "y": 390, "titel": "Der Clown ist traurig!", "text": "Dem Clown fällt kein Witz ein. Bring ihn mit Konfetti und Glockenklang zum Lachen!", "erfolg": "Haha! Der Clown lacht wieder!"}
+    },
+    {
+      "id": "luftknopf",
+      "name": "Knopf von unten",
+      "aufgabe": "Die Kanone hängt oben. Lass den Ballon von unten gegen einen roten Knopf steigen.",
+      "fest": [
+        {"typ": "ballon", "x": 170, "y": 470},
+        {"typ": "kanone", "x": 380, "y": 230, "dreh": 30, "kraft": 2},
+        {"typ": "glocke", "x": 620, "y": 60}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "rampe", "x": 200, "y": 330, "dreh": -30, "wozu": "Unter ihr gleitet der Ballon schräg nach oben zum Knopf."}
+      ],
+      "tipps": {"denk": "Der Ballon steigt gerade nach oben. Wie kommt er weiter nach rechts?"},
+      "warum": "Der Ballon ist leichter als Luft und steigt. Unter der schrägen Rampe rutscht er zur Seite. Auch ein leichter Schubs reicht für den Knopf.",
+      "mission": {"bild": "giraffe", "x": 830, "y": 330, "titel": "Die Giraffe hat Hunger!", "text": "Die leckeren Blätter hängen zu hoch. Weck die Giraffe mit der Glocke, dann streckt sie sich!", "erfolg": "Mampf! Die Giraffe kommt an die Blätter!"}
+    },
+    {
+      "id": "zielen",
+      "name": "Ziel genau!",
+      "aufgabe": "Jetzt zielst du selbst! Stell die Kanone hin, dreh sie und wähl die Stärke.",
+      "fest": [
+        {"typ": "kugel", "x": 70, "y": 370},
+        {"typ": "rampe", "x": 130, "y": 440, "dreh": 30},
+        {"typ": "glocke", "x": 760, "y": 110}
+      ],
+      "vorrat": [
+        {"typ": "kanone", "dreh": 0, "kraft": 1, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "kanone", "x": 640, "y": 470, "dreh": 15, "kraft": 3, "wozu": "Sie schleudert ihre Kugel hoch bis zur Glocke."}
+      ],
+      "tipps": {"denk": "Die Punkte zeigen dir, wohin die Kugel fliegt. Mit den drei Balken änderst du die Stärke."},
+      "warum": "Je stärker die Feder gespannt ist, desto schneller startet die Kugel. Und wer schneller startet, kommt höher.",
+      "mission": {"bild": "leuchtturm", "x": 400, "y": 180, "titel": "Der Leuchtturm ist dunkel!", "text": "Ein kleines Schiff findet den Hafen nicht. Schalte mit der Glocke das Licht an!", "erfolg": "Hurra! Das Licht zeigt dem Schiff den Weg!"}
+    },
+    {
+      "id": "kette",
+      "name": "Kanone trifft Kanone",
+      "aufgabe": "Eine Kanone löst die nächste aus! Bring beide zum Schießen.",
+      "fest": [
+        {"typ": "kugel", "x": 130, "y": 400},
+        {"typ": "brett", "x": 230, "y": 310, "b": 260, "h": 16},
+        {"typ": "kanone", "x": 380, "y": 472, "dreh": 45, "kraft": 2},
+        {"typ": "brett", "x": 540, "y": 464, "b": 20, "h": 120},
+        {"typ": "brett", "x": 800, "y": 389, "b": 20, "h": 270},
+        {"typ": "glocke", "x": 890, "y": 290}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1},
+        {"typ": "kanone", "dreh": 0, "kraft": 1, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "rampe", "x": 170, "y": 470, "dreh": 15, "wozu": "Auf ihr rollt die Kugel zur ersten Kanone."},
+        {"typ": "kanone", "x": 645, "y": 470, "dreh": 15, "kraft": 2, "wozu": "Sie bringt die nächste Kugel über die hohe Wand."}
+      ],
+      "tipps": {"denk": "Schau dir die erste Kanone an. Wo landet ihre Kugel, und was könnte dort stehen?"},
+      "warum": "Jede Kugel gibt nur einen kleinen Schubs weiter. Die Kraft für den nächsten Flug steckt schon in der gespannten Feder der nächsten Kanone.",
+      "mission": {"bild": "dino", "x": 200, "y": 150, "titel": "Der Dino hat verschlafen!", "text": "Alle Dinos sind schon beim Frühstück. Weck den kleinen Langschläfer mit der Glocke!", "erfolg": "Roaaar! Der Dino ist hellwach!"}
+    },
+    {
+      "id": "hohewand",
+      "name": "Über die hohe Wand",
+      "aufgabe": "So hoch war noch keine Wand! Die Kugel muss oben drüber.",
+      "fest": [
+        {"typ": "kugel", "x": 130, "y": 400},
+        {"typ": "brett", "x": 610, "y": 309, "b": 20, "h": 430},
+        {"typ": "glocke", "x": 800, "y": 290}
+      ],
+      "vorrat": [
+        {"typ": "rampe", "dreh": 0, "anzahl": 1},
+        {"typ": "kanone", "dreh": 0, "kraft": 1, "anzahl": 1}
+      ],
+      "par": 2,
+      "loesung": [
+        {"typ": "rampe", "x": 170, "y": 470, "dreh": 15, "wozu": "Auf ihr rollt die Kugel zum roten Knopf."},
+        {"typ": "kanone", "x": 370, "y": 470, "dreh": 15, "kraft": 3, "wozu": "Sie schießt ihre Kugel über die hohe Wand."}
+      ],
+      "tipps": {"denk": "Die Wand reicht fast bis oben. Muss die Kanone steil oder flach zielen?"},
+      "warum": "Steil und mit voller Stärke fliegt die Kugel am höchsten. Die Schwerkraft bremst sie, bis sie umkehrt und hinter der Wand herunterfällt.",
+      "mission": {"bild": "party", "x": 250, "y": 160, "titel": "Das Fest kann nicht anfangen!", "text": "Alles ist geschmückt, aber die Lichter sind aus. Läute das große Werkstattfest ein!", "erfolg": "Juhu! Das Werkstattfest beginnt!"}
+    },
+    {
       "id": "pendeldomino",
       "name": "Schubs die Reihe",
       "aufgabe": "Das Pendel schubst die Steine an. Bring die Kugel am Ende der Reihe zur Glocke!",

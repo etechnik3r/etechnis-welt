@@ -36,7 +36,8 @@ var MASS = {
     band: { b: 190, h: 28, tempo: 2.4 },                    // tempo in m/s
     rohr: { mitte: 75, weit: 56, wand: 6, c: 50 },          // Viertelkreis: Radius der Mittellinie, lichte Weite, Kreismittelpunkt bei (c, −c)
     zahnrad: { r: 45, zahn: 7, zaehne: 14 },                // r = Teilkreis: Zwei Räder greifen bei Abstand 2·r
-    muehlrad: { r: 45, reich: 82, dick: 9 }
+    muehlrad: { r: 45, reich: 82, dick: 9 },
+    kanone: { b: 48, vorn: 62, hinten: 22, fuss: 52, breit: 84, knopf: 10, ladung: 30, tempo: [5.2, 7.2, 9.2] }      // Mitte = Drehpunkt des Rohrs; tempo in m/s je Stärke
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -98,6 +99,8 @@ function greift(a, b) { return Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - 2 * M
    steht     true: braucht eine waagerechte Fläche; fuss = Abstand Mitte → Fuß
    fest      true: bewegt sich nicht, darf andere feste Teile leicht berühren
    spiegel   true: um 180° gedreht sieht es gleich aus
+   grenze    so weit (Grad) lässt es sich nach links und rechts drehen
+   sockel    true: Nur ein Stück dreht sich, form(t) rechnet die Drehung selbst ein
    bau(w,t)  legt die Körper an und liefert { typ, koerper… } für das Bild  */
 var TYPEN = {
     brett: {
@@ -354,6 +357,28 @@ var TYPEN = {
             });
         }
     },
+    kanone: {
+        // Konfetti-Kanone: Drückt etwas auf einen der beiden Knöpfe am Sockel, fliegt die geladene Kugel heraus. dreh 0 = senkrecht nach oben
+        name: "Konfetti-Kanone", fest: true, dreh: "frei", grenze: 75, sockel: true, stufen: 3,
+        form: function (t) { var m = MASS.kanone; return [drehe(kasten(0, (m.hinten - m.vorn) / 2, m.b, m.vorn + m.hinten), t.dreh || 0), kasten(0, m.fuss - 21, m.breit + 2 * m.knopf, 42)]; },
+        bau: function (w, t) {
+            var m = MASS.kanone, g = (t.dreh || 0) * RAD, k = w.welt.createBody({ position: V(t.x, t.y) }), knopf = w.welt.createBody({ position: V(t.x, t.y) });
+            k.createFixture({ shape: poly(TYPEN.kanone.form(t)[0]), friction: 0.3 }); k.createFixture({ shape: poly(kasten(0, m.fuss - 21, m.breit, 42)), friction: 0.6 });
+            [-1, 1].forEach(function (s) { knopf.createFixture({ shape: poly(kasten(s * (m.breit + m.knopf) / 2, m.fuss - 20, m.knopf, 36)), friction: 0.6 }); });
+            var x = t.x + Math.sin(g) * m.ladung, y = t.y - Math.cos(g) * m.ladung, v = tempoVon(t), kugel = TYPEN.kugel.bau(w, { x: x, y: y });
+            kugel.typ = "kugel"; kugel.teil = { typ: "kugel", x: x, y: y, geladen: true }; kugel.beweglich = false; kugel.koerper.setActive(false);
+            return {
+                koerper: k, knopf: knopf, ladung: kugel,
+                drueck: function () {
+                    if (this.los !== undefined) return;
+                    this.los = w.zeit; this.benutzt = kugel.beweglich = true; w.melde("kanone", t);
+                    kugel.koerper.setActive(true); kugel.koerper.setLinearVelocity(new pl.Vec2(Math.sin(g) * v, -Math.cos(g) * v));
+                },
+                // Die eigene Kugel fliegt frei aus dem Rohr. Fällt sie später zurück, prallt sie wie jede andere ab
+                vorSchritt: function () { if (!kugel.raus) { var p = kugel.koerper.getPosition(); kugel.raus = Math.hypot(p.x * M - t.x, p.y * M - t.y) > m.vorn + 32; } }
+            };
+        }
+    },
     glocke: {
         // Mitte = Aufhängung, Glocke hängt darunter an einem echten Drehlager
         name: "Glocke", dreh: "",
@@ -373,9 +398,26 @@ var TYPEN = {
     }
 };
 
+// Welche Kugel gehört zu welcher Kanone und steckt noch im Rohr?
+function imRohr(a, b) { return a && b && (a.ladung === b && !b.raus || b.ladung === a && !a.raus); }
+function tempoVon(t) { return MASS.kanone.tempo[(t.kraft || 1) - 1]; }
+// Flugbahn der geladenen Kugel in px, alle 1/60 s, bis zum ersten Hindernis. Rechnet wie planck: erst Schwerkraft, dann Luftwiderstand
+function flugbahn(t, andere) {
+    var g = (t.dreh || 0) * RAD, m = MASS.kanone, v = tempoVon(t), x = t.x + Math.sin(g) * m.ladung, y = t.y - Math.cos(g) * m.ladung, vx = Math.sin(g) * v, vy = -Math.cos(g) * v, p = [], i;
+    var fest = andere.filter(function (o) { return o !== t; }).map(function (o) { return umriss(o); }).reduce(function (a, b) { return a.concat(b); }, []);
+    for (i = 1; i < 1200; i++) {
+        vy += 9.81 * DT; vx /= 1 + DT * 0.02; vy /= 1 + DT * 0.02; x += vx * DT * M; y += vy * DT * M;
+        if (x < 0 || x > B || y > BODEN - MASS.kugel.r) break;
+        if (i % 4) continue;
+        var k = lege(kreis(MASS.kugel.r), x, y); p.push([x, y]);
+        if (fest.some(function (u) { return tiefe(k, u) > 0; })) break;
+    }
+    return p;
+}
+
 /* ── Platzprüfung ────────────────────────────────────────── */
 function umriss(t, dreht) {      // dreht: mit dem Platz, den Schaufeln beim Drehen brauchen
-    var typ = TYPEN[t.typ], g = typ.dreh === "frei" || t.typ === "brett" ? t.dreh || 0 : 0;
+    var typ = TYPEN[t.typ], g = typ.dreh === "frei" && !typ.sockel || t.typ === "brett" ? t.dreh || 0 : 0;
     return (dreht && typ.feld || typ.form)(t).map(function (p) { return lege(p, t.x, t.y, g); });
 }
 function waagerecht(t) {
@@ -468,8 +510,9 @@ function starte(teile) {
         o.typ = t.typ; o.teil = t;
         w.teile.push(o);
     });
+    w.teile.slice().forEach(function (o) { if (o.ladung) w.teile.push(o.ladung); });      // geladene Kugeln laufen mit wie jede andere
     var zuordnung = new Map();
-    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad", "knopf"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
 
     // Zahnräder, die ineinandergreifen, drehen sich gemeinsam, Nachbarn gegenläufig. Drei im Dreieck klemmen.
     var werke = [], raeder = w.teile.filter(function (o) { return o.rad; });
@@ -489,17 +532,19 @@ function starte(teile) {
     function egal(ka, kb) { var a = zuordnung.get(ka), b = zuordnung.get(kb), ra = a && a.rad === ka, rb = b && b.rad === kb; return ra && (rb || kb.isStatic()) || rb && ka.isStatic(); }      // Räder berühren nur, was sich bewegt
     welt.on("pre-solve", function (c) {
         var ka = c.getFixtureA().getBody(), kb = c.getFixtureB().getBody(), a = zuordnung.get(ka), b = zuordnung.get(kb);
-        if (egal(ka, kb)) c.setEnabled(false);
+        if (egal(ka, kb) || imRohr(a, b)) c.setEnabled(false);
         var l = a && a.laeuft || b && b.laeuft; if (l) c.setTangentSpeed(-l);
     });
 
-    var tmp = [];
+    var tmp = [], druck = [];      // druck: Kanonen, deren Knopf gerade getroffen wurde
     welt.on("begin-contact", function (c) {
         var a = c.getFixtureA(), b = c.getFixtureB(), ka = a.getBody(), kb = b.getBody();
         if (egal(ka, kb)) return;
         var va = ka.getLinearVelocity(), vb = kb.getLinearVelocity();
         var v = Math.hypot(va.x - vb.x, va.y - vb.y);
         var oa = zuordnung.get(ka), ob = zuordnung.get(kb);
+        if (imRohr(oa, ob)) return;
+        if (v > 0.2) { if (oa && oa.knopf === ka && kb.isDynamic()) druck.push(oa); if (ob && ob.knopf === kb && ka.isDynamic()) druck.push(ob); }
         tmp.push([a, b, v, oa, ob]);
     });
 
@@ -526,7 +571,7 @@ function starte(teile) {
                 if (SPUR[k[4].typ]) k[4].benutzt = true;
             }
         });
-        tmp.length = 0;
+        tmp.length = 0; druck.splice(0).forEach(function (o) { o.drueck(); });
 
         var tempo = 0;
         w.teile.forEach(function (o) {
@@ -541,7 +586,7 @@ function starte(teile) {
             });
         });
         if (w.schritte % 8 === 0) w.teile.forEach(function (o, n) {
-            if (!SPUR[o.typ] || o.draussen) return;
+            if (!SPUR[o.typ] || o.draussen || !o.beweglich) return;
             var p = o.koerper.getPosition();
             if (!w.spur[n]) { w.spur[n] = []; w.spur[n].typ = o.typ; }
             w.spur[n].push([Math.round(p.x * M), Math.round(p.y * M)]);
@@ -604,5 +649,5 @@ function rechne(teile, bisSieg, laengstens) {
     return w;
 }
 
-return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste };
+return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn };
 });

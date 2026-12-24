@@ -44,6 +44,7 @@ var TOENE = {
     start: function () { piep(330, 330, 0.18, 0.1, "triangle"); piep(495, 495, 0.18, 0.16, "triangle", 0.1); },
     stoss: function (v) { var l = Math.min(0.45, 0.05 + v * 0.07); piep(300, 170, l, 0.07, "triangle"); hauch(1900, l * 0.5, 0.035); },
     feder: function () { piep(150, 520, 0.3, 0.32, "sine"); piep(153, 540, 0.12, 0.3, "sawtooth"); },
+    kanone: function () { piep(180, 760, 0.42, 0.13, "sine"); hauch(1500, 0.3, 0.16); [988, 1319, 1568].forEach(function (f, i) { piep(f, f, 0.1, 0.14, "triangle", 0.12 + i * 0.07); }); },
     wippe: function () { piep(260, 420, 0.22, 0.18, "triangle"); },
     wind: function () { hauch(480, 0.3, 1.5, 0.3); },
     glocke: function (v) {

@@ -9,10 +9,10 @@ var P = TueftelPhysik, Bild = TueftelBild, Mission = TueftelMission, Ton = Tueft
 var $ = function (id) { return document.getElementById(id); };
 var FASSUNG = (/\?v=\w+/.exec(document.currentScript.src) || [""])[0];
 var KEY = "ew-tueftel-v1", LUPE = 0.25, MAX_FREI = 60, RASTER = 5;
-var WER = { rampe: "die Rampe", domino: "den Dominostein", feder: "die Feder", wippe: "die Wippe", ventilator: "den Ventilator", kugel: "die Kugel", glocke: "die Glocke", ballon: "den Luftballon", eisen: "die Eisenkugel", kiste: "die Kiste", eis: "die Eisbahn", pendel: "das Pendel", trampolin: "das Trampolin", aufzug: "den Seilzug", band: "das Laufband", rohr: "das Rohr", zahnrad: "das Zahnrad", muehlrad: "das Mühlrad" };
-var NOCH = { rampe: "eine Rampe", domino: "einen Dominostein", feder: "eine Feder", wippe: "eine Wippe", ventilator: "einen Ventilator", kugel: "eine Kugel", ballon: "einen Luftballon", eisen: "eine Eisenkugel", kiste: "eine Kiste", eis: "eine Eisbahn", pendel: "ein Pendel", trampolin: "ein Trampolin", aufzug: "einen Seilzug", band: "ein Laufband", rohr: "ein Rohr", zahnrad: "ein Zahnrad", muehlrad: "ein Mühlrad" };
+var WER = { rampe: "die Rampe", domino: "den Dominostein", feder: "die Feder", wippe: "die Wippe", ventilator: "den Ventilator", kugel: "die Kugel", glocke: "die Glocke", ballon: "den Luftballon", eisen: "die Eisenkugel", kiste: "die Kiste", eis: "die Eisbahn", pendel: "das Pendel", trampolin: "das Trampolin", aufzug: "den Seilzug", band: "das Laufband", rohr: "das Rohr", zahnrad: "das Zahnrad", muehlrad: "das Mühlrad", kanone: "die Konfetti-Kanone" };
+var NOCH = { rampe: "eine Rampe", domino: "einen Dominostein", feder: "eine Feder", wippe: "eine Wippe", ventilator: "einen Ventilator", kugel: "eine Kugel", ballon: "einen Luftballon", eisen: "eine Eisenkugel", kiste: "eine Kiste", eis: "eine Eisbahn", pendel: "ein Pendel", trampolin: "ein Trampolin", aufzug: "einen Seilzug", band: "ein Laufband", rohr: "ein Rohr", zahnrad: "ein Zahnrad", muehlrad: "ein Mühlrad", kanone: "eine Konfetti-Kanone" };
 var MAL = ["", "einmal", "zweimal", "dreimal", "viermal", "fünfmal", "sechsmal", "siebenmal", "achtmal", "neunmal", "zehnmal", "elfmal", "zwölfmal"];
-var KURZ = { rampe: "Rampe", domino: "Domino", feder: "Feder", wippe: "Wippe", ventilator: "Ventilator", kugel: "Kugel", glocke: "Glocke", ballon: "Ballon", eisen: "Eisenkugel", kiste: "Kiste", eis: "Eisbahn", pendel: "Pendel", trampolin: "Trampolin", aufzug: "Seilzug", band: "Laufband", rohr: "Rohr", zahnrad: "Zahnrad", muehlrad: "Mühlrad" };
+var KURZ = { rampe: "Rampe", domino: "Domino", feder: "Feder", wippe: "Wippe", ventilator: "Ventilator", kugel: "Kugel", glocke: "Glocke", ballon: "Ballon", eisen: "Eisenkugel", kiste: "Kiste", eis: "Eisbahn", pendel: "Pendel", trampolin: "Trampolin", aufzug: "Seilzug", band: "Laufband", rohr: "Rohr", zahnrad: "Zahnrad", muehlrad: "Mühlrad", kanone: "Kanone" };
 // Wie viel Fips hilft (Einstellungen)
 var HILFE = {
     nie: ["Nie", "Fips sagt nur, ob es geklappt hat. Der Tipp-Knopf ist weg."],
@@ -21,7 +21,7 @@ var HILFE = {
     gleich: ["Sofort", "Fips sagt gleich, was noch fehlt, und gibt bald von selbst einen Tipp."]
 };
 var FRUEHER = { keine: "nie", wenige: "knopf", viele: "spaeter" };      // Namen aus alten Spielständen
-var KAPITEL = [[0, "Erste Erfindungen"], [10, "Neue Werkzeuge"], [20, "Große Abenteuer"], [32, "Knifflige Maschinen"], [40, "Meisterwerkstatt"]];
+var KAPITEL = [[0, "Erste Erfindungen"], [10, "Neue Werkzeuge"], [20, "Die Konfetti-Kanone"], [25, "Große Abenteuer"], [37, "Knifflige Maschinen"], [45, "Meisterwerkstatt"]];
 var FREI = { id: "frei", frei: true, name: "Freies Bauen", aufgabe: "", fest: [], vorrat: Object.keys(WER).map(function (t) { return { typ: t, dreh: 0, anzahl: MAX_FREI }; }) };
 
 var level = [], L = null;           // alle Aufgaben, aktuelle Aufgabe
@@ -39,7 +39,13 @@ var stand = { sterne: {}, gesehen: {}, siege: {}, labor: {}, bau: {}, eigene: []
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
-        .map(function (t) { return { typ: t.typ, x: +t.x, y: +t.y, dreh: Math.round((+t.dreh || 0) / 15) * 15 }; });
+        .map(function (t) { return neuesTeil(t, +t.x, +t.y, Math.round((+t.dreh || 0) / 15) * 15); });
+}
+// v: Vorlage aus Vorrat, Lösung oder Spielstand. Nur die Kanone hat eine Stärke (1 bis 3)
+function neuesTeil(v, x, y, dreh) {
+    var typ = P.TYPEN[v.typ], t = { typ: v.typ, x: x, y: y, dreh: typ.grenze ? Math.max(-typ.grenze, Math.min(typ.grenze, dreh || 0)) : dreh || 0 };
+    if (typ.stufen) t.kraft = Math.max(1, Math.min(typ.stufen, Math.round(+v.kraft) || 1));
+    return t;
 }
 function lade() {
     var s;
@@ -320,7 +326,7 @@ function geaendert() {
 // Sonst sagt er „Super, das sitzt!“, und es klappt trotzdem nicht.
 function rueckeZurecht() {
     var z = zuordnung(); if (!z.every(Boolean) || P.rechne(alle(), true, 18).gewonnen) return false;
-    z.forEach(function (t, i) { var s = L.loesung[i]; t.x = s.x; t.y = s.y; if (s.dreh !== undefined) t.dreh = s.dreh; });
+    z.forEach(function (t, i) { var s = L.loesung[i]; t.x = s.x; t.y = s.y; if (s.dreh !== undefined) t.dreh = s.dreh; if (s.kraft) t.kraft = s.kraft; });
     return true;
 }
 function merke() { verlauf.push(JSON.stringify(teile)); if (verlauf.length > 100) verlauf.shift(); }
@@ -346,7 +352,7 @@ function zeigVorrat() {
     liste.forEach(function (v) {
         var n = rest(v.typ), b = el("button", "stueck"), c = el("canvas");
         b.dataset.typ = v.typ; b.setAttribute("aria-label", P.TYPEN[v.typ].name + (L.frei ? "" : ", noch " + n));
-        Bild.symbol(c, v.typ, v.dreh, L.frei ? (eng ? 46 : 62) : eng ? 58 : 76, L.frei ? (eng ? 28 : bh) : eng ? 32 : 58);
+        Bild.symbol(c, v.typ, v.dreh, L.frei ? (eng ? 46 : 62) : eng ? 58 : 76, L.frei ? (eng ? 28 : bh) : eng ? 32 : 58, v.kraft);
         b.appendChild(c); b.appendChild(el("span", "", KURZ[v.typ])); if (!L.frei) b.appendChild(el("i", "", "" + n));
         if (n <= 0) b.classList.add("leer");
         if (scharf === v) b.classList.add("gewaehlt");
@@ -354,7 +360,7 @@ function zeigVorrat() {
         b.addEventListener("pointerdown", function (e) { nimmNeu(e, v); });
         b.addEventListener("click", function (e) {        // nur Tastatur, Zeiger laufen über pointerdown
             if (e.detail || lauf) return;
-            var t = P.stelleAb({ typ: v.typ, x: 500, y: 200, dreh: v.dreh || 0 }, alle()), frei = rest(v.typ) > 0 && naechsterPlatz(t, alle(), 500);
+            var t = P.stelleAb(neuesTeil(v, 500, 200, v.dreh), alle()), frei = rest(v.typ) > 0 && naechsterPlatz(t, alle(), 500);
             if (frei) { merke(); teile.push(frei); wahl = frei; Ton.spiele("setzen"); geaendert(); bild.focus(); } else { Ton.spiele("nein"); sag("Dafür ist kein Platz mehr.", true); }
         });
         box.appendChild(b);
@@ -393,7 +399,7 @@ function nimmNeu(e, v) {
     zug = { id: e.pointerId, neu: v, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
 }
 function schwebe(e, ort1) {      // Teil folgt dem Zeiger außerhalb der Spielfläche
-    if (!zug.geist) { zug.geist = el("canvas", "zug"); document.body.appendChild(zug.geist); var r = Bild.rahmen({ typ: zug.t.typ, x: 0, y: 0, dreh: zug.t.dreh }); Bild.symbol(zug.geist, zug.t.typ, zug.t.dreh, r.b * mass + 8, r.h * mass + 8); }
+    if (!zug.geist) { zug.geist = el("canvas", "zug"); document.body.appendChild(zug.geist); var r = Bild.rahmen({ typ: zug.t.typ, x: 0, y: 0, dreh: zug.t.dreh }); Bild.symbol(zug.geist, zug.t.typ, zug.t.dreh, r.b * mass + 8, r.h * mass + 8, zug.t.kraft); }
     zug.geist.hidden = ort1.drin;
     zug.geist.style.transform = "translate(" + (e.clientX - zug.geist.offsetWidth / 2) + "px," + (e.clientY - zug.geist.offsetHeight / 2) + "px)";
 }
@@ -402,7 +408,7 @@ bild.addEventListener("pointerdown", function (e) {
     var o = ort(e);
     if (scharf) {
         var v = scharf; scharf = null;
-        setze({ typ: v.typ, x: raste(o.x), y: raste(o.y), dreh: v.dreh || 0 }, null); return;
+        setze(neuesTeil(v, raste(o.x), raste(o.y), v.dreh), null); return;
     }
     var t = finde(o, teile);
     if (!t) {
@@ -426,7 +432,7 @@ addEventListener("pointermove", function (e) {
     if (!zug.t) {
         if (Math.hypot(e.clientX - zug.x0, e.clientY - zug.y0) < 8) return;
         zug.vorher = JSON.stringify(teile); scharf = null;
-        zug.t = zug.neu ? { typ: zug.neu.typ, x: 0, y: 0, dreh: zug.neu.dreh || 0 } : Object.assign({}, zug.alt);
+        zug.t = zug.neu ? neuesTeil(zug.neu, 0, 0, zug.neu.dreh) : Object.assign({}, zug.alt);
         teile = teile.filter(function (t) { return t !== zug.alt; }); wahl = null; zeigVorrat(); zeigGriffe();
     }
     var o = ort(e); zug.drin = o.drin;
@@ -491,17 +497,25 @@ function zeigGriffe() {
     var g = $("griffe"); g.hidden = !wahl || !!lauf || !!(zug && zug.t);
     if (g.hidden) return;
     var art = P.TYPEN[wahl.typ].dreh;
-    g.querySelectorAll("button").forEach(function (b) { var w = b.dataset.g; b.hidden = w === "kipp" ? art !== "seite" : w === "weg" ? false : art !== "frei"; });
+    g.querySelectorAll("button").forEach(function (b) { var w = b.dataset.g; b.hidden = w === "kipp" ? art !== "seite" : w === "kraft" ? !wahl.kraft : w === "weg" ? false : art !== "frei"; if (w === "kraft" && wahl.kraft) zeigKraft(b, wahl.kraft); });
     var r = Bild.rahmen(wahl), b = g.offsetWidth, h = g.offsetHeight, W = P.B * mass, H = P.H * mass;
     // Platz suchen, der möglichst wenig andere Teile verdeckt: unten, oben, daneben
     var mx = (r.x + r.b / 2) * mass, my = (r.y + r.h / 2) * mass, x0 = r.x * mass, x1 = (r.x + r.b) * mass, y0 = r.y * mass, y1 = (r.y + r.h) * mass, best = null;
+    var bahn = wahl.typ === "kanone" ? P.flugbahn(wahl, alle()) : [];
     [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60]].forEach(function (p, i) {
         var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i;
         alle().forEach(function (t) { P.umriss(t).forEach(function (u) { if (P.tiefe(k, u) > 0) last += t === wahl ? 60 : 25; }); });
         var s = schubpfeil(wahl); if (s && P.tiefe(k, P.kasten(wahl.x + s[0] * 82, wahl.y + s[1] * 82, 40, 40)) > 0) last += 40;      // Pfeil frei lassen
+        bahn.forEach(function (q) { if (P.tiefe(k, P.kasten(q[0], q[1], 8, 8)) > 0) last += 4; });      // Flugbahn frei lassen
         if (!best || last < best[2]) best = [x, y, last];
     });
     g.style.left = best[0] + "px"; g.style.top = best[1] + "px";
+}
+function zeigKraft(b, n) { b.dataset.n = n; b.setAttribute("aria-label", "Stärke " + n + " von 3. Ändern"); }
+function kraftwechsel() {
+    var i = teile.indexOf(wahl); if (i < 0 || !wahl.kraft) return;
+    merke(); teile[i] = wahl = Object.assign({}, wahl, { kraft: wahl.kraft % P.TYPEN[wahl.typ].stufen + 1 }); Ton.spiele("dreh");
+    if (!geaendert()) sag("Stärke " + wahl.kraft + " von 3. " + ["Die Kugel fliegt nicht weit.", "Die Kugel fliegt höher und weiter.", "Mehr geht nicht: Die Kugel fliegt ganz weit!"][wahl.kraft - 1]);
 }
 function drehe(grad) {
     if (!wahl) return;
@@ -509,7 +523,9 @@ function drehe(grad) {
     merke();
     var t = Object.assign({}, wahl);
     if (P.TYPEN[t.typ].dreh === "seite") t.dreh = t.dreh < 0 ? 15 : -15;
-    else if (P.TYPEN[t.typ].dreh === "frei") { t.dreh = ((t.dreh + grad) % 360 + 540) % 360 - 180; if (t.dreh === -180) t.dreh = 180; }
+    else if (P.TYPEN[t.typ].dreh === "frei") { t.dreh = ((t.dreh + grad) % 360 + 540) % 360 - 180; if (t.dreh === -180) t.dreh = 180;
+        var g = P.TYPEN[t.typ].grenze; if (g && Math.abs(t.dreh) > g) { verlauf.pop(); Ton.spiele("nein"); sag("Weiter geht es nicht. Ganz nach unten kann die Kanone nicht zielen."); return; }
+    }
     else return;
     var andere = L.fest.concat(teile.filter(function (x) { return x !== wahl; }));
     if (P.pruefe(t, andere)) t = naechsterPlatz(t, andere, 35) || t;      // gedreht zu groß für den Platz: ein Stück rücken
@@ -532,7 +548,7 @@ function nimmWeg() { if (!wahl) return; merke(); teile = teile.filter(function (
         var w = (Math.atan2(e.clientY - d.my, e.clientX - d.mx) - d.w0) * 180 / Math.PI;
         w = ((w % 360) + 540) % 360 - 180;
         var n = Math.round(w / schritt(wahl.typ)) * schritt(wahl.typ), plus = ((n - d.fertig) % 360 + 540) % 360 - 180;
-        if (plus) { drehe(plus); d.fertig = n; }
+        if (plus) { var vor = wahl.dreh; drehe(plus); d.fertig += ((wahl.dreh - vor) % 360 + 540) % 360 - 180; }
     });
     function ende(e) {
         if (!d || e.pointerId !== d.id) return;
@@ -541,7 +557,7 @@ function nimmWeg() { if (!wahl) return; merke(); teile = teile.filter(function (
         tu(z.g);
     }
     addEventListener("pointerup", ende); addEventListener("pointercancel", ende);
-    function tu(g) { if (g === "links") drehe(-schritt(wahl.typ)); else if (g === "rechts") drehe(schritt(wahl.typ)); else if (g === "kipp") drehe(15); else nimmWeg(); }
+    function tu(g) { if (g === "links") drehe(-schritt(wahl.typ)); else if (g === "rechts") drehe(schritt(wahl.typ)); else if (g === "kipp") drehe(15); else if (g === "kraft") kraftwechsel(); else nimmWeg(); }
     $("griffe").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && !e.detail) tu(b.dataset.g); });
 })();
 var pfeil = {};      // Pfeiltasten kurz nacheinander sind ein Schritt für „Rückgängig“
@@ -555,6 +571,7 @@ bild.addEventListener("keydown", function (e) {
         pfeil = { teil: wahl, tief: verlauf.length, zeit: Date.now() };
         if (P.pruefe(wahl, alle())) sagUngueltig(wahl); else sag(L.aufgabe);
     } else if (e.key === "d" || e.key === "D") drehe(e.shiftKey ? -schritt(wahl.typ) : schritt(wahl.typ));
+    else if (e.key === "s" || e.key === "S") kraftwechsel();
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); nimmWeg(); }
 });
 $("undo").onclick = function () { if (!verlauf.length || lauf || zug) return; teile = JSON.parse(verlauf.pop()); wahl = scharf = null; Ton.spiele("klick"); sag(L.aufgabe); geaendert(); };
@@ -592,7 +609,7 @@ function tippAntwort(w) {
     return ok ? "Deine Vermutung stimmt!" : "Anders als vermutet. So lernen Forscher!";
 }
 function fehlversuch(w) {
-    var antwort = tippAntwort(w), n = teile.length, text, nein, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang(), stoss = a === "liegt" && w.kante();
+    var antwort = tippAntwort(w), n = teile.length, text, nein, ungenutzt = w.teile.filter(function (o) { return teile.indexOf(o.teil) >= 0 && !o.benutzt; })[0], a = w.ausgang(), still = w.teile.some(function (o) { return o.ladung && o.los === undefined; }), stoss = a === "liegt" && w.kante();
     // Eine Glocke klingelt schon, aber nicht durch den Ballon: Dann geht es jetzt um ihn, nicht um die Kiste, die richtig angekommen ist
     var laut = w.teile.filter(function (o) { return o.klang !== undefined; }), klemmt = laut.length && w.teile.some(function (o) { return o.typ === "ballon" && !o.draussen; }) && !laut.some(function (o) { return o.von === "ballon"; });
     if (n) { fehlJe[L.id] = ++fehl; merkeFehl(); }
@@ -616,6 +633,7 @@ function fehlversuch(w) {
     else if (dosis && gerade(w, "feder")) text = "Die Feder schubst dahin, wohin ihr Pfeil zeigt." + (dosis > 1 ? " Dreh sie!" : "");
     else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = !dosis ? "Schau dir deine Rampe an. Was macht die Kugel dort?" : "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis > 1 ? " Dreh sie schräg!" : "");
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
+    else if (still) text = "Die Konfetti-Kanone hat nicht gezündet. Etwas muss gegen einen roten Knopf stoßen!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt" && !klemmt) text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
@@ -662,7 +680,7 @@ function richtung(s, t) { var x = s.x - t.x, y = P.TYPEN[t.typ].steht ? 0 : s.y 
 // Klappt es mit diesem Teil genau hier, wenn alle anderen richtig liegen? (rechnet nach, merkt sich das Ergebnis)
 var geprueft = {};
 function traegt(t, i) {
-    var k = [L.id, i, t.x, t.y, t.dreh].join(); if (k in geprueft) return geprueft[k];
+    var k = [L.id, i, t.x, t.y, t.dreh, t.kraft].join(); if (k in geprueft) return geprueft[k];
     var a = L.fest.concat(L.loesung.map(function (s, j) { return j === i ? t : s; }));
         var eng = a.some(function (x) { return P.pruefe(x, a); });      // passt nicht neben die anderen Lösungsteile: bei Zahnrädern falsch, sonst nur ein paar Pixel
     return geprueft[k] = eng ? !P.TYPEN[t.typ].zahn : P.rechne(a, true, 8).gewonnen;
@@ -718,11 +736,13 @@ function platzRat(z) {
 function schief() {
     var s, t; L.loesung.some(function (x) { return t = P.TYPEN[x.typ].dreh && !teile.some(function (y) { return passt(x, y); }) && teile.filter(function (y) { return nah(x, y, 40); })[0], s = x, t; });
     if (t) gemeint = t;
+    if (t && s.kraft !== t.kraft && Math.abs(dreheNach(s, t.dreh)) < 8) return dosis < 2 ? "Gute Stelle für " + welche(t) + "! Aber die Stärke stimmt noch nicht." : "Gute Stelle! " + kraftsatz(s.kraft, welche(t));
     if (t && dosis < 2) return "Gute Stelle für " + welche(t) + "! Aber " + (P.TYPEN[t.typ].dreh === "seite" ? t.typ === "band" ? "in welche Richtung muss es laufen?" : "auf welche Seite muss " + werfall(t.typ) + " kippen?" : "die Drehung stimmt noch nicht.");
     if (t && P.TYPEN[t.typ].dreh === "seite") return "Gute Stelle! " + kippsatz(t.typ, welche(t));
     return t ? "Gute Stelle! Dreh " + welche(t) + " " + drehwort(dreheNach(s, t.dreh), t.typ) + "." : "";
 }
 function kippsatz(typ, wen) { return typ === "band" ? "Lass " + wen + " andersherum laufen." : "Kipp " + wen + " auf die andere Seite."; }
+function kraftsatz(n, wen) { return "Stell " + wen + " auf Stärke " + n + "."; }
 function schritt(typ) { return P.TYPEN[typ].schritt || 15; }
 function drehwort(um, typ) { return (MAL[Math.round(Math.abs(um) / schritt(typ))] || "") + " nach " + (um > 0 ? "rechts" : "links"); }
 function dreheNach(s, von) { var m = P.TYPEN[s.typ].spiegel ? 180 : 360; return (((s.dreh || 0) - von) % m + m * 1.5) % m - m / 2; }
@@ -749,7 +769,7 @@ function imWeg() {
     var z = zuordnung();
     return teile.filter(function (t) {
         if (z.indexOf(t) >= 0 || teile.filter(function (o) { return o.typ === t.typ; }).length <= L.loesung.filter(function (s) { return s.typ === t.typ; }).length) return false;
-        var k = [L.id, "weg", t.typ, t.x, t.y, t.dreh].join(), a = L.fest.concat(L.loesung, t);
+        var k = [L.id, "weg", t.typ, t.x, t.y, t.dreh, t.kraft].join(), a = L.fest.concat(L.loesung, t);
         return k in geprueft ? geprueft[k] : geprueft[k] = a.some(function (x) { return P.pruefe(x, a); }) || !P.rechne(a, true, 20).gewonnen;
     })[0];
 }
@@ -809,6 +829,7 @@ function passt(s, t, genau) {
     if (!nah(s, t, genau ? 10 : 40)) return false;
     if (P.TYPEN[s.typ].dreh === "seite") return s.dreh < 0 === t.dreh < 0;
     if (!P.TYPEN[s.typ].dreh) return true;
+    if (s.kraft !== t.kraft) return false;
     var m = P.TYPEN[s.typ].spiegel ? 180 : 360, d = Math.abs((s.dreh || 0) - t.dreh) % m; return Math.min(d, m - d) < 8;
 }
 // Welches eigene Teil gehört zu welchem Teil der Lösung? Jedes zählt nur einmal, das nächste zuerst
@@ -851,7 +872,7 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
         if (tipp.stufe === 2) sag(vor + ("Nimm " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : (L.loesung.filter(function (x, i) { return !erfuellt(i); }).length > 1 ? zuordnung().some(Boolean) ? "jetzt " : "zuerst " : "") + WER[s.typ]) + ". " + s.wozu), true);
         else { var v = L.vorrat.filter(function (x) { return x.typ === s.typ; })[0], da = tippTeil(), wer = da ? welche(da) : WER[s.typ], ihn = { die: "sie", den: "ihn", das: "es" }[wer.slice(0, 3)], was = da && nah(s, da, 40) ? wer : ihn,
                 ort = da ? (nah(s, da, 40) ? "Der Platz stimmt schon." : "Schieb " + wer + " in den Kreis.") : L.tipps.ort || "Zieh " + (teile.some(function (t) { return t.typ === s.typ; }) ? "noch " + NOCH[s.typ] : wer) + " in den Kreis.",
-                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0; sag(vor + ort + (kipp ? " " + kippsatz(s.typ, was) : um ? " Dreh " + was + " " + drehwort(um, s.typ) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) / schritt(s.typ) >= 6 ? " Halte den Drehknopf dafür gedrückt." : "") : "") + (da && !tipp.genau && !nah(s, da, 40) ? " " + s.wozu : ""), true); if (da)      /* Die Stufe mit dem Grund fällt weg, wenn das Teil schon im Bild liegt: Grund hier nennen */ { wahl = da; zeigGriffe(); } }
+                um = P.TYPEN[s.typ].dreh === "frei" ? dreheNach(s, (da || v).dreh || 0) : 0, kipp = P.TYPEN[s.typ].dreh === "seite" && s.dreh < 0 !== (da || v).dreh < 0, stark = s.kraft && s.kraft !== ((da || v).kraft || 1); sag(vor + ort + (kipp ? " " + kippsatz(s.typ, was) : um ? " Dreh " + was + " " + drehwort(um, s.typ) + (tipp.genau ? ", bis " + (ihn === "ihn" ? "er" : ihn) + " zum hellen Bild passt." : ".") + (Math.abs(um) / schritt(s.typ) >= 6 ? " Halte den Drehknopf dafür gedrückt." : "") : "") + (stark ? " " + kraftsatz(s.kraft, um ? ihn : was) : "") + (da && !tipp.genau && !nah(s, da, 40) ? " " + s.wozu : ""), true); if (da)      /* Die Stufe mit dem Grund fällt weg, wenn das Teil schon im Bild liegt: Grund hier nennen */ { wahl = da; zeigGriffe(); } }
     }
     zeigVorrat(); neuMalen = true;
 }
@@ -863,7 +884,7 @@ function bieteAn() {
     reihe(d, [knopf("Ja, hilf mir", "", "", function () { d.close(); legeHin(); }), knopf("Ich probiere es selbst", "", "gross", function () { d.close(); })]).lastChild.focus();
 }
 function legeHin() {
-    var s = L.loesung[tipp.ziel], t = { typ: s.typ, x: s.x, y: s.y, dreh: s.dreh || 0 }, da = tippTeil(); merke();
+    var s = L.loesung[tipp.ziel], t = neuesTeil(s, s.x, s.y, s.dreh), da = tippTeil(); merke();
     teile = teile.filter(function (o) { return o !== da && P.pruefe(t, [o]) !== "belegt"; });
     if (rest(s.typ) < 1) { var zuviel = teile.filter(function (o) { return o.typ === s.typ; })[0]; teile = teile.filter(function (o) { return o !== zuviel; }); }
     teile.push(t); wahl = null; geholfen[L.id] = true; rueckeZurecht(); Ton.spiele("setzen"); geaendert();
@@ -1065,9 +1086,9 @@ function male(jetzt) {
     });
     if (z) { ctx.setLineDash([9, 7]); rand(z, "#a86f00", 3); ctx.setLineDash([]); }      // Umriss bleibt über dem eigenen Teil sichtbar
     teile.forEach(function (t) { if (P.pruefe(t, a)) kreuz(t); });
-    if (wahl && !(zug && zug.t)) schub(wahl);
+    if (wahl && !(zug && zug.t)) { flug(wahl); schub(wahl); }
     if (zug && zug.t && zug.drin) {
-        var t = zug.zeig; schub(t); rand(t, "#fff", 11); rand(t, "#2468c9", 6); Bild.teil(ctx, t);
+        var t = zug.zeig; flug(t); schub(t); rand(t, "#fff", 11); rand(t, "#2468c9", 6); Bild.teil(ctx, t);
         if (P.pruefe(t, a)) kreuz(t);
     }
 }
@@ -1078,6 +1099,14 @@ function schub(t) {
     var r = schubpfeil(t); if (!r) return;
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(Math.atan2(r[1], r[0])); ctx.lineCap = ctx.lineJoin = "round";
     [["#fff", 17], ["#2468c9", 9]].forEach(function (f) { ctx.strokeStyle = f[0]; ctx.lineWidth = f[1]; ctx.beginPath(); ctx.moveTo(52, 0); ctx.lineTo(112, 0); ctx.moveTo(92, -20); ctx.lineTo(113, 0); ctx.lineTo(92, 20); ctx.stroke(); });
+    ctx.restore();
+}
+// Gepunktete Flugbahn an der gewählten Kanone, das Ende ist ein Ring
+function flug(t) {
+    if (t.typ !== "kanone") return;
+    var p = P.flugbahn(t, alle()), weg = 0, i; ctx.save();
+    for (i = 1; i < p.length; i++) { weg += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (weg < 24 || Math.hypot(p[i][0] - t.x, p[i][1] - t.y) < 84) continue; weg = 0; [["#fff", 7], ["#2468c9", 4.6]].forEach(function (f) { ctx.beginPath(); ctx.arc(p[i][0], p[i][1], f[1], 0, 7); ctx.fillStyle = f[0]; ctx.fill(); }); }
+    var e = p[p.length - 1]; if (e && Math.hypot(e[0] - t.x, e[1] - t.y) > 84) [["#fff", 9], ["#2468c9", 4.5]].forEach(function (f) { ctx.beginPath(); ctx.arc(e[0], e[1], P.MASS.kugel.r - 2, 0, 7); ctx.lineWidth = f[1]; ctx.strokeStyle = f[0]; ctx.stroke(); });
     ctx.restore();
 }
 // Bogen am gewählten Pendel: Diesen Weg nimmt das Gewicht
@@ -1094,7 +1123,7 @@ function maleMission() {      // Bullauge zeigt, was die Glocke auslöst
 }
 function rand(t, farbe, dick) { ctx.lineJoin = "round"; ctx.lineWidth = dick; ctx.strokeStyle = farbe; P.umriss(t).forEach(function (u) { ctx.beginPath(); u.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); }); }
 // Der Aufzug hängt hinten an der Wand, Kugeln fallen davor vorbei. Räder liegen dahinter, das Glasrohr liegt davor
-function ebene(typ) { return { aufzug: -2, zahnrad: -1.5, muehlrad: -1, rohr: 1 }[typ] || 0; }
+function ebene(typ) { return { aufzug: -2, zahnrad: -1.5, muehlrad: -1, rohr: 1, kanone: 1 }[typ] || 0; }
 function hinten(liste) { return liste.slice().sort(function (a, b) { return ebene(a.typ) - ebene(b.typ); }); }
 function maleLauf() {
     var w = lauf.w, M = P.M;
@@ -1107,6 +1136,8 @@ function maleLauf() {
         if (o.typ === "feder") b.hub = o.hub;
         if (o.typ === "wippe") b.kipp = o.brett.getAngle();
         if (o.gewicht) b.pendel = o.gewicht.getAngle();
+        if (o.teil.geladen && !o.beweglich) return;      // steckt noch in der Kanone, die malt sie mit
+        if (o.ladung) { b.dreh = o.teil.dreh; b.kraft = o.teil.kraft; if (o.los !== undefined) { b.leer = true; b.knall = w.zeit - o.los; } }
         if (o.rad) b.rad = o.rad.getAngle();
         if (o.laeuft) { b.laeuft = o.laeuft; b.zeit = w.zeit; }
         if (o.schaleL) b.links = o.schaleL.getPosition().y * P.M - b.y;

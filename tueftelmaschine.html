@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tüftelmaschine</title>
-<meta name="description" content="Tüftelspiel für Kinder von 6 bis 10 Jahren: Mit Rampen, Dominosteinen, Federn, Wippen, Wind, Luftballons, Pendeln, Trampolinen, Seilzügen, Laufbändern, Rohren, Zahnrädern und Mühlrädern Kettenreaktionen bauen. 48 Missionen mit Vorlesefunktion und freies Bauen, ohne Anmeldung, direkt im Browser.">
+<meta name="description" content="Tüftelspiel für Kinder von 6 bis 10 Jahren: Mit Rampen, Dominosteinen, Federn, Wippen, Wind, Luftballons, Pendeln, Trampolinen, Seilzügen, Laufbändern, Rohren, Zahnrädern, Mühlrädern und Konfetti-Kanone Kettenreaktionen bauen. 53 Missionen mit Vorlesefunktion und freies Bauen, ohne Anmeldung, direkt im Browser.">
 <meta name="theme-color" content="#dff1fb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 14l26 9v5L3 19z' fill='%23f0b35c' stroke='%2322384d' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='9' r='6.500' fill='%23e5484d' stroke='%2322384d' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/tueftel.css?v=8">
+<link rel="stylesheet" href="css/tueftel.css?v=9">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -98,10 +98,11 @@
     </aside>
     <div class="mitte" id="mitte">
         <div class="buehne" id="buehne">
-            <canvas id="bild" tabindex="0" aria-label="Spielfläche. Pfeiltasten schieben das gewählte Teil, D dreht es, Entf nimmt es weg."></canvas>
+            <canvas id="bild" tabindex="0" aria-label="Spielfläche. Pfeiltasten schieben das gewählte Teil, D dreht es, S ändert die Stärke der Kanone, Entf nimmt es weg."></canvas>
             <div class="griffe" id="griffe" hidden>
                 <button data-g="links" aria-label="Nach links drehen"><svg class="i"><use href="#i-links"/></svg></button>
                 <button data-g="kipp" aria-label="Andere Seite nach unten"><svg class="i"><use href="#i-kipp"/></svg></button>
+                <button data-g="kraft" aria-label="Stärke ändern"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M3 15h6v6H3z"/><path d="M12 9h6v12h-6z"/><path d="M21 3h6v18h-6z"/></svg></button>
                 <button data-g="weg" aria-label="Teil wegnehmen"><svg class="i"><use href="#i-weg"/></svg></button>
                 <button data-g="rechts" aria-label="Nach rechts drehen"><svg class="i"><use href="#i-rechts"/></svg></button>
             </div>
@@ -119,14 +120,14 @@
 <div class="neu" id="neu" role="alert" hidden><span>Es gibt eine neue Version.</span><button id="neuLaden">Neu laden</button><button id="neuZu" aria-label="Hinweis schließen">×</button></div>
 <noscript><p style="padding:20px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
 
-<script src="js/planck.min.js?v=8"></script>
-<script src="js/tueftel-physik.js?v=8"></script>
-<script src="js/tueftel-bild.js?v=8"></script>
-<script src="js/tueftel-mission.js?v=8"></script>
-<script src="js/tueftel-ton.js?v=8"></script>
-<script src="js/tueftel-stimme.js?v=8"></script>
-<script src="js/tueftel-versuche.js?v=8"></script>
-<script src="js/tueftel-labor.js?v=8"></script>
-<script src="js/tueftel-spiel.js?v=8"></script>
+<script src="js/planck.min.js?v=9"></script>
+<script src="js/tueftel-physik.js?v=9"></script>
+<script src="js/tueftel-bild.js?v=9"></script>
+<script src="js/tueftel-mission.js?v=9"></script>
+<script src="js/tueftel-ton.js?v=9"></script>
+<script src="js/tueftel-stimme.js?v=9"></script>
+<script src="js/tueftel-versuche.js?v=9"></script>
+<script src="js/tueftel-labor.js?v=9"></script>
+<script src="js/tueftel-spiel.js?v=9"></script>
 </body>
 </html>

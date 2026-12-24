@@ -186,6 +186,22 @@ var MALE = {
         c.save(); c.rotate(w); for (i = 0; i < 4; i++) { c.rotate(Math.PI / 2); rund(c, 12, -m.dick / 2 - 1, m.reich - 12, m.dick + 2, 4); voll(c, lin(c, 0, -5, 0, 5, ["#ffd591", "#c47a24"]), "#6b3f12", 2.4); rund(c, m.reich - 14, -m.dick / 2 - 2, 14, m.dick + 4, 3); voll(c, "#e5484d", "#6b1218", 2.4); } c.restore();
         achse(c, o);
     },
+    kanone: function (c, o) {
+        // Buntes Rohr auf einem Sockel. Sterne zeigen die Stärke, die roten Knöpfe an den Seiten lösen aus
+        var m = MASS.kanone, b = m.b / 2, knall = o.knall === undefined ? 9 : o.knall, ruck = knall < 0.25 ? 9 * (1 - knall / 0.25) : 0, i, u = m.fuss, a = m.breit / 2;
+        [-1, 1].forEach(function (s) { var x = s < 0 ? -a - m.knopf : a - 4; rund(c, x + (o.knall !== undefined ? -s * 4 : 0), u - 38, m.knopf + 4, 36, 5); voll(c, lin(c, 0, u - 38, 0, u - 2, ["#ff8a8f", "#e5262f", "#a01019"]), "#5f0a10", 2.6); });
+        c.save(); c.rotate((o.dreh || 0) * RAD); c.translate(0, ruck);
+        if (!o.leer) { c.save(); c.translate(0, -m.vorn + 6); MALE.kugel(c, {}); c.restore(); }
+        rund(c, -b + 1, -m.vorn + 8, m.b - 2, m.vorn + m.hinten - 9, 12); voll(c, lin(c, -b, 0, b, 0, ["#8ff0e4", "#2bbfb3", "#0f7f86"]), "#07444f");
+        c.save(); rund(c, -b + 2.5, -m.vorn + 9, m.b - 5, m.vorn + m.hinten - 12, 11); c.clip(); ["#ffc93c", "#ff7ac0", "#ffc93c"].forEach(function (f, n) { strich(c, f, 9, [[-b - 4, 14 - n * 21], [b + 4, -2 - n * 21]]); });
+        c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(-b + 6, -m.vorn, 6, 90); c.restore();
+        rund(c, -b - 3, -m.vorn, m.b + 6, 13, 6); voll(c, lin(c, -b, 0, b, 0, ["#ffe690", "#ffc22e", "#d98a00"]), "#7a5200", 2.6); c.restore();
+        rund(c, -a + 1, u - 42, m.breit - 2, 41, 8); voll(c, lin(c, 0, u - 42, 0, u, ["#b98bf5", "#8747d6", "#5f2aa5"]), "#38146b");
+        for (i = 0; i < 3; i++) stern(c, (i - 1) * 24, u - 19, 11, i < (o.kraft || 1) ? "#ffd84a" : "rgba(30,8,66,0.45)", i < (o.kraft || 1) ? "#7a5200" : "#cbb2f0");
+        c.beginPath(); c.arc(0, 0, 11, 0, 7); voll(c, rad(c, -3, -3, 0, 13, ["#fff", "#ffc93c"]), "#7a5200", 2.6);
+        if (o.fest) { schraube(c, -a + 9, u - 34); schraube(c, a - 9, u - 34); }
+        if (knall < 1.3) schnipsel(c, knall, (o.dreh || 0) * RAD, m.vorn);
+    },
     glocke: function (c, o) {
         var m = MASS.glocke, oy = m.arm - 14, b = m.b / 2, u = oy + m.h;
         c.save(); c.rotate(o.pendel || 0);
@@ -199,6 +215,14 @@ var MALE = {
         rund(c, -13, -8, 26, 13, 5); voll(c, lin(c, 0, -8, 0, 5, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); schraube(c, 0, -1.500);
     }
 };
+function stern(c, x, y, r, farbe, rand) { c.beginPath(); for (var i = 0; i < 10; i++) { var w = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.5 : r; c.lineTo(x + q * Math.cos(w), y + q * Math.sin(w)); } c.closePath(); c.lineJoin = "round"; c.fillStyle = farbe; c.fill(); c.lineWidth = 1.8; c.strokeStyle = rand; c.stroke(); }
+// Konfetti aus der Kanone. t = Sekunden seit dem Auslösen, immer gleich verteilt
+function schnipsel(c, t, w, vorn) {
+    var f = ["#e5484d", "#ffc93c", "#38a169", "#3b6fd4", "#ff7ac0"], i;
+    c.save(); c.globalAlpha = Math.min(1, (1.3 - t) * 2);
+    for (i = 0; i < 26; i++) { var a = w + ((i * 7) % 26 - 12.5) * 0.05, v = 130 + (i * 53) % 170, weg = vorn + v * (1 - Math.exp(-2.6 * t)), x = Math.sin(a) * weg, y = -Math.cos(a) * weg + 130 * t * t; c.save(); c.translate(x, y); c.rotate(i + t * (4 + i % 5)); c.fillStyle = f[i % 5]; c.fillRect(-4.5, -3, 9, 6); c.restore(); }
+    c.restore();
+}
 // Zahnkranz. Der Versatz sorgt dafür, dass die Zähne von Nachbarn sichtbar ineinandergreifen
 var versatz = {};
 function ort(o) { return Math.round(o.x) + "/" + Math.round(o.y); }
@@ -223,7 +247,7 @@ function achse(c, o) { c.beginPath(); c.arc(0, 0, 9, 0, 7); voll(c, "#dfe8ef", "
 function teil(c, o) {
     c.save(); c.translate(o.x, o.y); c.lineCap = "butt";
     if (o.winkel !== undefined) c.rotate(o.winkel);
-    else if (P.TYPEN[o.typ].dreh === "frei" || o.typ === "brett") c.rotate((o.dreh || 0) * RAD);
+    else if (P.TYPEN[o.typ].dreh === "frei" && !P.TYPEN[o.typ].sockel || o.typ === "brett") c.rotate((o.dreh || 0) * RAD);
     MALE[o.typ](c, o); c.restore();
 }
 // Kasten um das Teil (px), für Vorrat, Griffe und Markierung
@@ -237,8 +261,8 @@ function leinwand(canvas, b, h) {      // scharf auf jedem Bildschirm, 1 Einheit
     var c = canvas.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return c;
 }
 // Verkleinertes Teil für Vorrat und Ziehen
-function symbol(canvas, typ, dreh, b, h) {
-    var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0 }, r = rahmen(t), v = P.TYPEN[typ].zahn || typ === "rohr" ? 8 : 0, c = leinwand(canvas, b, h), s = Math.min((b - 6) / (r.b + 2 * v), (h - 6) / (r.h + 2 * v), 1.1);
+function symbol(canvas, typ, dreh, b, h, kraft) {
+    var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0, kraft: kraft }, r = rahmen(t), v = P.TYPEN[typ].zahn || typ === "rohr" ? 8 : 0, c = leinwand(canvas, b, h), s = Math.min((b - 6) / (r.b + 2 * v), (h - 6) / (r.h + 2 * v), 1.1);
     c.translate(b / 2, h / 2); c.scale(s, s); c.translate(-(r.x + r.b / 2), -(r.y + r.h / 2)); teil(c, t);
 }
 // Halter über Kugel oder Kiste: hält sie bis zum Start fest, offen = losgelassen
@@ -248,7 +272,7 @@ function halter(c, t, offen) {
         c.save(); c.translate(t.x, t.y + MASS.ballon.r + 32); [-1, 1].forEach(function (s) { c.save(); c.rotate(s * (offen ? 0.6 : 0.12)); strich(c, "#4a5d70", 6, [[0, 12], [s * 4, -6]]); strich(c, "#dfe8ef", 2.4, [[0, 12], [s * 4, -6]]); c.restore(); });
         rund(c, -12, 10, 24, 10, 4); voll(c, lin(c, 0, 10, 0, 20, ["#f4f8fb", "#8fa2b3"]), "#4a5d70", 2); c.restore(); return;
     }
-    if (!KRALLE[t.typ]) return;
+    if (!KRALLE[t.typ] || t.geladen) return;
     var r = t.typ === "kiste" ? MASS.kiste.b / 2 : MASS.kugel.r, a = offen ? 0.55 : 0;
     c.save(); c.translate(t.x, t.y - r - 7); strich(c, "#4a5d70", 5, [[0, -9], [0, 0]]);
     [-1, 1].forEach(function (s) { c.save(); c.rotate(-s * a); [[6, "#4a5d70"], [2.6, "#dfe8ef"]].forEach(function (k) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * (r + 6), 0, s * (r + 3), r); c.lineWidth = k[0]; c.strokeStyle = k[1]; c.lineCap = "round"; c.stroke(); }); c.restore(); });
