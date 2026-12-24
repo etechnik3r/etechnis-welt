@@ -706,7 +706,7 @@ function dosiere(bruch) {
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
     if (!mehr || neu < 0 || da >= L.loesung.length || z.every(Boolean)) return "";      // alles da, nur nicht genau genug: dann sagt rat(), dass ein kleines Stück fehlt
     var wer = werfall(L.loesung[neu].typ), fehlt = L.loesung.length - da;
-    var alles = teile.length >= L.loesung.length, anders = L.loesung.filter(function (t, i) { return !jetzt[i]; })[0];
+    var alles = teile.length >= L.loesung.length && L.fest.some(function (t) { return P.TYPEN[t.typ].wasser || P.TYPEN[t.typ].licht; }), anders = L.loesung.filter(function (t, i) { return !jetzt[i]; })[0];
     if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! " + (alles && bruch ? bruch : teile.length >= L.loesung.length && L.loesung[neu].typ !== "kanone" && teile.some(function (t) { return t.typ === "kanone"; }) ? "Jetzt kommt es auf die Kanone an: Ziel anders oder ändere die Stärke!" : alles && anders.typ !== L.loesung[neu].typ && teile.some(function (t) { return t.typ === anders.typ; }) ? "Jetzt kommt es auf " + WER[anders.typ] + " an!" : alles ? "Aber ein anderes Teil passt noch nicht." : "Wie geht es weiter?");
     // Lange Maschinen: sagen, was so bleiben soll und wie weit es noch ist. Liegen noch andere eigene Teile da, zählt Fips nicht: Sie können auf eigenem Weg helfen
     return "Super, " + wer + " sitzt! Lass " + { die: "sie", der: "ihn", das: "es" }[wer.slice(0, 3)] + " so." + (alles && bruch ? " " + bruch : teile.length > da ? "" : fehlt > 1 ? " Es fehlen noch " + ["zwei", "drei"][fehlt - 2] + " Teile." : " Jetzt fehlt nur noch ein Teil.");

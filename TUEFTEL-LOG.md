@@ -466,7 +466,7 @@ Acht neue Teile. Wasser: Wassertank (Stoß gegen einen roten Knopf öffnet den H
 **Eine Prüfrunde (Kind, Technik, Gestaltung mit Didaktik, Abfolge), behoben:**
 - „Wasser marsch!“ und „Der schwere Eimer“ gingen ganz ohne Wasser. Bretter ergänzt, danach auf dem Raster kein Treffer ohne Wasser oder Licht (Test).
 - Der Schlauch stand fest in einem Level, bevor er vorgestellt wurde. Reihenfolge getauscht (Test).
-- Fips nannte bei Wasser und Licht oft die falsche Ursache. Jetzt nennt er das erste unterbrochene Glied der Kette.
+- Fips nannte bei Wasser und Licht oft die falsche Ursache. Jetzt nennt er das erste unterbrochene Glied der Kette. Nur in diesen Leveln, sonst verrät er anfangs weiterhin nichts.
 - Laser strahlte durch ein Teil auf seiner Mündung, die Tür öffnete auch beim Treffer aufs Türblatt, ein Eimer im Becken blieb leer (Tests).
 - Hinweis zu echten Lasern steht jetzt vor dem ersten Laser-Level. Erklärsätze zu Lichtsensor und Sehrohr berichtigt.
 - Lichttür-Level toleranter, Auge der Tür schläft sichtbar, Wasser prallt am Mühlrad ab, Wunderwerk sieht anders aus als das Level davor.
