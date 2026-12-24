@@ -127,9 +127,9 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Erst später: Knapp daneben nennt Fips beim ersten Mal keine Richtung, beim zweiten schon", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), s = H.LEVEL[nr("schwung")].loesung[0], satz = []; await H.oeffne(p, basis, nr("schwung"));
-        await H.setze(p, { ...s, y: s.y + 45 });
+        await H.setze(p, { ...s, y: s.y + 45 }, H.LEVEL[nr("schwung")].vorrat[0].dreh);
         for (let i = 0; i < 2; i++) {
-            if (i) await H.ziehe(p, await H.ort(p, s.x, s.y + 45), await H.ort(p, s.x, s.y + 60));
+            if (i) await H.ziehe(p, await H.ort(p, s.x, s.y + 45), await H.ort(p, s.x + 15, s.y + 50));
             await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent());
         }
         assert.doesNotMatch(satz[0], /nach (oben|unten|links|rechts)/); assert.match(satz[1], /nach oben\./); await zu(p);
