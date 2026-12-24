@@ -35,7 +35,7 @@ var spur = null, tipp = null, vermutung = "", fehl = 0, fehlJe = {}, tippJe = {}
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
 /* ── Spielstand (nur in diesem Browser) ──────────────────── */
-var stand = { sterne: {}, gesehen: {}, siege: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
+var stand = { sterne: {}, gesehen: {}, siege: {}, labor: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
@@ -51,25 +51,26 @@ function lade() {
     if (Array.isArray(s.eigene)) stand.eigene = s.eigene.filter(function (e) { return e && typeof e.name === "string"; })
         .map(function (e) { return { name: e.name.slice(0, 24), teile: sauber(e.teile) }; });
     // Albumbilder, die das Kind schon angeschaut hat. Wer vor dem Album schon gespielt hat, bekommt nicht alles als „neu“ gezeigt
-    Object.keys(s.gesehen && typeof s.gesehen === "object" ? s.gesehen : stand.sterne).forEach(function (k) { if (stand.sterne[k]) stand.gesehen[k] = 1; });
+    Object.keys(s.gesehen && typeof s.gesehen === "object" ? s.gesehen : stand.sterne).forEach(function (k) { if (stand.sterne[k] || /^labor-/.test(k)) stand.gesehen[k] = 1; });
+    if (s.labor && typeof s.labor === "object") TueftelVersuche.ALLE.forEach(function (x) { var g = s.labor[x.id]; if (g) x.stufen.forEach(function (q) { if (g[q.id]) (stand.labor[x.id] = stand.labor[x.id] || {})[q.id] = 1; }); });
     if (s.auftraege && typeof s.auftraege === "object") Mission.AUFTRAEGE.forEach(function (a) { if (s.auftraege[a.id]) stand.auftraege[a.id] = 1; });
     stand.ton = s.ton !== false; stand.lupe = !!s.lupe;
     stand.lesen = typeof s.lesen === "boolean" ? s.lesen : null; if (FRUEHER.hasOwnProperty(s.hilfe)) stand.hilfe = FRUEHER[s.hilfe]; else if (HILFE.hasOwnProperty(s.hilfe)) stand.hilfe = s.hilfe;
 }
 function sichere() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, labor: stand.labor, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
     catch (e) { return false; }
 }
 
 // Ist das Spiel in zwei Tabs offen, übernimmt jeder den Stand des anderen, sonst gingen beim nächsten Speichern Sterne verloren
 addEventListener("storage", function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
+    stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.labor = {}; stand.bau = {}; stand.auftraege = {}; stand.eigene = []; lade();
     if (L && $("karte").hidden) {      // dieselbe Aufgabe in beiden Tabs offen: auch die Teile übernehmen, aber nicht mitten im Lauf oder beim Ziehen
         if (lauf || zug) stand.bau[L.id] = teile;
         else if (JSON.stringify(sauber(stand.bau[L.id])) !== JSON.stringify(sauber(teile))) { merke(); teile = sauber(stand.bau[L.id]); wahl = null; geaendert(); }
     }
-    var auf = document.querySelector("dialog[open]"), neu = function () { if (!$("karte").hidden) karte(); else if (!$("album").hidden) zeigBlatt(); };
+    var auf = document.querySelector("dialog[open]"), neu = function () { if (!$("karte").hidden) karte(); else if (!$("album").hidden) zeigBlatt(); else if (!$("labor").hidden && !Labor.zustand().versuch) Labor.zeige(); };
     if (auf) auf.addEventListener("close", neu, { once: true }); else neu();
 });
 
@@ -117,10 +118,17 @@ function kartenbild(art, f) {
     var c = el("canvas"), k; c.width = 400; c.height = 236; k = c.getContext("2d"); k.save(); k.scale(0.44, 0.44); Bild.hintergrund(k); k.restore();
     if (art) Mission.fenster(k, 200, 118, 98, art, f, 0.6); return c;
 }
+function zeigeSeite(id) { ["karte", "album", "labor", "spiel"].forEach(function (s) { $(s).hidden = s !== id; }); $("hand").hidden = true; if (id !== "labor") Labor.halt(); [].forEach.call(document.querySelectorAll(".konfetti"), function (k) { k.remove(); }); }
+function geloest() { return level.filter(function (l) { return stand.sterne[l.id]; }).length; }
+function zeigLabortuer() {      // Eingang ins Forscherlabor, sobald der erste Versuch offen ist
+    var da = Labor.ALLE.filter(Labor.fertig).length, neu = Labor.neue(), t = $("labortuer"); t.hidden = !Labor.ALLE.some(Labor.auf); if (t.hidden) return;
+    $("labortuerText").textContent = da === Labor.ALLE.length ? "Alle Versuche erforscht!" : da ? da + " von " + Labor.ALLE.length + " Versuchen erforscht" : "Rate, was passiert!"; $("laborNeu").hidden = !neu;
+    Labor.sticker(Bild.leinwand($("labortuerBild"), 64, 64), 32, 32, 26, "raeder", 0.8);
+}
 function karte() {
     if (L) tippJe[L.id] = tipp;
     beende(); L = null; schliesseZug(); Stimme.stopp(); adresse("");
-    $("spiel").hidden = $("album").hidden = true; $("karte").hidden = false; $("hand").hidden = true;
+    zeigeSeite("karte"); $("hand").hidden = true;
     var f = $("felder"), dran = false, summe = 0; f.textContent = "";
     level.forEach(function (l, i) {
         KAPITEL.forEach(function (k) { if (k[0] === i) f.appendChild(el("h2", "kapitel", k[1])); });
@@ -139,42 +147,53 @@ function karte() {
     b.onclick = $("zumBauen").onclick = function () { Ton.spiele("klick"); oeffne(FREI); };
     f.appendChild(b);
     var ziel = f.querySelector(".dran"); if (ziel && summe && ziel.getBoundingClientRect().bottom > innerHeight) ziel.scrollIntoView({ block: "center" });
-    var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; zeigNeue(); $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
+    var max = level.length * 2; $("rang").textContent = "Dein Rang: " + RANG[Math.floor(summe / max * (RANG.length - 1))]; zeigNeue(); zeigLabortuer(); $("rangZahl").textContent = summe + " von " + max; $("balken").style.width = summe / max * 100 + "%";
 }
+
+/* ── Forscherlabor (tueftel-labor.js) ────────────────────── */
+var Labor = TueftelLabor({ $: $, el: el, knopf: knopf, icon: icon, fenster: fenster, reihe: reihe, vorlesbar: vorlesbar, lies: function (t) { lies(t); }, sprich: function (t) { if (Stimme.spricht()) Stimme.stopp(); else Stimme.sprich(t); }, stopp: function () { Stimme.stopp(); }, ohrGeht: function () { return Stimme.geht(); }, wackel: wackel, konfetti: konfetti, adresse: adresse, sichere: sichere, karte: karte, geloest: geloest,
+    stand: function () { return stand; }, album: function () { album(KAPITEL.length); }, weiter: function () { var l = level.filter(function (l) { return !stand.sterne[l.id]; })[0]; if (l) oeffne(l); else karte(); },
+    zeigeSeite: function (id) { if (L) { tippJe[L.id] = tipp; beende(); L = null; schliesseZug(); } Stimme.stopp(); zeigeSeite(id); } });
+$("labortuer").onclick = function () { Ton.spiele("klick"); Labor.zeige(); lies("Forscherlabor. Such dir einen Versuch aus!"); };
 
 /* ── Album: Jede geschaffte Mission klebt hier als Bild ──── */
 var blattNr = -1, ruhig = matchMedia("(prefers-reduced-motion: reduce)");
-function kapitelLevel(k) { return level.slice(KAPITEL[k][0], KAPITEL[k + 1] ? KAPITEL[k + 1][0] : level.length); }
-function istVoll(k) { return kapitelLevel(k).every(function (l) { return stand.sterne[l.id]; }); }
-function istNeu(l) { return !!stand.sterne[l.id] && !stand.gesehen[l.id]; }
+// Letzte Seite: Sticker aus dem Forscherlabor. Sie verhalten sich im Album wie Missionen
+function stickerListe() { return Labor.ALLE.map(function (x) { return { id: "labor-" + x.id, versuch: x, mission: { titel: x.titel } }; }); }
+function seitenTitel(k) { return k < KAPITEL.length ? KAPITEL[k][1] : "Forscherlabor"; }
+function hatBild(l) { return l.versuch ? Labor.fertig(l.versuch) : !!stand.sterne[l.id]; }
+function kapitelLevel(k) { if (k === KAPITEL.length) return stickerListe(); return level.slice(KAPITEL[k][0], KAPITEL[k + 1] ? KAPITEL[k + 1][0] : level.length); }
+function istVoll(k) { return kapitelLevel(k).every(hatBild); }
+function istNeu(l) { return hatBild(l) && !stand.gesehen[l.id]; }
 function zeigNeue() {
-    var n = level.filter(istNeu).length; $("albumNeu").hidden = !n; $("albumNeu").textContent = n;
+    var n = level.concat(stickerListe()).filter(istNeu).length; $("albumNeu").hidden = !n; $("albumNeu").textContent = n;
     $("zumAlbum").setAttribute("aria-label", "Album" + (n ? ", " + n + (n === 1 ? " neues Bild" : " neue Bilder") : ""));
 }
 function album(k) {
     beende(); L = null; schliesseZug(); Stimme.stopp(); adresse("album");
-    $("spiel").hidden = $("karte").hidden = $("hand").hidden = true; $("album").hidden = false; scrollTo(0, 0);
-    if (k === undefined) { KAPITEL.some(function (x, i) { if (kapitelLevel(i).some(istNeu)) { k = i; return true; } }); }      // zuerst dorthin, wo ein neues Bild klebt
+    zeigeSeite("album"); scrollTo(0, 0);
+    if (k === undefined) { KAPITEL.concat(0).some(function (x, i) { if (kapitelLevel(i).some(istNeu)) { k = i; return true; } }); }      // zuerst dorthin, wo ein neues Bild klebt
     if (k !== undefined) blattNr = k;
     if (blattNr < 0) {      // sonst dorthin, wo es weitergeht. Aber nie zuerst eine leere Seite, wenn es schon Bilder gibt
-        blattNr = Math.max(0, KAPITEL.findIndex(function (x, i) { return !istVoll(i); }));
+        blattNr = Math.max(0, KAPITEL.concat(0).findIndex(function (x, i) { return !istVoll(i); }));
         if (blattNr && !kapitelLevel(blattNr).some(function (l) { return stand.sterne[l.id]; })) blattNr--;
     }
     zeigBlatt(); $("albumZu").focus({ preventScroll: true });
-    var n = document.querySelector(".neues"); if (n) n.parentNode.scrollIntoView({ block: "nearest" });
+    var n = document.querySelector("#bilder .neues"); if (n) n.parentNode.scrollIntoView({ block: "nearest" });
 }
 function zeigBlatt() {
-    var da = level.filter(function (l) { return stand.sterne[l.id]; }).length, voll = istVoll(blattNr), b = $("bilder"), laeufer = [];
-    $("albumZahl").textContent = da + " von " + level.length + " Bildern"; b.textContent = "";
-    $("blattTitel").textContent = KAPITEL[blattNr][1]; $("blattTitel").appendChild(el("small", "", voll ? ruhig.matches ? "Seite voll!" : "Seite voll! Alle Bilder bewegen sich." : "Seite " + (blattNr + 1) + " von " + KAPITEL.length));
-    $("blattVor").disabled = !blattNr; $("blattNach").disabled = blattNr === KAPITEL.length - 1; $("album").classList.toggle("voll", voll);
+    var alle = level.concat(stickerListe()), da = alle.filter(hatBild).length, voll = istVoll(blattNr), b = $("bilder"), laeufer = [];
+    $("albumZahl").textContent = da + " von " + alle.length + " Bildern"; b.textContent = "";
+    $("blattTitel").textContent = seitenTitel(blattNr); $("blattTitel").appendChild(el("small", "", voll ? ruhig.matches ? "Seite voll!" : "Seite voll! Alle Bilder bewegen sich." : "Seite " + (blattNr + 1) + " von " + (KAPITEL.length + 1)));
+    $("blattVor").disabled = !blattNr; $("blattNach").disabled = blattNr === KAPITEL.length; $("album").classList.toggle("voll", voll);
     kapitelLevel(blattNr).forEach(function (l) {
-        var n = stand.sterne[l.id], z = el("button", "klebe" + (n ? "" : " leer")), c, k;
+        var n = hatBild(l), z = el("button", "klebe" + (n ? "" : " leer")), c, k;
         if (n) {
-            c = el("canvas"); k = Bild.leinwand(c, 130, 130); c.style.width = c.style.height = ""; Mission.fenster(k, 65, 65, 56, l.mission.bild, 1, 0.6); z.appendChild(c); laeufer.push([k, l.mission.bild]);
-            z.appendChild(el("span", "", l.mission.titel)); z.appendChild(sterne(n)); if (istNeu(l)) z.appendChild(el("i", "neues", "Neu!"));
+            c = el("canvas"); k = Bild.leinwand(c, 130, 130); c.style.width = c.style.height = ""; var maleBild = function (t) { if (l.versuch) Labor.sticker(k, 65, 65, 54, l.versuch.id, t); else Mission.fenster(k, 65, 65, 56, l.mission.bild, 1, t); }; maleBild(0.6); z.appendChild(c); laeufer.push([k, maleBild]);
+            z.appendChild(el("span", "", l.mission.titel)); if (!l.versuch) z.appendChild(sterne(stand.sterne[l.id])); if (istNeu(l)) z.appendChild(el("i", "neues", "Neu!"));
+        } else if (l.versuch) { z.appendChild(el("b", "", "?")).setAttribute("aria-hidden", "true"); z.appendChild(el("span", "", l.mission.titel)); z.setAttribute("aria-label", "Noch kein Sticker: " + l.mission.titel);
         } else { z.appendChild(el("b", "", "?")).setAttribute("aria-hidden", "true"); z.appendChild(el("span", "", (level.indexOf(l) + 1) + ". " + l.mission.titel)); z.setAttribute("aria-label", "Noch kein Bild: Mission " + (level.indexOf(l) + 1) + ", " + l.mission.titel); }
-        z.onclick = function () { Ton.spiele("klick"); if (n) zeigKlebebild(l); else zeigLuecke(l); };
+        z.onclick = function () { Ton.spiele("klick"); if (l.versuch) { if (Labor.auf(l.versuch)) Labor.oeffne(l.versuch); else Labor.zeige(); } else if (n) zeigKlebebild(l); else zeigLuecke(l); };
         b.appendChild(z);
     });
     var frisch = kapitelLevel(blattNr).filter(istNeu); if (frisch.length) { frisch.forEach(function (l) { stand.gesehen[l.id] = 1; }); sichere(); }
@@ -185,11 +204,11 @@ function bewege(laeufer) {
     var zuletzt = 0;
     (function weiter(t) {
         if (t && (!laeufer[0][0].canvas.isConnected || $("album").hidden)) return;
-        if (t && t - zuletzt >= 40 && !document.querySelector("dialog[open]")) { zuletzt = t; laeufer.forEach(function (x) { x[0].clearRect(0, 0, 130, 130); Mission.fenster(x[0], 65, 65, 56, x[1], 1, 0.6 + t / 1000); }); }
+        if (t && t - zuletzt >= 40 && !document.querySelector("dialog[open]")) { zuletzt = t; laeufer.forEach(function (x) { x[0].clearRect(0, 0, 130, 130); x[1](0.6 + t / 1000); }); }
         requestAnimationFrame(weiter);
     })();
 }
-function blaettere(um) { Ton.spiele("klick"); Stimme.stopp(); blattNr = Math.max(0, Math.min(KAPITEL.length - 1, blattNr + um)); zeigBlatt(); lies(KAPITEL[blattNr][1]); }
+function blaettere(um) { Ton.spiele("klick"); Stimme.stopp(); blattNr = Math.max(0, Math.min(KAPITEL.length, blattNr + um)); zeigBlatt(); lies(seitenTitel(blattNr)); }
 $("zumAlbum").onclick = function () { Ton.spiele("klick"); album(); lies("Dein Album. Tipp auf ein Bild!"); };
 $("albumZu").onclick = function () { Ton.spiele("klick"); karte(); $("zumAlbum").focus({ preventScroll: true }); };
 $("blattVor").onclick = function () { blaettere(-1); };
@@ -239,7 +258,7 @@ function oeffne(l) {
     // Gespeicherter Bau muss noch zum Vorrat passen (falls sich das Level geändert hat)
     if (!l.frei) l.vorrat.forEach(function (v) { var n = 0; teile = teile.filter(function (t) { return t.typ !== v.typ || ++n <= v.anzahl; }); });
     teile = teile.filter(function (t) { return l.vorrat.some(function (v) { return v.typ === t.typ; }); });
-    $("karte").hidden = $("album").hidden = true; $("spiel").hidden = false;
+    zeigeSeite("spiel");
     $("auftrag").hidden = !l.frei;
     $("tipp").hidden = !!l.frei || stand.hilfe === "nie"; $("merken").hidden = !l.frei; $("frage").style.display = l.frei ? "none" : "";
     $("tipp").classList.remove("ruf");
@@ -754,6 +773,8 @@ function geschafft(w) {
     var insAlbum = function () { d.close(); nachPause(function () { album(blatt); }); };
     var blatt = KAPITEL.filter(function (k) { return k[0] <= i; }).length - 1, voll = neuesBild && istVoll(blatt);
     if (neuesBild) { var z = el("button", "insAlbum"); z.onclick = insAlbum; z.appendChild(icon("album")); z.appendChild(el("span", "", voll ? "Die Seite „" + KAPITEL[blatt][1] + "“ im Album ist voll!" : "Neues Bild in deinem Album!")); d.appendChild(z); }
+    var versuch = neuesBild && !voll && Labor.ALLE.filter(function (x) { return x.ab === geloest(); })[0];      // statt des Hinweises aufs Album: nicht zwei auf einmal
+    if (versuch) { z.replaceChild(icon("frage"), z.firstChild); z.lastChild.textContent = "Neuer Versuch im Forscherlabor!"; z.onclick = function () { d.close(); nachPause(function () { Labor.oeffne(versuch); }); }; }
     neuesBild = false;
     if (antwort) d.appendChild(el("p", "", antwort));
     d.appendChild(el("p", "warum", erklaere(l, w, teile)));
@@ -947,7 +968,7 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
         d.close(); var f = fenster("Wirklich alles löschen?"); f.id = "loeschen";
         f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück.")); vorlesbar(f, ["Wirklich alles löschen?", "Alle Sterne und deine eigenen Maschinen sind dann weg."]);
         reihe(f, [knopf("Nein, behalten", "", "gross", function () { f.close(); }), knopf("Ja, löschen", "weg", "rot", function () {
-            blattNr = -1; stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
+            blattNr = -1; stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.labor = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
         })]);
     }), knopf("Fertig", "", "gross", function () { d.close(); })]);
 }; });
@@ -1117,13 +1138,14 @@ function takt(jetzt) {
 bild.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 lade(); Ton.schalte(stand.ton); setzeLupe(stand.lupe); Stimme.schalte(!!stand.lesen); zeigLesen();
 window.tueftelTest = {
+    labor: function () { return Labor.zustand(); },
     zustand: function () { return { level: L && L.id, teile: teile, laeuft: !!lauf, mass: mass, wahl: wahl, verlauf: verlauf.length, sterne: stand.sterne, reihe: stand.reihe, eigene: stand.eigene, ton: Ton.zustand(), gespielt: Ton.zaehler, lupe: stand.lupe, tipp: tipp, lesen: stand.lesen, hilfe: stand.hilfe, fehl: fehl }; },
     lauf: function () { return lauf && lauf.w; }
 };
 fetch("data/tueftel-level.json" + FASSUNG).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     level = d.level; Mission.fips(Bild.leinwand($("fips"), 46, 46), 23, 26, 0.42, 1, 0);
     var wo = location.hash.slice(1), hier = wo === "frei" ? FREI : level.filter(function (l, i) { return l.id === wo && offen(i); })[0];
-    karte(); if (hier) oeffne(hier); else if (wo === "album") album();
+    karte(); if (hier) oeffne(hier); else if (wo === "album") album(); else if (/^labor/.test(wo) && Labor.ALLE.some(Labor.auf)) Labor.beiHash(wo);
     requestAnimationFrame(takt); document.body.dataset.bereit = "1";
 }).catch(function () { $("felder").appendChild(el("p", "", "Die Aufgaben konnten nicht geladen werden. Bitte lade die Seite neu.")); });
 

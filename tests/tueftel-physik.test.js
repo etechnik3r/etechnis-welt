@@ -204,3 +204,18 @@ test("Zwei Ventilatoren: Genau unter der Kugel klappt es, auch mit etwas Spielra
     for (const x of [260, 270, 280]) for (const y of [400, 415, 430]) for (const [ox, oy] of [[215, 170], [195, 190], [235, 150]]) { n++; if (P.rechne(l.fest.concat({ typ: "ventilator", x, y, dreh: -90 }, { typ: "ventilator", x: ox, y: oy, dreh: 0 }), true, 9).gewonnen) gut++; }
     assert.ok(gut >= n * 0.85, gut + "/" + n);
 });
+/* ── Forscherlabor ── */
+const V = require("../js/tueftel-versuche.js"), versuch = (id, s) => { const v = V.ALLE.find((v) => v.id === id), l = v.starte(v.stufen.find((x) => x.id === s)); for (let i = 0; i < 6000 && !l.fertig; i++) l.schritt(); assert.ok(l.fertig, id + " " + s); return l; };
+test("Labor: Höherer Start schiebt die Kiste weiter, jede Stufe klar in ihrem Feld", () => {
+    ["flach", "mittel", "steil"].forEach((s, i) => { const l = versuch("rampe", s), im = l.weit - i * V.FELD; assert.equal(l.ergebnis, String(i + 1)); assert.ok(im > 12 && im < V.FELD - 12, s + " " + l.weit); });
+});
+test("Labor: Schwer und leicht gleich schnell, steil und Kuhle gewinnen deutlich", () => {
+    const g = versuch("rennen", "schwer"); assert.equal(g.ergebnis, "gleich"); assert.ok(Math.abs(g.zeiten[0] - g.zeiten[1]) < 0.02);
+    for (const s of ["steil", "kuhle"]) { const l = versuch("rennen", s); assert.equal(l.ergebnis, "b"); assert.ok(l.zeiten[0] - l.zeiten[1] > 1, s); l.w.dinge.forEach((_, i) => assert.ok(l.w.ort(i)[0] >= V.ZIEL && l.w.ort(i)[0] < 945, "bleibt im Ziel sichtbar")); }
+});
+test("Labor: Zahnräder drehen sich abwechselnd, obwohl nur das erste angetrieben wird", () => {
+    for (const [s, r] of [["zwei", "links"], ["drei", "rechts"], ["vier", "links"]]) { const l = versuch("raeder", s); assert.equal(l.ergebnis, r); l.w.teile.forEach((o, i) => assert.ok(i % 2 ? o.winkel < -3 : o.winkel > 3)); }
+});
+test("Labor: Jeder Aufbau hat eine Frage, einen Erklärsatz und eine Antwort, die zum Ergebnis passt", () => {
+    for (const v of V.ALLE) for (const s of v.stufen) { assert.ok(v.frage(s).endsWith("?") && s.satz && v.merke); assert.ok(v.antworten.some((a) => a.id === versuch(v.id, s.id).ergebnis)); }
+});

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#dff1fb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 14l26 9v5L3 19z' fill='%23f0b35c' stroke='%2322384d' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='9' r='6.500' fill='%23e5484d' stroke='%2322384d' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/tueftel.css?v=7">
+<link rel="stylesheet" href="css/tueftel.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,6 +45,7 @@
         <button class="knopf" data-rad aria-label="Einstellungen"><svg class="i"><use href="#i-rad"/></svg></button>
     </header>
     <div class="fortschritt"><b id="rang"></b><div class="bahn"><i id="balken"></i></div><span><svg class="stern da"><use href="#i-stern"/></svg><span id="rangZahl"></span></span><button class="knopf" id="zumAlbum"><svg class="i"><use href="#i-album"/></svg><span>Album</span><i id="albumNeu" hidden></i></button><button class="knopf" id="zumBauen"><svg class="i"><use href="#i-werkzeug"/></svg><span>Freies Bauen</span></button></div>
+    <button class="labortuer" id="labortuer" hidden><canvas id="labortuerBild" aria-hidden="true"></canvas><span><b>Forscherlabor</b><small id="labortuerText"></small></span><i class="neues" id="laborNeu" hidden>Neu!</i><svg class="i"><use href="#i-weiter"/></svg></button>
     <div class="felder" id="felder"></div>
 </main>
 
@@ -58,6 +59,26 @@
     <section class="buch">
         <div class="blaettern"><button class="knopf" id="blattVor" aria-label="Seite zurück"><svg class="i zurueck"><use href="#i-weiter"/></svg></button><h2 id="blattTitel" aria-live="polite"></h2><button class="knopf" id="blattNach" aria-label="Nächste Seite"><svg class="i"><use href="#i-weiter"/></svg></button></div>
         <div class="bilder" id="bilder"></div>
+    </section>
+</main>
+
+<!-- Forscherlabor: freiwillige kleine Versuche -->
+<main id="labor" class="karte labor" hidden>
+    <header class="kopf">
+        <button class="knopf" id="laborZu" aria-label="Zurück"><svg class="i zurueck"><use href="#i-weiter"/></svg></button>
+        <h1 id="laborTitel">Forscherlabor</h1>
+    </header>
+    <div class="versuche" id="laborWahl"></div>
+    <section class="versuch" id="laborVersuch" hidden>
+        <div class="tafel" id="laborTafel"><canvas id="laborBild" role="img" aria-label="Bild vom Versuch"></canvas></div>
+        <div class="pult">
+            <div id="laborSagt"><p id="laborText" role="status"></p><button class="ohr" id="laborOhr" aria-label="Vorlesen" hidden><svg class="i"><use href="#i-ohr"/></svg></button></div>
+            <button class="knopf gross" id="laborFertig" hidden><svg class="i"><use href="#i-stern"/></svg><span>Sticker holen!</span></button>
+            <h2>1. Such dir etwas aus</h2>
+            <div class="wahl" id="laborStufen"></div>
+            <div class="tippzeile"><h2 id="laborTippfrage"></h2><button class="knopf" id="laborNochmal" hidden><svg class="i"><use href="#i-links"/></svg><span>Noch einmal</span></button></div>
+            <div class="wahl" id="laborAntworten"></div>
+        </div>
     </section>
 </main>
 
@@ -98,12 +119,14 @@
 <div class="neu" id="neu" role="alert" hidden><span>Es gibt eine neue Version.</span><button id="neuLaden">Neu laden</button><button id="neuZu" aria-label="Hinweis schließen">×</button></div>
 <noscript><p style="padding:20px">Für das Spiel muss JavaScript eingeschaltet sein.</p></noscript>
 
-<script src="js/planck.min.js?v=7"></script>
-<script src="js/tueftel-physik.js?v=7"></script>
-<script src="js/tueftel-bild.js?v=7"></script>
-<script src="js/tueftel-mission.js?v=7"></script>
-<script src="js/tueftel-ton.js?v=7"></script>
-<script src="js/tueftel-stimme.js?v=7"></script>
-<script src="js/tueftel-spiel.js?v=7"></script>
+<script src="js/planck.min.js?v=8"></script>
+<script src="js/tueftel-physik.js?v=8"></script>
+<script src="js/tueftel-bild.js?v=8"></script>
+<script src="js/tueftel-mission.js?v=8"></script>
+<script src="js/tueftel-ton.js?v=8"></script>
+<script src="js/tueftel-stimme.js?v=8"></script>
+<script src="js/tueftel-versuche.js?v=8"></script>
+<script src="js/tueftel-labor.js?v=8"></script>
+<script src="js/tueftel-spiel.js?v=8"></script>
 </body>
 </html>
