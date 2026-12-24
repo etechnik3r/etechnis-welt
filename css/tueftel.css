@@ -269,3 +269,5 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
 .tippzeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; } #laborNochmal { min-height: 44px; font-size: 16px; padding: 0 9px; } #laborNochmal svg.i { width: 22px; height: 22px; }
 @media (orientation: landscape) { .tafel { position: sticky; top: 6px; } }
 @media (max-height: 340px) and (orientation: landscape) { .labor .kopf .knopf { min-height: 44px; } #laborSagt { padding: 5px 8px; line-height: 1.15; } .pult { gap: 4px; } }
+.wahl .ruf { animation: ruf 1s ease-in-out infinite alternate; } @media (prefers-reduced-motion: reduce) { .wahl .ruf { animation: none; box-shadow: 0 0 0 5px rgba(255, 160, 0, 0.8); } }
+@media (max-height: 520px) and (orientation: landscape) { #erforscht[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; } #erforscht > * { grid-column: 2; } #erforscht .szene { grid-column: 1; grid-row: 1 / span 3; } #erforscht h2 { padding: 10px 50px 12px; } #erforscht .btns { grid-column: 1 / -1; } }

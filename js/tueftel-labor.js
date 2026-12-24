@@ -24,11 +24,14 @@ function bahnen(c, linien) {
         linie(c, l, "#84490f", V.DICK + 2, V.DICK / 2 + 1); linie(c, l, "#eda844", V.DICK - 3, V.DICK / 2 + 1); linie(c, l, "rgba(255,255,255,0.6)", 2, 4);
     });
 }
-function fahne(c, x, y, text, blass) { c.globalAlpha = blass ? 0.75 : 1; linie(c, [[x, y], [x, y - 62]], "#4a5d70", 4, 0); c.beginPath(); c.moveTo(x, y - 62); c.lineTo(x + 92, y - 62); c.lineTo(x + 92, y - 36); c.lineTo(x, y - 36); c.closePath(); c.fillStyle = "#2468c9"; c.fill(); c.font = "800 19px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(text, x + 46, y - 49); c.globalAlpha = 1; }
+// Schrift im Bild wird auf kleinen Bildschirmen nicht mitverkleinert: mindestens 14 Pixel
+function gross(g) { return Math.max(g, 14 / massK); }
+function fahne(c, x, y, text, blass, hoch) {
+    var g = gross(19), b = g * 4.3, h = g * 1.35, o = y - 62 - hoch * (h + 5), l = Math.min(x, 912 - b);      // nicht über den Bildrand c.globalAlpha = blass ? 0.75 : 1; linie(c, [[x, y], [x, o]], "#4a5d70", 4, 0); c.beginPath(); c.rect(l, o, b, h); c.fillStyle = "#2468c9"; c.fill(); c.font = "800 " + g + "px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(text, l + b / 2, o + h / 2 + 1); c.globalAlpha = 1; }
 function felder(c) {
     ["#cfe6f8", "#ffe9a8", "#ffcfae"].forEach(function (f, i) {
         var x = V.KANTE + i * V.FELD; c.fillStyle = f; c.fillRect(x, P.BODEN, V.FELD, 36); c.lineWidth = 3; c.strokeStyle = "#6b5226"; c.strokeRect(x, P.BODEN, V.FELD, 36);
-        c.font = "800 25px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#22384d"; c.fillText(i + 1, x + V.FELD / 2, P.BODEN + 18);
+        c.font = "800 " + Math.min(34, gross(25)) + "px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#22384d"; c.fillText(i + 1, x + V.FELD / 2, P.BODEN + 18);
     });
 }
 function zielband(c, y1, y2) { for (var i = 0; i * 10 < y2 - y1; i++) for (var k = 0; k < 2; k++) { c.fillStyle = (i + k) % 2 ? "#fff" : "#22384d"; c.fillRect(V.ZIEL + k * 10, y1 + i * 10, 10, 10); } }
@@ -44,7 +47,7 @@ function male(c, x, s, l, frueher) {
     if (x.id === "rampe") felder(c);
     if (x.id === "rennen") { zielband(c, a.linien[0][0][1] - 40, a.linien[0][0][1] + 130); zielband(c, a.linien[1][0][1] + 20, a.linien[1][0][1] + 215); }
     bahnen(c, a.linien);
-    Object.keys(frueher || {}).forEach(function (k) { var st = x.stufen.filter(function (q) { return q.id === k; })[0]; if (st && k !== s.id) fahne(c, V.KANTE + frueher[k], P.BODEN, st.text, true); });
+    Object.keys(frueher || {}).forEach(function (k) { var st = x.stufen.filter(function (q) { return q.id === k; })[0]; if (st && k !== s.id) fahne(c, V.KANTE + frueher[k], P.BODEN, st.text, true, 2 - x.stufen.indexOf(st)); });
     if (x.id === "raeder") {
         Bild.merkeZaehne(a.dinge);
         a.dinge.forEach(function (t, n) { Bild.teil(c, Object.assign({ fest: true }, t, { rad: l ? l.w.teile[n].winkel || 0 : 0 })); });
@@ -55,10 +58,10 @@ function male(c, x, s, l, frueher) {
         return;
     }
     a.dinge.forEach(function (t, n) { var k = l && l.w.dinge[n].koerper, p = k && l.w.ort(n); Bild.teil(c, k ? { typ: t.typ, x: p[0], y: p[1], winkel: k.getAngle() } : t); });
-    if (x.id === "rampe" && l && l.fertig) fahne(c, V.KANTE + l.weit, P.BODEN, s.text);
+    if (x.id === "rampe" && l && l.fertig) fahne(c, V.KANTE + l.weit, P.BODEN, s.text, false, 2 - x.stufen.indexOf(s));
     if (x.id === "rennen") {
-        a.linien.forEach(function (b, n) { schrift(c, n ? "Unten" : "Oben", 175, b[0][1] - 26, 25, "#22384d", "left"); });
-        if (l && l.fertig) a.linien.forEach(function (b, n) { if (l.ergebnis === "gleich" || l.ergebnis === (n ? "b" : "a")) schrift(c, l.ergebnis === "gleich" ? "Gleichzeitig!" : "Gewonnen!", 640, b[0][1] + (n ? 20 : -12), 34, "#17803a"); });
+        a.linien.forEach(function (b, n) { schrift(c, n ? s.unten : s.oben, 130, b[0][1] - 24, gross(25), "#22384d", "left"); });
+        if (l && l.fertig) a.linien.forEach(function (b, n) { if (l.ergebnis === "gleich" || l.ergebnis === (n ? "b" : "a")) schrift(c, l.ergebnis === "gleich" ? "Gleichzeitig!" : "Gewonnen!", 640, b[0][1] + (n ? 20 : -8), gross(34), "#17803a"); });
     }
 }
 function zeichne() {
@@ -67,6 +70,7 @@ function zeichne() {
     if (!grund || grund.width !== b.width || grund.versuch !== v) {      // Kulisse nur einmal malen
         grund = document.createElement("canvas"); grund.width = b.width; grund.height = b.height; grund.versuch = v; var k = grund.getContext("2d"); k.setTransform(f, 0, 0, f, -s[0] * f, -s[1] * f); Bild.hintergrund(k);
     }
+    massK = b.clientWidth / s[2] || 1;
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(grund, 0, 0); c.setTransform(f, 0, 0, f, -s[0] * f, -s[1] * f); male(c, v, stufe, lauf || ende, v.id === "rampe" ? merken : null);
 }
 function passe() {
@@ -110,6 +114,7 @@ function oeffne(x) {
 function sage(text, klasse) { $("laborText").textContent = text; $("laborSagt").className = klasse || ""; h.lies(text); $("laborOhr").hidden = !h.ohrGeht(); }
 function stelle(s) { halt(); $("laborFertig").hidden = !offenerSticker; ende = null; stufe = s; tippAntwort = ""; knoepfe(); sage(v.frage(s)); passe(); }
 function knoepfe() {
+    var fokus = [].concat([].slice.call($("laborStufen").children), [].slice.call($("laborAntworten").children)).indexOf(document.activeElement);
     var a = $("laborStufen"), b = $("laborAntworten"), naechste = ende && v.stufen.filter(function (s) { return !getan(v)[s.id]; })[0]; a.textContent = b.textContent = "";
     v.stufen.forEach(function (s) {
         var k = knopf(s.text, "", s === naechste ? "ruf" : "", function () { Ton.spiele("klick"); stelle(s); }); k.setAttribute("aria-pressed", s === stufe); if (getan(v)[s.id]) { k.appendChild(el("i", "haken", "✓")); k.setAttribute("aria-label", s.text + ", schon ausprobiert"); } k.disabled = !!lauf; a.appendChild(k);
@@ -117,10 +122,11 @@ function knoepfe() {
     v.antworten.forEach(function (x) {
         var k = knopf(x.text, x.bild || "", "", function () { tippAntwort = x.id; los(); }); if (tippAntwort === x.id) k.classList.add("getippt"); k.disabled = !!lauf; b.appendChild(k);
     });
-    $("laborNochmal").hidden = !ende; b.hidden = !!ende; $("laborTippfrage").textContent = ende ? "Dein Tipp: " + v.antworten.filter(function (x) { return x.id === tippAntwort; })[0].text : lauf ? "Schau genau hin!" : "2. Was glaubst du? Tipp an, dann geht es los.";
+    $("laborNochmal").hidden = !ende; b.hidden = !!ende; $("laborTippfrage").textContent = ende ? "Dein Tipp: " + v.antworten.filter(function (x) { return x.id === tippAntwort; })[0].text : lauf ? "Schau genau hin!" : "2. Was glaubst du? Tipp an!";
+    if (fokus >= 0) { var ziel = a.querySelector("[aria-pressed=true]"); if (ziel && !ziel.disabled) ziel.focus({ preventScroll: true }); }
 }
 function los() {
-    if (lauf) return; Ton.spiele("start"); h.stopp(); lauf = v.starte(stufe); ende = null; dauer = 0; vorher = performance.now(); knoepfe(); var ich = ++runde;
+    if (lauf) return; $("laborFertig").hidden = true; Ton.spiele("start"); h.stopp(); lauf = v.starte(stufe); ende = null; dauer = 0; vorher = performance.now(); knoepfe(); var ich = ++runde;
     if (innerHeight > innerWidth) $("laborTafel").scrollIntoView({ block: "nearest" });
     (function weiter(t) {
         if (ich !== runde || !lauf) return;
@@ -132,8 +138,9 @@ function los() {
 function auswerten() {
     ende = lauf; lauf = null; if (v.id === "rampe") merken[stufe.id] = ende.weit;
     var neu = !fertig(v) || offenerSticker, g = h.stand().labor[v.id] = getan(v), richtig = ende.ergebnis === tippAntwort; g[stufe.id] = 1; h.sichere(); Ton.spiele(richtig ? "sieg" : "setzen");
-    knoepfe(); zeichne(); sage((richtig ? "Richtig vermutet! " : "Überraschung! ") + stufe.satz, "erklaert");
+    knoepfe(); zeichne(); sage((richtig ? "Richtig geraten! " : "Überraschung! ") + (v.id === "rampe" ? "Feld " + ende.ergebnis + "! " : "") + stufe.satz, "erklaert");
     offenerSticker = neu && fertig(v); if (offenerSticker) { $("laborFertig").hidden = false; } else $("laborFertig").hidden = true;
+    if (document.activeElement === document.body) $(offenerSticker ? "laborFertig" : "laborNochmal").focus({ preventScroll: true });
 }
 function geschafft() {
     offenerSticker = false; var x = v, d = h.fenster("Versuch erforscht!"), c = el("canvas", "szene"), k = Bild.leinwand(c, 150, 150); d.id = "erforscht"; h.konfetti(); Ton.spiele("sieg"); sticker(k, 75, 75, 62, x.id, 0.8); d.insertBefore(c, d.firstChild);

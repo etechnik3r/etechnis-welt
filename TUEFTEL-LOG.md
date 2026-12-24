@@ -427,3 +427,17 @@ Jede geschaffte Mission klebt als Bild im Album, eine Seite je Kapitel. Volle Se
 - Pause nach fünf Missionen kommt auch auf dem Weg ins Album. Zwei Tabs, Escape, Tastenkürzel und reduzierte Bewegung berichtigt.
 
 **Verworfen:** Konfetti fällt kurz über das Album (stört nicht). Erklärsätze kürzen (gleicher Text wie nach dem Sieg, wird vorgelesen).
+
+## Ausbau „Forscherlabor“ (24.12.2026)
+Drei freiwillige Versuche: „Hoch hinaus“ (Rampe schubst Kiste), „Kugelrennen“ und „Zahnrad-Kette“. Aufbau wählen, vermuten, zuschauen. Sind alle drei Aufbauten ausprobiert, gibt es einen Forscher-Sticker auf einer sechsten Albumseite. Offen nach 3, 6 und 9 gelösten Missionen. Es unterbricht das Spiel nie, im Siegfenster steht nur einmal ein Hinweis. Gespeichert unter `labor` im selben Spielstand.
+
+**Annahmen:** Falsch geraten ist kein Fehler, der Sticker zählt nur das Ausprobieren. Die Antwort anzutippen startet den Versuch, ein eigener Startknopf entfällt.
+
+**Eine Prüfrunde (Kind, Technik, Didaktik mit Gestaltung), behoben:**
+- Rampenversuch erklärte die Steigung, tatsächlich zählt die Starthöhe. Aufbau und Sätze auf „niedrig, mittel, hoch“ umgestellt.
+- Die Siegerkugel rollte aus dem Bild. Jetzt bleiben beide im Ziel stehen (Test).
+- Merksätze zu Rennen und Zahnrädern waren zu allgemein.
+- Fähnchen verdeckten sich, Schrift im Bild war auf Handys zu klein, der nächste Aufbau pulsierte nicht.
+- „Sticker holen!“ blieb während eines Laufs sichtbar, Tastaturfokus ging verloren.
+
+**Offen:** Bei 568×320 muss man nach dem Lauf etwas scrollen. Ob das Labor Kindern Spaß macht, muss ein echtes Kind zeigen, davon hängen weitere Versuche ab.

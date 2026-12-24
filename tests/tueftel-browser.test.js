@@ -201,9 +201,9 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Forscherlabor: alle drei Aufbauten ausprobieren gibt den Sticker, auch nach Neuladen", async () => {
         const p = await mitStand(1024, 768, 9); await H.oeffne(p, basis); await p.locator("#labortuer").click(); await p.locator(".versuchkarte").nth(2).click();
-        assert.equal(await laborLauf(p, 0, 1), "links"); assert.match(await p.locator("#laborText").textContent(), /^Richtig vermutet!/); assert.equal(await laborLauf(p, 1, 1), "rechts"); assert.match(await p.locator("#laborText").textContent(), /^Überraschung!/);
+        assert.equal(await laborLauf(p, 0, 1), "links"); assert.match(await p.locator("#laborText").textContent(), /^Richtig geraten!/); assert.equal(await laborLauf(p, 1, 1), "rechts"); assert.match(await p.locator("#laborText").textContent(), /^Überraschung!/);
         await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await p.evaluate(() => tueftelTest.labor())).stufe, "vier");      // macht dort weiter, wo noch etwas fehlt
-        assert.equal(await laborLauf(p, 2, 0), "links"); await p.locator("#laborFertig").click(); assert.match(await p.locator("#erforscht").textContent(), /immer andersherum/); await p.locator("#erforscht button", { hasText: "Album" }).click();
+        assert.equal(await laborLauf(p, 2, 0), "links"); await p.locator("#laborFertig").click(); assert.match(await p.locator("#erforscht").textContent(), /jedes andersherum/); await p.locator("#erforscht button", { hasText: "Album" }).click();
         assert.match(await p.locator("#blattTitel").textContent(), /Forscherlabor/); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); await p.locator(".klebe").nth(0).click(); assert.equal((await p.evaluate(() => tueftelTest.labor())).versuch, "rampe"); await zu(p);
     });
     pruefe("Forscherlabor: Bild und Ergebnis passen zusammen, Weggehen mitten im Lauf stört nichts", async () => {

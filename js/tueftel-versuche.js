@@ -23,12 +23,12 @@ function lauf(linien, dinge) {
 }
 
 var RAMPE = {
-    id: "rampe", titel: "Steile Rampe", ab: 3, sicht: [20, 110, 900, 450],
-    merke: "Je steiler die Rampe, desto schneller wird die Kugel. Und desto stärker schubst sie.",
+    id: "rampe", titel: "Hoch hinaus", ab: 3, sicht: [20, 110, 900, 450],
+    merke: "Startet die Kugel höher, ist sie unten schneller. Dann schiebt sie die Kiste weiter.",
     stufen: [
-        { id: "flach", text: "Flach", grad: 8, satz: "Auf der flachen Rampe wird die Kugel nur langsam schneller. Sie schubst die Kiste ein kleines Stück." },
-        { id: "mittel", text: "Mittel", grad: 18, satz: "Die Kugel kommt schon schneller an. Mehr Schwung schiebt die Kiste weiter." },
-        { id: "steil", text: "Steil", grad: 35, satz: "Auf der steilen Rampe wird die Kugel richtig schnell. Die Kiste rutscht am weitesten." }
+        { id: "flach", text: "Niedrig", grad: 8, satz: "Die Kugel startet niedrig. Darum hat sie unten nur wenig Schwung." },
+        { id: "mittel", text: "Mittel", grad: 18, satz: "Die Kugel startet höher und ist unten schneller. Sie schiebt die Kiste weiter." },
+        { id: "steil", text: "Hoch", grad: 35, satz: "Die Kugel startet hoch oben. Unten ist sie richtig schnell und schiebt die Kiste am weitesten." }
     ],
     frage: function () { return "Die Eisenkugel rollt gegen die Kiste. Bis in welches Feld rutscht die Kiste?"; },
     antworten: [{ id: "1", text: "Feld 1" }, { id: "2", text: "Feld 2" }, { id: "3", text: "Feld 3" }],
@@ -40,11 +40,11 @@ var RAMPE = {
 };
 var RENNEN = {
     id: "rennen", titel: "Kugelrennen", ab: 6, sicht: [0, 45, 1000, 500],
-    merke: "Gleich steil heißt gleich schnell, egal wie schwer die Kugel ist. Wer früh Schwung holt, gewinnt.",
+    merke: "Auf gleichen Bahnen sind leichte und schwere Kugeln gleich schnell. Wer früh schnell wird, kann gewinnen, sogar auf dem längeren Weg.",
     stufen: [
-        { id: "schwer", text: "Leicht gegen schwer", a: ["kugel", 100, 90, 0], b: ["eisen", 330, 90, 0], frage: "Oben rollt eine leichte Kugel, unten eine schwere. Welche ist zuerst im Ziel?", satz: "Beide sind gleichzeitig da! An der schweren Kugel zieht die Erde stärker. Sie lässt sich aber auch schwerer anschieben. Das gleicht sich aus." },
-        { id: "steil", text: "Flach gegen steil", a: ["kugel", 130, 60, 0], b: ["kugel", 290, 190, 0], frage: "Oben ist die Bahn flach, unten ist sie steil. Welche Kugel ist zuerst im Ziel?", satz: "Die steile Bahn gewinnt! Auf ihr wird die Kugel viel schneller." },
-        { id: "kuhle", text: "Gerade gegen Kuhle", a: ["kugel", 100, 80, 0], b: ["kugel", 300, 80, 90], frage: "Oben ist die Bahn gerade, unten hat sie eine Kuhle. Welche Kugel ist zuerst im Ziel?", satz: "Die Kuhle gewinnt, obwohl ihr Weg länger ist! Die Kugel saust gleich am Anfang bergab und ist früh schnell." }
+        { id: "schwer", oben: "Oben: leicht", unten: "Unten: schwer", text: "Leicht gegen schwer", a: ["kugel", 100, 90, 0], b: ["eisen", 330, 90, 0], frage: "Oben rollt eine leichte Kugel, unten eine schwere. Welche ist zuerst im Ziel?", satz: "Beide sind gleichzeitig da! An der schweren Kugel zieht die Erde stärker. Dafür kommt sie auch schwerer in Schwung." },
+        { id: "steil", oben: "Oben: flach", unten: "Unten: steil", text: "Flach gegen steil", a: ["kugel", 130, 60, 0], b: ["kugel", 290, 190, 0], frage: "Oben ist die Bahn flach, unten ist sie steil. Welche Kugel ist zuerst im Ziel?", satz: "Die steile Bahn gewinnt! Unten geht es steiler und tiefer bergab. Darum wird die Kugel dort viel schneller." },
+        { id: "kuhle", oben: "Oben: gerade", unten: "Unten: Kuhle", text: "Gerade gegen Kuhle", a: ["kugel", 100, 80, 0], b: ["kugel", 300, 80, 90], frage: "Oben ist die Bahn gerade, unten hat sie eine Kuhle. Welche Kugel ist zuerst im Ziel?", satz: "Die Kuhle gewinnt, obwohl ihr Weg länger ist! Die Kugel saust gleich steil bergab und ist viel früher schnell." }
     ],
     frage: function (s) { return s.frage; },
     antworten: [{ id: "a", text: "Oben" }, { id: "b", text: "Unten" }, { id: "gleich", text: "Gleich schnell" }],
@@ -52,20 +52,20 @@ var RENNEN = {
     starte: function (s) {
         var a = this.aufbau(s), w = lauf(a.linien, a.dinge), z = [0, 0];
         return { schritt: function () {
-            if (this.fertig) return; w.schritt(); [0, 1].forEach(function (i) { if (!z[i] && w.ort(i)[0] >= ZIEL) z[i] = w.zeit; });
+            if (this.fertig) return; w.schritt(); [0, 1].forEach(function (i) { var x = w.ort(i)[0], k = w.dinge[i].koerper; if (!z[i] && x >= ZIEL) z[i] = w.zeit; if (x >= ZIEL + 34 && k.isActive()) { k.setLinearVelocity({ x: 0, y: 0 }); k.setAngularVelocity(0); k.setActive(false); } });      // im Ziel stehen bleiben, damit man die Siegerin sieht
             if (z[0] && z[1] || w.fertig) { this.fertig = true; this.ergebnis = Math.abs(z[0] - z[1]) < 0.05 ? "gleich" : z[0] < z[1] ? "a" : "b"; }
         }, w: w, zeiten: z, fertig: false };
     }
 };
 var RAEDER = {
     id: "raeder", titel: "Zahnrad-Kette", ab: 9, sicht: [215, 130, 570, 285],
-    merke: "Zwei Zahnräder nebeneinander drehen sich immer andersherum.",
+    merke: "Greifen zwei Zahnräder ineinander, dreht sich jedes andersherum als das andere.",
     stufen: [
-        { id: "zwei", text: "2 Räder", n: 2, satz: "Die Zähne greifen ineinander. Darum dreht sich das zweite Rad andersherum." },
-        { id: "drei", text: "3 Räder", n: 3, satz: "Andersherum und noch einmal andersherum: Das dritte Rad dreht sich wieder wie das erste." },
-        { id: "vier", text: "4 Räder", n: 4, satz: "Jedes Rad dreht sich andersherum als sein Nachbar. Das vierte dreht sich wie das zweite." }
+        { id: "zwei", text: "2 Räder", n: 2, letztes: "zweite", satz: "Wo sich die Räder treffen, schieben sich die Zähne in dieselbe Richtung. Darum dreht sich das zweite Rad andersherum." },
+        { id: "drei", text: "3 Räder", n: 3, letztes: "dritte", satz: "Andersherum und noch einmal andersherum: Das dritte Rad dreht sich wieder wie das erste." },
+        { id: "vier", text: "4 Räder", n: 4, letztes: "vierte", satz: "Jedes Rad dreht sich andersherum als sein Nachbar. Das vierte dreht sich wie das zweite." }
     ],
-    frage: function (s) { return "Fips dreht das erste Rad rechts herum. Wie dreht sich das letzte von " + s.n + " Rädern?"; },
+    frage: function (s) { return "Fips dreht das erste Rad rechts herum. Wie dreht sich das " + s.letztes + " Rad?"; },
     antworten: [{ id: "rechts", text: "Rechts herum", bild: "rechts" }, { id: "links", text: "Links herum", bild: "links" }],
     aufbau: function (s) { var d = 2 * P.MASS.zahnrad.r, l = []; for (var i = 0; i < s.n; i++) l.push({ typ: "zahnrad", x: 500 + (i - (s.n - 1) / 2) * d, y: 280 }); return { linien: [], dinge: l }; },
     starte: function (s) {      // Fips kurbelt gleichmäßig: Nur das erste Rad wird angetrieben, die anderen dreht die Kopplung der Zähne mit (sie teilt den Antrieb auf alle auf, darum mal n)

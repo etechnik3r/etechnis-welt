@@ -774,7 +774,7 @@ function geschafft(w) {
     var blatt = KAPITEL.filter(function (k) { return k[0] <= i; }).length - 1, voll = neuesBild && istVoll(blatt);
     if (neuesBild) { var z = el("button", "insAlbum"); z.onclick = insAlbum; z.appendChild(icon("album")); z.appendChild(el("span", "", voll ? "Die Seite „" + KAPITEL[blatt][1] + "“ im Album ist voll!" : "Neues Bild in deinem Album!")); d.appendChild(z); }
     var versuch = neuesBild && !voll && Labor.ALLE.filter(function (x) { return x.ab === geloest(); })[0];      // statt des Hinweises aufs Album: nicht zwei auf einmal
-    if (versuch) { z.lastChild.textContent = "Neuer Versuch im Forscherlabor!"; z.onclick = function () { d.close(); nachPause(function () { Labor.oeffne(versuch); }); }; }
+    if (versuch) { z.replaceChild(icon("frage"), z.firstChild); z.lastChild.textContent = "Neuer Versuch im Forscherlabor!"; z.onclick = function () { d.close(); nachPause(function () { Labor.oeffne(versuch); }); }; }
     neuesBild = false;
     if (antwort) d.appendChild(el("p", "", antwort));
     d.appendChild(el("p", "warum", erklaere(l, w, teile)));
