@@ -179,7 +179,7 @@ function album(k) {
         if (blattNr && !kapitelLevel(blattNr).some(function (l) { return stand.sterne[l.id]; })) blattNr--;
     }
     zeigBlatt(); $("albumZu").focus({ preventScroll: true });
-    var n = document.querySelector(".neues"); if (n) n.parentNode.scrollIntoView({ block: "nearest" });
+    var n = document.querySelector("#bilder .neues"); if (n) n.parentNode.scrollIntoView({ block: "nearest" });
 }
 function zeigBlatt() {
     var alle = level.concat(stickerListe()), da = alle.filter(hatBild).length, voll = istVoll(blattNr), b = $("bilder"), laeufer = [];

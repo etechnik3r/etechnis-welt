@@ -157,8 +157,8 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.locator("#sieg .btns button").first().click(); await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.doesNotMatch(await p.locator("#sieg").textContent(), /Neues Bild/);      // nur beim ersten Mal
         await p.locator("#sieg .btns button").first().click(); await p.locator("#zurKarte").click(); assert.equal(await p.locator("#albumNeu").textContent(), "1"); await p.reload(); await p.waitForSelector("body[data-bereit]");
         await p.goto(basis + "/tueftelmaschine.html"); await p.waitForSelector("body[data-bereit]"); if (await p.locator("#karte").isHidden()) await p.locator("#zurKarte").click();
-        await p.locator("#zumAlbum").click(); assert.equal(await p.locator("#albumZahl").textContent(), "1 von " + (H.LEVEL.length + 3) + " Bildern"); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); assert.equal(await p.locator(".neues").count(), 1);
-        await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal(await p.locator("#album").isVisible(), true); assert.equal(await p.locator(".neues").count(), 0);
+        await p.locator("#zumAlbum").click(); assert.equal(await p.locator("#albumZahl").textContent(), "1 von " + (H.LEVEL.length + 3) + " Bildern"); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); assert.equal(await p.locator("#bilder .neues").count(), 1);
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal(await p.locator("#album").isVisible(), true); assert.equal(await p.locator("#bilder .neues").count(), 0);
         await p.locator("#albumZu").click(); assert.equal(await p.locator("#albumNeu").isVisible(), false); await zu(p);
     });
     pruefe("Album: volle Seite wird gefeiert und bewegt sich, Bild geht groß auf, von dort geht es zur Mission", async () => {
