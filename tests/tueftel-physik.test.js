@@ -142,10 +142,10 @@ test("Neue Teile kommen erst einzeln, dann zu zweit; ab Level 34 braucht jedes L
     assert.deepEqual(LEVEL.slice(25, 32).map((l) => [l.id, l.par]), [["hahn", 1], ["schlauch", 1], ["rinne", 1], ["schwimmt", 1], ["eimer", 1], ["wasserrad", 1], ["uferlos", 2]]);
     assert.deepEqual(LEVEL.slice(32, 37).map((l) => [l.id, l.par]), [["spiegel", 1], ["lichttuer", 1], ["zweispiegel", 2], ["lichtkanone", 2], ["wasserlicht", 2]]);
     // Strom beginnt wieder leicht (jedes neue Teil bekommt ein eigenes Level), das letzte Kapitel ist das schwerste
-    assert.deepEqual(LEVEL.slice(37, 47).map((l) => [l.id, l.par]), [["strom", 1], ["kabel", 1], ["fahrstuhl", 1], ["motor", 1], ["getriebe", 1], ["solar", 1], ["dynamo", 1], ["stromkanone", 2], ["stromlicht", 2], ["oben", 2]]);
+    assert.deepEqual(LEVEL.slice(49, 59).map((l) => [l.id, l.par]), [["strom", 1], ["kabel", 1], ["fahrstuhl", 1], ["motor", 1], ["getriebe", 1], ["solar", 1], ["dynamo", 1], ["oben", 2], ["stromkanone", 2], ["stromlicht", 2]]);
     assert.deepEqual(LEVEL.slice(76).map((l) => [l.id, l.par]), [["wasserkraft", 3], ["sonnenlift", 3], ["kettenkraft", 3], ["stromschuss", 3], ["beide", 3], ["staffel", 3], ["lichtwerk", 4], ["anstoss", 4], ["umweg", 4], ["kraftwerk", 5]]);
-    LEVEL.forEach((l, i) => assert.ok(i < 34 ? l.par <= 2 : i >= 37 && i < 47 || l.par >= 2, l.id)); assert.ok(LEVEL.slice(67).every((l) => l.par >= 3)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
-    const da = new Set(LEVEL.slice(0, 34).concat(LEVEL.slice(37, 47)).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
+    LEVEL.forEach((l, i) => assert.ok(i < 34 ? l.par <= 2 : i >= 49 && i < 59 || l.par >= 2, l.id)); assert.ok(LEVEL.slice(67).every((l) => l.par >= 3)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
+    const da = new Set(LEVEL.slice(0, 34).concat(LEVEL.slice(49, 59)).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
 });
 /* ── Wasser und Licht ── */
 const HAHN = [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130)], LASER = [T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0)];
@@ -196,6 +196,18 @@ test("Dynamo: liefert nur, solange er sich dreht, und treibt nie den eigenen Mot
     const wasser = [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130), T("muehlrad", 350, 320), T("dynamo", 440, 320)];
     assert.ok(mitStrom([...wasser, T("lift", 620, 400, 15)]).teile[5].hoehe > 195); assert.equal(mitStrom([wasser[3], wasser[4], T("lift", 620, 400, 15)]).teile[2].hoehe, 0);
     const stoss = P.starte([T("kugel", 200, 60), T("muehlrad", 230, 250), T("dynamo", 320, 250), T("motor", 410, 250, 15)]); let an = 0; while (!stoss.fertig) { stoss.schritt(); if (stoss.teile[3].strom) an++; } assert.equal(an, 0); assert.ok(stoss.teile[1].gedreht);
+});
+test("Dynamo: auch zwei Netze, die sich gegenseitig antreiben, laufen nur so lange wie die Batterie", () => {
+    const x = 200, y = 100, w = P.starte([T("batterie", 80, 230), T("motor", x, y, 15), T("zahnrad", x + 90, y), T("zahnrad", x + 180, y), T("dynamo", x + 270, y), T("motor", x + 270, y + 270, 15), T("zahnrad", x + 180, y + 270), T("zahnrad", x + 90, y + 270), T("dynamo", x, y + 270), T("kabel", x, y + 135), T("kabel", x + 270, y + 135)]);
+    const an = () => w.teile.filter((o) => o.typ === "motor").map((o) => !!o.strom); w.teile[0].drueck();
+    const laufe = (s) => { for (let i = 0; i < 240 * s; i++) { w.fertig = false; w.schritt(); } };      // auch dann weiter, wenn der Lauf längst zu Ende wäre
+    laufe(4); assert.deepEqual(an(), [true, true]); laufe(8); assert.deepEqual(an(), [false, false]);
+});
+test("Fahrstuhl: Glocke und Feder dürfen nicht im Schacht hängen, eine Kugel schon", () => {
+    const l = T("lift", 500, 400, 15); for (const t of [T("glocke", 500, 260), T("feder", 500, 300)]) { assert.equal(P.pruefe(t, [l]), "belegt", t.typ); assert.equal(P.pruefe(l, [t]), "belegt", t.typ); } assert.equal(P.pruefe(T("kugel", 500, 370), [l]), "");
+});
+test("Prüfrunde Strom: Diese Abkürzungen mit einem Teil weniger gehen nicht mehr", () => {
+    for (const [id, t] of Object.entries({ umweg: [T("rampe", 115, 130, -135), T("spiegel", 490, 110, -45), T("solar", 685, 110)], anstoss: [T("rampe", 115, 130, -135), T("rampe", 660, 450, -165), T("lift", 900, 330, -15)], kettenkraft: [T("kabel", 400, 335), T("zahnrad", 610, 305)], kraftwerk: [T("rampe", 95, 115, 30), T("dynamo", 432, 358), T("spiegel", 665, 154, -45), T("rampe", 830, 330, 30)] })) assert.equal(P.rechne(LEVEL.find((l) => l.id === id).fest.concat(t), true).gewonnen, false, id);
 });
 test("Solarzelle: Licht wird zu Strom. Strom zündet auch Kanone, Tank und Laser ohne Stoß", () => {
     assert.ok(mitStrom([T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0), T("spiegel", 330, 150, -45), T("solar", 640, 150), T("lift", 760, 350, 15)]).teile[5].hoehe > 195);

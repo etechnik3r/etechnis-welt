@@ -518,7 +518,7 @@ var TYPEN = {
         // Umgekehrter Motor: Dreht ihn etwas, macht er Strom. Hängt er am eigenen Motor, liefert er nichts (kein Perpetuum mobile)
         name: "Dynamo", fest: true, dreh: "", zahn: true, strom: true,
         form: function () { return [kreis(MASS.dynamo.r)]; },
-        bau: function (w, t) { var o = rad(w, t, scheibe); o.liefert = function () { return Math.abs(o.rad.getAngularVelocity()) > MASS.dynamo.ab && !(this.werk && this.werk.raeder.some(function (r) { return r.typ === "motor" && r.netz === o.netz; })); }; return o; }
+        bau: function (w, t) { var o = rad(w, t, scheibe); o.liefert = function () { return Math.abs(o.rad.getAngularVelocity()) > MASS.dynamo.ab; }; return o; }
     },
     solar: {
         // Macht aus dem Licht vom Laser Strom
@@ -758,7 +758,9 @@ function pruefe(t, teile) {
         if (o === t) continue;
         if (typ.zahn && TYPEN[o.typ].zahn) { if (Math.hypot(t.x - o.x, t.y - o.y) < 2 * MASS.zahnrad.r - SPIEL) return "belegt"; continue; }      // Schaufeln laufen hinter dem Nachbarrad
         // Starre Teile dürfen sich überlappen, bewegliche nur berühren (sonst drückt die Physik sie auseinander)
-        var starr = typ.fest && TYPEN[o.typ].fest && t.typ !== "feder" && o.typ !== "feder", tol = starr ? 12 : 0.6, v = umriss(o, starr), a = starr ? umriss(t, true) : u;
+        var starr = typ.fest && TYPEN[o.typ].fest && t.typ !== "feder" && o.typ !== "feder", tol = starr ? 12 : 0.6,
+            schacht = !starr && !SPUR[t.typ] && !SPUR[o.typ] && (t.typ === "lift" || o.typ === "lift"),      // nur Kugeln und Kisten dürfen im Fahrstuhl stehen
+            v = umriss(o, starr || schacht), a = starr || schacht ? umriss(t, true) : u;
         for (k = 0; k < a.length; k++) for (l = 0; l < v.length; l++) if (tiefe(a[k], v[l]) > tol) return "belegt";
     }
     if (typ.steht) {
@@ -844,8 +846,16 @@ function starte(teile) {
     var netze = w.leitung.netze.map(function (n) { return n.map(function (t) { return w.teile.filter(function (o) { return o.teil === t; })[0]; }); });
     netze.forEach(function (n, i) { n.forEach(function (o) { o.netz = i; }); });
     function verteile() {      // 60-mal je Sekunde: Liefert eins im Netz Strom, haben ihn alle
+        // Erst Batterie und Solarzelle, dann Dynamos. Dreht ein Motor den Dynamo mit, muss dessen Strom selbst aus einer echten Quelle kommen
+        var gut = [], neu = true;
+        function quelle(o) {
+            if (!o.liefert || !o.liefert()) return false; if (o.typ !== "dynamo") return true;
+            var m = o.werk ? o.werk.raeder.filter(function (r) { return r.typ === "motor"; }) : [];
+            return !m.length || m.some(function (r) { return r.netz !== o.netz && gut.indexOf(netze[r.netz]) >= 0; });
+        }
+        while (neu) { neu = false; netze.forEach(function (n) { if (gut.indexOf(n) < 0 && n.some(quelle)) { gut.push(n); neu = true; } }); }
         netze.forEach(function (n) {
-            var an = n.some(function (o) { return o.liefert && o.liefert(); });
+            var an = gut.indexOf(n) >= 0;
             n.forEach(function (o) { o.strom = an; if (!an) return; o.versorgt = o.benutzt = true; if (KNOPF[o.typ]) o.drueck(); });
         });
     }

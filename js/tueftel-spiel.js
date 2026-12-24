@@ -22,7 +22,7 @@ var HILFE = {
     gleich: ["Sofort", "Fips sagt gleich, was noch fehlt, und gibt bald von selbst einen Tipp."]
 };
 var FRUEHER = { keine: "nie", wenige: "knopf", viele: "spaeter" };      // Namen aus alten Spielständen
-var KAPITEL = [[0, "Erste Erfindungen"], [10, "Neue Werkzeuge"], [20, "Die Konfetti-Kanone"], [25, "Wasser marsch!"], [32, "Licht und Spiegel"], [37, "Strom ab!"], [47, "Große Abenteuer"], [59, "Knifflige Maschinen"], [67, "Meisterwerkstatt"], [76, "Das große Kraftwerk"]];
+var KAPITEL = [[0, "Erste Erfindungen"], [10, "Neue Werkzeuge"], [20, "Die Konfetti-Kanone"], [25, "Wasser marsch!"], [32, "Licht und Spiegel"], [37, "Große Abenteuer"], [49, "Strom an!"], [59, "Knifflige Maschinen"], [67, "Meisterwerkstatt"], [76, "Das große Kraftwerk"]];
 var FREI = { id: "frei", frei: true, name: "Freies Bauen", aufgabe: "", fest: [], vorrat: Object.keys(WER).map(function (t) { return { typ: t, dreh: 0, anzahl: MAX_FREI }; }) };
 
 // Freies Bauen: Vorrat in Gruppen, je Gruppe mindestens ein Blatt
@@ -361,7 +361,7 @@ function zeigVorrat() {
     liste.forEach(function (v) {
         var n = rest(v.typ), b = el("button", "stueck"), c = el("canvas");
         b.dataset.typ = v.typ; b.setAttribute("aria-label", P.TYPEN[v.typ].name + (L.frei ? "" : ", noch " + n));
-        Bild.symbol(c, v.typ, v.dreh, L.frei ? (eng ? 46 : 62) : eng ? 58 : 76, L.frei ? (eng ? 28 : bh) : eng ? 32 : 58, v.kraft);
+        Bild.symbol(c, v.typ, v.dreh, L.frei ? (eng ? 46 : 62) : eng ? 58 : 76, L.frei ? (eng ? 28 : bh) : eng ? 32 : 58, v.kraft, true);
         b.appendChild(c); b.appendChild(el("span", "", KURZ[v.typ])); if (!L.frei) b.appendChild(el("i", "", "" + n));
         if (n <= 0) b.classList.add("leer");
         if (scharf === v) b.classList.add("gewaehlt");
@@ -519,8 +519,8 @@ function zeigGriffe() {
     var mx = (r.x + r.b / 2) * mass, my = (r.y + r.h / 2) * mass, x0 = r.x * mass, x1 = (r.x + r.b) * mass, y0 = r.y * mass, y1 = (r.y + r.h) * mass, best = null;
     var bahn = wahl.typ === "kanone" ? P.flugbahn(wahl, alle()) : [];
     if (/^(spiegel|laser)$/.test(wahl.typ)) P.strahlen(alle()).forEach(function (l) { l.punkte.forEach(function (q, i, p) { for (var u = 0; i && u < 1; u += 0.05) bahn.push([p[i - 1][0] + (q[0] - p[i - 1][0]) * u, p[i - 1][1] + (q[1] - p[i - 1][1]) * u]); }); });
-    [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60], [2, 2], [W - b, 2], [2, H - h], [W - b, H - h]].forEach(function (p, i) {
-        var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i;
+    [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60], [2, 2], [W - b, 2], [2, H - h], [W - b, H - h], [x0 - b, y1], [x1, y1], [mx - b / 2, y1 + 60]].forEach(function (p, i) {
+        var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i + Math.max(0, Math.hypot(x + b / 2 - mx, y + h / 2 - my) - (b + h) / 2 - (r.b + r.h) * mass / 4) / 4;      // nah am Teil, sonst gehört es für Kinder nicht zusammen
         alle().forEach(function (t) { P.umriss(t).forEach(function (u) { if (P.tiefe(k, u) > 0) last += t === wahl || t.typ === "schwebe" && wahl.typ === "spiegel" ? 60 : 25; }); });
         var s = schubpfeil(wahl); if (s && P.tiefe(k, P.kasten(wahl.x + s[0] * 82, wahl.y + s[1] * 82, 40, 40)) > 0) last += 40;      // Pfeil frei lassen
         bahn.forEach(function (q) { if (P.tiefe(k, P.kasten(q[0], q[1], 8, 8)) > 0) last += 4; });      // Flugbahn frei lassen
@@ -637,11 +637,16 @@ function tippAntwort(w) {
     return ok ? "Deine Vermutung stimmt!" : "Anders als vermutet. So lernen Forscher!";
 }
 function nochAus(o) { return { kanone: "Die Konfetti-Kanone hat nicht gezündet.", tank: "Der Wassertank ist noch zu.", laser: "Der Laser ist noch aus.", batterie: "Die Batterie ist noch aus." }[o.typ] + " Etwas muss gegen einen roten Knopf stoßen!"; }
+// Soll dieses Teil hier mit Strom gezündet werden? In Leveln sagt das die Musterlösung, beim freien Bauen das Kabelnetz
+function amStrom(o) {
+    var t = o.teil, eigen = teile.indexOf(t) >= 0;
+    return P.netz(L.frei ? alle() : L.fest.concat(L.loesung)).netze.some(function (n) { return n.some(function (x) { return /^(batterie|dynamo|solar)$/.test(x.typ); }) && n.some(function (x) { return x.typ === o.typ && (eigen || x.x === t.x && x.y === t.y); }); });
+}
 // Kommt der Strom überall an, wo er gebraucht wird?
 function stromlos(w) {
     if (!w.leitung.netze.length) return "";
-    var o = w.teile.filter(function (o) { return (o.typ === "motor" || o.typ === "lift") && !o.versorgt; })[0], frei = o && w.leitung.netze.some(function (n) { return n.length === 1 && n[0] === o.teil; });
-    return !o ? "" : (o.typ === "motor" ? "Der Motor" : "Der Fahrstuhl") + " bekommt keinen Strom. " + (frei ? "Bis zu ihm reicht kein Kabel!" : "Schau nach, wo in der Leitung eine Lücke ist!");
+    var o = w.teile.filter(function (o) { return /^(motor|lift)$/.test(o.typ) && !o.versorgt || /^(kanone|laser)$/.test(o.typ) && o.los === undefined && amStrom(o); })[0], frei = o && !w.leitung.netze.some(function (n) { return n.length > 1 && n.indexOf(o.teil) >= 0; });
+    return !o ? "" : { motor: "Der Motor", lift: "Der Fahrstuhl", kanone: "Die Konfetti-Kanone", laser: "Der Laser" }[o.typ] + " bekommt keinen Strom. " + (frei ? "Bis zu " + (o.typ === "kanone" ? "ihr" : "ihm") + " reicht kein Kabel!" : "Schau nach, wo in der Leitung eine Lücke ist!");
 }
 // Welches Glied der Kette aus Wasser, Licht und Konfetti fehlt als erstes?
 function kette(w) {
@@ -653,8 +658,8 @@ function kette(w) {
     if (da("batterie").length && stromlos(w)) return stromlos(w);
     if (tank && (da("becken").some(function (o) { return !o.pegel; }) || da("eimer").some(function (o) { return !o.voll; }))) return flach ? "Auf deiner flachen Rampe bleibt das Wasser liegen. Wohin soll es fließen?" : "Das Wasser läuft daneben. Die blauen Punkte zeigen dir seinen Weg!";
     if (tank && rad && !rad.gedreht) return rad.benutzt ? "Das Wasser trifft das Mühlrad genau in der Mitte. So dreht es sich nicht!" : "Das Wasser trifft das Mühlrad nicht. Schau auf die blauen Punkte!";
-    if (aus("laser")) return nochAus(aus("laser"));
-    if (da("laser").length && dunkel) return "Der Laserstrahl trifft noch nicht. Achte auf die roten Punkte!";
+    if (aus("laser") && !amStrom(aus("laser"))) return nochAus(aus("laser"));
+    if (da("laser").length && !aus("laser") && dunkel) return "Der Laserstrahl trifft noch nicht. Achte auf die roten Punkte!";
     if (da("dynamo").length && !da("dynamo").some(function (o) { return o.gedreht; })) return "Der Dynamo dreht sich nicht. Strom macht er nur, wenn ihn etwas dreht!";
     if (stromlos(w)) return stromlos(w);
     if (kanone && (tank || da("laser").length)) return w.teile.some(function (o) { var p = o.koerper.getPosition(); return o.beweglich && (o.typ === "kugel" || o.typ === "eisen") && Math.abs(p.x * 100 - kanone.teil.x) < 45 && p.y * 100 < kanone.teil.y && p.y * 100 > kanone.teil.y - 110; }) ? "Die Kugel liegt oben auf der Kanone. Sie muss aber einen roten Knopf treffen!" : nochAus(kanone);
@@ -689,7 +694,7 @@ function fehlversuch(w) {
     else if (still) text = nochAus(still);
     else if (w.teile.some(function (o) { return o.verstopft; })) text = "Vor der Kanone ist kein Platz. Die Kugel kommt nicht heraus!";
     else if (w.teile.some(function (o) { return o.typ === "kanone" && o.los !== undefined && teile.indexOf(o.teil) >= 0; })) text = "Die Kanone hat geschossen, aber nicht getroffen. Ziel anders oder ändere die Stärke!";
-    else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
+    else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : P.TYPEN[ungenutzt.typ].zahn && ungenutzt.typ !== "muehlrad" ? "Dein" + { zahnrad: " Zahnrad", motor: " Motor", dynamo: " Dynamo" }[ungenutzt.typ] + " dreht sich nicht mit. Berühren seine Zähne ein anderes Rad?" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt" && !klemmt) text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
     else if (reiheHaelt(w)) text = "Schau, welcher Dominostein als letzter umfällt. Was fehlt danach?";

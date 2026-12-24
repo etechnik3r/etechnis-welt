@@ -395,7 +395,14 @@ function leinwand(canvas, b, h) {      // scharf auf jedem Bildschirm, 1 Einheit
     var c = canvas.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return c;
 }
 // Verkleinertes Teil für Vorrat und Ziehen
-function symbol(canvas, typ, dreh, b, h, kraft) {
+// Im Vorrat ist der hohe Fahrstuhl kaum zu erkennen: kurze Schiene, dicke Platte, großer Pfeil
+function kleinerLift(c, s) {
+    c.scale(s, 1); rund(c, 26, -30, 10, 62, 4); voll(c, "#c3d0db", "#2f3e4e", 3);
+    c.save(); c.rotate(0.1); rund(c, -34, 15, 60, 13, 5); voll(c, "#8b52da", "#2d0c5e", 3); c.restore();
+    c.beginPath(); [[-5, -30], [-27, -8], [-13, -8], [-13, 8], [3, 8], [3, -8], [17, -8]].forEach(function (p) { c.lineTo(p[0], p[1]); }); c.closePath(); c.lineJoin = "round"; voll(c, "#ffd21f", "#2f3e4e", 3);
+}
+function symbol(canvas, typ, dreh, b, h, kraft, vorrat) {
+    if (vorrat && typ === "lift") { var k = leinwand(canvas, b, h), m = Math.min((b - 4) / 76, (h - 2) / 68); k.translate(b / 2, h / 2); k.scale(m, m); kleinerLift(k, dreh < 0 ? -1 : 1); return; }
     var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0, kraft: kraft }, r = rahmen(t), v = P.TYPEN[typ].zahn || typ === "rohr" ? 8 : 0, c = leinwand(canvas, b, h), s = Math.min((b - 6) / (r.b + 2 * v), (h - 6) / (r.h + 2 * v), 1.1);
     c.translate(b / 2, h / 2); c.scale(s, s); c.translate(-(r.x + r.b / 2), -(r.y + r.h / 2)); teil(c, t);
 }
