@@ -559,14 +559,14 @@ test("Browser", { concurrency: 4 }, async (t) => {
         }
     });
     pruefe("Handy drehen: Beim freien Bauen ist jedes Teil über „Mehr“ erreichbar", async () => {
-        const p = await seite(412, 700); await H.oeffne(p, basis, FREI); const alle = await p.locator(".stueck:not(.mehr)").count();
+        const p = await seite(412, 700); await H.oeffne(p, basis, FREI);
         for (const [b, h] of [[800, 300], [640, 280], [568, 230], [640, 360], [360, 640]]) {
             await p.setViewportSize({ width: b, height: h }); await p.waitForTimeout(150); const da = new Set();
-            for (let k = 0; k < 6; k++) {
+            for (let k = 0; k < 9; k++) {
                 assert.deepEqual((await versteckt(p)).filter((x) => h < 400 || !/start|lupe/.test(x)), [], b + "x" + h); for (const t of await p.locator(".stueck[data-typ]").evaluateAll((l) => l.map((e) => e.dataset.typ))) da.add(t);
                 const m = p.locator(".stueck.mehr"); if (await m.count()) await m.click(); else break;
             }
-            assert.equal(da.size, alle, b + "x" + h);
+            assert.equal(da.size, 27, b + "x" + h);
         }
         await zu(p);
     });
