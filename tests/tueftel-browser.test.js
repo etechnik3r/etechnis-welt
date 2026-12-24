@@ -171,7 +171,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await zu(p);
     });
     pruefe("Album: leere Plätze sagen, was zu tun ist, Blättern endet am Rand, alles passt aufs Handy", async () => {
-        for (const [b, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [360, 640], [1024, 768]]) {
+        for (const [b, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [360, 640], [320, 568], [1024, 768]]) {
             const p = await mitStand(b, h, 12, { touch: true }); await H.oeffne(p, basis); const breit = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); assert.ok(await breit(), "Übersicht " + b); assert.equal(await p.locator("#albumNeu").isVisible(), false);      // alter Spielstand: nichts blinkt
             await p.locator("#zumAlbum").tap(); assert.match(await p.locator("#blattTitel").textContent(), /Neue Werkzeuge/); let n = 0;
             await p.locator(".klebe").nth(9).tap(); assert.match(await p.locator("#fehlt").textContent(), /noch zu/); await p.locator("#fehlt .gross").tap();
