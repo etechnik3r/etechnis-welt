@@ -37,7 +37,15 @@ var MASS = {
     rohr: { mitte: 75, weit: 56, wand: 6, c: 50 },          // Viertelkreis: Radius der Mittellinie, lichte Weite, Kreismittelpunkt bei (c, −c)
     zahnrad: { r: 45, zahn: 7, zaehne: 14 },                // r = Teilkreis: Zwei Räder greifen bei Abstand 2·r
     muehlrad: { r: 45, reich: 82, dick: 9 },
-    kanone: { b: 48, vorn: 62, hinten: 22, fuss: 52, breit: 84, knopf: 16, ladung: 30, tempo: [5.2, 7.2, 9.2] }      // Mitte = Drehpunkt des Rohrs; tempo in m/s je Stärke
+    kanone: { b: 48, vorn: 62, hinten: 22, fuss: 52, breit: 84, knopf: 16, ladung: 30, tempo: [5.2, 7.2, 9.2] },     // Mitte = Drehpunkt des Rohrs; tempo in m/s je Stärke
+    tank: { b: 104, h: 88, knopf: 16, auslauf: 14, dauer: 6.5 },      // dauer = so viele Sekunden läuft Wasser
+    schlauch: { b: 64, h: 30, weit: 150, tief: 120, ende: 26 },      // Trichter oben (Mitte), Ende um weit/tief versetzt
+    becken: { b: 144, h: 120, wand: 9, steigt: 38 },                 // steigt = px je Sekunde
+    eimer: { b: 56, h: 42, wand: 5, voll: 2.2, last: 1 },            // voll nach … Sekunden, last = Masse des Wassers darin
+    laser: { b: 40, vorn: 44, hinten: 18, fuss: 52, breit: 84, knopf: 16 },
+    spiegel: { b: 100, h: 10 },
+    tuer: { b: 20, h: 120, auge: 16 },
+    schwebe: { r: 26, oben: 36, unten: 24 }
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -93,6 +101,17 @@ function rad(w, t, formen) {
 }
 var SPIEL = 10;      // so ungenau (px) dürfen zwei Zahnräder stehen und greifen trotzdem
 function greift(a, b) { return Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - 2 * MASS.zahnrad.r) <= SPIEL; }
+// Zwei rote Druckknöpfe links und rechts an einem Kasten der Breite breit
+function knoepfe(w, t, breit, dick, mitte) {
+    var k = w.welt.createBody({ position: V(t.x, t.y) });
+    [-1, 1].forEach(function (s) { k.createFixture({ shape: poly(kasten(s * (breit + dick) / 2, mitte, dick, 36)), friction: 0.6 }); });
+    return k;
+}
+// Kugel, die ein anderes Teil bis zu seinem Auftritt festhält
+function vorrat(w, x, y) {
+    var o = TYPEN.kugel.bau(w, { x: x, y: y }); o.typ = "kugel"; o.teil = { typ: "kugel", x: x, y: y, geladen: true }; o.beweglich = false; o.koerper.setActive(false); return o;
+}
+function wanne(m) { return [kasten(-m.b / 2 + m.wand / 2, 0, m.wand, m.h), kasten(m.b / 2 - m.wand / 2, 0, m.wand, m.h), kasten(0, m.h / 2 - m.wand / 2, m.b, m.wand)]; }
 /* ── Die Teile ───────────────────────────────────────────────
    form(t)   Vielecke um (0,0), ungedreht: Platzprüfung und Antippen
    dreh      "frei" (15°-Schritte oder schritt), "seite" (nur spiegeln), "" (gar nicht)
@@ -362,11 +381,9 @@ var TYPEN = {
         name: "Konfetti-Kanone", fest: true, dreh: "frei", grenze: 75, sockel: true, stufen: 3,
         form: function (t) { var m = MASS.kanone; return [drehe(kasten(0, (m.hinten - m.vorn) / 2, m.b, m.vorn + m.hinten), t.dreh || 0), kasten(0, m.fuss - 21, m.breit + 2 * m.knopf, 42)]; },
         bau: function (w, t) {
-            var m = MASS.kanone, g = (t.dreh || 0) * RAD, k = w.welt.createBody({ position: V(t.x, t.y) }), knopf = w.welt.createBody({ position: V(t.x, t.y) });
+            var m = MASS.kanone, g = (t.dreh || 0) * RAD, k = w.welt.createBody({ position: V(t.x, t.y) }), knopf = knoepfe(w, t, m.breit, m.knopf, m.fuss - 20);
             k.createFixture({ shape: poly(TYPEN.kanone.form(t)[0]), friction: 0.3 }); k.createFixture({ shape: poly(kasten(0, m.fuss - 21, m.breit, 42)), friction: 0.6 });
-            [-1, 1].forEach(function (s) { knopf.createFixture({ shape: poly(kasten(s * (m.breit + m.knopf) / 2, m.fuss - 20, m.knopf, 36)), friction: 0.6 }); });
-            var x = t.x + Math.sin(g) * m.ladung, y = t.y - Math.cos(g) * m.ladung, v = tempoVon(t), kugel = TYPEN.kugel.bau(w, { x: x, y: y });
-            kugel.typ = "kugel"; kugel.teil = { typ: "kugel", x: x, y: y, geladen: true }; kugel.beweglich = false; kugel.koerper.setActive(false);
+            var x = t.x + Math.sin(g) * m.ladung, y = t.y - Math.cos(g) * m.ladung, v = tempoVon(t), kugel = vorrat(w, x, y);
             return {
                 koerper: k, knopf: knopf, ladung: kugel,
                 drueck: function () {
@@ -383,6 +400,88 @@ var TYPEN = {
                     else if (vor < m.ladung - 1 || Math.abs(quer) > 12 && vor < m.vorn) { kugel.beweglich = false; this.verstopft = true; kugel.koerper.setTransform(V(x, y), 0); kugel.koerper.setActive(false); }
                 }
             };
+        }
+    },
+    tank: {
+        // Wassertank: Ein Stoß gegen einen der roten Knöpfe öffnet den Hahn unten in der Mitte
+        name: "Wassertank", fest: true, dreh: "", wasser: true,
+        form: function () { var m = MASS.tank; return [kasten(0, 0, m.b, m.h), kasten(0, m.h / 2 - 22, m.b + 2 * m.knopf, 40), kasten(0, m.h / 2 + m.auslauf / 2, 24, m.auslauf)]; },
+        bau: function (w, t) {
+            var m = MASS.tank, k = w.welt.createBody({ position: V(t.x, t.y) }); k.createFixture({ shape: poly(kasten(0, 0, m.b, m.h)), friction: 0.6 });
+            return { koerper: k, knopf: knoepfe(w, t, m.b, m.knopf, m.h / 2 - 22), rest: m.dauer, front: 0, drueck: function () { if (this.los !== undefined) return; this.los = w.zeit; this.benutzt = true; w.melde("hahn", t); } };
+        }
+    },
+    schlauch: {
+        // Trichter oben, Schlauch hängt hinter allem: Was oben hineinläuft, kommt unten zur Seite heraus. dreh > 0: Ende rechts
+        name: "Schlauch", fest: true, dreh: "seite", wasser: true,
+        form: function (t) { var m = MASS.schlauch, s = t.dreh < 0 ? -1 : 1; return [kasten(0, 0, m.b, m.h), kasten(s * m.weit, m.tief, m.ende, m.ende)]; },
+        bau: function (w, t) { return { koerper: w.welt.createBody({ position: V(t.x, t.y) }) }; }
+    },
+    becken: {
+        // Glasbecken: Wasser hebt alles, was leichter ist (Archimedes: Auftrieb = Gewicht des verdrängten Wassers)
+        name: "Becken", fest: true, dreh: "", wasser: true,
+        form: function () { return wanne(MASS.becken); },
+        bau: function (w, t) {
+            var m = MASS.becken, k = w.welt.createBody({ position: V(t.x, t.y) }), innen = m.b / 2 - m.wand, grund = t.y + m.h / 2 - m.wand;
+            wanne(m).forEach(function (p) { k.createFixture({ shape: poly(p), friction: 0.05, restitution: 0 }); });
+            return { koerper: k, pegel: 0, tief: m.h - m.wand,
+                vorSchritt: function () {
+                    if (!this.pegel) return;
+                    var oben = grund - this.pegel, ich = this;
+                    w.teile.forEach(function (o) {
+                        if (!o.beweglich || !AUFTRIEB[o.typ] || o.draussen) return;
+                        var a = AUFTRIEB[o.typ], p = o.koerper.getPosition(), x = p.x * M - t.x, y = p.y * M; if (Math.abs(x) > innen || y > grund + 4) return;
+                        var teil = Math.max(0, Math.min(1, (y + a.halb - oben) / (2 * a.halb))); if (!teil) return;
+                        if (a.rund) teil = teil * teil * (3 - 2 * teil);      // Kreis taucht erst langsam, dann schnell ein
+                        var v = o.koerper.getLinearVelocity(); ich.benutzt = true; o.nass = true;
+                        o.koerper.applyForceToCenter(new pl.Vec2(-3 * a.flaeche * teil * v.x, -WASSER * a.flaeche * teil * 9.81 - 9 * a.flaeche * teil * v.y), true);
+                    });
+                } };
+        }
+    },
+    eimer: {
+        // Leer ganz leicht, voll schwerer als eine Kiste
+        name: "Eimer", dreh: "", wasser: true,
+        form: function () { return [kasten(0, 0, MASS.eimer.b, MASS.eimer.h)]; },
+        bau: function (w, t) {
+            var m = MASS.eimer, k = w.welt.createBody({ type: "dynamic", bullet: true, position: V(t.x, t.y), angularDamping: 2 });
+            wanne(m).forEach(function (p) { k.createFixture({ shape: poly(p), density: 1, friction: 0.8, restitution: 0 }); });
+            return { koerper: k, beweglich: true, flaeche: 0.5, voll: 0, vorSchritt: function () { if (this.voll) k.applyForce(new pl.Vec2(0, this.voll * m.last * 9.81), k.getWorldPoint(V(0, 8)), true); } };
+        }
+    },
+    laser: {
+        // Ein Stoß gegen einen roten Knopf schaltet den Strahl ein. dreh 0 = Strahl nach oben
+        name: "Laser", fest: true, dreh: "frei", grenze: 105, sockel: true, licht: true,
+        form: function (t) { var m = MASS.laser; return [drehe(kasten(0, (m.hinten - m.vorn) / 2, m.b, m.vorn + m.hinten), t.dreh || 0), kasten(0, m.fuss - 18, m.breit + 2 * m.knopf, 36)]; },
+        bau: function (w, t) {
+            var m = MASS.laser, k = w.welt.createBody({ position: V(t.x, t.y) });
+            k.createFixture({ shape: poly(TYPEN.laser.form(t)[0]), friction: 0.3 }); k.createFixture({ shape: poly(kasten(0, m.fuss - 18, m.breit, 36)), friction: 0.6 });
+            return { koerper: k, knopf: knoepfe(w, t, m.breit, m.knopf, m.fuss - 18), drueck: function () { if (this.los !== undefined) return; this.los = w.zeit; this.benutzt = true; w.melde("laser", t); } };
+        }
+    },
+    spiegel: {
+        name: "Spiegel", fest: true, dreh: "frei", spiegel: true, licht: true,
+        form: function () { return [kasten(0, 0, MASS.spiegel.b, MASS.spiegel.h)]; },
+        bau: function (w, t) { var k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD }); k.createFixture({ shape: poly(kasten(0, 0, MASS.spiegel.b, MASS.spiegel.h)), friction: 0.3 }); return { koerper: k }; }
+    },
+    tuer: {
+        // Schiebetür mit Lichtauge obendrauf: Trifft der Laser das Auge, geht sie auf und bleibt offen
+        name: "Lichttür", fest: true, dreh: "", steht: true, fuss: MASS.tuer.h / 2, licht: true,
+        form: function () { var m = MASS.tuer; return [kasten(0, 0, m.b, m.h), kasten(0, -m.h / 2 - m.auge, 2 * m.auge, 2 * m.auge)]; },
+        bau: function (w, t) {
+            var m = MASS.tuer, k = w.welt.createBody({ position: V(t.x, t.y) }), a = w.welt.createBody({ position: V(t.x, t.y) });
+            k.createFixture({ shape: poly(kasten(0, 0, m.b, m.h)), friction: 0.2 }); a.createFixture({ shape: new pl.Circle(V(0, -m.h / 2 - m.auge), m.auge / M), friction: 0.2 });
+            return { koerper: a, blatt: k, lichtziel: true, leuchte: function () { this.auf = w.zeit; this.benutzt = true; k.setActive(false); w.melde("tuer", t); } };
+        }
+    },
+    schwebe: {
+        // Ballon hält eine Kugel in der Schwebe. Der Laser lässt ihn platzen, dann fällt sie
+        name: "Ballonkugel", fest: true, dreh: "", licht: true,
+        form: function () { var m = MASS.schwebe; return [lege(kreis(m.r), 0, -m.oben), lege(kreis(MASS.kugel.r), 0, m.unten)]; },
+        bau: function (w, t) {
+            var m = MASS.schwebe, k = w.welt.createBody({ position: V(t.x, t.y) }), b = w.welt.createBody({ position: V(t.x, t.y) }), kugel = vorrat(w, t.x, t.y + m.unten);
+            k.createFixture({ shape: new pl.Circle(V(0, -m.oben), m.r / M), friction: 0.1, restitution: 0.3 }); b.createFixture({ shape: new pl.Circle(V(0, m.unten), MASS.kugel.r / M), friction: 0.3 });
+            return { koerper: k, ladung: kugel, lichtziel: true, leuchte: function () { this.geplatzt = w.zeit; this.benutzt = kugel.beweglich = true; k.setActive(false); b.setActive(false); kugel.koerper.setActive(true); w.melde("platz", t); } };
         }
     },
     glocke: {
@@ -421,6 +520,76 @@ function flugbahn(t, andere) {
     }
     return p;
 }
+
+/* ── Wasser ──────────────────────────────────────────────── */
+var WASSER = 3;      // Dichte. Kugel 1 und Kiste 1,5 schwimmen, die Eisenkugel mit 12 sinkt
+var AUFTRIEB = {
+    kugel: { halb: MASS.kugel.r, flaeche: Math.PI * 0.0324, rund: true }, eisen: { halb: MASS.kugel.r, flaeche: Math.PI * 0.0324, rund: true }, ballon: { halb: MASS.ballon.r, flaeche: Math.PI * 0.0676, rund: true },
+    kiste: { halb: MASS.kiste.b / 2, flaeche: 0.2116 }, domino: { halb: 20, flaeche: 0.1344 }, eimer: { halb: MASS.eimer.h / 2, flaeche: 0.12 }
+};
+function drin(p, x, y) { for (var i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length]; if ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0) return false; } return true; }
+function schlauchbogen(t) {      // vom Trichter nach unten und zur Seite, für Lauf und Bild
+    var m = MASS.schlauch, s = t.dreh < 0 ? -1 : 1, p = [], i, u, v;
+    for (i = 0; i <= 14; i++) { u = i / 14; v = 1 - u; p.push([t.x + s * (3 * v * u * u * m.weit * 0.45 + u * u * u * m.weit), t.y + 3 * v * v * u * m.tief * 0.75 + 3 * v * u * u * m.tief * 1.1 + u * u * u * m.tief]); }
+    return p;
+}
+// Weg des Wassers ab dem Hahn: fällt, läuft Schrägen hinunter, durch Schläuche, treibt Räder an, landet in Becken oder Eimer
+function wasserweg(w, tank) {
+    var t = tank.teil, x = t.x, y = t.y + MASS.tank.h / 2 + MASS.tank.auslauf, vx = 0, vy = 90, p = [[x, y]], ziel = null, treib = [], benutzt = [], weg = {}, dt = 1 / 120, n, i, k, o, ende = false;
+    function merke() { p.push([x, y]); }
+    for (n = 0; n < 900 && !ende; n++) {
+        var x0 = x, y0 = y; vy += 981 * dt; x += vx * dt; y += vy * dt;
+        if (y >= BODEN || x < 0 || x > B) { y = Math.min(y, BODEN); merke(); break; }
+        for (i = 0; i < w.teile.length && !ende; i++) {
+            o = w.teile[i]; if (o === tank || weg[i]) continue;
+            var a = o.teil, m = MASS[o.typ];
+            if (o.rad) { if (Math.hypot(x - a.x, y - a.y) < (m.reich || m.r)) { weg[i] = 1; if (Math.abs(x - a.x) > 8) treib.push([o, x > a.x ? 1 : -1]); benutzt.push(o); } }
+            else if (o.typ === "schlauch") { if (Math.abs(x - a.x) < m.b / 2 && Math.abs(y - a.y) < m.h / 2) { weg[i] = 1; benutzt.push(o); schlauchbogen(a).forEach(function (q) { x = q[0]; y = q[1]; merke(); }); vx = a.dreh < 0 ? -90 : 90; vy = 60; } }
+            else if (o.typ === "becken") { if (Math.abs(x - a.x) < m.b / 2 - m.wand && y > a.y - m.h / 2 && y < a.y + m.h / 2) { ziel = o; y = Math.max(y, a.y + m.h / 2 - m.wand - o.pegel); merke(); ende = true; } }
+            else if (o.typ === "eimer") { var q = o.koerper.getPosition(); if (!o.draussen && Math.abs(x - q.x * M) < m.b / 2 - 2 && Math.abs(y - q.y * M) < m.h / 2 && Math.abs(o.koerper.getAngle()) < 0.6) { ziel = o; y = q.y * M + m.h / 2 - m.wand - o.voll * (m.h - 14); merke(); ende = true; } }
+            else if (NASS[o.typ]) {
+                var u = o.kanten = o.kanten || umriss(a); if (Math.abs(x - a.x) > 330 && o.typ !== "brett") continue; for (k = 0; k < u.length; k++) if (drin(u[k], x, y)) {
+                    // Oberseite suchen: die Kante, durch die das Wasser gerade gekommen ist und die nach oben zeigt
+                    var best = null, tief = 1e9; u[k].forEach(function (a1, j) { var b1 = u[k][(j + 1) % u[k].length], dx = b1[0] - a1[0], dy = b1[1] - a1[1], l = Math.hypot(dx, dy), d = (dx * (y - a1[1]) - dy * (x - a1[0])) / l; if (dx / l > 0.2 && d < tief) { tief = d; best = [a1, b1, dx / l, dy / l]; } });
+                    benutzt.push(o);
+                    if (!best || tief > 24) { x = x0; y = y0; merke(); ende = true; break; }      // von der Seite dagegen: Es spritzt
+                    y -= tief * best[2] + 3; x += tief * best[3]; merke();
+                    if (Math.abs(best[3]) < 0.03) { ende = true; break; }      // waagerecht: bleibt als Pfütze liegen
+                    var s = best[3] > 0 ? 1 : -1, zu = s > 0 ? best[1] : best[0], rest = Math.hypot(zu[0] - x, zu[1] - y) + 6, tempo = 90 + 260 * Math.abs(best[3]);
+                    vx = s * best[2] * tempo; vy = s * best[3] * tempo;
+                    for (; rest > 0; rest -= 6) {
+                        var nx = x + s * best[2] * 6, ny = y + s * best[3] * 6;
+                        if (w.teile.some(function (f) { return f !== o && NASS[f.typ] && (f.kanten = f.kanten || umriss(f.teil)).some(function (g) { return drin(g, nx, ny); }); })) { vx = 0; vy = 20; if (rest > 12) ende = true; break; }
+                        x = nx; y = ny; merke();
+                    }
+                    weg[i] = 1; break;
+                }
+            }
+        }
+        if (n % 3 === 0) merke();
+    }
+    return { punkte: p, ziel: ziel, treib: treib, benutzt: benutzt };
+}
+var NASS = { rampe: 1, brett: 1, eis: 1, band: 1, feder: 1, trampolin: 1, kanone: 1, laser: 1, tank: 1, spiegel: 1 };      // daran läuft Wasser entlang
+function laenge(p) { for (var l = 0, i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; }
+
+/* ── Licht ───────────────────────────────────────────────── */
+var GLAS = { rohr: 1, becken: 1, schlauch: 1 };      // Licht geht hindurch
+// Strahl eines Lasers: Punkte in px und das Teil, auf dem er endet. Einfallswinkel = Ausfallswinkel
+function lichtweg(w, laser) {
+    var t = laser.teil, g = (t.dreh || 0) * RAD, r = new pl.Vec2(Math.sin(g), -Math.cos(g)), a = new pl.Vec2(t.x / M + r.x * MASS.laser.vorn / M, t.y / M + r.y * MASS.laser.vorn / M), p = [[a.x * M, a.y * M]], spiegel = [], ziel = null, n;
+    for (n = 0; n < 14; n++) {
+        var b = new pl.Vec2(a.x + r.x * 14, a.y + r.y * 14), treffer = null;
+        w.welt.rayCast(a, b, function (fx, punkt, normale, anteil) { var o = w.vonKoerper(fx.getBody()); if (o && (o === laser && !n || GLAS[o.typ])) return -1; treffer = { o: o, p: punkt.clone(), n: normale.clone() }; return anteil; });
+        if (!treffer) { p.push([b.x * M, b.y * M]); break; }
+        p.push([treffer.p.x * M, treffer.p.y * M]); ziel = treffer.o;
+        if (!ziel || ziel.typ !== "spiegel") break;
+        spiegel.push(ziel); var d = 2 * (r.x * treffer.n.x + r.y * treffer.n.y); r = new pl.Vec2(r.x - d * treffer.n.x, r.y - d * treffer.n.y); a = new pl.Vec2(treffer.p.x + r.x * 0.004, treffer.p.y + r.y * 0.004); ziel = null;
+    }
+    return { punkte: p, ziel: ziel, spiegel: spiegel };
+}
+// Vorschau beim Bauen: alle Strahlen, als wären die Laser schon an
+function strahlen(teile) { if (!teile.some(function (t) { return t.typ === "laser"; })) return []; var w = starte(teile); return w.teile.filter(function (o) { return o.typ === "laser"; }).map(function (o) { return lichtweg(w, o); }); }
 
 /* ── Platzprüfung ────────────────────────────────────────── */
 function umriss(t, dreht) {      // dreht: mit dem Platz, den Schaufeln beim Drehen brauchen
@@ -519,8 +688,33 @@ function starte(teile) {
     });
     w.teile.slice().forEach(function (o) { if (o.ladung) w.teile.push(o.ladung); });      // geladene Kugeln laufen mit wie jede andere
     var zuordnung = new Map();
-    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad", "knopf"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad", "knopf", "blatt"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
 
+    w.vonKoerper = function (k) { return zuordnung.get(k); };
+    var tanks = w.teile.filter(function (o) { return o.typ === "tank"; }), laser = w.teile.filter(function (o) { return o.typ === "laser"; });
+    w.fliesst = false;
+    function wasserUndLicht() {      // 60-mal je Sekunde
+        var dt = 4 * DT; w.fliesst = false;
+        tanks.forEach(function (o) {
+            if (o.los === undefined || o.rest <= 0) { o.weg = null; return; }
+            var g = o.weg = wasserweg(w, o), l = laenge(g.punkte); o.front = Math.min(o.front + 460 * dt, l + 1); o.rest -= dt; w.fliesst = true;
+            if (o.front < l) return;
+            o.spur = g.punkte; g.benutzt.forEach(function (b) { b.benutzt = true; }); if (!o.da) { o.da = true; w.melde("platsch", o.teil); }
+            g.treib.forEach(function (r) { if (r[0].rad.getAngularVelocity() * r[1] < 5) r[0].rad.applyTorque(r[1] * 0.55, true); });
+            if (!g.ziel) return; g.ziel.benutzt = true;
+            if (g.ziel.typ === "becken") g.ziel.pegel = Math.min(g.ziel.tief, g.ziel.pegel + MASS.becken.steigt * dt);
+            else g.ziel.voll = Math.min(1, g.ziel.voll + dt / MASS.eimer.voll);
+        });
+        laser.forEach(function (o) {
+            if (o.los === undefined) return;
+            var g = o.weg = lichtweg(w, o), z = g.ziel; g.spiegel.forEach(function (s) { s.benutzt = true; });
+            if (z !== o.auf) { o.auf = z; o.warm = 0; }
+            if (!z || !z.lichtziel && z.typ !== "ballon" || z.fertig) return;
+            o.warm += dt; w.fliesst = true; if (o.warm < 0.3) return;      // kurz aufwärmen, damit man den Strahl vorher sieht
+            if (z.typ !== "tuer") o.traf = Math.max(o.traf || 0, g.spiegel.length);      // Ballon getroffen, über so viele Spiegel
+            z.fertig = true; if (z.leuchte) z.leuchte(); else { z.geplatzt = w.zeit; z.beweglich = false; z.benutzt = true; z.koerper.setActive(false); w.melde("platz", z.teil); }
+        });
+    }
     // Zahnräder, die ineinandergreifen, drehen sich gemeinsam, Nachbarn gegenläufig. Drei im Dreieck klemmen.
     var werke = [], raeder = w.teile.filter(function (o) { return o.rad; });
     raeder.forEach(function (o) {
@@ -559,6 +753,7 @@ function starte(teile) {
         if (w.fertig) return;
         var i;
         for (i = 0; i < w.teile.length; i++) if (w.teile[i].vorSchritt) w.teile[i].vorSchritt(DT);
+        if (w.schritte % 4 === 0 && (tanks.length || laser.length)) wasserUndLicht();
         welt.step(DT, 8, 4); kopple();
         w.schritte++; w.zeit = w.schritte * DT;
 
@@ -598,11 +793,12 @@ function starte(teile) {
             if (!w.spur[n]) { w.spur[n] = []; w.spur[n].typ = o.typ; }
             w.spur[n].push([Math.round(p.x * M), Math.round(p.y * M)]);
         });
-        w.ruhig = tempo < 0.1 ? w.ruhig + DT : 0;
+        w.ruhig = tempo < 0.1 && !w.fliesst ? w.ruhig + DT : 0;
         if (w.ruhig > 0.6 || w.zeit > MAX_ZEIT) w.fertig = true;
     };
     // Rollt nur noch eine Kugel am leeren Boden aus? Dann darf das Bild vorspulen (das Ergebnis bleibt gleich).
     w.rolltAus = function () {
+        if (w.fliesst) return false;
         var rollt = false;
         return w.teile.every(function (o) {
             if (o.draussen || o.typ === "glocke") return true;
@@ -656,5 +852,5 @@ function rechne(teile, bisSieg, laengstens) {
     return w;
 }
 
-return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn };
+return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn, strahlen: strahlen, schlauchbogen: schlauchbogen };
 });
