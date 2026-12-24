@@ -27,7 +27,7 @@ function bahnen(c, linien) {
 // Schrift im Bild wird auf kleinen Bildschirmen nicht mitverkleinert: mindestens 14 Pixel
 function gross(g) { return Math.max(g, 14 / massK); }
 function fahne(c, x, y, text, blass, hoch) {
-    var g = gross(19), b = g * 4.3, h = g * 1.35, o = y - 62 - hoch * (h + 5), l = Math.min(x, 912 - b); c.globalAlpha = blass ? 0.75 : 1; linie(c, [[x, y], [x, o]], "#4a5d70", 4, 0); c.beginPath(); c.rect(l, o, b, h); c.fillStyle = "#2468c9"; c.fill(); c.font = "800 " + g + "px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(text, l + b / 2, o + h / 2 + 1); c.globalAlpha = 1; }
+    var g = gross(19), b = g * 4.3, h = g * 1.35, o = y - Math.max(62, h + 50) - hoch * (h + 5), l = Math.min(x, 912 - b); c.globalAlpha = blass ? 0.75 : 1; linie(c, [[x, y], [x, o]], "#4a5d70", 4, 0); c.beginPath(); c.rect(l, o, b, h); c.fillStyle = "#2468c9"; c.fill(); c.font = "800 " + g + "px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.fillText(text, l + b / 2, o + h / 2 + 1); c.globalAlpha = 1; }
 function felder(c) {
     ["#cfe6f8", "#ffe9a8", "#ffcfae"].forEach(function (f, i) {
         var x = V.KANTE + i * V.FELD; c.fillStyle = f; c.fillRect(x, P.BODEN, V.FELD, 36); c.lineWidth = 3; c.strokeStyle = "#6b5226"; c.strokeRect(x, P.BODEN, V.FELD, 36);
