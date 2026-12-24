@@ -5,6 +5,7 @@
    ============================================================ */
 (function () {
 "use strict";
+var VERSION = "2026.12.24.6";      // gleich wie APP_VERSION in app.js, ein Test passt auf
 var P = TueftelPhysik, Bild = TueftelBild, Mission = TueftelMission, Ton = TueftelTon, Stimme = TueftelStimme;
 var $ = function (id) { return document.getElementById(id); };
 var FASSUNG = (/\?v=\w+/.exec(document.currentScript.src) || [""])[0];
@@ -38,7 +39,7 @@ var spur = null, tipp = null, vermutung = "", fehl = 0, fehlJe = {}, tippJe = {}
 var bild = $("bild"), ctx = bild.getContext("2d"), mass = 1, neuMalen = true;
 
 /* ── Spielstand (nur in diesem Browser) ──────────────────── */
-var stand = { sterne: {}, gesehen: {}, siege: {}, labor: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", reihe: 0, zuletzt: 0 };
+var stand = { sterne: {}, gesehen: {}, siege: {}, labor: {}, bau: {}, eigene: [], auftraege: {}, ton: true, lupe: false, lesen: null, hilfe: "spaeter", entwickler: false, reihe: 0, zuletzt: 0 };
 function sauber(liste) {
     if (!Array.isArray(liste)) return [];
     return liste.filter(function (t) { return t && typeof t.typ === "string" && WER.hasOwnProperty(t.typ) && isFinite(t.x) && isFinite(t.y); }).slice(0, MAX_FREI)
@@ -63,11 +64,11 @@ function lade() {
     Object.keys(s.gesehen && typeof s.gesehen === "object" ? s.gesehen : stand.sterne).forEach(function (k) { if (stand.sterne[k] || /^labor-/.test(k)) stand.gesehen[k] = 1; });
     if (s.labor && typeof s.labor === "object") TueftelVersuche.ALLE.forEach(function (x) { var g = s.labor[x.id]; if (g) x.stufen.forEach(function (q) { if (g[q.id]) (stand.labor[x.id] = stand.labor[x.id] || {})[q.id] = 1; }); });
     if (s.auftraege && typeof s.auftraege === "object") Mission.AUFTRAEGE.forEach(function (a) { if (s.auftraege[a.id]) stand.auftraege[a.id] = 1; });
-    stand.ton = s.ton !== false; stand.lupe = !!s.lupe;
+    stand.ton = s.ton !== false; stand.lupe = !!s.lupe; stand.entwickler = s.entwickler === true;
     stand.lesen = typeof s.lesen === "boolean" ? s.lesen : null; if (FRUEHER.hasOwnProperty(s.hilfe)) stand.hilfe = FRUEHER[s.hilfe]; else if (HILFE.hasOwnProperty(s.hilfe)) stand.hilfe = s.hilfe;
 }
 function sichere() {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, labor: stand.labor, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe })); return true; }
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, sterne: stand.sterne, gesehen: stand.gesehen, siege: stand.siege, labor: stand.labor, bau: stand.bau, eigene: stand.eigene, auftraege: stand.auftraege, ton: stand.ton, lupe: stand.lupe, lesen: stand.lesen, hilfe: stand.hilfe, entwickler: stand.entwickler })); return true; }
     catch (e) { return false; }
 }
 
@@ -118,7 +119,7 @@ function reihe(d, knoepfe) { var b = el("div", "btns"); knoepfe.forEach(function
 
 /* ── Übersicht ───────────────────────────────────────────── */
 function offen(i) {      // die zwei nächsten ungelösten Aufgaben sind immer spielbar
-    if (stand.sterne[level[i].id]) return true;
+    if (stand.sterne[level[i].id] || stand.entwickler) return true;
     for (var k = 0, n = 0; k < i; k++) if (!stand.sterne[level[k].id]) n++;
     return n < 2;
 }
@@ -139,6 +140,7 @@ function karte() {
     beende(); L = null; schliesseZug(); Stimme.stopp(); adresse("");
     zeigeSeite("karte"); $("hand").hidden = true;
     var f = $("felder"), dran = false, summe = 0; f.textContent = "";
+    if (stand.entwickler) f.appendChild(el("p", "entwickler", "Entwicklermodus: Alle Level sind offen. Ausschalten kannst du ihn im Zahnrad."));
     level.forEach(function (l, i) {
         KAPITEL.forEach(function (k) { if (k[0] === i) f.appendChild(el("h2", "kapitel", k[1])); });
         var b = el("button", "feld"), z = el("div", "zeile"), auf = offen(i), n = stand.sterne[l.id] || 0; summe += n;
@@ -486,6 +488,7 @@ function setze(t, vorher) {
     if (!platz) { platz = P.stelleAb(t, alle()); Ton.spiele("nein"); }
     else Ton.spiele("setzen");
     var weit = Math.hypot(platz.x - t.x, P.TYPEN[t.typ].steht ? 0 : platz.y - t.y);
+    if (LICHT.test(t.typ)) platz = gerichtet(platz);
     teile.push(platz); wahl = platz;
     if (weit > 12) sag("Da war kein Platz. Das Teil sitzt jetzt daneben.", true);
     else if (gerueckt) { var name = werfall(t.typ); sag((t.typ === "aufzug" && t.y < wunsch.y ? name + " braucht unten Platz für seine Schalen" : name + " passt dort nicht ganz ins Bild").replace(/^./, function (c) { return c.toUpperCase(); }) + " und ist ein Stück gerutscht.", true); }
@@ -494,6 +497,10 @@ function setze(t, vorher) {
     if (P.pruefe(platz, alle())) sagUngueltig(platz);
     if (!geaendert() && tipp.genau && nah(L.loesung[tipp.ziel], platz, 10)) sag("Der Platz stimmt! Dreh das Teil jetzt, bis es zum hellen Bild passt.", true);
 }
+// Spiegel und Laser richten sich fein aus, aber nur, wenn sie so auch Platz haben
+var LICHT = /^(spiegel|laser)$/;
+function gerichtet(t) { var a = P.richteAus(t, alle()), andere = alle().filter(function (o) { return o !== t; }); return P.pruefe(a, andere) ? t : a; }
+function imZiel(t) { return P.strahlen(alle()).some(function (g) { return P.trifft(g) && (g.laser === t || g.spiegel.some(function (s) { return s.teil === t; })); }); }
 function sagUngueltig(t) {
     var grund = P.pruefe(t, alle());
     sag(grund === "boden" ? "Das Teil mit dem roten Kreuz braucht einen Boden." : grund === "rand" ? "Das Teil ragt aus dem Bild. Schieb es weiter hinein." : "Da ist kein Platz. Schieb das Teil mit dem roten Kreuz weg.", true);
@@ -535,10 +542,12 @@ function drehe(grad) {
     var i = teile.indexOf(wahl); if (i < 0) return;
     var g = P.TYPEN[wahl.typ].grenze;
     if (g) {      // so weit drehen, wie es geht. Am Anschlag nur einmal Bescheid sagen, nicht bei jeder Bewegung
+        if (wahl.typ === "laser") { g = 90; grad += Math.round(wahl.dreh / 45) * 45 - wahl.dreh; }
         var ziel = Math.max(-g, Math.min(g, wahl.dreh + grad)); if (Math.abs(grad) > 120) return;
-        if (ziel === wahl.dreh) { if (performance.now() - anschlag > 1500) { Ton.spiele("nein"); sag(wahl.typ === "laser" ? "Weiter dreht sich der Laser nicht." : "Tiefer zielt die Kanone nicht."); } anschlag = performance.now(); return; }
+        if (ziel === wahl.dreh || wahl.typ === "laser" && ziel === Math.round(wahl.dreh / 45) * 45) { if (performance.now() - anschlag > 1500) { Ton.spiele("nein"); sag(wahl.typ === "laser" ? "Weiter dreht sich der Laser nicht." : "Tiefer zielt die Kanone nicht."); } anschlag = performance.now(); return; }
         grad = ziel - wahl.dreh;
     }
+    if (wahl.typ === "spiegel") grad += Math.round(wahl.dreh / 45) * 45 - wahl.dreh;      // von der vollen Stellung aus weiterdrehen
     merke();
     var t = Object.assign({}, wahl);
     if (P.TYPEN[t.typ].dreh === "seite") t.dreh = t.dreh < 0 ? 15 : -15;
@@ -547,8 +556,9 @@ function drehe(grad) {
     else return;
     var andere = L.fest.concat(teile.filter(function (x) { return x !== wahl; }));
     if (P.pruefe(t, andere)) t = naechsterPlatz(t, andere, 35) || t;      // gedreht zu groß für den Platz: ein Stück rücken
+    if (LICHT.test(t.typ)) { teile[i] = t; t = gerichtet(t); }
     teile[i] = wahl = t; Ton.spiele("dreh"); var lob = geaendert();
-    if (P.pruefe(t, alle())) sagUngueltig(t); else if (!lob) sag(L.aufgabe);
+    if (P.pruefe(t, alle())) sagUngueltig(t); else if (!lob && LICHT.test(t.typ) && imZiel(t)) sag("Die Punkte treffen genau!", true); else if (!lob) sag(L.aufgabe);
 }
 function nimmWeg() { if (!wahl) return; merke(); teile = teile.filter(function (t) { return t !== wahl; }); wahl = null; Ton.spiele("weg"); geaendert(); sag(L.aufgabe); }
 (function () {
@@ -566,7 +576,7 @@ function nimmWeg() { if (!wahl) return; merke(); teile = teile.filter(function (
         var w = (Math.atan2(e.clientY - d.my, e.clientX - d.mx) - d.w0) * 180 / Math.PI;
         w = ((w % 360) + 540) % 360 - 180;
         var n = Math.round(w / schritt(wahl.typ)) * schritt(wahl.typ), plus = ((n - d.fertig) % 360 + 540) % 360 - 180;
-        if (plus) { var vor = wahl.dreh; drehe(plus); d.fertig += ((wahl.dreh - vor) % 360 + 540) % 360 - 180; }
+        if (plus) { var vor = wahl.dreh; drehe(plus); d.fertig += LICHT.test(wahl.typ) ? wahl.dreh === vor ? 0 : plus : ((wahl.dreh - vor) % 360 + 540) % 360 - 180; }
     });
     function ende(e) {
         if (!d || e.pointerId !== d.id) return;
@@ -878,7 +888,7 @@ function zuordnung(genau) {
 }
 function erfuellt(i, genau) { return !!zuordnung(genau)[i]; }
 // Hat auch die dritte Tipp-Stufe nicht geholfen, erscheint das Teil als helles Bild, und das eigene rastet dort ein
-function fang(t) { var s = tipp.genau && L.loesung[tipp.ziel]; return s && nah(s, t, 45) ? Object.assign({}, t, { x: s.x, y: s.y }) : t; }
+function fang(t) { var s = tipp.genau && L.loesung[tipp.ziel]; return s && nah(s, t, 45) ? Object.assign({}, t, { x: s.x, y: s.y }) : t.typ === "spiegel" ? P.aufStrahl(t, alle()) : t; }
 // Liegt das Teil für den Tipp schon im Bild? Dann meint der Tipp genau dieses, nicht eins aus dem Vorrat
 function tippTeil() {
     var s = L.loesung[tipp.ziel]; if (!s) return null;
@@ -1021,13 +1031,25 @@ document.querySelectorAll("[data-rad]").forEach(function (b) { b.onclick = funct
     });
     function zeigStufe() { g.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.h === stand.hilfe ? "true" : "false"); }); was.textContent = HILFE[stand.hilfe][1]; }
     zeigStufe(); d.appendChild(g); d.appendChild(was);
+    var ent = el("div", "entwicklerteil"), ver = el("button", "version", "Version " + VERSION), tipps = 0, letzter = 0; d.appendChild(ent); zeigEntwickler();
+    ver.onclick = function () {      // fünfmal schnell hintereinander öffnet den Entwicklermodus
+        var jetzt = Date.now(); tipps = jetzt - letzter < 1500 ? tipps + 1 : 1; letzter = jetzt; if (tipps < 5) return;
+        tipps = 0; if (!stand.entwickler) { setzeEntwickler(true); Ton.spiele("tuer"); }
+    };
+    function setzeEntwickler(an) { stand.entwickler = an; sichere(); zeigEntwickler(); if (!$("karte").hidden) karte(); }
+    function zeigEntwickler() {
+        ent.textContent = ""; ent.hidden = !stand.entwickler; if (ent.hidden) return;
+        var w = el("select"), hin = knopf("Öffnen", "weiter", "", function () { d.close(); oeffne(level[+w.value]); }), aus = knopf("Entwicklermodus aus", "", "", function () { setzeEntwickler(false); Ton.spiele("klick"); ver.focus(); });
+        w.setAttribute("aria-label", "Level auswählen"); level.forEach(function (l, i) { var o = el("option", "", (i + 1) + ". " + l.name); o.value = i; w.appendChild(o); }); w.value = L && !L.frei ? level.indexOf(L) : level.length - 1;
+        ent.appendChild(el("strong", "", "Entwicklermodus: Alle Level sind offen")); ent.appendChild(w); ent.appendChild(hin); ent.appendChild(aus);
+    }
     reihe(d, [knopf("Fortschritt löschen", "weg", "", function () {
         d.close(); var f = fenster("Wirklich alles löschen?"); f.id = "loeschen";
         f.appendChild(el("p", "", "Alle Sterne und deine eigenen Maschinen sind dann weg. Das geht nicht zurück.")); vorlesbar(f, ["Wirklich alles löschen?", "Alle Sterne und deine eigenen Maschinen sind dann weg."]);
         reihe(f, [knopf("Nein, behalten", "", "gross", function () { f.close(); }), knopf("Ja, löschen", "weg", "rot", function () {
             blattNr = -1; stand.sterne = {}; stand.gesehen = {}; stand.siege = {}; stand.labor = {}; stand.bau = {}; stand.eigene = []; stand.auftraege = {}; stand.reihe = 0; amStueck = {}; sichere(); f.close(); karte();
         })]);
-    }), knopf("Fertig", "", "gross", function () { d.close(); })]);
+    }), knopf("Fertig", "", "gross", function () { d.close(); })]); d.appendChild(ver);
 }; });
 $("zurKarte").onclick = function () { Ton.spiele("klick"); karte(); };
 
@@ -1146,7 +1168,11 @@ var licht = { fuer: "", wege: [] };
 function vorstrahl(a) {
     if (!a.some(function (t) { return t.typ === "laser"; })) return;
     var fuer = JSON.stringify(a); if (licht.fuer !== fuer) licht = { fuer: fuer, wege: P.strahlen(a) };
-    licht.wege.forEach(function (g) { Bild.strahl(ctx, g.punkte, false); });
+    licht.wege.forEach(function (g) {
+        Bild.strahl(ctx, g.punkte, false); if (!P.trifft(g)) return;
+        var q = g.punkte[g.punkte.length - 1]; ctx.beginPath(); ctx.arc(q[0], q[1], 17, 0, 7); ctx.fillStyle = "#1c7c46"; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = "#fff"; ctx.stroke();      // Haken: So trifft er
+        ctx.beginPath(); ctx.moveTo(q[0] - 7, q[1]); ctx.lineTo(q[0] - 2, q[1] + 6); ctx.lineTo(q[0] + 8, q[1] - 6); ctx.lineWidth = 4.5; ctx.lineCap = ctx.lineJoin = "round"; ctx.stroke(); ctx.lineCap = "butt";
+    });
 }
 // Gepunktete Flugbahn an der gewählten Kanone, das Ende ist ein Ring
 function flug(t) {

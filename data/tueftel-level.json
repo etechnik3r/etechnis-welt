@@ -720,7 +720,7 @@
     {
       "id": "spiegel",
       "name": "Licht um die Ecke",
-      "aufgabe": "Neue Teile: Laser und Spiegel! Lenk den Strahl auf den Ballon.",
+      "aufgabe": "Neue Teile: Laser und Spiegel! Zieh den Spiegel auf die roten Punkte und dreh ihn.",
       "fest": [
         {"typ": "kugel", "x": 70, "y": 370},
         {"typ": "rampe", "x": 130, "y": 440, "dreh": 30},
@@ -735,7 +735,7 @@
       "loesung": [
         {"typ": "spiegel", "x": 330, "y": 180, "dreh": -45, "wozu": "Er lenkt den Strahl zum Ballon."}
       ],
-      "tipps": {"denk": "Die roten Punkte zeigen den Weg vom Strahl. Dreh den Spiegel und schau, wohin sie wandern!"},
+      "tipps": {"denk": "Die roten Punkte zeigen den Weg vom Strahl. Dreh den Spiegel, bis am Ballon ein Haken erscheint!"},
       "warum": "Ein Spiegel wirft das Licht zurück, genauso schräg, wie es ankommt. Mit zwei Spiegeln kannst du sogar um die Ecke schauen.",
       "mission": {"bild": "gluehwurm", "x": 890, "y": 180, "titel": "Das Glühwürmchen leuchtet nicht!", "text": "Knips mit der Glocke sein Licht an! Übrigens: Ein echter Laser ist kein Spielzeug. Schau nie hinein und ziele nie auf Menschen oder Tiere!", "erfolg": "Bling! Das Glühwürmchen strahlt!"}
     },

@@ -418,6 +418,23 @@ test("Browser", { concurrency: 4 }, async (t) => {
             assert.equal(da.size, 27, b + "x" + h); await zu(p);
         }
     });
+    pruefe("Entwicklermodus: fünf Tipps auf die Version öffnen alle Level, bleibt nach dem Neuladen, lässt sich ausschalten", async () => {
+        for (const [b, h] of [[1024, 768], [568, 320], [360, 640]]) {
+            const p = await seite(b, h, { neu: true, touch: true }), zuViele = () => p.locator(".feld.zu").count(); await H.oeffne(p, basis); const vorher = await zuViele(); assert.equal(vorher, H.LEVEL.length - 2);
+            await p.locator("[data-rad]:visible").tap(); const v = p.locator(".version"); assert.match(await v.textContent(), /^Version \d{4}\.\d+\.\d+/); assert.ok((await v.boundingBox()).height >= 44);
+            for (let i = 0; i < 4; i++) await v.tap(); assert.equal(await p.locator(".entwicklerteil").isVisible(), false); await v.tap(); assert.equal(await p.locator(".entwicklerteil").isVisible(), true); assert.equal(await zuViele(), 0);
+            assert.ok(await p.evaluate(() => { const d = document.getElementById("einstellungen"); return d.scrollWidth <= d.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }), b + " zu breit");
+            await p.locator(".entwicklerteil select").selectOption({ index: H.LEVEL.length - 1 }); await p.getByRole("button", { name: "Öffnen" }).tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[H.LEVEL.length - 1].id);
+            await H.oeffne(p, basis); assert.equal(await zuViele(), 0); assert.equal(await p.locator(".entwickler").isVisible(), true);
+            await p.locator("[data-rad]:visible").tap(); await p.getByText("Entwicklermodus aus").tap(); assert.equal(await zuViele(), vorher); assert.equal(await p.locator(".entwicklerteil").isVisible(), false); await zu(p);
+        }
+    });
+    pruefe("Spiegel: grob auf den Strahl gezogen und einmal gedreht trifft er, Fips sagt es", async () => {
+        for (const [x, y] of [[300, 120], [365, 250], [310, 320]]) {
+            const p = await seite(1000, 640); await H.oeffne(p, basis, nr("spiegel")); await H.ziehe(p, await H.mitteVon(p, ".stueck[data-typ=spiegel]"), await H.ort(p, x, y)); assert.equal((await H.zustand(p)).teile[0].x, 330);
+            await p.locator("#griffe [data-g=links]").click(); assert.match(await p.locator("#text").textContent(), /treffen genau/); await p.waitForTimeout(360); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); await zu(p);
+        }
+    });
     pruefe("Einstellungen: Ton, Zeitlupe, Löschen nur mit Rückfrage", async () => {
         const p = await seite(844, 390); await H.oeffne(p, basis); await p.locator("[data-rad]:visible").click();
         await p.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(p)).lupe, true);

@@ -161,6 +161,17 @@ test("Licht: Einfallswinkel gleich Ausfallswinkel, auch über zwei Spiegel", () 
     }
     const zwei = P.strahlen([T("laser", 330, 472, 0), T("spiegel", 330, 60, -45), T("spiegel", 830, 60, 45), T("schwebe", 830, 330)])[0]; assert.equal(zwei.spiegel.length, 2); assert.equal(zwei.ziel.typ, "schwebe");
 });
+test("Spiegelhilfe: rückt auf den Strahl und richtet sich aufs Ziel aus, die Reflexion bleibt echt", () => {
+    const fest = LEVEL.find((l) => l.id === "spiegel").fest; let n = 0, gut = 0;
+    for (let y = 90; y <= 330; y += 20) for (const dx of [-40, 0, 40]) {      // irgendwo grob auf den Strahl gelegt und einmal gedreht
+        const t = P.aufStrahl(T("spiegel", 330 + dx, y), fest); assert.equal(t.x, 330); const a = { ...t, dreh: -45 }, r = P.richteAus(a, fest.concat(a)); assert.ok(Math.abs(r.dreh + 45) <= 22);
+        n++; if (P.trifft(P.strahlen(fest.concat(r))[0])) { gut++; assert.equal(gewinnt(fest.concat(r)), true, r.y + " " + r.dreh); }
+    }
+    assert.equal(gut, n); const weit = T("spiegel", 600, 100); assert.equal(P.aufStrahl(weit, fest), weit);
+});
+test("Versionsnummer im Tüftelspiel ist dieselbe wie in der App", () => {
+    const v = (f, r) => r.exec(fs.readFileSync(path.join(wurzel, f), "utf8"))[1]; assert.equal(v("js/tueftel-spiel.js", /var VERSION = "([^"]+)"/), v("js/app.js", /var APP_VERSION = "([^"]+)"/));
+});
 test("Laser: verdeckte Mündung bleibt dunkel, nur das Auge öffnet die Tür", () => {
     for (const y of [421, 425, 429, 433]) { const s = P.strahlen([T("laser", 300, 472, 0), T("rampe", 300, y, 0)])[0]; assert.equal(s.ziel.typ, "rampe"); assert.ok(s.punkte.every((q) => q[1] > 400)); }
     assert.equal(P.rechne([T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 90), T("tuer", 700, 464)], false, 14).teile[3].auf, undefined);

@@ -451,7 +451,7 @@ var TYPEN = {
     },
     laser: {
         // Ein Stoß gegen einen roten Knopf schaltet den Strahl ein. dreh 0 = Strahl nach oben
-        name: "Laser", fest: true, dreh: "frei", grenze: 105, sockel: true, licht: true,
+        name: "Laser", fest: true, dreh: "frei", schritt: 45, grenze: 105, sockel: true, licht: true,
         form: function (t) { var m = MASS.laser; return [drehe(kasten(0, (m.hinten - m.vorn) / 2, m.b, m.vorn + m.hinten), t.dreh || 0), kasten(0, m.fuss - 18, m.breit + 2 * m.knopf, 36)]; },
         bau: function (w, t) {
             var m = MASS.laser, k = w.welt.createBody({ position: V(t.x, t.y) });
@@ -460,7 +460,7 @@ var TYPEN = {
         }
     },
     spiegel: {
-        name: "Spiegel", fest: true, dreh: "frei", spiegel: true, licht: true,
+        name: "Spiegel", fest: true, dreh: "frei", schritt: 45, spiegel: true, licht: true,
         form: function () { return [kasten(0, 0, MASS.spiegel.b, MASS.spiegel.h)]; },
         bau: function (w, t) { var k = w.welt.createBody({ position: V(t.x, t.y), angle: (t.dreh || 0) * RAD }); k.createFixture({ shape: poly(kasten(0, 0, MASS.spiegel.b, MASS.spiegel.h)), friction: 0.3 }); return { koerper: k }; }
     },
@@ -580,7 +580,7 @@ function lichtweg(w, laser) {
     var t = laser.teil, g = (t.dreh || 0) * RAD, r = new pl.Vec2(Math.sin(g), -Math.cos(g)), a = new pl.Vec2(t.x / M + r.x * MASS.laser.vorn / M, t.y / M + r.y * MASS.laser.vorn / M), p = [[a.x * M, a.y * M]], spiegel = [], ziel = null, n;
     // Liegt etwas direkt auf der Mündung, kommt kein Licht heraus
     var zu = w.teile.filter(function (o) { if (o === laser || GLAS[o.typ] || o.draussen) return false; for (var k = o.koerper; k; k = k === o.koerper ? o.blatt : null) for (var f = k.isActive() && k.getFixtureList(); f; f = f.getNext()) if (f.testPoint(a)) return true; return false; })[0];
-    if (zu) return { punkte: p.concat(p), ziel: zu, spiegel: spiegel };
+    if (zu) return { punkte: p.concat(p), ziel: zu, spiegel: spiegel, laser: t };
     for (n = 0; n < 14; n++) {
         var b = new pl.Vec2(a.x + r.x * 14, a.y + r.y * 14), treffer = null;
         w.welt.rayCast(a, b, function (fx, punkt, normale, anteil) { var o = w.vonKoerper(fx.getBody()); if (o && (o === laser && !n || GLAS[o.typ])) return -1; treffer = { o: o, p: punkt.clone(), n: normale.clone() }; return anteil; });
@@ -589,10 +589,48 @@ function lichtweg(w, laser) {
         if (!ziel || ziel.typ !== "spiegel") break;
         spiegel.push(ziel); var d = 2 * (r.x * treffer.n.x + r.y * treffer.n.y); r = new pl.Vec2(r.x - d * treffer.n.x, r.y - d * treffer.n.y); a = new pl.Vec2(treffer.p.x + r.x * 0.004, treffer.p.y + r.y * 0.004); ziel = null;
     }
-    return { punkte: p, ziel: ziel, spiegel: spiegel };
+    return { punkte: p, ziel: ziel, spiegel: spiegel, laser: t };
 }
 // Vorschau beim Bauen: alle Strahlen, als wären die Laser schon an
 function strahlen(teile) { if (!teile.some(function (t) { return t.typ === "laser"; })) return []; var w = starte(teile); return w.teile.filter(function (o) { return o.typ === "laser"; }).map(function (o) { return lichtweg(w, o); }); }
+
+// Trifft der Strahl ein Ziel? Bei der Tür zählt nur das Auge
+function trifft(g) { var z = g.ziel; return !!z && (z.typ === "schwebe" || z.typ === "ballon" || z.typ === "tuer" && g.punkte[g.punkte.length - 1][1] <= z.teil.y - MASS.tuer.h / 2); }
+// Hilfe beim Bauen: Ein Spiegel nahe am Strahl rückt mit der Mitte darauf
+function aufStrahl(t, teile) {
+    var best = null, weit = 50;
+    strahlen(teile.filter(function (o) { return o !== t; })).forEach(function (g) {
+        for (var i = 1; i < g.punkte.length; i++) {
+            var a = g.punkte[i - 1], b = g.punkte[i], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; if (!l) continue;
+            var u = Math.max(0, Math.min(1, ((t.x - a[0]) * dx + (t.y - a[1]) * dy) / l)), x = a[0] + u * dx, y = a[1] + u * dy, d = Math.hypot(t.x - x, t.y - y);
+            if (d < weit && x > 0 && x < B && y > 0 && y < BODEN) { weit = d; best = [x, y]; }
+        }
+    });
+    return best ? Object.assign({}, t, { x: Math.round(best[0]), y: Math.round(best[1]) }) : t;
+}
+// Hilfe beim Drehen: Spiegel und Laser stehen in 45°-Schritten und richten sich fein aus, wenn so ein Ziel (sonst ein noch dunkler Spiegel) getroffen wird
+function richteAus(t, teile) {
+    var andere = teile.filter(function (o) { return o !== t; }), grund = Math.round((t.dreh || 0) / 45) * 45, grenze = TYPEN[t.typ].grenze || 1e9, hell = [], gut = {}, n;
+    strahlen(andere).forEach(function (g) { g.spiegel.forEach(function (s) { hell.push(s.teil); }); });
+    function wert(d) {      // 2 = Ziel getroffen, 1 = ein weiterer Spiegel, 0 = nichts
+        if (Math.abs(d) > grenze) return 0;
+        var ich = Object.assign({}, t, { dreh: d }), best = 0;
+        strahlen(andere.concat(ich)).forEach(function (g) {
+            var k = g.spiegel.map(function (s) { return s.teil; }), ab = t.typ === "laser" ? g.laser === ich ? 0 : -1 : k.indexOf(ich) < 0 ? -1 : k.indexOf(ich) + 1; if (ab < 0) return;
+            if (trifft(g)) best = 2; else if (k.slice(ab).some(function (s) { return s !== ich && hell.indexOf(s) < 0; })) best = Math.max(best, 1);
+        });
+        return best;
+    }
+    for (n = -22; n <= 22; n++) gut[n] = wert(grund + n);
+    for (var w = 2; w; w--) {
+        if (gut[0] === w && gut[1] === w && gut[-1] === w) break;
+        for (n = 0; n <= 22; n++) for (var s = 1; s > -2; s -= 2) if (gut[s * n] === w) {      // Mitte des nächsten passenden Bereichs
+            var a = s * n, b = a; while (gut[a - 1] === w) a--; while (gut[b + 1] === w) b++;
+            return Object.assign({}, t, { dreh: grund + Math.round((a + b) / 2) });
+        }
+    }
+    return Object.assign({}, t, { dreh: grund });
+}
 
 /* ── Platzprüfung ────────────────────────────────────────── */
 function umriss(t, dreht) {      // dreht: mit dem Platz, den Schaufeln beim Drehen brauchen
@@ -856,5 +894,5 @@ function rechne(teile, bisSieg, laengstens) {
     return w;
 }
 
-return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn, strahlen: strahlen, schlauchbogen: schlauchbogen };
+return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn, strahlen: strahlen, trifft: trifft, aufStrahl: aufStrahl, richteAus: richteAus, schlauchbogen: schlauchbogen };
 });
