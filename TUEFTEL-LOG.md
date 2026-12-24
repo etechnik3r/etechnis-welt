@@ -499,3 +499,11 @@ Acht neue Teile. Wasser: Wassertank (Stoß gegen einen roten Knopf öffnet den H
 **Offen:** Mühlrad verdeckt teils die Pfeile am Motor davor. Auf 568 x 320 px machen lange Aufgaben das Spielfeld kleiner. „Seifenblasenmaschine“ ragt in der Übersicht etwas über die Karte.
 
 Alle sechs Testgruppen grün, zusammen 732 Tests.
+
+## Größeres, ruhigeres Spielfeld (24.12.2026)
+Rückmeldung aus dem Spiel: Die Werkzeuge im Hintergrund stören, das Feld ist auf kleinen Handys zu klein, das Missionsbild nimmt Platz weg.
+- **Messung:** Auf 640 x 360 und 667 x 375 begrenzten die zwei Knopfspalten die Breite. `schmal()` erkennt das, `ordne()` rückt dann alles nach links (Klasse `schlank`). Feldbreite 640 x 360: 412 auf bis zu 524 px, freies Bauen 318 auf 438 px. Bei 844 x 390 begrenzt die Höhe, dort bleibt die Anordnung.
+- **Missionsbild:** `maleMission()` zeichnet es nur noch nach dem Klingeln. Die Lage aus der Leveldatei gilt weiter für die Bilder im Album.
+- **Vollbild:** nur bei Touch und wenn der Browser es kann, also nicht auf dem iPhone. Dort hilft „Zum Home-Bildschirm“.
+
+**Annahmen:** Keine eigene Prüfrunde, weil nur Anordnung und Kulisse betroffen sind. Alle Tests laufen.

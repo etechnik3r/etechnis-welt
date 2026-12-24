@@ -78,9 +78,11 @@ svg.i { width: 28px; height: 28px; flex: 0 0 auto; fill: none; stroke: currentCo
 .stueck span { font-size: 16px; font-weight: 700; line-height: 1.1; }
 .spiel.frei { grid-template-columns: 206px minmax(0, 1fr) var(--rand); }
 .mitte { grid-area: mitte; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
-.buehne { position: relative; border-radius: 14px; box-shadow: 0 0 0 4px #8a5a22, 0 8px 22px rgba(60, 40, 15, 0.3); }
-.buehne canvas { display: block; border-radius: 14px; touch-action: none; }
-.buehne.laeuft { box-shadow: 0 0 0 5px var(--stop), 0 8px 22px rgba(60, 40, 15, 0.3); }
+.buehne { position: relative; border-radius: 10px; }
+.buehne canvas { display: block; border-radius: 10px; touch-action: none; }
+/* Feine Linie innen am Rand: kostet keinen Platz. Orange, solange die Maschine läuft */
+.buehne::after { content: ""; position: absolute; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 1.5px rgba(110, 65, 24, 0.45); pointer-events: none; }
+.buehne.laeuft::after { box-shadow: inset 0 0 0 4px var(--stop); }
 .griffe { position: absolute; display: flex; gap: 8px; z-index: 2; }
 .griffe button { width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 3px solid var(--blau); color: var(--blau); display: grid; place-items: center; touch-action: none; box-shadow: 0 3px 8px rgba(20, 50, 80, 0.3); }
 .griffe button:active { background: #d9e8ff; }
@@ -187,6 +189,15 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .frei .leiste .knopf span, .frei .sagen canvas, .frei .start svg.i, .frei #undo svg.i, .frei .hoch svg.i { display: none; } .frei .start { min-height: 46px; } .spiel.frei #undo, .frei .hoch { min-height: 40px; }
 }
 .leiste #undo { flex-direction: row; min-height: 0; } .leiste #undo span { display: none; }
+/* Schmales Handy quer: ohne rechte Spalte, Start steht unter dem Vorrat (schmal() in tueftel-spiel.js) */
+.spiel.schlank { grid-template: "leiste leiste" auto "links mitte" minmax(0, 1fr) "rechts mitte" auto / 98px minmax(0, 1fr); gap: 5px 6px; }
+.spiel.schlank.zwei { grid-template-columns: 176px minmax(0, 1fr); } .spiel.schlank.frei { grid-template-columns: 184px minmax(0, 1fr); }
+.schlank .rechts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .schlank .start { grid-column: 1 / -1; flex-direction: row; gap: 5px; min-height: 52px; border-radius: 16px; border-bottom-width: 5px; font-size: 19px; } .schlank .start svg.i { width: 22px; height: 22px; }
+.schlank #undo, .schlank #lupe, .schlank #frage { min-width: 44px; min-height: 44px; padding: 0 5px; flex-direction: row; margin: 0; } .schlank #undo span, .schlank #lupe span, .schlank #frage span { display: none; } .schlank #frage canvas { zoom: 0.55; }
+.schlank.dicht .vorrat { gap: 3px; padding: 5px 5px 3px; } .schlank.dicht .stueck { min-height: 44px; padding: 0; } .schlank.dicht .stueck canvas { zoom: 0.66; margin-bottom: -2px; }
+.schlank .leiste { gap: 5px; } .schlank .sagen { padding: 2px 7px; gap: 6px; }
+.schlank.frei .start.zurueck svg, .schlank.zwei .start.zurueck svg { display: none; }
+.schlank.frei .rechts, .schlank.zwei .rechts { grid-template-columns: 44px 44px minmax(0, 1fr); } .schlank.frei .start, .schlank.zwei .start { grid-column: auto; min-height: 48px; } .spiel.schlank.frei #undo { position: static; width: auto; min-height: 44px; }
 /* Hochkant: Vorrat und Knöpfe unter dem Bild */
 @media (orientation: portrait) {
     .spiel { height: auto; min-height: 100dvh; grid-template: "leiste" auto "mitte" auto "links" auto "rechts" auto / minmax(0, 1fr); align-content: start; }
@@ -199,6 +210,7 @@ input { flex: 1; min-width: 0; font: inherit; font-size: 19px; min-height: 52px;
     .spiel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .stueck { min-height: 116px; } .frei .stueck { min-height: 86px; } .links .knopf { min-width: 118px; } .start { min-height: 124px; } .hoch { min-height: 124px; font-size: 18px; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
+    .mitte { margin-inline: calc(-1 * var(--luft)); } .buehne, .buehne canvas, .buehne::after { border-radius: 0; }      /* Bild von Rand zu Rand */
     .leiste { flex-wrap: wrap; } .sagen { order: 5; flex-basis: 100%; min-height: 58px; } .leiste .knopf:last-child { margin-left: auto; }
     .links { flex-direction: column; align-items: stretch; } .links .knopf { flex-direction: row; min-height: 50px; gap: 8px; }
     .vorrat, .vorrat.viele { grid-template-columns: repeat(4, 1fr); padding: 8px 3px; gap: 6px 3px; } .stueck canvas { zoom: 0.8; }

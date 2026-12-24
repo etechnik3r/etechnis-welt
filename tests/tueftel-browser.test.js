@@ -41,7 +41,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Handy: Beschriftungen mindestens 16 px und nicht abgeschnitten", async () => {
         for (const [b, h] of [[844, 390], [667, 375], [390, 844]]) { const p = await seite(b, h); await H.oeffne(p, basis, FREI);
-            const eng = await p.evaluate(() => [...document.querySelectorAll(".stueck span, .links .knopf, .hoch")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > (e.id === "undo" ? innerWidth : e.closest(".stueck, .links, .rechts").getBoundingClientRect().right + 1)).map((e) => e.textContent.trim()));
+            const eng = await p.evaluate(() => [...document.querySelectorAll(".stueck span, .links .knopf, .hoch")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > (e.id === "undo" ? innerWidth : e.closest(".stueck, .links, .rechts, .leiste").getBoundingClientRect().right + 1)).map((e) => e.textContent.trim()));
             assert.deepEqual(eng, []);
             const q = p.locator(".quer"); if (await q.isVisible()) { const st = await p.locator("#start").boundingBox(), ba = await q.boundingBox(); assert.ok(st.y + st.height <= ba.y, "Banner verdeckt Start"); }
             await zu(p); }
@@ -119,8 +119,28 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Handy hochkant: Die Griffe bleiben nah am gewählten Fahrstuhl", async () => {
         const p = await seite(390, 844, { touch: true });
-        for (const id of ["staffel", "anstoss", "sonnenlift"]) { const l = H.LEVEL[nr(id)]; await H.oeffne(p, basis, nr(id)); await H.loese(p, l); const w = (await H.zustand(p)).wahl; assert.equal(w.typ, l.loesung.at(-1).typ); const o = await H.ort(p, w.x, w.y), g = await p.locator("#griffe").boundingBox(); assert.ok(Math.hypot(g.x + g.width / 2 - o[0], g.y + g.height / 2 - o[1]) < 130, id); }
+        for (const id of ["staffel", "anstoss", "sonnenlift"]) { const l = H.LEVEL[nr(id)]; await H.oeffne(p, basis, nr(id)); await H.loese(p, l); const w = (await H.zustand(p)).wahl; assert.equal(w.typ, l.loesung.at(-1).typ); const o = await H.ort(p, w.x, w.y), g = await p.locator("#griffe").boundingBox(); assert.ok(Math.hypot(g.x + g.width / 2 - o[0], g.y + g.height / 2 - o[1]) < 0.36 * (await p.locator("#bild").boundingBox()).width, id); }
         await zu(p);
+    });
+    pruefe("Kleine Handys: Das Spielfeld nutzt den Platz, alle Knöpfe bleiben erreichbar", async () => {
+        for (const [b, h, mind, frei] of [[568, 320, 395, 360], [640, 360, 500, 430], [667, 375, 528, 460], [844, 390, 570, 570], [390, 844, 390, 390], [360, 640, 360, 360]]) {
+            const p = await seite(b, h, { touch: true });
+            for (const [i, m] of [[nr("luecke"), mind], [nr("kabel"), mind], [nr("solar"), mind], [FREI, frei]]) {
+                await H.oeffne(p, basis, i); await p.waitForTimeout(200); const r = await p.locator("#bild").boundingBox(); assert.ok(r.width >= m, `${b}x${h} Level ${i}: ${r.width}`);
+                for (const id of ["#start", "#undo", "#lupe", "#zurKarte"].concat(i === FREI ? [] : ["#frage", "#tipp"])) { const k = await p.locator(id).boundingBox(); assert.ok(k && k.width >= 44 && k.height >= 43.5 && k.x >= 0 && k.x + k.width <= b + 0.5, `${b}x${h} ${id}`); }
+            }
+            await p.setViewportSize({ width: 1024, height: 768 }); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => document.getElementById("lupe").parentNode.className + document.getElementById("undo").parentNode.className), "rechtslinks"); await zu(p);
+        }
+    });
+    pruefe("Antippen: Neben zwei Teilen zählt das nächstgelegene", async () => {
+        const p = await seite(667, 375); await H.oeffne(p, basis, FREI); await H.setze(p, { typ: "kugel", x: 400, y: 200 }); await H.setze(p, { typ: "kiste", x: 490, y: 200 });
+        for (const [x, typ] of [[427, "kugel"], [458, "kiste"], [427, "kugel"]]) { await p.mouse.click(...await H.ort(p, x, 200)); assert.equal((await H.zustand(p)).wahl.typ, typ); } await zu(p);
+    });
+    pruefe("Das Missionsbild liegt nicht auf dem Spielfeld und erscheint erst, wenn die Glocke klingelt", async () => {
+        const p = await seite(1024, 768), l = H.LEVEL[nr("kabel")]; await H.oeffne(p, basis, nr("kabel"));
+        const farbe = (x, y) => p.evaluate(([x, y]) => { const c = document.getElementById("bild"), k = c.width / 1000; const h = document.createElement("canvas"), g = h.getContext("2d"); h.width = h.height = 1; g.drawImage(c, x * k, y * k, 1, 1, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }, [x, y]);
+        const leer = await farbe(l.mission.x, l.mission.y), daneben = await farbe(l.mission.x - 200, l.mission.y); assert.deepEqual(leer, daneben);
+        await H.loese(p, l); await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => { const w = tueftelTest.lauf(); return w && w.gewonnen; }); await p.waitForTimeout(1300); assert.notDeepEqual(await farbe(500, 120), leer); await p.waitForSelector("#sieg"); await zu(p);
     });
     pruefe("Untere Glocke klingelt, Ballon klemmt: Fips spricht vom Ballon, nicht von der Kiste", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("finale2")]; await H.oeffne(p, basis, nr("finale2"));

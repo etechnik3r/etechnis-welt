@@ -4,6 +4,7 @@ Neueste Fassung zuerst. Die eigene Fassung steht im Spiel in den Einstellungen (
 
 | Fassung | Level | Bauteile | Das Wichtigste |
 |---|---|---|---|
+| 2026.12.24.8 | 86 | 33 | Größeres, ruhigeres Spielfeld |
 | 2026.12.24.7 | 86 | 33 | Strom |
 | 2026.12.24.6 | 66 | 27 | Versionsanzeige, Entwicklermodus, Spiegelhilfe |
 | 2026.12.24.5 | 66 | 27 | Wasser und Licht |
@@ -15,6 +16,13 @@ Neueste Fassung zuerst. Die eigene Fassung steht im Spiel in den Einstellungen (
 | 2026.12.23.4 | 38 | 14 | Trampolin, Seilzug, dosierte Hilfen |
 | 2026.12.23.3 | 18 | 7 | Vorlesen, einstellbare Hinweise |
 | 2026.12.23 | 8 | 7 | Erstversion |
+
+## 2026.12.24.8: Größeres Spielfeld
+- Ruhiger Hintergrund ohne Werkzeuge, Bretter und Löcher. Statt des dicken Rahmens nur eine feine Linie.
+- Das Missionsbild liegt nicht mehr auf dem Feld. Es springt beim Klingeln groß aus der Glocke und verschwindet wieder.
+- Kleine Handys quer: Start, Zeitlupe und Rückgängig stehen unter dem Vorrat, das Feld ist rund ein Viertel breiter. Hochkant reicht es von Rand zu Rand.
+- Liegen Teile eng beieinander, wählt der Finger das nächstgelegene.
+- Vollbild in den Einstellungen, wo das Handy es kann (Android).
 
 ## 2026.12.24.7: Strom
 - Sechs neue Bauteile: Batterie, Kabelrolle, Motor, Fahrstuhl, Solarzelle, Dynamo.
