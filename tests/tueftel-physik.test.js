@@ -12,9 +12,9 @@ test("Jede Mission hat einen eigenen Titel und ein eigenes Bild, keine Szene üb
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("53 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 53);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 53);
+test("66 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 66);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 66);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk]) assert.ok(t && t.length > 3, l.id);      // tipps.ort ist freiwillig, sonst schreibt das Spiel den Satz
         const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
@@ -56,6 +56,8 @@ const BEISPIEL = {
     alle: [T("kugel", 150, 60), T("rampe", 200, 160, 30), T("kugel", 400, 60), T("feder", 400, 487), T("kugel", 600, 300), T("wippe", 660, 474, 15), T("ventilator", 70, 478), T("domino", 140, 482), T("domino", 190, 482), T("glocke", 265, 420)],
     ballon: [T("ballon", 500, 400), T("glocke", 500, 100)],
     raeder: [T("muehlrad", 300, 250), T("zahnrad", 390, 250), T("zahnrad", 480, 250), T("zahnrad", 570, 250), T("kugel", 245, 100)],
+    schwimmen: [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130), T("becken", 290, 464), T("kugel", 290, 497)],
+    licht: [T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0), T("spiegel", 330, 60, -45), T("spiegel", 830, 60, 45), T("schwebe", 830, 330)],
     ohne: [T("domino", 330, 482), T("pendel", 260, 330, -15), T("glocke", 420, 420)]
 };
 for (const a of A) test("Auftrag " + a.id + " ist lösbar und nicht geschenkt", () => {
@@ -132,11 +134,46 @@ test("Zahnrad rastet neben einem und zwischen zwei Rädern ein", () => {
     const a = T("zahnrad", 300, 250), b = T("zahnrad", 480, 250), eins = P.stelleAb(T("zahnrad", 405, 235), [a]); assert.ok(Math.abs(Math.hypot(eins.x - 300, eins.y - 250) - 90) < 1);
     const zwei = P.stelleAb(T("zahnrad", 405, 235), [a, b]); assert.deepEqual([zwei.x, zwei.y], [390, 250]); assert.deepEqual(P.stelleAb(T("zahnrad", 600, 100), [a]), T("zahnrad", 600, 100));
 });
-test("Ab Level 24 braucht jedes Level mindestens zwei Teile, jedes Teil kommt davor einmal leicht vor", () => {
-    // Level 21 bis 25 führen die Konfetti-Kanone ein: erst auslösen, dann selbst zielen, dann beides
+test("Neue Teile kommen erst einzeln, dann zu zweit; ab Level 34 braucht jedes Level mindestens zwei Teile", () => {
+    // Drei Kapitel führen Kanone, Wasser und Licht ein: erst je ein Teil, am Ende zwei zusammen
     assert.deepEqual(LEVEL.slice(20, 25).map((l) => [l.id, l.par]), [["knopf", 1], ["luftknopf", 1], ["zielen", 1], ["kette", 2], ["hohewand", 2]]);
-    LEVEL.forEach((l, i) => assert.ok(i < 23 ? l.par <= 2 : l.par >= 2, l.id)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
-    const da = new Set(LEVEL.slice(0, 23).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
+    assert.deepEqual(LEVEL.slice(25, 32).map((l) => [l.id, l.par]), [["hahn", 1], ["schlauch", 1], ["rinne", 1], ["schwimmt", 1], ["eimer", 1], ["wasserrad", 1], ["uferlos", 2]]);
+    assert.deepEqual(LEVEL.slice(32, 37).map((l) => [l.id, l.par]), [["spiegel", 1], ["lichttuer", 1], ["zweispiegel", 2], ["lichtkanone", 2], ["wasserlicht", 2]]);
+    LEVEL.forEach((l, i) => assert.ok(i < 34 ? l.par <= 2 : l.par >= 2, l.id)); assert.ok(LEVEL.slice(57).every((l) => l.par >= 3)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
+    const da = new Set(LEVEL.slice(0, 34).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
+});
+/* ── Wasser und Licht ── */
+const HAHN = [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130)], LASER = [T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0)];
+test("Wasser: Kugel und Kiste schwimmen, die Eisenkugel sinkt, ohne Stoß bleibt der Tank zu", () => {
+    const y = (typ, ohne) => { const w = P.rechne((ohne ? HAHN.slice(2) : HAHN).concat(T("becken", 290, 464), T(typ, 290, typ === "kiste" ? 490 : 497)), false, 14); return w.teile[w.teile.length - 1].koerper.getPosition().y * 100; };
+    assert.ok(y("kugel") < 430); assert.ok(y("kiste") < 430); assert.ok(y("eisen") > 485); assert.ok(y("kugel", true) > 485);
+});
+test("Wasser läuft Schrägen hinab, durch den Schlauch und macht den Eimer schwer", () => {
+    const pegel = (...t) => { const w = P.rechne(HAHN.concat(t), false, 14); return w.teile[w.teile.length - 1].pegel; };
+    assert.ok(pegel(T("rampe", 350, 260, 30), T("becken", 560, 464)) > 100); assert.equal(pegel(T("rampe", 350, 260, -30), T("becken", 560, 464)), 0); assert.equal(pegel(T("becken", 560, 464)), 0);
+    assert.ok(pegel(T("schlauch", 290, 300, 15), T("becken", 470, 464)) > 100); assert.equal(pegel(T("schlauch", 290, 300, -15), T("becken", 470, 464)), 0);
+    const w = P.rechne(HAHN.concat(T("eimer", 290, 400)), false, 14); assert.equal(w.teile[3].voll, 1);
+});
+test("Licht: Einfallswinkel gleich Ausfallswinkel, auch über zwei Spiegel", () => {
+    for (const dreh of [-60, -45, -30, 15, 30, 60]) {
+        const p = P.strahlen([T("laser", 500, 472, 0), T("spiegel", 500, 250, dreh)])[0].punkte, a = Math.atan2(p[2][1] - p[1][1], p[2][0] - p[1][0]) * 180 / Math.PI;
+        assert.ok(Math.abs(((a - (2 * dreh + 90)) % 360 + 540) % 360 - 180) < 0.5, dreh + "° → " + a);
+    }
+    const zwei = P.strahlen([T("laser", 330, 472, 0), T("spiegel", 330, 60, -45), T("spiegel", 830, 60, 45), T("schwebe", 830, 330)])[0]; assert.equal(zwei.spiegel.length, 2); assert.equal(zwei.ziel.typ, "schwebe");
+});
+test("Laser: verdeckte Mündung bleibt dunkel, nur das Auge öffnet die Tür", () => {
+    for (const y of [421, 425, 429, 433]) { const s = P.strahlen([T("laser", 300, 472, 0), T("rampe", 300, y, 0)])[0]; assert.equal(s.ziel.typ, "rampe"); assert.ok(s.punkte.every((q) => q[1] > 400)); }
+    assert.equal(P.rechne([T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 90), T("tuer", 700, 464)], false, 14).teile[3].auf, undefined);
+});
+test("Wasser und Licht werden wirklich gebraucht, ein Eimer füllt sich auch unten im Becken", () => {
+    const L1 = (id) => LEVEL.find((l) => l.id === id).fest; assert.equal(gewinnt(L1("hahn").concat(T("rampe", 80, 160, -135))), false); assert.equal(gewinnt(L1("eimer").concat(T("eimer", 580, 60))), false);
+    assert.equal(gewinnt(L1("hohewand").concat({ ...T("kanone", 180, 420, 30), kraft: 3 })), false);
+    assert.equal(P.rechne(HAHN.concat(T("becken", 290, 464), T("eimer", 290, 494)), false, 14).teile[4].voll, 1);
+});
+test("Laser: leuchtet erst nach dem Stoß, lässt Ballons platzen und öffnet die Lichttür", () => {
+    const l = (t) => P.rechne(LASER.concat(t), false, 14); assert.notEqual(l(T("ballon", 330, 200)).teile[3].geplatzt, undefined); assert.equal(P.rechne([LASER[2], T("ballon", 330, 200)], false, 14).teile[1].geplatzt, undefined);
+    const tuer = l([T("spiegel", 330, 240, -45), T("tuer", 600, 316)]); assert.notEqual(tuer.teile[4].auf, undefined);
+    const wand = l([T("spiegel", 330, 240, -45), { typ: "brett", x: 480, y: 240, b: 16, h: 80 }, T("tuer", 600, 316)]); assert.equal(wand.teile[5].auf, undefined);
 });
 test("Seilzug: Schwer zieht leicht hoch, gleich schwer kaum, beide Schalen gehen gleich weit", () => {
     const hoch = (typ) => Math.min(...P.rechne([T("aufzug", 500, 260, 15), T(typ, 395, 200), T("kugel", 605, 436)]).spur[2].map((q) => q[1]));

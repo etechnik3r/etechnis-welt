@@ -6,7 +6,10 @@ const zustand = (p) => p.evaluate(() => tueftelTest.zustand());
 async function ort(p, x, y) { const r = await p.locator("#bild").boundingBox(), z = await zustand(p); return [r.x + x * z.mass, r.y + y * z.mass]; }
 async function ziehe(p, von, nach) { await p.mouse.move(...von); await p.mouse.down(); await p.mouse.move((von[0] + nach[0]) / 2, (von[1] + nach[1]) / 2, { steps: 4 }); await p.mouse.move(...nach, { steps: 4 }); await p.mouse.up(); }
 async function mitteVon(p, sel) { let r; while (!(r = await p.locator(sel).boundingBox())) await p.waitForTimeout(30); return [r.x + r.width / 2, r.y + r.height / 2]; }
+// Freies Bauen: zur Gruppe blättern, in der das Teil liegt
+async function hole(p, typ) { for (let n = 0; n < 9 && !await p.locator(`.stueck[data-typ=${typ}]`).count() && await p.locator(".stueck.mehr").count(); n++) await p.locator(".stueck.mehr").click(); }
 async function setze(p, t, vorgabe) {
+    await hole(p, t.typ);
     await ziehe(p, await mitteVon(p, `.stueck[data-typ=${t.typ}]`), await ort(p, t.x, t.y));
     const art = TYPEN[t.typ].dreh, frei = art === "frei";
     if (art === "seite" && t.dreh < 0 !== (vorgabe || 0) < 0) await p.locator("#griffe [data-g=kipp]").click();
@@ -44,4 +47,4 @@ function stimme(art) {
     Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => stimmen, speak: (u) => { reihe.push(u); setTimeout(weiter, 0); }, cancel: () => { const u = jetzt; reihe = []; jetzt = null; if (u) setTimeout(() => u.onerror({ error: "interrupted" }), 0); }, resume() {}, paused: false, get speaking() { return !!jetzt; }, get pending() { return reihe.length > 0; }, addEventListener() {} } });
 }
 const nr = (id) => { const i = LEVEL.findIndex((l) => l.id === id); if (i < 0) throw Error("Level " + id); return i; };      // Platz in der Reihenfolge
-module.exports = { nr, LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten, browser, stimme };
+module.exports = { hole, nr, LEVEL, los, zustand, ort, ziehe, mitteVon, setze, loese, oeffne, freischalten, browser, stimme };

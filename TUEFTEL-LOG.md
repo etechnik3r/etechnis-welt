@@ -457,3 +457,19 @@ Neues Teil mit geladener Kugel: Stößt etwas gegen einen der beiden roten Knöp
 - Fips sagt nach einem Fehlschuss, dass es ums Zielen geht. Erklärsätze genauer, Leuchtturm-Mission (gab es schon) gegen ein Ufo getauscht.
 
 **Offen:** Von Level 23 zu 24 wird es spürbar schwerer. Eine fest hängende Kanone hat keinen sichtbaren Halter, so wie die anderen Teile auch.
+
+## Ausbau „Wasser und Licht“ (24.12.2026)
+Acht neue Teile. Wasser: Wassertank (Stoß gegen einen roten Knopf öffnet den Hahn), Schlauch, Becken (was leichter ist als Wasser, schwimmt auf), Eimer (wird voll schwer). Licht: Laser (Stoß schaltet ihn ein), Spiegel, Lichttür (öffnet, wenn der Strahl ihr Auge trifft), Ballonkugel (der Ballon platzt, die Kugel fällt). Rampen wirken als Rinne, das Mühlrad läuft auch mit Wasser. Dazu Kapitel 4 „Wasser marsch!“ (Platz 26 bis 32), Kapitel 5 „Licht und Spiegel“ (33 bis 37) und „Das Wunderwerk“ (58), jetzt 66 Level und 13 neue Missionsbilder. Im freien Bauen liegt der Vorrat in den Gruppen Rollen, Schubsen, Wasser und Licht, dazu zwei neue Aufträge.
+
+**Annahmen:** Gerechnet wird mit Wasserstand und Weg des Strahls, nicht mit Tropfen (Rechenzeit auf dem Handy). Ein Tank läuft 6,5 Sekunden. Der Schlauch hat eine feste Form, man legt ihn wie ein Teil hin und kippt ihn. Rote Punkte zeigen den Laserweg schon beim Bauen, blaue nach dem Lauf den Weg des Wassers. Tür und Ballon bleiben offen und geplatzt.
+
+**Eine Prüfrunde (Kind, Technik, Gestaltung mit Didaktik, Abfolge), behoben:**
+- „Wasser marsch!“ und „Der schwere Eimer“ gingen ganz ohne Wasser. Bretter ergänzt, danach auf dem Raster kein Treffer ohne Wasser oder Licht (Test).
+- Der Schlauch stand fest in einem Level, bevor er vorgestellt wurde. Reihenfolge getauscht (Test).
+- Fips nannte bei Wasser und Licht oft die falsche Ursache. Jetzt nennt er das erste unterbrochene Glied der Kette. Nur in diesen Leveln, sonst verrät er anfangs weiterhin nichts.
+- Laser strahlte durch ein Teil auf seiner Mündung, die Tür öffnete auch beim Treffer aufs Türblatt, ein Eimer im Becken blieb leer (Tests).
+- Hinweis zu echten Lasern steht jetzt vor dem ersten Laser-Level. Erklärsätze zu Lichtsensor und Sehrohr berichtigt.
+- Lichttür-Level toleranter, Auge der Tür schläft sichtbar, Wasser prallt am Mühlrad ab, Wunderwerk sieht anders aus als das Level davor.
+- „Über die hohe Wand“ (altes Level) ging mit einem Teil, Brett ergänzt (Test).
+
+**Offen:** Im freien Bauen blättert man bis zur Gruppe Licht, auf kleinen Handys mit fünf Tipps. Neun offene Tanks auf einmal rechnen auf dem Handy spürbar. Spiegel-Level verlangen genaues Zielen, die roten Punkte helfen dabei. Mit echten Kindern noch nicht getestet.
