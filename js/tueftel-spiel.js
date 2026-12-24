@@ -498,7 +498,7 @@ function fehlversuch(w) {
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
-    else if (a !== "liegt") text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
+    else if (a !== "liegt" && !klemmt) text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
     else if (reiheHaelt(w)) text = "Schau, welcher Dominostein als letzter umfällt. Was fehlt danach?";
     else if (stoss && !klemmt) text = der({ teile: [stoss[0]] }) + " stößt gegen eine Kante und bleibt hängen." + (dosis && teile.indexOf(stoss[1].teil) >= 0 ? " Dein Teil liegt zu tief." : dosis && teile.indexOf(stoss[2].teil) >= 0 ? " Dein Teil liegt zu hoch." : "");
     else if (laeufer(w) === "ballon" || klemmt) text = "Schau, wo der Ballon hängen bleibt. Was braucht er dort?";

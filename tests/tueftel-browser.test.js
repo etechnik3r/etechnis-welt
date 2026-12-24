@@ -134,6 +134,12 @@ test("Browser", { concurrency: 4 }, async (t) => {
         }
         assert.doesNotMatch(satz[0], /nach (oben|unten|links|rechts)/); assert.match(satz[1], /nach oben\./); await zu(p);
     });
+    pruefe("Finale: Fehlt nur noch der Ballon, spricht Fips nicht von der weggerollten Eisenkugel", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("finale4")]; await H.oeffne(p, basis, nr("finale4")); const satz = [];
+        for (const t of l.loesung.filter((t) => t.typ !== "rampe")) await H.setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh || 0);
+        for (let i = 0; i < 2; i++) { await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
+        assert.match(satz[1], /^Eine Glocke klingelt schon.*Ballon/); assert.doesNotMatch(satz.join(), /Eisenkugel/); await zu(p);
+    });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
         for (const [x, y] of [[10, 5], [990, 5], [990, 300], [10, 515]]) {
