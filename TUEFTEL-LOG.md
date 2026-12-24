@@ -1,5 +1,12 @@
 # Tüftelmaschine: Arbeitslog
 
+## Arbeitsweise (vereinbart am 24.12.2026)
+- Bringt ein Vorgehen wenig für seinen Aufwand, früh darauf hinweisen und eine Alternative vorschlagen, nicht erst nach Stunden.
+- Automatische Tests bei jeder Änderung. Pro Ausbau eine Prüfrunde mit drei bis vier Prüfern, nur für neue und geänderte Level. Eine zweite Runde nur bei ernsten Funden.
+- Schluss ist, wenn kein wichtiger Fehler mehr offen ist, nicht bei einer bestimmten Punktzahl.
+- Prüfer: Haiku oder Sonnet 5.6, kein Opus.
+- Laufender Ausbau auf 48 Level: Prüfrunde 4 ist die letzte, danach Veröffentlichung.
+
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
