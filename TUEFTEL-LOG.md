@@ -480,3 +480,11 @@ Acht neue Teile. Wasser: Wassertank (Stoß gegen einen roten Knopf öffnet den H
 - **Spiegel leichter:** Er rückt nahe am Strahl von selbst mit der Mitte darauf, dreht in 45°-Schritten und richtet sich bis zu 22° fein aus, wenn er so ein Ziel trifft. Der Laser richtet sich genauso aus. Am Ziel erscheint ein Haken. Die Reflexion bleibt echt. Im ersten Spiegel-Level gewinnen jetzt 1,9 % statt 0,11 % der Stellungen auf dem Raster, eine Abkürzung mit nur einem Spiegel gibt es nirgends.
 
 **Annahmen:** Keine Rechenaufgabe für Erwachsene vor dem Entwicklermodus, weil er nichts löscht. Das Forscherlabor öffnet er nicht. Keine eigene Prüfrunde, weil der Umfang klein ist.
+
+## Ausbau „Strom“: 20 Level, sechs neue Teile (24.12.2026)
+**Idee:** Strom verbindet Mechanik, Wasser und Licht. Jedes Teil ist eine Energieumwandlung, dazu passen die Warum-Texte.
+- **Batterie** (Knopf, 8 s Ladung), **Kabelrolle** (verlängert), **Motor** (angetriebenes Zahnrad, zwei Richtungen), **Fahrstuhl** (fährt 200 px hoch, wirft oben zur Seite ab), **Solarzelle** (Laser macht Strom), **Dynamo** (Zahnrad, liefert nur beim Drehen).
+- **Kabel** spannen sich von selbst bis 240 px von Mitte zu Mitte. Ein Kreis zeigt die Reichweite, solange ein Strom-Teil gezogen oder gewählt ist. Strom zündet auch Kanone, Wassertank und Laser.
+- **Level:** Kapitel „Strom ab!“ (38 bis 47), die ersten sieben mit je einem Teil, danach zwei. Kapitel „Das große Kraftwerk“ (77 bis 86) mit drei bis fünf Teilen. Zwei Aufträge im freien Bauen.
+
+**Annahmen:** Kabel gehen durch Wände, damit die Regel einfach bleibt. Plus und Minus sowie Kurzschluss gibt es nicht. Hängt ein Dynamo am Motor seines eigenen Netzes, liefert er nichts, sonst entstünde ein Perpetuum mobile. Dreht sich nur noch der Motor, endet der Lauf nach 2,5 s Ruhe. Sicherheitshinweis zu Steckdosen in der ersten Strom-Mission. Der Rang rechnet jetzt mit 172 Sternen, er kann daher bei alten Spielständen eine Stufe sinken.

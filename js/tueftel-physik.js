@@ -45,7 +45,11 @@ var MASS = {
     laser: { b: 40, vorn: 44, hinten: 18, fuss: 52, breit: 84, knopf: 16 },
     spiegel: { b: 100, h: 10 },
     tuer: { b: 20, h: 120, auge: 16 },
-    schwebe: { r: 26, oben: 36, unten: 24 }
+    schwebe: { r: 26, oben: 36, unten: 24 },
+    batterie: { b: 88, h: 56, knopf: 16, dauer: 8 },                 // so viele Sekunden reicht sie
+    kabel: { r: 26 }, motor: { r: 45 }, dynamo: { r: 45, ab: 1 },    // ab = so schnell (rad/s) muss er sich drehen
+    solar: { b: 92, h: 54 },
+    lift: { b: 96, h: 12, hub: 200, neig: 8, wand: 10, tempo: 1.3 }  // tempo in m/s
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -99,6 +103,7 @@ function rad(w, t, formen) {
     formen(k); w.welt.createJoint(new pl.RevoluteJoint({}, achse, k, V(t.x, t.y)));
     return { koerper: achse, rad: k, vorSchritt: function () { if (!this.gedreht && Math.abs(k.getAngle()) > 0.35) { this.gedreht = this.benutzt = true; w.melde("wippe", t); } } };
 }
+function scheibe(k) { k.createFixture({ shape: new pl.Circle(MASS.zahnrad.r / M), density: 0.12, friction: 0.8, restitution: 0.05 }); }
 var SPIEL = 10;      // so ungenau (px) dürfen zwei Zahnräder stehen und greifen trotzdem
 function greift(a, b) { return Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - 2 * MASS.zahnrad.r) <= SPIEL; }
 // Zwei rote Druckknöpfe links und rechts an einem Kasten der Breite breit
@@ -360,7 +365,7 @@ var TYPEN = {
         // Dreht sich frei um die Mitte. Greift in jedes Rad daneben, das dreht sich dann andersherum
         name: "Zahnrad", fest: true, dreh: "", zahn: true,
         form: function () { return [kreis(MASS.zahnrad.r)]; },
-        bau: function (w, t) { return rad(w, t, function (k) { k.createFixture({ shape: new pl.Circle(MASS.zahnrad.r / M), density: 0.12, friction: 0.8, restitution: 0.05 }); }); }
+        bau: function (w, t) { return rad(w, t, scheibe); }
     },
     muehlrad: {
         // Zahnrad mit vier Schaufeln: Was darauf fällt, dreht es, und die Schaufeln schubsen
@@ -484,6 +489,60 @@ var TYPEN = {
             return { koerper: k, ladung: kugel, lichtziel: true, leuchte: function () { this.geplatzt = w.zeit; this.benutzt = kugel.beweglich = true; k.setActive(false); b.setActive(false); kugel.koerper.setActive(true); w.melde("platz", t); } };
         }
     },
+    batterie: {
+        // Ein Stoß gegen einen roten Knopf schaltet sie ein. Nach einer Weile ist sie leer
+        name: "Batterie", fest: true, dreh: "", strom: true,
+        form: function () { var m = MASS.batterie; return [kasten(0, 0, m.b, m.h), kasten(0, m.h / 2 - 20, m.b + 2 * m.knopf, 38)]; },
+        bau: function (w, t) {
+            var m = MASS.batterie, k = w.welt.createBody({ position: V(t.x, t.y) }); k.createFixture({ shape: poly(kasten(0, 0, m.b, m.h)), friction: 0.6 });
+            return { koerper: k, knopf: knoepfe(w, t, m.b, m.knopf, m.h / 2 - 20), liefert: function () { return this.los !== undefined && w.zeit - this.los < m.dauer; }, drueck: function () { if (this.los !== undefined) return; this.los = w.zeit; this.benutzt = true; w.melde("strom", t); } };
+        }
+    },
+    kabel: {
+        // Hängt hinter allem und bringt den Strom ein Stück weiter
+        name: "Kabelrolle", fest: true, dreh: "", strom: true,
+        form: function () { return [kreis(MASS.kabel.r)]; },
+        bau: function (w, t) { return { koerper: w.welt.createBody({ position: V(t.x, t.y) }) }; }
+    },
+    motor: {
+        // Zahnrad, das sich mit Strom von selbst dreht. dreh > 0: rechtsherum
+        name: "Motor", fest: true, dreh: "seite", zahn: true, strom: true,
+        form: function () { return [kreis(MASS.motor.r)]; },
+        bau: function (w, t) {
+            var o = rad(w, t, scheibe), s = t.dreh < 0 ? -1 : 1, vor = o.vorSchritt;
+            o.vorSchritt = function () { vor.call(this); if (this.strom && o.rad.getAngularVelocity() * s < 5) o.rad.applyTorque(s * 0.7, true); };
+            return o;
+        }
+    },
+    dynamo: {
+        // Umgekehrter Motor: Dreht ihn etwas, macht er Strom. Hängt er am eigenen Motor, liefert er nichts (kein Perpetuum mobile)
+        name: "Dynamo", fest: true, dreh: "", zahn: true, strom: true,
+        form: function () { return [kreis(MASS.dynamo.r)]; },
+        bau: function (w, t) { var o = rad(w, t, scheibe); o.liefert = function () { return Math.abs(o.rad.getAngularVelocity()) > MASS.dynamo.ab && !(this.werk && this.werk.raeder.some(function (r) { return r.typ === "motor" && r.netz === o.netz; })); }; return o; }
+    },
+    solar: {
+        // Macht aus dem Licht vom Laser Strom
+        name: "Solarzelle", fest: true, dreh: "", strom: true, licht: true,
+        form: function () { return [kasten(0, 0, MASS.solar.b, MASS.solar.h)]; },
+        bau: function (w, t) {
+            var k = w.welt.createBody({ position: V(t.x, t.y) }); k.createFixture({ shape: poly(kasten(0, 0, MASS.solar.b, MASS.solar.h)), friction: 0.5 });
+            return { koerper: k, lichtziel: true, liefert: function () { return this.hell !== undefined; }, leuchte: function () { this.hell = w.zeit; this.benutzt = true; w.melde("strom", t); } };
+        }
+    },
+    lift: {
+        // Mit Strom fährt die schräge Platte hoch. Unten hält die Schiene fest, was darauf liegt, oben rollt es zur Seite. dreh > 0: nach rechts
+        name: "Fahrstuhl", fest: true, dreh: "seite", strom: true,
+        form: function (t) { var m = MASS.lift, s = t.dreh < 0 ? -1 : 1; return [drehe(kasten(0, 0, m.b, m.h), s * m.neig), kasten(s * (m.b + m.wand + 4) / 2, -m.hub / 2 + 14, m.wand, m.hub)]; },
+        feld: function (t) { var m = MASS.lift; return [kasten(0, -m.hub / 2 - 16, m.b, m.hub + 50)].concat(TYPEN.lift.form(t)); },      // der ganze Schacht bleibt frei
+        bau: function (w, t) {
+            var m = MASS.lift, f = TYPEN.lift.form(t), k = w.welt.createBody({ position: V(t.x, t.y) }), p = w.welt.createBody({ type: "kinematic", position: V(t.x, t.y) });
+            k.createFixture({ shape: poly(f[1]), friction: 0, restitution: 0 }); p.createFixture({ shape: poly(f[0]), friction: 0.3, restitution: 0 });
+            return { koerper: k, korb: p, hoehe: 0, vorSchritt: function () {
+                this.hoehe = (t.y / M - p.getPosition().y) * M; var faehrt = this.strom && this.hoehe < m.hub - 1; if (faehrt && !this.faehrt) w.melde("lift", t); this.faehrt = faehrt;
+                p.setLinearVelocity(new pl.Vec2(0, faehrt ? -m.tempo : 0));
+            } };
+        }
+    },
     glocke: {
         // Mitte = Aufhängung, Glocke hängt darunter an einem echten Drehlager
         name: "Glocke", dreh: "",
@@ -570,8 +629,24 @@ function wasserweg(w, tank) {
     }
     return { punkte: p, ziel: ziel, treib: treib, benutzt: benutzt };
 }
-var NASS = { rampe: 1, brett: 1, eis: 1, band: 1, feder: 1, trampolin: 1, kanone: 1, laser: 1, tank: 1, spiegel: 1 };      // daran läuft Wasser entlang
+var NASS = { rampe: 1, brett: 1, eis: 1, band: 1, feder: 1, trampolin: 1, kanone: 1, laser: 1, tank: 1, spiegel: 1, batterie: 1, solar: 1 };      // daran läuft Wasser entlang
 function laenge(p) { for (var l = 0, i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; }
+
+/* ── Strom ───────────────────────────────────────────────── */
+var REICH = 240;      // so weit (px) spannt sich ein Kabel von Mitte zu Mitte
+var KNOPF = { kanone: 1, tank: 1, laser: 1 };      // geht auch ohne Stoß los, wenn Strom ankommt
+// Was nah genug beieinander steht, verbindet sich von selbst. Liefert die Netze und je Netz die kürzesten Kabel
+function netz(teile) {
+    var a = teile.filter(function (t) { return TYPEN[t.typ].strom || KNOPF[t.typ]; }), paare = [], gruppe = a.map(function (_, i) { return i; }), kabel = [], netze = [];
+    if (!a.some(function (t) { return TYPEN[t.typ].strom; })) return { kabel: kabel, netze: netze };
+    a.forEach(function (s, i) { a.slice(i + 1).forEach(function (t, k) { var d = Math.hypot(s.x - t.x, s.y - t.y); if (d <= REICH && (TYPEN[s.typ].strom || TYPEN[t.typ].strom)) paare.push([d, i, i + 1 + k]); }); });
+    paare.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; }).forEach(function (p) {
+        var g = gruppe[p[1]], h = gruppe[p[2]]; if (g === h) return;
+        kabel.push([a[p[1]], a[p[2]]]); gruppe = gruppe.map(function (x) { return x === h ? g : x; });
+    });
+    a.forEach(function (t, i) { if (gruppe.indexOf(gruppe[i]) === i) netze.push(a.filter(function (_, k) { return gruppe[k] === gruppe[i]; })); });
+    return { kabel: kabel, netze: netze };
+}
 
 /* ── Licht ───────────────────────────────────────────────── */
 var GLAS = { rohr: 1, becken: 1, schlauch: 1 };      // Licht geht hindurch
@@ -595,7 +670,7 @@ function lichtweg(w, laser) {
 function strahlen(teile) { if (!teile.some(function (t) { return t.typ === "laser"; })) return []; var w = starte(teile); return w.teile.filter(function (o) { return o.typ === "laser"; }).map(function (o) { return lichtweg(w, o); }); }
 
 // Trifft der Strahl ein Ziel? Bei der Tür zählt nur das Auge
-function trifft(g) { var z = g.ziel; return !!z && (z.typ === "schwebe" || z.typ === "ballon" || z.typ === "tuer" && g.punkte[g.punkte.length - 1][1] <= z.teil.y - MASS.tuer.h / 2); }
+function trifft(g) { var z = g.ziel; return !!z && (z.typ === "schwebe" || z.typ === "ballon" || z.typ === "solar" || z.typ === "tuer" && g.punkte[g.punkte.length - 1][1] <= z.teil.y - MASS.tuer.h / 2); }
 // Hilfe beim Bauen: Ein Spiegel nahe am Strahl rückt mit der Mitte darauf
 function aufStrahl(t, teile) {
     var best = null, weit = 50;
@@ -729,7 +804,7 @@ function starte(teile) {
     });
     w.teile.slice().forEach(function (o) { if (o.ladung) w.teile.push(o.ladung); });      // geladene Kugeln laufen mit wie jede andere
     var zuordnung = new Map();
-    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad", "knopf", "blatt"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
+    w.teile.forEach(function (o) { ["koerper", "brett", "platte", "glocke", "gewicht", "schaleL", "schaleR", "rad", "knopf", "blatt", "korb"].forEach(function (n) { if (o[n]) zuordnung.set(o[n], o); }); });
 
     w.vonKoerper = function (k) { return zuordnung.get(k); };
     var tanks = w.teile.filter(function (o) { return o.typ === "tank"; }), laser = w.teile.filter(function (o) { return o.typ === "laser"; });
@@ -753,7 +828,7 @@ function starte(teile) {
             if (z !== o.auf) { o.auf = z; o.warm = 0; }
             if (!z || !z.lichtziel && z.typ !== "ballon" || z.fertig) return;
             o.warm += dt; w.fliesst = true; if (o.warm < 0.3) return;      // kurz aufwärmen, damit man den Strahl vorher sieht
-            if (z.typ !== "tuer") o.traf = Math.max(o.traf || 0, g.spiegel.length);      // Ballon getroffen, über so viele Spiegel
+            if (z.typ !== "tuer" && z.typ !== "solar") o.traf = Math.max(o.traf || 0, g.spiegel.length);      // Ballon getroffen, über so viele Spiegel
             z.fertig = true; if (z.leuchte) z.leuchte(); else { z.geplatzt = w.zeit; z.beweglich = false; z.benutzt = true; z.koerper.setActive(false); w.melde("platz", z.teil); }
         });
     }
@@ -763,8 +838,17 @@ function starte(teile) {
         if (o.sinn) return;
         var werk = { raeder: [], klemmt: false }, offen = [o]; o.sinn = 1;
         while (offen.length) { var a = offen.pop(); werk.raeder.push(a); raeder.forEach(function (b) { if (b === a || !greift(a.teil, b.teil)) return; if (!b.sinn) { b.sinn = -a.sinn; offen.push(b); } else if (b.sinn === a.sinn) werk.klemmt = true; }); }
-        if (werk.raeder.length > 1) werke.push(werk);
+        if (werk.raeder.length > 1) { werke.push(werk); werk.raeder.forEach(function (r) { r.werk = werk; }); }
     });
+    w.leitung = netz(teile);
+    var netze = w.leitung.netze.map(function (n) { return n.map(function (t) { return w.teile.filter(function (o) { return o.teil === t; })[0]; }); });
+    netze.forEach(function (n, i) { n.forEach(function (o) { o.netz = i; }); });
+    function verteile() {      // 60-mal je Sekunde: Liefert eins im Netz Strom, haben ihn alle
+        netze.forEach(function (n) {
+            var an = n.some(function (o) { return o.liefert && o.liefert(); });
+            n.forEach(function (o) { o.strom = an; if (!an) return; o.versorgt = o.benutzt = true; if (KNOPF[o.typ]) o.drueck(); });
+        });
+    }
     function kopple() {
         werke.forEach(function (g) {
             var i = 0, l = 0; g.raeder.forEach(function (o) { var j = o.rad.getInertia(); i += j; l += j * o.sinn * o.rad.getAngularVelocity(); });
@@ -796,6 +880,7 @@ function starte(teile) {
         var i;
         for (i = 0; i < w.teile.length; i++) if (w.teile[i].vorSchritt) w.teile[i].vorSchritt(DT);
         if (w.schritte % 4 === 0 && (tanks.length || laser.length)) wasserUndLicht();
+        if (netze.length && w.schritte % 4 === 0) verteile();
         welt.step(DT, 8, 4); kopple();
         w.schritte++; w.zeit = w.schritte * DT;
 
@@ -817,8 +902,10 @@ function starte(teile) {
         });
         tmp.length = 0; druck.splice(0).forEach(function (o) { o.drueck(); });
 
-        var tempo = 0;
+        var tempo = 0, dreht = false;
         w.teile.forEach(function (o) {
+            if (o.faehrt) tempo = 1;
+            if (o.rad && (o.typ === "motor" ? [o] : o.werk ? o.werk.raeder : []).some(function (r) { return r.typ === "motor" && r.strom; })) { dreht = true; if (o.typ === "motor" || o.werk) return; }      // dreht sich mit Strom ewig weiter
             [o.beweglich && o.koerper, o.brett, o.schaleL, o.rad, w.zeit < 6 && o.gewicht].forEach(function (k) {
                 if (!k) return;
                 var p = k.getPosition(), v = k.getLinearVelocity();
@@ -836,7 +923,7 @@ function starte(teile) {
             w.spur[n].push([Math.round(p.x * M), Math.round(p.y * M)]);
         });
         w.ruhig = tempo < 0.1 && !w.fliesst ? w.ruhig + DT : 0;
-        if (w.ruhig > 0.6 || w.zeit > MAX_ZEIT) w.fertig = true;
+        if (w.ruhig > (dreht ? 2.5 : 0.6) || w.zeit > MAX_ZEIT) w.fertig = true;
     };
     // Rollt nur noch eine Kugel am leeren Boden aus? Dann darf das Bild vorspulen (das Ergebnis bleibt gleich).
     w.rolltAus = function () {
@@ -849,6 +936,7 @@ function starte(teile) {
             if (o.rad) return Math.abs(o.rad.getAngularVelocity()) < 0.05;
             if (o.schaleL) return Math.abs(o.schaleL.getLinearVelocity().y) < 0.05;
             if (o.gewicht) return w.zeit > 6;      // das Pendel schwingt allein aus
+            if (o.faehrt || o.strom) return false;
             if (!o.beweglich) return o.typ !== "ventilator";
             var p = o.koerper.getPosition(), v = o.koerper.getLinearVelocity();
             if (Math.hypot(v.x, v.y) < 0.05) return true;
@@ -894,5 +982,5 @@ function rechne(teile, bisSieg, laengstens) {
     return w;
 }
 
-return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn, strahlen: strahlen, trifft: trifft, aufStrahl: aufStrahl, richteAus: richteAus, schlauchbogen: schlauchbogen };
+return { B: B, H: H, BODEN: BODEN, M: M, DT: DT, MASS: MASS, TYPEN: TYPEN, umriss: umriss, tiefe: tiefe, kasten: kasten, pruefe: pruefe, stelleAb: stelleAb, SPUR: SPUR, starte: starte, rechne: rechne, greift: greift, raste: raste, flugbahn: flugbahn, strahlen: strahlen, trifft: trifft, aufStrahl: aufStrahl, richteAus: richteAus, netz: netz, REICH: REICH, schlauchbogen: schlauchbogen };
 });

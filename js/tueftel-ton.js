@@ -47,6 +47,8 @@ var TOENE = {
     hahn: function () { piep(420, 260, 0.25, 0.12, "triangle"); hauch(900, 0.22, 3.2, 0.25); },
     platsch: function () { hauch(1300, 0.3, 0.3); piep(500, 180, 0.2, 0.18, "sine"); },
     laser: function () { piep(1500, 700, 0.12, 0.28, "sawtooth"); piep(700, 900, 0.1, 0.4, "sine", 0.1); },
+    strom: function () { piep(120, 120, 0.12, 0.35, "sawtooth"); [660, 880, 1175].forEach(function (f, i) { piep(f, f, 0.12, 0.1, "triangle", i * 0.06); }); },
+    lift: function () { piep(200, 420, 0.16, 1.2, "triangle"); },
     platz: function () { hauch(2200, 0.6, 0.09); piep(300, 90, 0.4, 0.08, "square"); },
     tuer: function () { [523, 784].forEach(function (f, i) { piep(f, f, 0.16, 0.14, "triangle", i * 0.1); }); hauch(500, 0.15, 0.35); },
     kanone: function () { piep(180, 760, 0.42, 0.13, "sine"); hauch(1500, 0.3, 0.16); [988, 1319, 1568].forEach(function (f, i) { piep(f, f, 0.1, 0.14, "triangle", 0.12 + i * 0.07); }); },

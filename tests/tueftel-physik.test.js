@@ -12,9 +12,9 @@ test("Jede Mission hat einen eigenen Titel und ein eigenes Bild, keine Szene üb
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("66 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 66);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 66);
+test("86 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 86);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 86);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk]) assert.ok(t && t.length > 3, l.id);      // tipps.ort ist freiwillig, sonst schreibt das Spiel den Satz
         const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
@@ -58,6 +58,8 @@ const BEISPIEL = {
     raeder: [T("muehlrad", 300, 250), T("zahnrad", 390, 250), T("zahnrad", 480, 250), T("zahnrad", 570, 250), T("kugel", 245, 100)],
     schwimmen: [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130), T("becken", 290, 464), T("kugel", 290, 497)],
     licht: [T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0), T("spiegel", 330, 60, -45), T("spiegel", 830, 60, 45), T("schwebe", 830, 330)],
+    strom: [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("batterie", 282, 145), T("motor", 420, 250, 15), T("lift", 600, 350, 15)],
+    kraftwerk: [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130), T("muehlrad", 350, 320), T("dynamo", 440, 320), T("lift", 620, 400, 15)],
     ohne: [T("domino", 330, 482), T("pendel", 260, 330, -15), T("glocke", 420, 420)]
 };
 for (const a of A) test("Auftrag " + a.id + " ist lösbar und nicht geschenkt", () => {
@@ -139,8 +141,11 @@ test("Neue Teile kommen erst einzeln, dann zu zweit; ab Level 34 braucht jedes L
     assert.deepEqual(LEVEL.slice(20, 25).map((l) => [l.id, l.par]), [["knopf", 1], ["luftknopf", 1], ["zielen", 1], ["kette", 2], ["hohewand", 2]]);
     assert.deepEqual(LEVEL.slice(25, 32).map((l) => [l.id, l.par]), [["hahn", 1], ["schlauch", 1], ["rinne", 1], ["schwimmt", 1], ["eimer", 1], ["wasserrad", 1], ["uferlos", 2]]);
     assert.deepEqual(LEVEL.slice(32, 37).map((l) => [l.id, l.par]), [["spiegel", 1], ["lichttuer", 1], ["zweispiegel", 2], ["lichtkanone", 2], ["wasserlicht", 2]]);
-    LEVEL.forEach((l, i) => assert.ok(i < 34 ? l.par <= 2 : l.par >= 2, l.id)); assert.ok(LEVEL.slice(57).every((l) => l.par >= 3)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
-    const da = new Set(LEVEL.slice(0, 34).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
+    // Strom beginnt wieder leicht (jedes neue Teil bekommt ein eigenes Level), das letzte Kapitel ist das schwerste
+    assert.deepEqual(LEVEL.slice(37, 47).map((l) => [l.id, l.par]), [["strom", 1], ["kabel", 1], ["fahrstuhl", 1], ["motor", 1], ["getriebe", 1], ["solar", 1], ["dynamo", 1], ["stromkanone", 2], ["stromlicht", 2], ["oben", 2]]);
+    assert.deepEqual(LEVEL.slice(76).map((l) => [l.id, l.par]), [["wasserkraft", 3], ["sonnenlift", 3], ["kettenkraft", 3], ["stromschuss", 3], ["beide", 3], ["staffel", 3], ["lichtwerk", 4], ["anstoss", 4], ["umweg", 4], ["kraftwerk", 5]]);
+    LEVEL.forEach((l, i) => assert.ok(i < 34 ? l.par <= 2 : i >= 37 && i < 47 || l.par >= 2, l.id)); assert.ok(LEVEL.slice(67).every((l) => l.par >= 3)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
+    const da = new Set(LEVEL.slice(0, 34).concat(LEVEL.slice(37, 47)).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
 });
 /* ── Wasser und Licht ── */
 const HAHN = [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130)], LASER = [T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0)];
@@ -171,6 +176,34 @@ test("Spiegelhilfe: rückt auf den Strahl und richtet sich aufs Ziel aus, die Re
 });
 test("Versionsnummer im Tüftelspiel ist dieselbe wie in der App", () => {
     const v = (f, r) => r.exec(fs.readFileSync(path.join(wurzel, f), "utf8"))[1]; assert.equal(v("js/tueftel-spiel.js", /var VERSION = "([^"]+)"/), v("js/app.js", /var APP_VERSION = "([^"]+)"/));
+});
+const BATT = [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("batterie", 282, 145)], mitStrom = (t, s) => P.rechne(t, false, s || 14);
+test("Strom: Kabel reichen genau bis zur Grenze, eine Rolle schließt die Lücke, ohne Stoß fließt nichts", () => {
+    const nah = T("lift", 282 + P.REICH, 145, 15), fern = T("lift", 700, 300, 15);
+    assert.equal(P.netz([BATT[2], nah]).kabel.length, 1); assert.equal(P.netz([BATT[2], { ...nah, x: nah.x + 1 }]).kabel.length, 0);
+    assert.equal(mitStrom([...BATT, fern]).teile[3].hoehe, 0); assert.ok(mitStrom([...BATT, fern, T("kabel", 490, 220)]).teile[3].hoehe > 195);
+    assert.equal(mitStrom([BATT[2], T("lift", 460, 300, 15)]).teile[1].hoehe, 0);      // niemand drückt den Knopf
+    assert.equal(P.netz([T("laser", 100, 472), T("tank", 200, 300)]).kabel.length, 0);      // alte Level ohne Strom-Teile bleiben, wie sie waren
+});
+test("Strom: Netz hängt nicht von der Reihenfolge der Teile ab und braucht je Netz ein Kabel weniger als Teile", () => {
+    for (const l of LEVEL.filter((l) => l.fest.some((t) => P.TYPEN[t.typ].strom))) { const a = l.fest.concat(l.loesung), g = (t) => P.netz(t).netze.map((n) => n.map((x) => x.typ + x.x + "," + x.y).sort().join()).sort(); assert.deepEqual(g(a), g(a.slice().reverse())); const n = P.netz(a); assert.equal(n.kabel.length, n.netze.reduce((s, x) => s + x.length - 1, 0)); }
+});
+test("Strom: Batterie ist nach acht Sekunden leer, der Motor dreht in Pfeilrichtung, Nachbarräder gegenläufig", () => {
+    for (const s of [15, -15]) { const w = mitStrom([...BATT, T("motor", 420, 250, s), T("zahnrad", 510, 250)], 3); assert.ok(w.teile[3].rad.getAngle() * s > 3); assert.ok(w.teile[4].rad.getAngle() * s < -3); }
+    const w = P.starte([...BATT, T("motor", 420, 250, 15), T("muehlrad", 800, 300), T("ventilator", 600, 100)]); let an = 0; for (let i = 0; i < 240 * 14; i++) { w.schritt(); if (w.fertig) break; if (w.teile[3].strom) an++; } assert.ok(an / 240 <= 8.1);
+});
+test("Dynamo: liefert nur, solange er sich dreht, und treibt nie den eigenen Motor (kein Perpetuum mobile)", () => {
+    const wasser = [T("kugel", 40, 80), T("rampe", 105, 135, 15), T("tank", 290, 130), T("muehlrad", 350, 320), T("dynamo", 440, 320)];
+    assert.ok(mitStrom([...wasser, T("lift", 620, 400, 15)]).teile[5].hoehe > 195); assert.equal(mitStrom([wasser[3], wasser[4], T("lift", 620, 400, 15)]).teile[2].hoehe, 0);
+    const stoss = P.starte([T("kugel", 200, 60), T("muehlrad", 230, 250), T("dynamo", 320, 250), T("motor", 410, 250, 15)]); let an = 0; while (!stoss.fertig) { stoss.schritt(); if (stoss.teile[3].strom) an++; } assert.equal(an, 0); assert.ok(stoss.teile[1].gedreht);
+});
+test("Solarzelle: Licht wird zu Strom. Strom zündet auch Kanone, Tank und Laser ohne Stoß", () => {
+    assert.ok(mitStrom([T("kugel", 70, 370), T("rampe", 130, 440, 30), T("laser", 330, 472, 0), T("spiegel", 330, 150, -45), T("solar", 640, 150), T("lift", 760, 350, 15)]).teile[5].hoehe > 195);
+    for (const typ of ["kanone", "tank", "laser"]) assert.ok(mitStrom([...BATT, { ...T(typ, 460, 260), kraft: 1 }]).teile[3].los > 0, typ);
+});
+test("Fahrstuhl: wirft die Kugel oben zur Pfeilseite ab, bleibt ohne Strom unten", () => {
+    for (const s of [15, -15]) { const w = mitStrom([...BATT, T("lift", 470, 280, s), T("kugel", 470, 252)], 5); assert.ok(w.spur[4].some((p) => p[1] < 100)); assert.ok(w.spur[4].some((p) => p[1] < 160 && (p[0] - 470) * s > 80)); assert.ok(!w.spur[4].some((p) => p[1] < 160 && (p[0] - 470) * s < -40)); }
+    assert.equal(mitStrom([T("lift", 470, 300, 15), T("kugel", 470, 272)], 5).teile[0].hoehe, 0);
 });
 test("Laser: verdeckte Mündung bleibt dunkel, nur das Auge öffnet die Tür", () => {
     for (const y of [421, 425, 429, 433]) { const s = P.strahlen([T("laser", 300, 472, 0), T("rampe", 300, y, 0)])[0]; assert.equal(s.ziel.typ, "rampe"); assert.ok(s.punkte.every((q) => q[1] > 400)); }

@@ -18,6 +18,7 @@ module.exports = function (grund) {
     }
     const alle = [...orte.values()];
     return (t) => {
+        if (P.TYPEN[t.typ].strom || /^(kanone|tank|laser)$/.test(t.typ) && grund.some((o) => P.TYPEN[o.typ].strom)) return false;      // Strom wirkt über Kabel
         if (!P.TYPEN[t.typ].fest || t.typ === "feder" || P.TYPEN[t.typ].zahn && grund.some((o) => P.TYPEN[o.typ].zahn)) return false;      // Zahnräder wirken auch ohne Kugel
         const w = t.typ === "kanone" || t.typ === "laser" ? 0 : (t.dreh || 0) * Math.PI / 180, c = Math.cos(w), s = Math.sin(w),      // der Sockel von Kanone und Laser dreht sich nicht mit
              luft = t.typ === "ventilator", b = (luft ? 30 : 95) + 60, h = ({ ventilator: 46, rohr: 60, zahnrad: 52, muehlrad: 82, band: 14, kanone: 62, laser: 62 }[t.typ] || 7) + 60;

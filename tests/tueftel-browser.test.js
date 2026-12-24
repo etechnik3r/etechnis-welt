@@ -321,7 +321,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Flaches Handy: Alle Teile beim freien Bauen erreichbar, die hinteren über „Mehr“", async () => {
         const p = await seite(667, 375); await H.oeffne(p, basis, FREI); const alle = async () => p.locator(".stueck[data-typ]").evaluateAll((b) => b.map((x) => x.dataset.typ));
-        let a = await alle(); for (let n = 0; n < 9; n++) { const m = p.locator(".stueck.mehr"); if ((await m.textContent()) === "Zurück") { await m.click(); break; } await m.click(); a = a.concat(await alle()); } assert.equal(new Set(a).size, 27);
+        let a = await alle(); for (let n = 0; n < 9; n++) { const m = p.locator(".stueck.mehr"); if ((await m.textContent()) === "Zurück") { await m.click(); break; } await m.click(); a = a.concat(await alle()); } assert.equal(new Set(a).size, 33);
         await H.setze(p, { typ: "aufzug", x: 400, y: 200, dreh: 0 }, 0); assert.equal((await H.zustand(p)).teile[0].typ, "aufzug"); await p.screenshot({ path: process.env.BILD || "/dev/null", type: "png" }); await zu(p);
     });
     pruefe("Alter Spielstand: Hinweis-Stufen werden übernommen", async () => {
@@ -415,7 +415,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
                 for (const [typ, gut, wie] of r) { assert.ok(gut, `${b}x${h} ${typ} ${wie}`); if (typ) da.add(typ); }
                 const m = p.locator(".stueck.mehr"); if (!await m.count() || (await m.textContent()) === "Zurück") break; await m.click();
             }
-            assert.equal(da.size, 27, b + "x" + h); await zu(p);
+            assert.equal(da.size, 33, b + "x" + h); await zu(p);
         }
     });
     pruefe("Entwicklermodus: fünf Tipps auf die Version öffnen alle Level, bleibt nach dem Neuladen, lässt sich ausschalten", async () => {
@@ -557,7 +557,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         return !r.width || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > Math.min(k.bottom, innerHeight) + 1 || !o || !e.contains(o);
     }).map((e) => e.dataset.typ || e.id));
     const LANG = "Eine Glocke klingelt schon, die andere noch nicht. Schau auf die roten Punkte: Der Ballon trifft deinen Dominostein nicht. Soll ich dir helfen? Drück auf Tipp!";
-    for (const [von, bis] of [[0, 14], [14, 28], [28, 41], [41, 54], [54, 66]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
+    for (const [von, bis] of [[0, 14], [14, 28], [28, 41], [41, 54], [54, 70], [70, 86]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
         const p = await seite(412, 700, { touch: true }), schlecht = [];
         for (let i = von; i < bis; i++) {
             await p.setViewportSize({ width: 412, height: 700 }); await H.oeffne(p, basis, i);
@@ -583,7 +583,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
                 assert.deepEqual((await versteckt(p)).filter((x) => h < 400 || !/start|lupe/.test(x)), [], b + "x" + h); for (const t of await p.locator(".stueck[data-typ]").evaluateAll((l) => l.map((e) => e.dataset.typ))) da.add(t);
                 const m = p.locator(".stueck.mehr"); if (await m.count()) await m.click(); else break;
             }
-            assert.equal(da.size, 27, b + "x" + h);
+            assert.equal(da.size, 33, b + "x" + h);
         }
         await zu(p);
     });

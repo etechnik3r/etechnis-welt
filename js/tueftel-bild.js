@@ -261,6 +261,45 @@ var MALE = {
         c.beginPath(); c.arc(0, -m.oben, m.r - 1, 0, 7); voll(c, rad(c, -8, -m.oben - 9, 2, m.r * 1.5, ["#d8efff", "#6fb8ff", "#2f7fd6"]), "#1f4f8f"); c.beginPath(); c.ellipse(-9, -m.oben - 11, 5, 8, 0.6, 0, 7); c.fillStyle = "rgba(255,255,255,0.85)"; c.fill();
         c.save(); c.translate(0, m.unten); MALE.kugel(c, {}); c.restore();
     },
+    batterie: function (c, o) {
+        var m = MASS.batterie, a = m.b / 2, h = m.h / 2, voll4 = Math.ceil((o.rest === undefined ? 1 : Math.max(0, o.rest)) * 4), i;
+        druckknoepfe(c, a, h + 2, o.an !== undefined && o.an);
+        [-1, 1].forEach(function (s) { rund(c, s * 22 - 9, -h - 7, 18, 12, 3); voll(c, "#dfe8ef", "#4a5d70", 2.4); });
+        rund(c, -a + 1, -h + 1, m.b - 2, m.h - 2, 9); voll(c, lin(c, 0, -h, 0, h, ["#4b5a72", "#2b3648", "#18202c"]), "#0c1118"); c.save(); rund(c, -a + 2, -h + 2, m.b - 4, m.h - 4, 8); c.clip(); c.fillStyle = "#f7b51e"; c.fillRect(-a, -h, m.b, 17); c.restore();
+        strich(c, "#4a2f00", 3.2, [[-27, -h + 9], [-17, -h + 9]]); strich(c, "#4a2f00", 3.2, [[17, -h + 9], [27, -h + 9]]); strich(c, "#4a2f00", 3.2, [[22, -h + 4], [22, -h + 14]]);
+        for (i = 0; i < 4; i++) { rund(c, -33 + i * 17, -2, 13, 20, 3); voll(c, i < voll4 ? "#5fe07f" : "#3a4558", i < voll4 ? "#0d4a1f" : "#8fa2b3", 2); }      // Ladung
+        if (o.fest) { schraube(c, -a + 8, h - 6); schraube(c, a - 8, h - 6); }
+    },
+    kabel: function (c, o) {
+        var r = MASS.kabel.r, i; c.beginPath(); c.arc(0, 0, r - 1, 0, 7); voll(c, rad(c, -8, -9, 2, r * 1.4, ["#ff9a5c", "#ee5f1f", "#a83a08"]), "#571c02", 2.6);
+        for (i = 0; i < 3; i++) { c.beginPath(); c.arc(0, 0, r - 6 - i * 3.4, 0, 7); c.lineWidth = 1.8; c.strokeStyle = "rgba(87,28,2,0.6)"; c.stroke(); }
+        c.beginPath(); c.arc(0, 0, 13, 0, 7); voll(c, o.strom ? "#fff27a" : "#f4f8fb", "#4a5d70", 2.4); blitz(c, 0, 0, 0.62, o.strom ? "#c47200" : "#4a5d70"); if (o.fest) schraube(c, 0, -r + 6);
+    },
+    motor: function (c, o) {
+        var s = o.dreh < 0 ? -1 : 1, i; zaehne(c, o, ["#a9d2ff", "#4c93ea", "#1f5cb0"], "#0d2f63"); speichen(c, o, "#0d2f63", 31);
+        c.beginPath(); c.arc(0, 0, 19, 0, 7); voll(c, o.strom ? "#fff27a" : "#eef4f8", "#26323e", 2.6); blitz(c, 0, 0, 0.8, o.strom ? "#c47200" : "#4a5d70");
+        // Pfeile außen herum: So herum dreht er sich
+        for (i = 0; i < 2; i++) { c.save(); c.rotate(i * Math.PI - Math.PI / 2); c.scale(1, s); [["#fff", 9], ["#b3261e", 4.6]].forEach(function (k) { c.beginPath(); c.arc(0, 0, 38, -0.62, 0.5); c.lineWidth = k[1]; c.strokeStyle = k[0]; c.lineCap = "round"; c.stroke(); c.beginPath(); c.moveTo(41, 11); c.lineTo(33, 21); c.lineTo(27, 9); c.lineJoin = "round"; c.stroke(); }); c.restore(); }
+    },
+    dynamo: function (c, o) {
+        zaehne(c, o, ["#ffc4e0", "#ee6faa", "#a83270"], "#5c1238"); speichen(c, o, "#5c1238", 31);
+        c.beginPath(); c.arc(0, 0, 19, 0, 7); voll(c, o.strom ? "#fff27a" : "#3a4558", "#26323e", 2.6); blitz(c, 0, 0, 0.8, o.strom ? "#c47200" : "#fff");      // Lämpchen leuchtet, wenn er liefert
+    },
+    solar: function (c, o) {
+        var m = MASS.solar, a = m.b / 2, h = m.h / 2, i; rund(c, -a + 1, -h + 1, m.b - 2, m.h - 2, 6); voll(c, "#dfe8ef", "#4a5d70", 2.6);
+        rund(c, -a + 7, -h + 7, m.b - 14, m.h - 14, 3); c.fillStyle = o.hell ? lin(c, -a, -h, a, h, ["#6fc3ff", "#fff27a", "#3b7de0"]) : lin(c, -a, -h, a, h, ["#3b7de0", "#1b3f94", "#122a68"]); c.fill();
+        for (i = 1; i < 4; i++) strich(c, "#cfe2ff", 1.8, [[-a + 7 + i * 19.5, -h + 8], [-a + 7 + i * 19.5, h - 8]]); strich(c, "#cfe2ff", 1.8, [[-a + 8, 0], [a - 8, 0]]);
+        c.beginPath(); c.arc(0, 0, 11, 0, 7); voll(c, "#ffd84a", "#7a5200", 2.2); for (i = 0; i < 8; i++) { c.save(); c.rotate(i * Math.PI / 4); strich(c, "#ffd84a", 3, [[15, 0], [19, 0]]); c.restore(); } if (o.fest) { schraube(c, -a + 7, -h + 7); schraube(c, a - 7, h - 7); }
+    },
+    lift: function (c, o) {
+        var m = MASS.lift, s = o.dreh < 0 ? -1 : 1, x = s * (m.b + m.wand + 4) / 2, y = o.hoehe || 0, i, b = m.b / 2;
+        c.save(); c.setLineDash([3, 9]); strich(c, "rgba(74,93,112,0.55)", 3, [[-s * (b - 6), -m.hub], [-s * (b - 6), 0]]); c.setLineDash([]); c.restore();      // so weit fährt er
+        rund(c, x - m.wand / 2, -m.hub + 14, m.wand, m.hub, 4); c.save(); c.translate(0, 0); voll(c, lin(c, x - 5, 0, x + 5, 0, ["#f4f8fb", "#c3d0db", "#8fa2b3"]), "#4a5d70"); c.restore();
+        for (i = 0; i < 7; i++) strich(c, "#4a5d70", 1.6, [[x - 2.5, 4 - i * 26], [x + 2.5, 4 - i * 26]]);
+        c.save(); c.translate(0, -y); c.rotate(s * m.neig * RAD); rund(c, -b + 1, -m.h / 2, m.b - 2, m.h, 4); voll(c, lin(c, 0, -6, 0, 6, ["#d3b6ff", "#8b52da", "#57239c"]), "#2d0c5e"); c.restore();
+        c.save(); c.translate(0, -y + 19); c.beginPath(); c.arc(0, 0, 11, 0, 7); voll(c, o.strom ? "#fff27a" : "#eef4f8", "#26323e", 2.2); c.beginPath(); c.moveTo(-5.5, 3); c.lineTo(0, -4); c.lineTo(5.5, 3); c.lineWidth = 3.4; c.lineCap = c.lineJoin = "round"; c.strokeStyle = o.strom ? "#c47200" : "#4a5d70"; c.stroke(); c.restore();
+        if (o.fest) schraube(c, x, 8);
+    },
     glocke: function (c, o) {
         var m = MASS.glocke, oy = m.arm - 14, b = m.b / 2, u = oy + m.h;
         c.save(); c.rotate(o.pendel || 0);
@@ -274,6 +313,16 @@ var MALE = {
         rund(c, -13, -8, 26, 13, 5); voll(c, lin(c, 0, -8, 0, 5, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); schraube(c, 0, -1.500);
     }
 };
+function blitz(c, x, y, s, farbe) { c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); [[4, -17], [-10, 3], [-1, 3], [-4, 17], [10, -4], [1, -4]].forEach(function (p) { c.lineTo(p[0], p[1]); }); c.closePath(); c.fillStyle = farbe; c.fill(); c.restore(); }
+// Durchhängendes Kabel zwischen zwei Teilen. Mit Strom gelb, und kleine Blitze wandern darauf
+function klemme(t) { var m = MASS.lift; return t.typ === "lift" ? { x: t.x + (t.dreh < 0 ? -1 : 1) * (m.b + m.wand + 4) / 2, y: t.y + 8 } : t; }      // am Fahrstuhl hängt das Kabel an der Schiene
+function leitung(c, s, t, an, zeit, neu) {
+    s = klemme(s); t = klemme(t);
+    var l = Math.hypot(s.x - t.x, s.y - t.y), mx = (s.x + t.x) / 2, my = (s.y + t.y) / 2 + 18 + l * 0.14, i; c.save(); c.lineCap = "round";
+    [["#fff", neu ? 13 : 0], [an ? "#7a5200" : "#26323e", 7], [an ? "#ffd21f" : "#6f8296", 3.4]].forEach(function (k) { if (!k[1]) return; c.beginPath(); c.moveTo(s.x, s.y); c.quadraticCurveTo(mx, my, t.x, t.y); c.lineWidth = k[1]; c.strokeStyle = k[0]; c.stroke(); });
+    if (an) for (i = 0; i < Math.max(2, Math.round(l / 60)); i++) { var n = Math.max(2, Math.round(l / 60)), u = ((zeit || 0) * 0.8 + i / n) % 1, v = 1 - u, x = v * v * s.x + 2 * u * v * mx + u * u * t.x, y = v * v * s.y + 2 * u * v * my + u * u * t.y; blitz(c, x, y, 0.95, "#7a3d00"); blitz(c, x, y, 0.62, "#fff"); }
+    c.restore();
+}
 // Dicke rote Druckknöpfe in heller Fassung, links und rechts an Kanone, Tank und Laser
 function druckknoepfe(c, a, u, gedrueckt) {
     [-1, 1].forEach(function (s) {
@@ -398,5 +447,5 @@ function wind(c, o, zeit, blass) {
     }
     c.restore();
 }
-root.TueftelBild = { merkeZaehne: merkeZaehne, teil: teil, rahmen: rahmen, symbol: symbol, leinwand: leinwand, halter: halter, wasser: wasser, strahl: strahl, fetzen: fetzen, hintergrund: hintergrund, wind: wind, rund: rund, lin: lin, rad: rad, strich: strich, TINTE: TINTE, schatten: function (m) { schattenMass = m; } };
+root.TueftelBild = { merkeZaehne: merkeZaehne, teil: teil, rahmen: rahmen, symbol: symbol, leinwand: leinwand, halter: halter, wasser: wasser, strahl: strahl, leitung: leitung, fetzen: fetzen, hintergrund: hintergrund, wind: wind, rund: rund, lin: lin, rad: rad, strich: strich, TINTE: TINTE, schatten: function (m) { schattenMass = m; } };
 })(typeof self !== "undefined" ? self : this);
