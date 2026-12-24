@@ -440,7 +440,7 @@
     {
       "id": "knopf",
       "name": "Der rote Knopf",
-      "aufgabe": "Ein neues Teil: die Konfetti-Kanone! Lass die Kugel gegen einen roten Knopf rollen.",
+      "aufgabe": "Ein neues Teil: die Konfetti-Kanone! Lass die Kugel gegen den roten Knopf an ihrer Seite rollen.",
       "fest": [
         {"typ": "kugel", "x": 150, "y": 200},
         {"typ": "kanone", "x": 560, "y": 472, "dreh": 30, "kraft": 2},
@@ -494,8 +494,8 @@
         {"typ": "kanone", "x": 640, "y": 470, "dreh": 15, "kraft": 3, "wozu": "Sie schleudert ihre Kugel hoch bis zur Glocke."}
       ],
       "tipps": {"denk": "Die Punkte zeigen dir, wohin die Kugel fliegt. Mit den drei Balken änderst du die Stärke."},
-      "warum": "Je stärker die Feder gespannt ist, desto schneller startet die Kugel. Und wer schneller startet, kommt höher.",
-      "mission": {"bild": "leuchtturm", "x": 400, "y": 180, "titel": "Der Leuchtturm ist dunkel!", "text": "Ein kleines Schiff findet den Hafen nicht. Schalte mit der Glocke das Licht an!", "erfolg": "Hurra! Das Licht zeigt dem Schiff den Weg!"}
+      "warum": "Je stärker die Feder gespannt ist, desto schneller startet die Kugel. Zielt die Kanone gleich, fliegt eine schnellere Kugel höher und weiter.",
+      "mission": {"bild": "ufo", "x": 400, "y": 180, "titel": "Das Ufo sitzt fest!", "text": "Das kleine Ufo hat keine Energie mehr. Wirf mit dem Glockenklang seinen Antrieb an!", "erfolg": "Bsss! Das Ufo hebt wieder ab!"}
     },
     {
       "id": "kette",
@@ -541,7 +541,7 @@
         {"typ": "kanone", "x": 370, "y": 470, "dreh": 15, "kraft": 3, "wozu": "Sie schießt ihre Kugel über die hohe Wand."}
       ],
       "tipps": {"denk": "Die Wand reicht fast bis oben. Muss die Kanone steil oder flach zielen?"},
-      "warum": "Steil und mit voller Stärke fliegt die Kugel am höchsten. Die Schwerkraft bremst sie, bis sie umkehrt und hinter der Wand herunterfällt.",
+      "warum": "Steil und mit voller Stärke fliegt die Kugel am höchsten. Die Schwerkraft bremst sie, bis sie nicht mehr steigt. Dann fällt sie hinter der Wand wieder herunter.",
       "mission": {"bild": "party", "x": 250, "y": 160, "titel": "Das Fest kann nicht anfangen!", "text": "Alles ist geschmückt, aber die Lichter sind aus. Läute das große Werkstattfest ein!", "erfolg": "Juhu! Das Werkstattfest beginnt!"}
     },
     {

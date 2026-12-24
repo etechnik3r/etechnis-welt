@@ -493,6 +493,7 @@ function sagUngueltig(t) {
 }
 
 /* ── Griffe am gewählten Teil ────────────────────────────── */
+var griffOrt = {};
 function zeigGriffe() {
     var g = $("griffe"); g.hidden = !wahl || !!lauf || !!(zug && zug.t);
     if (g.hidden) return;
@@ -502,29 +503,37 @@ function zeigGriffe() {
     // Platz suchen, der möglichst wenig andere Teile verdeckt: unten, oben, daneben
     var mx = (r.x + r.b / 2) * mass, my = (r.y + r.h / 2) * mass, x0 = r.x * mass, x1 = (r.x + r.b) * mass, y0 = r.y * mass, y1 = (r.y + r.h) * mass, best = null;
     var bahn = wahl.typ === "kanone" ? P.flugbahn(wahl, alle()) : [];
-    [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60]].forEach(function (p, i) {
+    [[mx - b / 2, y1 + 10], [mx - b / 2, y0 - h - 10], [x0 - b - 10, my - h / 2], [x1 + 10, my - h / 2], [x0 - b, y0 - h], [x1, y0 - h], [mx - b / 2, y0 - h - 60], [2, 2], [W - b, 2], [2, H - h], [W - b, H - h]].forEach(function (p, i) {
         var x = Math.max(2, Math.min(W - b - 2, p[0])), y = Math.max(2, Math.min(H - h - 2, p[1])), k = P.kasten((x + b / 2) / mass, (y + h / 2) / mass, b / mass, h / mass), last = i;
         alle().forEach(function (t) { P.umriss(t).forEach(function (u) { if (P.tiefe(k, u) > 0) last += t === wahl ? 60 : 25; }); });
         var s = schubpfeil(wahl); if (s && P.tiefe(k, P.kasten(wahl.x + s[0] * 82, wahl.y + s[1] * 82, 40, 40)) > 0) last += 40;      // Pfeil frei lassen
         bahn.forEach(function (q) { if (P.tiefe(k, P.kasten(q[0], q[1], 8, 8)) > 0) last += 4; });      // Flugbahn frei lassen
         if (!best || last < best[2]) best = [x, y, last];
     });
+    // Beim Zielen bleiben die Knöpfe an ihrem Platz, sonst tippt man beim zweiten Mal daneben
+    var ort = [wahl.typ, wahl.x, wahl.y, W, H].join(); if (wahl.typ === "kanone" && griffOrt.fuer === ort) best = griffOrt.best; griffOrt = { fuer: ort, best: best };
     g.style.left = best[0] + "px"; g.style.top = best[1] + "px";
 }
 function zeigKraft(b, n) { b.dataset.n = n; b.setAttribute("aria-label", "Stärke " + n + " von 3. Ändern"); }
 function kraftwechsel() {
     var i = teile.indexOf(wahl); if (i < 0 || !wahl.kraft) return;
     merke(); teile[i] = wahl = Object.assign({}, wahl, { kraft: wahl.kraft % P.TYPEN[wahl.typ].stufen + 1 }); Ton.spiele("dreh");
-    if (!geaendert()) sag("Stärke " + wahl.kraft + " von 3. " + ["Die Kugel fliegt nicht weit.", "Die Kugel fliegt höher und weiter.", "Mehr geht nicht: Die Kugel fliegt ganz weit!"][wahl.kraft - 1]);
+    if (!geaendert()) sag("Stärke " + wahl.kraft + " von 3. " + ["Die Kugel startet langsam.", "Die Kugel startet schneller.", "Jetzt startet sie am schnellsten!"][wahl.kraft - 1], true);
 }
+var anschlag = -1e9;
 function drehe(grad) {
     if (!wahl) return;
     var i = teile.indexOf(wahl); if (i < 0) return;
+    var g = P.TYPEN[wahl.typ].grenze;
+    if (g) {      // so weit drehen, wie es geht. Am Anschlag nur einmal Bescheid sagen, nicht bei jeder Bewegung
+        var ziel = Math.max(-g, Math.min(g, wahl.dreh + grad)); if (Math.abs(grad) > 120) return;
+        if (ziel === wahl.dreh) { if (performance.now() - anschlag > 1500) { Ton.spiele("nein"); sag("Tiefer zielt die Kanone nicht."); } anschlag = performance.now(); return; }
+        grad = ziel - wahl.dreh;
+    }
     merke();
     var t = Object.assign({}, wahl);
     if (P.TYPEN[t.typ].dreh === "seite") t.dreh = t.dreh < 0 ? 15 : -15;
     else if (P.TYPEN[t.typ].dreh === "frei") { t.dreh = ((t.dreh + grad) % 360 + 540) % 360 - 180; if (t.dreh === -180) t.dreh = 180;
-        var g = P.TYPEN[t.typ].grenze; if (g && Math.abs(t.dreh) > g) { verlauf.pop(); Ton.spiele("nein"); sag("Weiter geht es nicht. Ganz nach unten kann die Kanone nicht zielen."); return; }
     }
     else return;
     var andere = L.fest.concat(teile.filter(function (x) { return x !== wahl; }));
@@ -634,6 +643,8 @@ function fehlversuch(w) {
     else if (gerade(w, "rampe") && a === "liegt" && laeufer(w) === "kugel") text = !dosis ? "Schau dir deine Rampe an. Was macht die Kugel dort?" : "Auf einer flachen Rampe rollt nichts von selbst los." + (dosis > 1 ? " Dreh sie schräg!" : "");
     else if (steht(w) && !(ungenutzt && /ventilator|pendel/.test(ungenutzt.typ))) text = der(w) + " bewegt sich nicht. Was fehlt? Oder ist etwas im Weg?";
     else if (still) text = "Die Konfetti-Kanone hat nicht gezündet. Etwas muss gegen einen roten Knopf stoßen!";
+    else if (w.teile.some(function (o) { return o.verstopft; })) text = "Vor der Kanone ist kein Platz. Die Kugel kommt nicht heraus!";
+    else if (w.teile.some(function (o) { return o.los !== undefined && teile.indexOf(o.teil) >= 0; })) text = "Die Kanone hat geschossen, aber nicht getroffen. Ziel anders oder ändere die Stärke!";
     else if (ungenutzt) text = ungenutzt.typ === "ventilator" ? "Der Wind trifft nichts. Wohin zeigt sein Pfeil?" : ungenutzt.typ === "pendel" ? "Das Pendel trifft nichts. Häng es an eine andere Stelle!" : "Schau auf die roten Punkte: " + (P.SPUR[ungenutzt.typ] ? "Wohin fällt d" + NOCH[ungenutzt.typ] + "?" : vieleLaeufer(w) ? "Nichts trifft d" + NOCH[ungenutzt.typ] + "." : der(w) + " trifft d" + NOCH[ungenutzt.typ] + " nicht.");
     else if (knapp(w) < 70) text = "Ganz knapp vorbei! Verändere nur eine Kleinigkeit.";
     else if (a !== "liegt" && !klemmt) text = der(w, true) + " ist " + a + " aus dem Bild verschwunden. Schau auf die roten Punkte!";
@@ -671,7 +682,7 @@ function dosiere() {
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
     if (!mehr || neu < 0 || da >= L.loesung.length || z.every(Boolean)) return "";      // alles da, nur nicht genau genug: dann sagt rat(), dass ein kleines Stück fehlt
     var wer = werfall(L.loesung[neu].typ), fehlt = L.loesung.length - da;
-    if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! Wie geht es weiter?";
+    if (L.loesung.length < 3) return "Super, " + wer + " sitzt schon gut! " + (teile.length >= L.loesung.length && L.loesung[neu].typ !== "kanone" && teile.some(function (t) { return t.typ === "kanone"; }) ? "Jetzt kommt es auf die Kanone an: Ziel anders oder ändere die Stärke!" : "Wie geht es weiter?");
     // Lange Maschinen: sagen, was so bleiben soll und wie weit es noch ist. Liegen noch andere eigene Teile da, zählt Fips nicht: Sie können auf eigenem Weg helfen
     return "Super, " + wer + " sitzt! Lass " + { die: "sie", der: "ihn", das: "es" }[wer.slice(0, 3)] + " so." + (teile.length > da ? "" : fehlt > 1 ? " Es fehlen noch " + ["zwei", "drei"][fehlt - 2] + " Teile." : " Jetzt fehlt nur noch ein Teil.");
 }
@@ -1137,7 +1148,7 @@ function maleLauf() {
         if (o.typ === "wippe") b.kipp = o.brett.getAngle();
         if (o.gewicht) b.pendel = o.gewicht.getAngle();
         if (o.teil.geladen && !o.beweglich) return;      // steckt noch in der Kanone, die malt sie mit
-        if (o.ladung) { b.dreh = o.teil.dreh; b.kraft = o.teil.kraft; if (o.los !== undefined) { b.leer = true; b.knall = w.zeit - o.los; } }
+        if (o.ladung) { b.dreh = o.teil.dreh; b.kraft = o.teil.kraft; if (o.los !== undefined) { b.knall = w.zeit - o.los; } }
         if (o.rad) b.rad = o.rad.getAngle();
         if (o.laeuft) { b.laeuft = o.laeuft; b.zeit = w.zeit; }
         if (o.schaleL) b.links = o.schaleL.getPosition().y * P.M - b.y;
@@ -1160,7 +1171,7 @@ function takt(jetzt) {
         if (L.frei && w.schritte - (lauf.geprueft || 0) > 60) { lauf.geprueft = w.schritte; pruefeAuftraege(w); }
         male(jetzt);
         if (w.gewonnen && !L.frei) { if (jetzt - lauf.sieg > 2400) { beende(); geschafft(w); } }
-        else if (w.fertig) { lauf.aus = lauf.aus || jetzt; if (jetzt - lauf.aus > 500) { if (L.frei) pruefeAuftraege(w); var neuer = lauf.auftrag; beende(); if (L.frei) { zeigVorrat(); if (neuer) sag("Geschafft! " + L.aufgabe, true); else sag(w.gewonnen ? "Klingeling! Und was baust du jetzt?" : "Fertig gelaufen. Verändere etwas und probier es nochmal!"); } else fehlversuch(w); } }
+        else if (w.fertig) { lauf.aus = lauf.aus || jetzt; if (jetzt - lauf.aus > 500) { if (L.frei) pruefeAuftraege(w); var neuer = lauf.auftrag; beende(); if (L.frei) { zeigVorrat(); if (neuer) sag("Geschafft! " + L.aufgabe, true); else sag(w.gewonnen ? "Klingeling! Und was baust du jetzt?" : w.teile.some(function (o) { return o.ladung && o.los === undefined; }) ? "Die Kanone wartet noch: Etwas muss gegen einen roten Knopf stoßen!" : "Fertig gelaufen. Verändere etwas und probier es nochmal!"); } else fehlversuch(w); } }
     } else if (neuMalen || !L.frei && jetzt - gemalt > 60) { gemalt = jetzt; neuMalen = false; male(jetzt); }
 }
 

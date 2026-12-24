@@ -37,7 +37,7 @@ var MASS = {
     rohr: { mitte: 75, weit: 56, wand: 6, c: 50 },          // Viertelkreis: Radius der Mittellinie, lichte Weite, Kreismittelpunkt bei (c, −c)
     zahnrad: { r: 45, zahn: 7, zaehne: 14 },                // r = Teilkreis: Zwei Räder greifen bei Abstand 2·r
     muehlrad: { r: 45, reich: 82, dick: 9 },
-    kanone: { b: 48, vorn: 62, hinten: 22, fuss: 52, breit: 84, knopf: 10, ladung: 30, tempo: [5.2, 7.2, 9.2] }      // Mitte = Drehpunkt des Rohrs; tempo in m/s je Stärke
+    kanone: { b: 48, vorn: 62, hinten: 22, fuss: 52, breit: 84, knopf: 16, ladung: 30, tempo: [5.2, 7.2, 9.2] }      // Mitte = Drehpunkt des Rohrs; tempo in m/s je Stärke
 };
 
 /* ── Kleine Geometrie: konvexe Vielecke (px) ─────────────── */
@@ -374,8 +374,14 @@ var TYPEN = {
                     this.los = w.zeit; this.benutzt = kugel.beweglich = true; w.melde("kanone", t);
                     kugel.koerper.setActive(true); kugel.koerper.setLinearVelocity(new pl.Vec2(Math.sin(g) * v, -Math.cos(g) * v));
                 },
-                // Die eigene Kugel fliegt frei aus dem Rohr. Fällt sie später zurück, prallt sie wie jede andere ab
-                vorSchritt: function () { if (!kugel.raus) { var p = kugel.koerper.getPosition(); kugel.raus = Math.hypot(p.x * M - t.x, p.y * M - t.y) > m.vorn + 32; } }
+                // Die eigene Kugel fliegt frei aus dem Rohr. Fällt sie später zurück, prallt sie wie jede andere ab.
+                // Ist die Mündung versperrt, rutscht sie zurück und steckt wieder fest
+                vorSchritt: function () {
+                    if (kugel.raus || !kugel.beweglich) return;
+                    var p = kugel.koerper.getPosition(), dx = p.x * M - t.x, dy = p.y * M - t.y, vor = dx * Math.sin(g) - dy * Math.cos(g), quer = dx * Math.cos(g) + dy * Math.sin(g);
+                    if (Math.hypot(dx, dy) > m.vorn + MASS.kugel.r) kugel.raus = true;
+                    else if (vor < m.ladung - 1 || Math.abs(quer) > 12 && vor < m.vorn) { kugel.beweglich = false; this.verstopft = true; kugel.koerper.setTransform(V(x, y), 0); kugel.koerper.setActive(false); }
+                }
             };
         }
     },
@@ -404,13 +410,14 @@ function tempoVon(t) { return MASS.kanone.tempo[(t.kraft || 1) - 1]; }
 // Flugbahn der geladenen Kugel in px, alle 1/60 s, bis zum ersten Hindernis. Rechnet wie planck: erst Schwerkraft, dann Luftwiderstand
 function flugbahn(t, andere) {
     var g = (t.dreh || 0) * RAD, m = MASS.kanone, v = tempoVon(t), x = t.x + Math.sin(g) * m.ladung, y = t.y - Math.cos(g) * m.ladung, vx = Math.sin(g) * v, vy = -Math.cos(g) * v, p = [], i;
-    var fest = andere.filter(function (o) { return o !== t; }).map(function (o) { return umriss(o); }).reduce(function (a, b) { return a.concat(b); }, []);
+    var fest = andere.filter(function (o) { return o !== t; }).map(function (o) { return umriss(o).slice(o.typ === "aufzug" ? 1 : 0); }).reduce(function (a, b) { return a.concat(b); }, []);      // der Balken vom Seilzug hängt hinten
+    var decke = andere.some(function (o) { return o.typ === "ballon"; });
     for (i = 1; i < 1200; i++) {
         vy += 9.81 * DT; vx /= 1 + DT * 0.02; vy /= 1 + DT * 0.02; x += vx * DT * M; y += vy * DT * M;
         if (x < 0 || x > B || y > BODEN - MASS.kugel.r) break;
         if (i % 4) continue;
         var k = lege(kreis(MASS.kugel.r), x, y); p.push([x, y]);
-        if (fest.some(function (u) { return tiefe(k, u) > 0; })) break;
+        if (decke && y < MASS.kugel.r || fest.some(function (u) { return tiefe(k, u) > 0; })) break;
     }
     return p;
 }

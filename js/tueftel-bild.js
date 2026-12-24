@@ -187,18 +187,21 @@ var MALE = {
         achse(c, o);
     },
     kanone: function (c, o) {
-        // Buntes Rohr auf einem Sockel. Sterne zeigen die Stärke, die roten Knöpfe an den Seiten lösen aus
+        // Buntes Rohr auf einem Sockel. Balken zeigen die Stärke, die roten Knöpfe an den Seiten lösen aus
         var m = MASS.kanone, b = m.b / 2, knall = o.knall === undefined ? 9 : o.knall, ruck = knall < 0.25 ? 9 * (1 - knall / 0.25) : 0, i, u = m.fuss, a = m.breit / 2;
-        [-1, 1].forEach(function (s) { var x = s < 0 ? -a - m.knopf : a - 4; rund(c, x + (o.knall !== undefined ? -s * 4 : 0), u - 38, m.knopf + 4, 36, 5); voll(c, lin(c, 0, u - 38, 0, u - 2, ["#ff8a8f", "#e5262f", "#a01019"]), "#5f0a10", 2.6); });
+        [-1, 1].forEach(function (s) {      // dicke rote Druckknöpfe in einer hellen Fassung
+            var rein = o.knall !== undefined ? 7 : 0; rund(c, s < 0 ? -a - 5 : a - 5, u - 41, 10, 40, 3); voll(c, "#f4f8fb", "#4a5d70", 2.4);
+            c.beginPath(); c.moveTo(s * (a + 4), u - 38); c.bezierCurveTo(s * (a + (m.knopf - rein) * 1.3), u - 37, s * (a + (m.knopf - rein) * 1.3), u - 3, s * (a + 4), u - 2); c.closePath(); voll(c, lin(c, 0, u - 38, 0, u - 2, ["#ff7a80", "#e5262f", "#b0121c"]), "#5f0a10", 2.6);
+            if (!rein) strich(c, "rgba(255,255,255,0.85)", 2.6, [[s * (a + 8.5), u - 30], [s * (a + 9.5), u - 21]]);
+        });
         c.save(); c.rotate((o.dreh || 0) * RAD); c.translate(0, ruck);
-        if (!o.leer) { c.save(); c.translate(0, -m.vorn + 6); MALE.kugel(c, {}); c.restore(); }
         rund(c, -b + 1, -m.vorn + 8, m.b - 2, m.vorn + m.hinten - 9, 12); voll(c, lin(c, -b, 0, b, 0, ["#8ff0e4", "#2bbfb3", "#0f7f86"]), "#07444f");
         c.save(); rund(c, -b + 2.5, -m.vorn + 9, m.b - 5, m.vorn + m.hinten - 12, 11); c.clip(); ["#ffc93c", "#ff7ac0", "#ffc93c"].forEach(function (f, n) { strich(c, f, 9, [[-b - 4, 14 - n * 21], [b + 4, -2 - n * 21]]); });
         c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(-b + 6, -m.vorn, 6, 90); c.restore();
         rund(c, -b - 3, -m.vorn, m.b + 6, 13, 6); voll(c, lin(c, -b, 0, b, 0, ["#ffe690", "#ffc22e", "#d98a00"]), "#7a5200", 2.6); c.restore();
         rund(c, -a + 1, u - 42, m.breit - 2, 41, 8); voll(c, lin(c, 0, u - 42, 0, u, ["#b98bf5", "#8747d6", "#5f2aa5"]), "#38146b");
-        for (i = 0; i < 3; i++) stern(c, (i - 1) * 24, u - 19, 11, i < (o.kraft || 1) ? "#ffd84a" : "rgba(30,8,66,0.45)", i < (o.kraft || 1) ? "#7a5200" : "#cbb2f0");
-        c.beginPath(); c.arc(0, 0, 11, 0, 7); voll(c, rad(c, -3, -3, 0, 13, ["#fff", "#ffc93c"]), "#7a5200", 2.6);
+        for (i = 0; i < 3; i++) { rund(c, -29 + i * 21, u - 18 - i * 7, 16, 11 + i * 7, 3); voll(c, i < (o.kraft || 1) ? "#ffd84a" : "rgba(30,8,66,0.45)", i < (o.kraft || 1) ? "#7a5200" : "#cbb2f0", 2); }      // Stärke, gleiche Balken wie auf dem Knopf
+        c.beginPath(); c.arc(0, 0, 9, 0, 7); voll(c, "#dfe8ef", "#4a5d70", 2.4); schraube(c, 0, 0);
         if (o.fest) { schraube(c, -a + 9, u - 34); schraube(c, a - 9, u - 34); }
         if (knall < 1.3) schnipsel(c, knall, (o.dreh || 0) * RAD, m.vorn);
     },
@@ -215,7 +218,6 @@ var MALE = {
         rund(c, -13, -8, 26, 13, 5); voll(c, lin(c, 0, -8, 0, 5, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); schraube(c, 0, -1.500);
     }
 };
-function stern(c, x, y, r, farbe, rand) { c.beginPath(); for (var i = 0; i < 10; i++) { var w = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.5 : r; c.lineTo(x + q * Math.cos(w), y + q * Math.sin(w)); } c.closePath(); c.lineJoin = "round"; c.fillStyle = farbe; c.fill(); c.lineWidth = 1.8; c.strokeStyle = rand; c.stroke(); }
 // Konfetti aus der Kanone. t = Sekunden seit dem Auslösen, immer gleich verteilt
 function schnipsel(c, t, w, vorn) {
     var f = ["#e5484d", "#ffc93c", "#38a169", "#3b6fd4", "#ff7ac0"], i;

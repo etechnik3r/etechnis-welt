@@ -398,13 +398,15 @@ var SZENEN = {
         el(c, x - 8, y + 2, 23, 18, "#7a4a00"); el(c, x - 8, y + 2, 20.5, 15.5, "#f5c04a"); el(c, x + 10, y + 8 + k * 0.4, 16, 11, "#7a4a00"); el(c, x + 10, y + 8 + k * 0.4, 13.5, 8.5, "#ffe3a3"); el(c, x + 18, y + 5, 2, 2, "#7a4a00");
         if (f > 0.5) { el(c, x - 6, y - 3, 5, 6, "#241509"); el(c, x - 7.500, y - 5, 2, 2, "#fff"); el(c, x + 28, y + 2 + k, 10, 5, "#4cae62", -0.6); } else weg(c, "M" + (x - 12) + " " + (y - 2) + " q6 5 12 0", null, "#241509", 3.5);
     },
-    leuchtturm: function (c, f, t) {
-        himmel(c, "#16245a", "#5866a8"); [[-80, -60], [-52, -84], [70, -78], [88, -40], [-88, -20]].forEach(function (s) { stern(c, s[0], s[1], 4.5, "#ffeaa8"); });
-        if (f > 0.02) { var w = Math.sin(t * 1.1) * 0.35; c.save(); c.globalAlpha = 0.55 * f; c.translate(-30, -44); [w + 0.45, w + 3.3].forEach(function (a) { c.beginPath(); c.moveTo(0, 0); c.lineTo(230 * Math.cos(a - 0.16), 230 * Math.sin(a - 0.16)); c.lineTo(230 * Math.cos(a + 0.16), 230 * Math.sin(a + 0.16)); c.closePath(); c.fillStyle = "#ffe98a"; c.fill(); }); c.restore(); }
-        weg(c, "M-84 66 Q-60 34-30 42 Q6 34 16 70Z", "#6d6480", "#38314a"); weg(c, "M-48 52 L-42-28 H-18 L-12 52Z", "#fff", "#5f1021"); weg(c, "M-46.500 32 H-13.500 L-15 12 H-45Z M-43.800-4 H-16.200 L-17.600-22 H-42.400Z", "#e5484d"); weg(c, "M-48-28 H-12 V-34 H-48Z", "#4a5d70", "#202a35", 2);
-        weg(c, "M-41-34 H-19 V-54 H-41Z", f > 0.4 ? "#fff3a8" : "#39456f", "#202a35"); weg(c, "M-46-54 L-30-74 L-14-54Z", "#e5484d", "#5f1021"); weg(c, "M-35 52 V38 Q-30 30-25 38 V52Z", "#7a4b22");
-        weg(c, "M-110 64 Q-80 56-50 64 T10 64 T70 64 T130 64 V110 H-110Z", "#2f6fc0"); c.save(); c.translate(mix(66, 44, f), 56 + Math.sin(t * 2) * 3); c.rotate(Math.sin(t * 1.6) * 0.07); weg(c, "M0 0 V-46 L24-10 H0", "#ffe9a8", "#5e3614", 3); weg(c, "M-24 0 H28 L18 16 H-16Z", "#b9793a", "#5e3614"); fips(c, -10, -8, 0.2, f > 0.5 ? 1 : 0.7, t); c.restore();
-        weg(c, "M-110 84 Q-85 76-60 84 T-10 84 T40 84 T90 84 T140 84", null, "#8fc1ee", 4);
+    ufo: function (c, f, t) {
+        himmel(c, "#1a1f56", "#6b5fb8"); [[-80, -60], [-52, -84], [70, -78], [88, -34], [-88, -14], [20, -90]].forEach(function (s) { stern(c, s[0], s[1], 4.5, "#ffeaa8"); });
+        el(c, 0, 122, 150, 58, "#b9a7e6"); [[-62, 84, 13], [58, 90, 16], [-20, 92, 8]].forEach(function (p) { el(c, p[0], p[1], p[2], p[2] * 0.35, "#9885cf"); });
+        var y = mix(48, -18, f) + (f > 0.5 ? Math.sin(t * 2.5) * 6 : 0), w = f > 0.5 ? Math.sin(t * 1.8) * 0.08 : 0.2 * (1 - f);
+        if (f > 0.2) { c.save(); c.globalAlpha = 0.5 * f; weg(c, "M-26 " + (y + 14) + " L-58 92 Q0 104 58 92 L26 " + (y + 14) + "Z", "#fff08a"); c.restore(); }
+        c.save(); c.translate(0, y); c.rotate(w); weg(c, "M-32-6 Q-32-52 0-52 Q32-52 32-6Z", "rgba(190,240,255,.55)", "#2b3a75"); weg(c, "M-15-4 Q-18-34 0-34 Q18-34 15-4Z", "#7ddc6c", "#1f5a24", 2.5);
+        [-7, 7].forEach(function (x) { weg(c, "M" + x + "-32 L" + x * 1.8 + "-43", null, "#1f5a24", 2.5); el(c, x * 1.8, -44, 3, 3, "#ffd84a"); if (f > 0.5) { el(c, x, -21, 5, 6.5, "#fff"); el(c, x, -20, 2.6, 4, "#17212e"); } else weg(c, "M" + (x - 4) + "-20 q4 4 8 0", null, "#17212e", 2.5); });
+        weg(c, f > 0.5 ? "M-7-12 Q0-3 7-12Z" : "M-5-9 Q0-13 5-9", f > 0.5 ? "#b5323a" : null, "#17212e", 2); weg(c, "M-70 6 Q-54-12 0-12 Q54-12 70 6 Q50 24 0 24 Q-50 24-70 6Z", "#c9d3e6", "#2b3a75"); weg(c, "M-60 3 Q0 14 60 3", null, "#f4f8fb", 4);
+        [-46, -23, 0, 23, 46].forEach(function (x, i) { el(c, x, 13 - Math.abs(x) * 0.09, 5.500, 5.500, "#2b3a75"); el(c, x, 13 - Math.abs(x) * 0.09, 4, 4, f > 0.4 ? ["#ff5a63", "#ffd84a", "#4fd08a"][(i + Math.floor(t * 5)) % 3] : "#7d86a3"); }); c.restore();
     },
     dino: function (c, f, t) {
         himmel(c, "#ffdfa3", "#fff6dc"); weg(c, "M20 54 L56-24 L68-24 L110 54Z", "#a8704f", "#5e3614"); if (f > 0.5) [0, 0.5].forEach(function (k) { var q = (t * 0.4 + k) % 1; c.save(); c.globalAlpha = 1 - q; el(c, 62 + q * 10, -32 - q * 50, 8 + q * 12, 8 + q * 10, "#cfc4bd"); c.restore(); });
@@ -444,7 +446,7 @@ function fenster(c, x, y, r, art, f, zeit, glocke) {
 }
 
 /* ── Aufträge im freien Bauen: w = fertiger Lauf aus tueftel-physik.js ── */
-function typen(w, t) { return w.teile.filter(function (o) { return o.typ === t; }); }
+function typen(w, t) { return w.teile.filter(function (o) { return o.typ === t && (!o.teil.geladen || o.beweglich); }); }      // eine Kugel, die noch in der Kanone steckt, zählt nicht
 var AUFTRAEGE = [
     { id: "domino5", text: "Lass 5 Dominosteine umfallen.", geschafft: function (w) { return typen(w, "domino").filter(function (o) { return Math.abs(o.koerper.getAngle()) > 0.8; }).length >= 5; } },
     { id: "feder2", text: "Lass eine Kugel über zwei Federn hüpfen.", geschafft: function (w) { return typen(w, "feder").filter(function (o) { return o.benutzt; }).length >= 2 && typen(w, "kugel").length === 1; } },

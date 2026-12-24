@@ -196,11 +196,14 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Konfetti-Kanone: Stärke wechseln, rückgängig, speichern, Drehgrenze", async () => {
         const p = await seite(1024, 768), k = async () => (await H.zustand(p)).teile[0], knopf = (g) => p.locator(`#griffe [data-g=${g}]`); await H.oeffne(p, basis, nr("zielen"));
         await H.setze(p, { typ: "kanone", x: 500, y: 470, dreh: 0 }); assert.equal((await k()).kraft, 1); assert.match(await knopf("kraft").getAttribute("aria-label"), /Stärke 1 von 3/);
-        for (const n of [2, 3, 1, 2]) { await knopf("kraft").click(); assert.equal((await k()).kraft, n); assert.match(await p.locator("#text").textContent(), new RegExp(`^Stärke ${n} von 3`)); }
+        for (const n of [2, 3, 1, 2]) { const vor = await knopf("kraft").boundingBox(); await knopf("kraft").click(); assert.equal((await k()).kraft, n); assert.deepEqual(await knopf("kraft").boundingBox(), vor, "Knopf springt"); assert.match(await p.locator("#text").textContent(), new RegExp(`^Stärke ${n} von 3`)); }
         await p.locator("#undo").click(); assert.equal((await k()).kraft, 1); await p.mouse.click(...await H.ort(p, 500, 490)); await p.keyboard.press("s"); assert.equal((await k()).kraft, 2);
-        for (let i = 0; i < 7; i++) await knopf("rechts").click(); assert.equal((await k()).dreh, 75); assert.match(await p.locator("#text").textContent(), /^Weiter geht es nicht/); await p.locator("#undo").click(); assert.equal((await k()).dreh, 60);
+        for (let i = 0; i < 7; i++) await knopf("rechts").click(); assert.equal((await k()).dreh, 75); assert.match(await p.locator("#text").textContent(), /^Tiefer zielt die Kanone nicht/); await p.locator("#undo").click(); assert.equal((await k()).dreh, 60);
         await p.reload(); await p.waitForSelector("body[data-bereit]"); await H.los(p); const t = await k(); assert.deepEqual([t.kraft, t.dreh], [2, 60]);
         await p.locator(".stueck").waitFor(); assert.equal(await p.locator("#griffe").isVisible(), false); await zu(p);
+    });
+    pruefe("„Zurück“ steht während des Laufs nicht in Spiegelschrift", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, 0); await p.locator("#start").click(); assert.equal(await p.locator("#start span").textContent(), "Zurück"); assert.equal(await p.locator("#start").evaluate((e) => getComputedStyle(e).transform), "none"); await zu(p);
     });
     pruefe("Konfetti-Kanone: andere Teile haben keinen Stärke-Knopf, Fips nennt Stärke und fehlenden Auslöser", async () => {
         const p = await seite(1024, 768, { hilfe: "gleich" }), text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, nr("hohewand")); const l = H.LEVEL[nr("hohewand")];

@@ -240,3 +240,17 @@ test("Konfetti-Kanone: mehr Stärke heißt höher, die Vorschau zeigt genau die 
     assert.ok(hoch[0] > 140 && hoch[1] > hoch[0] + 80 && hoch[2] > hoch[1] + 120, String(hoch));
 });
 test("Konfetti-Kanone: eine nicht ausgelöste Kugel zählt nirgends als Läufer im Bild", () => { const w = P.rechne([KAN(500, 472, 0, 2)]); assert.equal(w.ausgang(), "liegt"); assert.equal(w.spur.filter(Boolean).length, 0); });
+test("Konfetti-Kanone: Versperrte Mündung hält die Kugel im Rohr, sie fällt nie durch die Kanone", () => {
+    for (const y of [360, 370, 380]) for (const kraft of [1, 2, 3]) {
+        const w = P.rechne([KAN(500, 472, 0, kraft), { typ: "brett", x: 500, y, b: 120, h: 14 }, T("kugel", 442, 420)], false, 9), o = w.teile[0], p = o.ladung.koerper.getPosition();
+        assert.ok(o.los !== undefined); assert.ok(o.ladung.raus || o.verstopft && p.y * 100 < 450, y + " " + kraft); assert.ok(Math.hypot(p.x * 100 - 500, p.y * 100 - 472) > 60 || o.verstopft);
+    }
+});
+test("Konfetti-Kanone: Vorschau kennt die Decke bei Ballons, der Seilzug-Balken stört sie nicht", () => {
+    const k = KAN(300, 300, 30, 3), b = P.flugbahn(k, [k, T("ballon", 900, 480)]); assert.ok(b.at(-1)[1] < 20); assert.ok(P.flugbahn(k, [k]).at(-1)[0] > 950);
+    const q = KAN(460, 472, 0, 3); assert.ok(Math.min(...P.flugbahn(q, [q, T("aufzug", 460, 200, 15)]).map((p) => p[1])) < 25);
+});
+test("Aufträge: Eine nie ausgelöste Kanone zählt nicht als Kugel", () => {
+    const ohne = P.rechne([KAN(850, 472, 0, 1), T("domino", 200, 482), T("ventilator", 100, 478)]); assert.equal(A.find((a) => a.id === "hinauf").geschafft(ohne), false);
+    const w = { gewonnen: true, teile: ohne.teile }; assert.equal(A.find((a) => a.id === "ohne").geschafft(w), true); assert.equal(!!A.find((a) => a.id === "hinauf").geschafft({ gewonnen: true, teile: ohne.teile.concat({ typ: "glocke", teil: T("glocke", 500, 180) }) }), false);
+});
