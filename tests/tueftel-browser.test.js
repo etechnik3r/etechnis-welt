@@ -157,7 +157,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.locator("#sieg .btns button").first().click(); await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForSelector("#sieg"); assert.doesNotMatch(await p.locator("#sieg").textContent(), /Neues Bild/);      // nur beim ersten Mal
         await p.locator("#sieg .btns button").first().click(); await p.locator("#zurKarte").click(); assert.equal(await p.locator("#albumNeu").textContent(), "1"); await p.reload(); await p.waitForSelector("body[data-bereit]");
         await p.goto(basis + "/tueftelmaschine.html"); await p.waitForSelector("body[data-bereit]"); if (await p.locator("#karte").isHidden()) await p.locator("#zurKarte").click();
-        await p.locator("#zumAlbum").click(); assert.equal(await p.locator("#albumZahl").textContent(), "1 von " + H.LEVEL.length + " Bildern"); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); assert.equal(await p.locator(".neues").count(), 1);
+        await p.locator("#zumAlbum").click(); assert.equal(await p.locator("#albumZahl").textContent(), "1 von " + (H.LEVEL.length + 3) + " Bildern"); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); assert.equal(await p.locator(".neues").count(), 1);
         await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal(await p.locator("#album").isVisible(), true); assert.equal(await p.locator(".neues").count(), 0);
         await p.locator("#albumZu").click(); assert.equal(await p.locator("#albumNeu").isVisible(), false); await zu(p);
     });
@@ -187,9 +187,34 @@ test("Browser", { concurrency: 4 }, async (t) => {
             await p.locator("#zumAlbum").tap(); assert.match(await p.locator("#blattTitel").textContent(), /Neue Werkzeuge/); let n = 0;
             await p.locator(".klebe").nth(9).tap(); assert.match(await p.locator("#fehlt").textContent(), /noch zu/); await p.locator("#fehlt .btns button").first().tap();
             await p.locator("#blattVor").tap(); assert.equal(await p.locator("#blattVor").isDisabled(), true); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b);
-            for (let i = 0; i < 4; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length);
+            for (let i = 0; i < 5; i++) { await p.locator("#blattNach").tap(); n += await p.locator(".klebe").count(); assert.ok(await breit(), "Album " + b); } assert.equal(await p.locator("#blattNach").isDisabled(), true); assert.equal(n, H.LEVEL.length + 3);      // dazu drei Forscher-Sticker
             const klein = await p.evaluate(() => [...document.querySelectorAll("#album button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length); assert.equal(klein, 0);
-            for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
+            for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowLeft"); await p.locator(".klebe").nth(2).tap(); await p.locator("#fehlt .gross").tap(); assert.equal((await H.zustand(p)).level, H.LEVEL[12].id); await zu(p);
+        }
+    });
+    const laborLauf = async (p, stufe, antwort) => { await p.locator("#laborStufen button").nth(stufe).click(); await p.locator("#laborAntworten button").nth(antwort).click(); await p.waitForFunction(() => tueftelTest.labor().ergebnis, null, { timeout: 25000 }); return (await p.evaluate(() => tueftelTest.labor())).ergebnis; };
+    pruefe("Forscherlabor: erst ab drei Missionen, wird einmal angeboten und unterbricht nie", async () => {
+        const p = await mitStand(1024, 768, 2, { stand: { gesehen: { luecke: 1 } } }); await H.oeffne(p, basis); assert.equal(await p.locator("#labortuer").isVisible(), false);
+        await p.locator(".feld").nth(2).click(); await H.los(p); await H.loese(p, H.LEVEL[2]); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 20000 }); assert.match(await p.locator("#sieg").textContent(), /Neuer Versuch im Forscherlabor!/); assert.equal(await p.evaluate(() => document.activeElement.textContent), "Weiter");
+        await p.locator("#sieg .insAlbum").click(); assert.equal((await p.evaluate(() => tueftelTest.labor())).versuch, "rampe"); await p.locator("#laborZu").click();
+        assert.equal(await p.locator(".versuchkarte.zu").count(), 2); await p.locator(".versuchkarte").nth(1).click(); assert.equal((await p.evaluate(() => tueftelTest.labor())).versuch, null); await p.keyboard.press("Escape"); assert.equal(await p.locator("#karte").isVisible(), true); assert.equal(await p.locator("#laborNeu").isVisible(), true); await zu(p);
+    });
+    pruefe("Forscherlabor: alle drei Aufbauten ausprobieren gibt den Sticker, auch nach Neuladen", async () => {
+        const p = await mitStand(1024, 768, 9); await H.oeffne(p, basis); await p.locator("#labortuer").click(); await p.locator(".versuchkarte").nth(2).click();
+        assert.equal(await laborLauf(p, 0, 1), "links"); assert.match(await p.locator("#laborText").textContent(), /^Richtig vermutet!/); assert.equal(await laborLauf(p, 1, 1), "rechts"); assert.match(await p.locator("#laborText").textContent(), /^Überraschung!/);
+        await p.reload(); await p.waitForSelector("body[data-bereit]"); assert.equal((await p.evaluate(() => tueftelTest.labor())).stufe, "vier");      // macht dort weiter, wo noch etwas fehlt
+        assert.equal(await laborLauf(p, 2, 0), "links"); await p.locator("#laborFertig").click(); assert.match(await p.locator("#erforscht").textContent(), /immer andersherum/); await p.locator("#erforscht button", { hasText: "Album" }).click();
+        assert.match(await p.locator("#blattTitel").textContent(), /Forscherlabor/); assert.equal(await p.locator(".klebe:not(.leer)").count(), 1); await p.locator(".klebe").nth(0).click(); assert.equal((await p.evaluate(() => tueftelTest.labor())).versuch, "rampe"); await zu(p);
+    });
+    pruefe("Forscherlabor: Bild und Ergebnis passen zusammen, Weggehen mitten im Lauf stört nichts", async () => {
+        const p = await mitStand(844, 390, 9, { touch: true }); await H.oeffne(p, basis); await p.locator("#labortuer").tap(); await p.locator(".versuchkarte").nth(1).tap(); assert.equal(await laborLauf(p, 0, 2), "gleich"); assert.equal(await laborLauf(p, 2, 1), "b");
+        await p.locator("#laborStufen button").nth(1).tap(); await p.locator("#laborAntworten button").nth(0).tap(); await p.waitForTimeout(300); await p.locator("#laborZu").tap(); await p.waitForTimeout(300); assert.equal((await p.evaluate(() => tueftelTest.labor())).laeuft, false);
+        assert.match(await p.locator(".versuchkarte").nth(1).textContent(), /2 von 3/); await p.locator("#laborZu").tap(); await p.locator(".feld").nth(9).tap(); await H.los(p); assert.equal((await H.zustand(p)).level, H.LEVEL[9].id); await zu(p);
+    });
+    pruefe("Forscherlabor: passt auf jeden Bildschirm", async () => {
+        for (const [b, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [360, 640], [320, 568], [768, 1024]]) {
+            const p = await mitStand(b, h, 9, { touch: true }); await H.oeffne(p, basis); await p.locator("#labortuer").tap(); const gut = (wo) => p.evaluate(() => ({ breit: document.documentElement.scrollWidth <= innerWidth, klein: [...document.querySelectorAll("#labor button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); }).map((e) => e.id || e.textContent), schrift: [...document.querySelectorAll("#labor p, #labor span, #labor h2")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length, raus: [...document.querySelectorAll("#labor .wahl .knopf")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) })).then((x) => assert.deepEqual(x, { breit: true, klein: [], schrift: 0, raus: [] }, wo + " " + b));
+            await gut("Auswahl"); for (let i = 0; i < 3; i++) { await p.locator(".versuchkarte").nth(i).tap(); await gut("Versuch " + i); await p.locator("#laborZu").tap(); } await zu(p);
         }
     });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
