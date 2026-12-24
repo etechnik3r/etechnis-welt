@@ -713,7 +713,7 @@ function gibTipp(vor, warum) {      // warum: woran es lag, wird vor dem Tipp mi
     }
     var stoert = tipp.stufe ? falsches() || imWeg() : null;
     if (tipp.stufe < 1) { tipp.stufe = 1; sag(vor + L.tipps.denk, true); }
-    else if (stoert && tipp.weg === stoert && !vor) { var f = stoert; merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Drück noch einmal auf Tipp!", true); }
+    else if (stoert && tipp.weg === stoert && !vor) { var f = stoert; merke(); teile = teile.filter(function (t) { return t !== f; }); tipp.weg = null; geaendert(); sag("Ich habe " + WER[f.typ] + " für dich weggenommen. Mit „Rückgängig“ holst du " + (/^den /.test(WER[f.typ]) ? "ihn" : /^das /.test(WER[f.typ]) ? "es" : "sie") + " zurück. Oder drück noch einmal auf Tipp!", true); }
     else if (stoert) { wahl = tipp.weg = stoert; zeigGriffe(); sag(vor + "Nimm zuerst " + WER[wahl.typ] + " weg. " + ((L.vorrat.filter(function (v) { return v.typ === wahl.typ; })[0].nein || "Das Teil ist hier im Weg.").replace(/ (Probier|Nimm) [^.!]*[.!]$/, "")) + " Drück noch einmal auf Tipp, dann nehme ich " + (/^den /.test(WER[wahl.typ]) ? "ihn" : /^das /.test(WER[wahl.typ]) ? "es" : "sie") + " weg.", true); }
     else if (fast === undefined) sag(vor + "Alles steht richtig, aber ein Teil ist zu viel. Nimm es weg.", true);
     else if (fast >= 0) { tipp = { stufe: 3, ziel: fast, genau: true, fehl: fehl }; sag(vor + "Es fehlt nicht viel! Schieb " + (zuordnung()[fast] ? welche(zuordnung()[fast]) : WER[L.loesung[fast].typ]) + " genau auf das helle Bild.", true); }
