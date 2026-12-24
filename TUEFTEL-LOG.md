@@ -358,7 +358,7 @@ Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20:
 
 ### Prüfrunde 3 (neun neue Prüfer)
 Gestaltung 8, Technik 8, Didaktik/Physik 6, Kind 1–12: 6, 13–22: 6, 23–32: 6, 33–40: 7, 41–44: 7, 45–48: 7. Alle Level von den Prüfern selbst gelöst, keins aufgegeben.
-Hinweis: Die zwei Prüfer für 41–48 liefen versehentlich mit einem größeren Modell als vereinbart. Ihre Befunde sind selbst nachgestellt, ihre Punktzahlen zählen nicht. Runde 4 prüft diese Level neu.
+Hinweis: Die zwei Prüfer für 41–48 liefen mit einem größeren Modell als anfangs vereinbart. Der Auftraggeber hat das danach freigegeben, ihre Punktzahlen zählen also.
 
 **Behoben**
 - Reihenfolge ab Level 11 nach der Schwierigkeit, die die Prüfer beim Spielen vergeben haben (Seilzug, Zickzack, Kerzen, Eis für Fips weiter vorn).

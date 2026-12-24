@@ -90,6 +90,29 @@
       "mission": {"bild": "ballon", "x": 810, "y": 170, "titel": "Auf in die Luft!", "text": "Der Heißluftballon will abheben. Heb die Kugel hoch zur Glocke!", "erfolg": "Der Heißluftballon fliegt!"}
     },
     {
+      "id": "zahnluecke",
+      "name": "Die Zahnlücke",
+      "aufgabe": "Ein neues Teil: das Zahnrad! Eins der Räder steht noch still. Was fehlt?",
+      "fest": [
+        {"typ": "muehlrad", "x": 300, "y": 230},
+        {"typ": "muehlrad", "x": 480, "y": 230},
+        {"typ": "eisen", "x": 242, "y": 70},
+        {"typ": "brett", "x": 545, "y": 324, "b": 130, "h": 18},
+        {"typ": "kugel", "x": 508, "y": 296},
+        {"typ": "glocke", "x": 660, "y": 290}
+      ],
+      "vorrat": [
+        {"typ": "zahnrad", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "zahnrad", "x": 390, "y": 230, "dreh": 0, "wozu": "Es gibt die Drehung an das zweite Mühlrad weiter."}
+      ],
+      "tipps": {"denk": "Zahnräder müssen sich berühren, damit sie sich gegenseitig drehen. Wo fehlt eins?", "ort": "Setz das Zahnrad zwischen die zwei Mühlräder, in den Kreis."},
+      "warum": "Die Zähne greifen ineinander. So dreht ein Rad das nächste, und zwar immer andersherum.",
+      "mission": {"bild": "spieldose", "x": 800, "y": 190, "titel": "Die Spieldose", "text": "Die Spieldose ist zugeklappt. Läute die Glocke, dann tanzt die Tänzerin!", "erfolg": "Sie dreht sich und die Musik spielt!"}
+    },
+    {
       "id": "roehre",
       "name": "Die Rohrpost",
       "aufgabe": "Ein neues Teil: das Rohr! Leite die Kugel in den Gang zur Glocke.",
@@ -134,26 +157,6 @@
       "mission": {"bild": "kuckuck", "x": 850, "y": 430, "titel": "Kuckuck!", "text": "Die Kuckucksuhr ist stehen geblieben. Bring sie mit der Glocke in Gang!", "erfolg": "Kuckuck, kuckuck!"}
     },
     {
-      "id": "sprung",
-      "name": "Trampolin",
-      "aufgabe": "Ein neues Teil: das Trampolin! Lass die Kugel über die Wand springen.",
-      "fest": [
-        {"typ": "kugel", "x": 170, "y": 60},
-        {"typ": "brett", "x": 330, "y": 434, "b": 20, "h": 180},
-        {"typ": "glocke", "x": 500, "y": 300}
-      ],
-      "vorrat": [
-        {"typ": "trampolin", "dreh": 0, "anzahl": 1}
-      ],
-      "par": 1,
-      "loesung": [
-        {"typ": "trampolin", "x": 170, "y": 450, "dreh": 15, "wozu": "Es wirft die Kugel über die Wand."}
-      ],
-      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Wohin springt sie, wenn das Trampolin schräg steht?"},
-      "warum": "Das Tuch wird gespannt und schleudert die Kugel zurück. Steht das Trampolin schräg, fliegt sie schräg weg.",
-      "mission": {"bild": "frosch", "x": 830, "y": 170, "titel": "Der Frosch will hüpfen!", "text": "Der Frosch sitzt auf seinem Blatt fest. Weck seine Sprungbeine mit der Glocke!", "erfolg": "Quak! Der Frosch hüpft!"}
-    },
-    {
       "id": "laufband",
       "name": "Das Laufband",
       "aufgabe": "Ein neues Teil: das Laufband! Es soll die Kugel zur Glocke tragen.",
@@ -172,6 +175,26 @@
       "tipps": {"denk": "Die Pfeile auf dem Laufband zeigen, wohin es läuft. Wohin muss die Kugel?", "ort": "Leg das Laufband unter die Kugel, in den Kreis."},
       "warum": "Das Laufband nimmt alles mit, was darauf liegt. An der Supermarktkasse fährt so dein Einkauf.",
       "mission": {"bild": "monster", "x": 790, "y": 200, "titel": "Hunger!", "text": "Krümel hat einen Riesenhunger. Läute die Glocke, dann kommt der Keks!", "erfolg": "Mampf! Krümel ist satt."}
+    },
+    {
+      "id": "sprung",
+      "name": "Trampolin",
+      "aufgabe": "Ein neues Teil: das Trampolin! Lass die Kugel über die Wand springen.",
+      "fest": [
+        {"typ": "kugel", "x": 170, "y": 60},
+        {"typ": "brett", "x": 330, "y": 434, "b": 20, "h": 180},
+        {"typ": "glocke", "x": 500, "y": 300}
+      ],
+      "vorrat": [
+        {"typ": "trampolin", "dreh": 0, "anzahl": 1}
+      ],
+      "par": 1,
+      "loesung": [
+        {"typ": "trampolin", "x": 170, "y": 450, "dreh": 15, "wozu": "Es wirft die Kugel über die Wand."}
+      ],
+      "tipps": {"denk": "Die Kugel fällt gerade nach unten. Wohin springt sie, wenn das Trampolin schräg steht?"},
+      "warum": "Das Tuch wird gespannt und schleudert die Kugel zurück. Steht das Trampolin schräg, fliegt sie schräg weg.",
+      "mission": {"bild": "frosch", "x": 830, "y": 170, "titel": "Der Frosch will hüpfen!", "text": "Der Frosch sitzt auf seinem Blatt fest. Weck seine Sprungbeine mit der Glocke!", "erfolg": "Quak! Der Frosch hüpft!"}
     },
     {
       "id": "schaufel",
@@ -193,29 +216,6 @@
       "tipps": {"denk": "Fällt eine Kugel auf eine Schaufel, dreht sich das Rad. Welche Schaufel trifft dann die untere Kugel?", "ort": "Häng das Mühlrad zwischen die zwei Kugeln, in den Kreis."},
       "warum": "Die fallende Kugel drückt die Schaufel nach unten. Das ganze Rad dreht sich mit, so wie bei einer Wassermühle.",
       "mission": {"bild": "elefant", "x": 780, "y": 200, "titel": "Törööö!", "text": "Dem Elefanten ist viel zu heiß. Läute die Glocke für seine Dusche!", "erfolg": "Platsch! Das tut gut."}
-    },
-    {
-      "id": "zahnluecke",
-      "name": "Die Zahnlücke",
-      "aufgabe": "Zwischen den Mühlrädern fehlt ein Zahnrad. Setz es in die Lücke!",
-      "fest": [
-        {"typ": "muehlrad", "x": 300, "y": 230},
-        {"typ": "muehlrad", "x": 480, "y": 230},
-        {"typ": "eisen", "x": 242, "y": 70},
-        {"typ": "brett", "x": 545, "y": 324, "b": 130, "h": 18},
-        {"typ": "kugel", "x": 508, "y": 296},
-        {"typ": "glocke", "x": 660, "y": 290}
-      ],
-      "vorrat": [
-        {"typ": "zahnrad", "dreh": 0, "anzahl": 1}
-      ],
-      "par": 1,
-      "loesung": [
-        {"typ": "zahnrad", "x": 390, "y": 230, "dreh": 0, "wozu": "Es gibt die Drehung an das zweite Mühlrad weiter."}
-      ],
-      "tipps": {"denk": "Zahnräder müssen sich berühren, damit sie sich gegenseitig drehen. Wo fehlt eins?", "ort": "Setz das Zahnrad zwischen die zwei Mühlräder, in den Kreis."},
-      "warum": "Die Zähne greifen ineinander. So dreht ein Rad das nächste, und zwar immer andersherum.",
-      "mission": {"bild": "spieldose", "x": 800, "y": 190, "titel": "Die Spieldose", "text": "Die Spieldose ist zugeklappt. Läute die Glocke, dann tanzt die Tänzerin!", "erfolg": "Sie dreht sich und die Musik spielt!"}
     },
     {
       "id": "schwer",

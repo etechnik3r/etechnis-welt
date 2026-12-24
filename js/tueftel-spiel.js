@@ -529,7 +529,7 @@ function dosiere() {
     f.da = weg >= 0 ? da : Math.max(f.da, da);      // „Vorher saß …“ kommt nur einmal, danach hilft Fips wieder mit Ort und Richtung
     dosis = stand.hilfe === "gleich" ? 2 : stand.hilfe !== "spaeter" ? 1 : f.n >= 5 ? 2 : f.n >= 3 ? 1 : 0;
     if (stand.hilfe !== "spaeter") return "";
-    if (z.every(Boolean)) dosis = Math.max(dosis, f.n ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen
+    if (z.every(Boolean)) dosis = Math.max(dosis, f.n >= 2 ? 2 : 1);      // fast fertig: da soll es nicht an Kleinigkeiten hängen, aber einmal darf das Kind selbst schauen
     if (weg >= 0) return "Vorher saß " + werfall(L.loesung[weg].typ) + " schon richtig gut. Mit „Rückgängig“ holst du es zurück.";
     if (!mehr || neu < 0 || da >= L.loesung.length) return "";
     var wer = werfall(L.loesung[neu].typ), fehlt = L.loesung.length - da;
