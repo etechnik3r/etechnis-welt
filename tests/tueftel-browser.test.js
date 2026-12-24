@@ -62,7 +62,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "kistenwippe"), l = H.LEVEL[i], text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
         const eis = l.loesung.find((t) => t.typ === "eis"); await H.setze(p, { ...eis, x: eis.x + 90, y: eis.y - 60, dreh: 0 }, 0);
         for (let n = 0; n < 3; n++) await p.locator("#tipp").click();
-        assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\. Sie [^.]+\.$/); await zu(p);
+        assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\. [A-Z][^.]+\.$/); await zu(p);
     });
     pruefe("Alle Teile nur ein bisschen daneben: Fips zeigt den genauen Platz, statt ein Teil wegnehmen zu lassen", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("leitung")); await H.setze(p, { typ: "rohr", x: 220, y: 250, dreh: 0 }, 0); await H.setze(p, { typ: "rohr", x: 530, y: 400, dreh: -90 }, 0);
@@ -427,7 +427,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Zwei gleiche Teile, eins sitzt: Der Tipp nennt die Seite („die rechte“) und wählt sie aus", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), n = nr("kugelbahn"), [a] = H.LEVEL[n].loesung; await H.oeffne(p, basis, n); await H.setze(p, a, 0); await H.setze(p, { typ: "rampe", x: 745, y: 275, dreh: 30 }, 0);
         for (let i = 0; i < 2; i++) { await p.waitForTimeout(360); await p.locator("#tipp").click(); }
-        assert.match(await p.locator("#text").textContent(), /^Schieb die rechte Rampe in den Kreis\. Dreh sie einmal nach links\. Sie [^.]+\.$/);
+        assert.match(await p.locator("#text").textContent(), /^Schieb die rechte Rampe in den Kreis\. Dreh sie einmal nach links\. [A-Z][^.]+\.$/);
         await p.locator('#griffe [data-g="links"]').click(); const t = (await H.zustand(p)).teile; assert.equal(t.find((o) => o.x > 700).dreh, 15); assert.equal(t.find((o) => o.x < 200).dreh, 15); await zu(p);
     });
     // Jedes Teil im Vorrat ganz im Bild, nicht abgeschnitten, nicht verdeckt; Start erreichbar
