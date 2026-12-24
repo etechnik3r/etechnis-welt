@@ -10,7 +10,7 @@ async function setze(p, t, vorgabe) {
     await ziehe(p, await mitteVon(p, `.stueck[data-typ=${t.typ}]`), await ort(p, t.x, t.y));
     const art = TYPEN[t.typ].dreh, frei = art === "frei";
     if (art === "seite" && t.dreh < 0 !== (vorgabe || 0) < 0) await p.locator("#griffe [data-g=kipp]").click();
-    for (let d = (t.dreh || 0) - (vorgabe || 0); frei && d; d -= Math.sign(d) * 15) await p.locator(`#griffe [data-g=${d > 0 ? "rechts" : "links"}]`).click();
+    for (let d = (t.dreh || 0) - (vorgabe || 0); frei && d; d -= Math.sign(d) * (TYPEN[t.typ].schritt || 15)) await p.locator(`#griffe [data-g=${d > 0 ? "rechts" : "links"}]`).click();
 }
 async function loese(p, l) { for (const t of l.loesung) await setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh); }
 async function oeffne(p, basis, nr) { await p.goto(basis + "/tueftelmaschine.html"); await p.waitForSelector("body[data-bereit]"); if (nr !== undefined) { await p.locator(".feld").nth(nr).click(); await los(p); } }

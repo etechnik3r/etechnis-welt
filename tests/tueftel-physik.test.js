@@ -12,9 +12,9 @@ test("Jede Mission hat einen eigenen Titel und ein eigenes Bild, keine Szene üb
 const gewinnt = (t) => P.rechne(t, true).gewonnen;
 const spurVon = (t) => { const w = P.rechne(t); return JSON.stringify([w.schritte, w.ausgang(), w.spur, w.ereignisse.map((e) => [e.art, e.zeit]), w.teile.map((o) => o.koerper.getPosition())]); };
 
-test("38 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
-    assert.equal(LEVEL.length, 38);
-    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 38);
+test("48 Level mit eindeutigen Kennungen und vollständigen Texten", () => {
+    assert.equal(LEVEL.length, 48);
+    assert.equal(new Set(LEVEL.map((l) => l.id)).size, 48);
     for (const l of LEVEL) {
         for (const t of [l.name, l.aufgabe, l.warum, l.tipps.denk]) assert.ok(t && t.length > 3, l.id);      // tipps.ort ist freiwillig, sonst schreibt das Spiel den Satz
         const g = l.fest.filter((t) => t.typ === "glocke"); assert.equal(g.length, g.some((t) => t.alle) ? 2 : 1); assert.ok(g.length === 1 || g.every((t) => t.alle), l.id);
@@ -37,7 +37,7 @@ for (const l of LEVEL) {
     });
     test(`${l.id}: Lösung verzeiht 10 px Ungenauigkeit nach links und rechts`, () => {
         l.loesung.forEach((t, i) => [-10, 10].forEach((d) => {
-            const neu = l.loesung.map((o, k) => (k === i ? { ...o, x: o.x + d } : o));
+            const neu = l.loesung.map((o, k) => (k === i ? P.stelleAb({ ...o, x: o.x + d }, l.fest.concat(l.loesung.filter((_, n) => n !== i))) : o));      // Zahnräder rasten dabei ein wie im Spiel
             assert.equal(gewinnt(l.fest.concat(neu)), true, t.typ + " " + d);
         }));
     });
@@ -55,6 +55,7 @@ const BEISPIEL = {
     zwei: [T("kugel", 150, 100), T("rampe", 210, 200, 30), T("glocke", 400, 230), T("glocke", 480, 440)],
     alle: [T("kugel", 150, 60), T("rampe", 200, 160, 30), T("kugel", 400, 60), T("feder", 400, 487), T("kugel", 600, 300), T("wippe", 660, 474, 15), T("ventilator", 70, 478), T("domino", 140, 482), T("domino", 190, 482), T("glocke", 265, 420)],
     ballon: [T("ballon", 500, 400), T("glocke", 500, 100)],
+    raeder: [T("muehlrad", 300, 250), T("zahnrad", 390, 250), T("zahnrad", 480, 250), T("zahnrad", 570, 250), T("kugel", 245, 100)],
     ohne: [T("domino", 330, 482), T("pendel", 260, 330, -15), T("glocke", 420, 420)]
 };
 for (const a of A) test("Auftrag " + a.id + " ist lösbar und nicht geschenkt", () => {
@@ -99,7 +100,7 @@ test("angelehnte Feder läutet die Glocke nicht", () => {
 const lauf = (t, sek) => { const w = P.starte(t); while (!w.fertig && w.zeit < sek) w.schritt(); return w; }, wo = (w, i = 0) => { const p = w.teile[i].koerper.getPosition(); return [p.x * 100, p.y * 100]; };
 test("Reibung: Kiste rutscht auf Eis schon bei 15°, auf Holz erst bei steiler Neigung", () => {
     const x = (typ, dreh) => wo(lauf([T("kiste", 300, 185), T(typ, 350, 250, dreh)], 1.5))[0];
-    assert.ok(x("eis", 15) > 380); assert.ok(x("rampe", 15) < 315); assert.ok(x("rampe", 30) < 320);
+    assert.ok(x("eis", 15) > 480); assert.ok(x("rampe", 15) < 315); assert.ok(x("rampe", 30) < 320);
 });
 test("Ballon steigt, bleibt unter der Zimmerdecke und wird vom Wind weggeschoben", () => {
     const frei = wo(lauf([T("ballon", 300, 440)], 6)), wind = wo(lauf([T("ballon", 300, 440), T("ventilator", 150, 330)], 6));
@@ -112,6 +113,28 @@ test("Eisenkugel: fällt wie die Kugel, der Wind lenkt sie kaum ab", () => {
 test("Trampolin wirft zurück, aber nie höher als zuvor; schräg lenkt es zur Seite", () => {
     const w = P.rechne([T("kugel", 300, 60), T("trampolin", 300, 500)]), y = w.spur[0].map((q) => q[1]), unten = y.findIndex((v) => v > 455), hoch = Math.min(...y.slice(unten));
     assert.ok(hoch > 150 && hoch < 300, String(hoch)); assert.ok(wo(lauf([T("kugel", 300, 60), T("trampolin", 300, 480, 15)], 2))[0] > 500);
+});
+test("Laufband trägt Kugel und Kiste in Pfeilrichtung, egal in welcher Reihenfolge die Teile entstehen", () => {
+    for (const typ of ["kugel", "kiste"]) for (const dreh of [15, -15]) for (const um of [0, 1]) { const t = [T("band", 400, 300, dreh), T(typ, 400, typ === "kugel" ? 267 : 262)], x = wo(lauf(um ? t.reverse() : t, 0.4), um ? 0 : 1)[0] - 400; assert.ok(x * dreh > 0 && Math.abs(x) > 25, [typ, dreh, um, x].join()); }
+});
+test("Rohr lenkt die Kugel um die Ecke, ohne sie schneller zu machen; seitlich kommt sie nicht durch die Wand", () => {
+    const w = P.starte([T("rohr", 400, 300), T("kugel", 375, 120)]), k = w.teile[1].koerper; while (w.zeit < 1 && k.getPosition().x < 4.6) w.schritt();
+    const v = k.getLinearVelocity(), p = k.getPosition(); assert.ok(p.x >= 4.6 && Math.abs(v.x) > 2.5, String(v.x)); assert.ok((v.x * v.x + v.y * v.y) / 2 <= 10 * (p.y - 1.2) + 0.01);
+    assert.ok(wo(lauf([T("rohr", 400, 300, 180), T("kugel", 440, 120)], 1.5), 1)[0] > 440);
+});
+test("Zahnräder: Nachbarn drehen gegenläufig und gleich schnell, drei im Dreieck klemmen, mit Abstand dreht nichts mit", () => {
+    const winkel = (t) => lauf(t.concat(T("kugel", 245, 100)), 2).teile.filter((o) => o.rad).map((o) => o.winkel === undefined ? o.rad.getAngle() : o.winkel);
+    const [a, b, c] = winkel([T("muehlrad", 300, 250), T("zahnrad", 390, 250), T("zahnrad", 480, 250)]); assert.ok(a < -1); assert.ok(Math.abs(a + b) < 0.02 && Math.abs(a - c) < 0.02);
+    assert.ok(winkel([T("muehlrad", 300, 250), T("zahnrad", 390, 250), T("zahnrad", 345, 328)]).every((x) => Math.abs(x) < 0.05));
+    assert.equal(winkel([T("muehlrad", 300, 250), T("zahnrad", 420, 250)])[1], 0);
+});
+test("Zahnrad rastet neben einem und zwischen zwei Rädern ein", () => {
+    const a = T("zahnrad", 300, 250), b = T("zahnrad", 480, 250), eins = P.stelleAb(T("zahnrad", 405, 235), [a]); assert.ok(Math.abs(Math.hypot(eins.x - 300, eins.y - 250) - 90) < 1);
+    const zwei = P.stelleAb(T("zahnrad", 405, 235), [a, b]); assert.deepEqual([zwei.x, zwei.y], [390, 250]); assert.deepEqual(P.stelleAb(T("zahnrad", 600, 100), [a]), T("zahnrad", 600, 100));
+});
+test("Ab Kapitel 3 braucht jedes Level mindestens zwei Teile, davor kommt jedes Teil einmal allein vor", () => {
+    LEVEL.forEach((l, i) => assert.ok(i < 20 ? l.par <= 2 : l.par >= 2, l.id)); LEVEL.slice(-4).forEach((l) => assert.equal(l.par >= 4, true, l.id));
+    const da = new Set(LEVEL.slice(0, 20).flatMap((l) => l.loesung.map((t) => t.typ))); for (const l of LEVEL) for (const t of l.loesung) assert.ok(da.has(t.typ), t.typ);
 });
 test("Seilzug: Schwer zieht leicht hoch, gleich schwer kaum, beide Schalen gehen gleich weit", () => {
     const hoch = (typ) => Math.min(...P.rechne([T("aufzug", 500, 260, 15), T(typ, 395, 200), T("kugel", 605, 436)]).spur[2].map((q) => q[1]));
@@ -148,4 +171,36 @@ test("keine fremden Server im Spiel", () => {
         const s = fs.readFileSync(path.join(wurzel, d), "utf8").replace(/http:\/\/www\.w3\.org\/\S+/g, "");
         assert.ok(!/https?:\/\//.test(s), d);
     }
+});
+test("Gefundene Abkürzungen bleiben zu: weniger Teile als versprochen reichen nicht", () => {
+    for (const [id, teile] of [["gegenlauf", [{ typ: "zahnrad", x: 320, y: 290, dreh: 0 }]], ["zickzack", [{ typ: "band", x: 215, y: 155, dreh: -15 }]], ["zickzack", [{ typ: "band", x: 215, y: 275, dreh: 15 }]], ["steinfeder", [{ typ: "feder", x: 500, y: 95, dreh: 60 }]], ["finale3", [{ typ: "pendel", x: 780, y: 150, dreh: 15 }]], ["finale3", [{ typ: "pendel", x: 690, y: 95, dreh: -15 }]], ["zweikugeln", [{ typ: "ventilator", x: 650, y: 490, dreh: -105 }]], ["kraft", [{ typ: "band", x: 355, y: 350, dreh: 15 }, { typ: "rampe", x: 170, y: 260, dreh: -150 }]]]) {
+        const f = LEVEL.find((l) => l.id === id).fest, a = f.concat(teile); assert.ok(a.some((t) => P.pruefe(t, a)) || !P.rechne(a, true, 18).gewonnen, id);
+    }
+    // Mühlband und Pendeldomino: Eine Rampe schösse die Kugel direkt ans Ziel, deshalb liegt keine im Vorrat
+    for (const id of ["muehlband", "pendeldomino"]) assert.ok(!LEVEL.find((l) => l.id === id).vorrat.some((v) => v.typ === "rampe"), id);
+});
+test("Stößt die Kugel gegen eine höhere Kante, erkennt das Spiel die Ursache, sonst nicht", () => {
+    const f = (id) => LEVEL.find((l) => l.id === id).fest, lauf = (id, t) => P.rechne(f(id).concat(t), true, 18).kante();
+    const k = lauf("luecke", [{ typ: "rampe", x: 430, y: 300, dreh: 15 }]); assert.ok(k); assert.deepEqual(k.map((o) => o.typ), ["kugel", "rampe", "rampe"]); assert.equal(k[1].teil.x, 430);
+    assert.equal(lauf("muehlband", [{ typ: "band", x: 200, y: 260, dreh: 15 }, { typ: "rampe", x: 390, y: 285, dreh: 30 }])[2].typ, "rampe");
+    assert.equal(lauf("luecke", []), null);      // fällt auf den Boden
+});
+test("Zwei Kugeln: Die Wippe darf mindestens 40 Pixel daneben stehen", () => {
+    const l = LEVEL.find((l) => l.id === "zweikugeln"), gut = [];
+    for (let x = 495; x <= 625; x += 5) { const t = l.loesung.map((t) => t.typ === "wippe" ? { ...t, x } : t), a = l.fest.concat(t); if (!t.some((q) => P.pruefe(q, a)) && P.rechne(a, true, 18).gewonnen) gut.push(x); }
+    assert.ok(gut.length >= 9, gut.join(" "));
+});
+test("Lange Level: Ein Teil der Lösung plus ein anderes an naheliegender Stelle reicht nicht", () => {
+    const faelle = [["gross", [1], [["feder", 530, 500, 0]], [["rampe", 160, 170, 30]]], ["kugelbahn", [0], [["feder", 440, 470, 15], ["feder", 425, 435, 15], ["feder", 470, 440, 15]]],
+        ["finale3", [3], [["pendel", 560, 140, -15], ["pendel", 545, 140, -15], ["pendel", 560, 125, -15]]], ["finale4", [0, 3], [["band", 715, 440, 15], ["rohr", 740, 440, -45], ["rohr", 740, 470, 0], ["trampolin", 740, 440, 15], ["trampolin", 740, 470, 0]]]];
+    const teil = ([typ, x, y, dreh]) => ({ typ, x, y, dreh });
+    for (const [id, da, dazu, statt] of faelle) for (const t of dazu) {
+        const l = LEVEL.find((l) => l.id === id), a = l.fest.concat(statt ? statt.map(teil) : da.map((i) => l.loesung[i]), teil(t));
+        assert.ok(a.some((q) => P.pruefe(q, a)) || !P.rechne(a, true, 18).gewonnen, id + " " + t);
+    }
+});
+test("Zwei Ventilatoren: Genau unter der Kugel klappt es, auch mit etwas Spielraum", () => {
+    const l = LEVEL.find((l) => l.id === "zweiwinde"); let gut = 0, n = 0;
+    for (const x of [260, 270, 280]) for (const y of [400, 415, 430]) for (const [ox, oy] of [[215, 170], [195, 190], [235, 150]]) { n++; if (P.rechne(l.fest.concat({ typ: "ventilator", x, y, dreh: -90 }, { typ: "ventilator", x: ox, y: oy, dreh: 0 }), true, 9).gewonnen) gut++; }
+    assert.ok(gut >= n * 0.85, gut + "/" + n);
 });

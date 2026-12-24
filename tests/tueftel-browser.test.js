@@ -62,7 +62,92 @@ test("Browser", { concurrency: 4 }, async (t) => {
         const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "kistenwippe"), l = H.LEVEL[i], text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
         const eis = l.loesung.find((t) => t.typ === "eis"); await H.setze(p, { ...eis, x: eis.x + 90, y: eis.y - 60, dreh: 0 }, 0);
         for (let n = 0; n < 3; n++) await p.locator("#tipp").click();
-        assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\.$/); await zu(p);
+        assert.match(await text(), /^Schieb die Eisbahn in den Kreis\. Dreh sie einmal nach rechts\. [A-Z][^.]+\.$/); await zu(p);
+    });
+    pruefe("Alle Teile nur ein bisschen daneben: Fips zeigt den genauen Platz, statt ein Teil wegnehmen zu lassen", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, nr("leitung")); await H.setze(p, { typ: "rohr", x: 220, y: 250, dreh: 0 }, 0); await H.setze(p, { typ: "rohr", x: 530, y: 400, dreh: -90 }, 0);
+        await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await p.locator("#text").textContent(), /Es fehlt nicht viel/); assert.equal((await H.zustand(p)).tipp.ziel, 1); await zu(p);
+    });
+    pruefe("Liegt ein Teil schon am richtigen Platz und ist nur schief, lässt der Tipp es drehen, statt ein zweites zu holen", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, nr("zweihuepf")); await H.setze(p, { typ: "trampolin", x: 110, y: 475, dreh: 60 }, 0);
+        await p.locator("#tipp").click(); await p.locator("#tipp").click(); const s = await p.locator("#text").textContent(); assert.match(s, /Dreh .* dreimal nach links/); assert.doesNotMatch(s, /noch ein/); await zu(p);
+    });
+    pruefe("Mehrere Pfeiltasten nacheinander sind ein einziger Schritt für Rückgängig, nach einer Pause ein neuer", async () => {
+        const p = await seite(1024, 768); await H.oeffne(p, basis, FREI); await H.setze(p, { typ: "ballon", x: 400, y: 200 }, 0);
+        const wo = () => p.evaluate(() => document.getElementById("undo").disabled); const los = async (n) => { for (let i = 0; i < n; i++) await p.keyboard.press("ArrowRight"); };
+        await p.locator("#bild").focus(); await los(6); await p.waitForTimeout(1100); await los(3);
+        for (let i = 0; i < 3; i++) { assert.equal(await wo(), false, "Schritt " + i); await p.locator("#undo").click(); }
+        assert.equal(await wo(), true); await zu(p);
+    });
+    pruefe("Hochkant sieht nach dem Drehen wieder genauso aus wie vorher", async () => {
+        const p = await seite(390, 844); await H.oeffne(p, basis, nr("finale4"));
+        const wie = () => p.evaluate(() => [document.getElementById("spiel").className.trim(), Math.round(document.getElementById("start").getBoundingClientRect().height), Math.round(document.getElementById("vorrat").getBoundingClientRect().height)].join());
+        const vorher = await wie();
+        for (const [b, h] of [[844, 390], [390, 844], [1024, 768], [390, 844], [390, 700], [390, 844]]) { await p.setViewportSize({ width: b, height: h }); await p.waitForTimeout(500); if (h === 844) assert.equal(await wie(), vorher, "nach Drehen"); }
+        await zu(p);
+    });
+    pruefe("Zwei Tabs: Einstellung im einen löscht keinen Stern aus dem anderen", async () => {
+        const a = await seite(1024, 768, { neu: true }); await H.oeffne(a, basis, nr("luecke")); const b = await a.context().newPage(); await b.goto(basis + "/tueftelmaschine.html"); await b.waitForSelector(".feld");
+        await H.loese(a, H.LEVEL[nr("luecke")]); await a.locator("#start").click(); await a.waitForSelector("#sieg");
+        await b.waitForFunction(() => tueftelTest.zustand().sterne.luecke === 2);
+        await b.locator("[data-rad]:visible").click(); await b.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(b)).lupe, true);
+        assert.equal(await a.evaluate(() => JSON.parse(localStorage.getItem("ew-tueftel-v1")).sterne.luecke), 2); await zu(a);
+    });
+    pruefe("Zwei Tabs mit derselben Aufgabe: Kein Teil geht verloren", async () => {
+        const i = nr("umfaller"), l = H.LEVEL[i], a = await seite(1024, 768, { hilfe: "spaeter" }); await H.oeffne(a, basis, i); const b = await a.context().newPage(); await H.oeffne(b, basis, i);
+        await H.setze(a, l.loesung[0]); await b.waitForFunction(() => tueftelTest.zustand().teile.length === 1);
+        await H.setze(b, l.loesung[1]); await a.waitForFunction(() => tueftelTest.zustand().teile.length === 2);
+        assert.equal(await a.evaluate((id) => JSON.parse(localStorage.getItem("ew-tueftel-v1")).bau[id].length, l.id), 2); await zu(a);
+    });
+    pruefe("Lange Maschine: Fips sagt, was so bleiben soll und wie viele Teile noch fehlen", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("finale")]; await H.oeffne(p, basis, nr("finale")); const satz = [];
+        for (const t of l.loesung.slice(0, 3)) { await H.setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh || 0); await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); satz.push(await p.locator("#text").textContent()); }
+        assert.match(satz[0], /^Super, die Rampe sitzt! Lass sie so\. Es fehlen noch drei Teile\./); assert.match(satz[1], /^Super, der Dominostein sitzt! Lass ihn so\. Es fehlen noch zwei Teile\./); assert.match(satz[2], /Jetzt fehlt nur noch ein Teil\./); await zu(p);
+    });
+    pruefe("Kugel hängt an einer Kante: Fips nennt die Ursache", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }); await H.oeffne(p, basis, nr("luecke")); await H.setze(p, { typ: "rampe", x: 430, y: 300, dreh: 15 }, 15);
+        await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft && /Kante/.test(document.getElementById("text").textContent), null, { timeout: 20000 });
+        assert.equal(await p.locator("#text").textContent(), "Die Kugel stößt gegen eine Kante und bleibt hängen."); await zu(p);
+    });
+    pruefe("Untere Glocke klingelt, Ballon klemmt: Fips spricht vom Ballon, nicht von der Kiste", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("finale2")]; await H.oeffne(p, basis, nr("finale2"));
+        for (const t of l.loesung.filter((t) => t.typ !== "rampe").concat({ typ: "rampe", x: 690, y: 115, dreh: 0 })) await H.setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh || 0);
+        const o = l.loesung.filter((t) => t.typ === "rampe"); assert.equal(o.length, 2); await p.waitForTimeout(400); const satz = [];
+        for (let i = 0; i < 2; i++) { await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
+        assert.match(satz[1], /^Eine Glocke klingelt schon/); assert.doesNotMatch(satz.join(), /Kiste/); await zu(p);
+    });
+    pruefe("Ein Teil sitzt, eins fehlt: Beide Hilfestufen kommen auch bei ratlosem Wiederholen weiter", async () => {
+        for (const [hilfe, n] of [["gleich", 3], ["spaeter", 7]]) {
+            const p = await seite(1024, 768, { hilfe }); await H.oeffne(p, basis, nr("umfaller")); await H.setze(p, H.LEVEL[nr("umfaller")].loesung[0]); const satz = [];
+            for (let i = 0; i < n; i++) { await p.waitForTimeout(350); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
+            if (hilfe === "gleich") assert.match(satz[2], /^Ich helfe dir/);
+            else { assert.match(satz[1], /welcher Dominostein als letzter umfällt/); assert.match(satz[6], /Es fehlt noch etwas/); }
+            await zu(p);
+        }
+    });
+    pruefe("Erst später: Knapp daneben nennt Fips beim ersten Mal keine Richtung, beim zweiten schon", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), s = H.LEVEL[nr("schwung")].loesung[0], satz = []; await H.oeffne(p, basis, nr("schwung"));
+        await H.setze(p, { ...s, y: s.y + 45 }, H.LEVEL[nr("schwung")].vorrat[0].dreh);
+        for (let i = 0; i < 2; i++) {
+            if (i) await H.ziehe(p, await H.ort(p, s.x, s.y + 45), await H.ort(p, s.x + 15, s.y + 50));
+            await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent());
+        }
+        assert.doesNotMatch(satz[0], /nach (oben|unten|links|rechts)/); assert.match(satz[1], /nach oben\./); await zu(p);
+    });
+    pruefe("Finale: Fehlt nur noch der Ballon, spricht Fips nicht von der weggerollten Eisenkugel", async () => {
+        const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr("finale4")]; await H.oeffne(p, basis, nr("finale4")); const satz = [];
+        for (const t of l.loesung.filter((t) => t.typ !== "rampe")) await H.setze(p, t, l.vorrat.find((v) => v.typ === t.typ).dreh || 0);
+        for (let i = 0; i < 2; i++) { await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 25000 }); satz.push(await p.locator("#text").textContent()); }
+        assert.match(satz[1], /^Eine Glocke klingelt schon.*Ballon/); assert.doesNotMatch(satz.join(), /Eisenkugel/); await zu(p);
+    });
+    pruefe("Folgt das Kind dem Kreis, klappt es auch, wenn das andere Teil etwas daneben steht", async () => {
+        for (const id of ["zweiwinde", "sprungwippe", "schwerhebt"]) {
+            const p = await seite(1024, 768, { hilfe: "spaeter" }), l = H.LEVEL[nr(id)], [a, b] = l.loesung, v = (t) => l.vorrat.find((v) => v.typ === t.typ).dreh || 0; await H.oeffne(p, basis, nr(id));
+            await H.setze(p, { ...a, x: a.x + 30, y: a.y + (a.typ === "ventilator" ? 25 : 0) }, v(a));      // sitzt laut Fips, aber ungenau
+            for (let k = 0; k < 3; k++) { await p.locator("#tipp").click(); await p.waitForTimeout(80); }
+            await H.setze(p, { ...b, x: b.x + 15 }, v(b)); assert.match(await p.locator("#text").textContent(), /^Super, das sitzt! Drück auf Start und schau, was passiert\./, id);
+            await p.waitForTimeout(400); await p.locator("#start").click(); await p.waitForSelector("#sieg", { timeout: 25000 }); await zu(p);
+        }
     });
     pruefe("Teil am Rand losgelassen rückt ganz ins Bild", async () => {
         const p = await seite(1024, 768); await H.oeffne(p, basis, nr("aufwaerts")); const P = require("../js/tueftel-physik.js");
@@ -97,9 +182,9 @@ test("Browser", { concurrency: 4 }, async (t) => {
     pruefe("Teil liegt schon im Bild: Tipp zeigt gleich den Platz, und nah dran sagt der dritte Fehlversuch die Drehung", async () => {
         const p = await seite(1024, 768), i = H.LEVEL.findIndex((l) => l.id === "schubs"), [a, b] = H.LEVEL[i].loesung, text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, i);
         const lauf = async () => { await p.waitForTimeout(460); await p.locator("#start").click(); await p.waitForFunction(() => !tueftelTest.zustand().laeuft, null, { timeout: 20000 }); };
-        await H.setze(p, a, 0); await H.setze(p, { ...b, x: b.x + 130, y: b.y - 60, dreh: 0 }, 0); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Schieb die andere Eisbahn in den Kreis/);
+        await H.setze(p, a, 0); await H.setze(p, { ...b, x: b.x + 130, y: b.y - 60, dreh: 0 }, 0); await p.locator("#tipp").click(); await p.locator("#tipp").click(); assert.match(await text(), /^Schieb die rechte Eisbahn in den Kreis/);
         const t = (await H.zustand(p)).teile[1]; await H.ziehe(p, await H.ort(p, t.x, t.y), await H.ort(p, b.x, b.y)); await p.locator('#griffe [data-g="links"]').click(); await p.locator('#griffe [data-g="links"]').click();
-        await p.evaluate(() => 0); await lauf(); assert.match(await text(), /^Gute Stelle! Dreh die Eisbahn dreimal nach rechts\.$/); await zu(p);
+        await p.evaluate(() => 0); await lauf(); assert.match(await text(), /^Gute Stelle! Dreh die rechte Eisbahn dreimal nach rechts\.$/); await zu(p);
     });
     pruefe("Erst später: Fips verrät zuerst nichts, grenzt dann ein, wird dann genau. Fortschritt gibt neue Ruhe", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), [f, w] = H.LEVEL[nr("sprungwippe")].loesung, text = () => p.locator("#text").textContent(); await H.oeffne(p, basis, nr("sprungwippe"));
@@ -147,7 +232,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
     });
     pruefe("Flaches Handy: Alle Teile beim freien Bauen erreichbar, die hinteren über „Mehr“", async () => {
         const p = await seite(667, 375); await H.oeffne(p, basis, FREI); const alle = async () => p.locator(".stueck[data-typ]").evaluateAll((b) => b.map((x) => x.dataset.typ));
-        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 14);
+        const a = await alle(); await p.getByLabel("Mehr Teile").click(); const b = await alle(); assert.equal(new Set(a.concat(b)).size, 18);
         await H.setze(p, { typ: "aufzug", x: 400, y: 200, dreh: 0 }, 0); assert.equal((await H.zustand(p)).teile[0].typ, "aufzug"); await p.screenshot({ path: process.env.BILD || "/dev/null", type: "png" }); await zu(p);
     });
     pruefe("Alter Spielstand: Hinweis-Stufen werden übernommen", async () => {
@@ -233,12 +318,23 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await p.locator("#merken").click(); await p.locator(".liste .knopf").nth(1).click(); await p.locator(".liste .knopf").nth(1).click();
         assert.equal((await H.zustand(p)).eigene.length, 0); await zu(p);
     });
+    pruefe("Freies Bauen: Jeder Name steht ganz in seiner Kachel, alle Teile erreichbar", async () => {
+        for (const [b, h] of [[1024, 768], [1024, 600], [1280, 720], [1440, 900], [844, 390], [640, 280], [768, 1024], [390, 844]]) {
+            const p = await seite(b, h); await H.oeffne(p, basis, FREI); const da = new Set();
+            for (let n = 0; n < 5; n++) {
+                const r = await p.locator(".stueck").evaluateAll((l) => { const v = document.getElementById("vorrat").getBoundingClientRect(); return l.map((k) => { const a = k.getBoundingClientRect(), s = k.querySelector("span").getBoundingClientRect(); return [k.dataset.typ, s.bottom <= a.bottom + 0.5 && a.bottom <= v.bottom + 0.5, Math.round(s.bottom - a.bottom)]; }); });
+                for (const [typ, gut, wie] of r) { assert.ok(gut, `${b}x${h} ${typ} ${wie}`); if (typ) da.add(typ); }
+                const m = p.locator(".stueck.mehr"); if (!await m.count() || (await m.textContent()) === "Zurück") break; await m.click();
+            }
+            assert.equal(da.size, 18, b + "x" + h); await zu(p);
+        }
+    });
     pruefe("Einstellungen: Ton, Zeitlupe, Löschen nur mit Rückfrage", async () => {
         const p = await seite(844, 390); await H.oeffne(p, basis); await p.locator("[data-rad]:visible").click();
         await p.locator(".schalter").nth(1).click(); assert.equal((await H.zustand(p)).lupe, true);
         await p.getByText("Fortschritt löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, FREI);
         await p.getByText("Ja, löschen").click(); assert.equal(Object.keys((await H.zustand(p)).sterne).length, 0);
-        await p.waitForFunction(() => document.querySelectorAll(".feld.zu").length === 36); await zu(p);
+        await p.waitForFunction((n) => document.querySelectorAll(".feld.zu").length === n, FREI - 2); await zu(p);
     });
     pruefe("Bedienflächen und Schrift groß genug, auch auf dem kleinen Handy", async () => {
         const p = await seite(667, 375); for (const nr of [0, 7, 17, 21, 27, FREI]) {
@@ -343,10 +439,10 @@ test("Browser", { concurrency: 4 }, async (t) => {
         await tipp(); assert.match(await tipp(), /^Nimm zuerst die Rampe weg\. Das Teil ist hier im Weg\./); assert.match(await tipp(), /^Ich habe die Rampe für dich weggenommen/);
         assert.equal((await H.zustand(p)).teile.length, 0); await H.setze(p, { typ: "rampe", x: 880, y: 100, dreh: 0 }, 0); assert.doesNotMatch(await tipp(), /im Weg/); await zu(p);
     });
-    pruefe("Zwei gleiche Teile, eins sitzt: Der Tipp meint „die andere“ und wählt sie aus", async () => {
+    pruefe("Zwei gleiche Teile, eins sitzt: Der Tipp nennt die Seite („die rechte“) und wählt sie aus", async () => {
         const p = await seite(1024, 768, { hilfe: "spaeter" }), n = nr("kugelbahn"), [a] = H.LEVEL[n].loesung; await H.oeffne(p, basis, n); await H.setze(p, a, 0); await H.setze(p, { typ: "rampe", x: 745, y: 275, dreh: 30 }, 0);
         for (let i = 0; i < 2; i++) { await p.waitForTimeout(360); await p.locator("#tipp").click(); }
-        assert.match(await p.locator("#text").textContent(), /^Schieb die andere Rampe in den Kreis\. Dreh sie einmal nach links\.$/);
+        assert.match(await p.locator("#text").textContent(), /^Schieb die rechte Rampe in den Kreis\. Dreh sie einmal nach links\. [A-Z][^.]+\.$/);
         await p.locator('#griffe [data-g="links"]').click(); const t = (await H.zustand(p)).teile; assert.equal(t.find((o) => o.x > 700).dreh, 15); assert.equal(t.find((o) => o.x < 200).dreh, 15); await zu(p);
     });
     // Jedes Teil im Vorrat ganz im Bild, nicht abgeschnitten, nicht verdeckt; Start erreichbar
@@ -355,7 +451,7 @@ test("Browser", { concurrency: 4 }, async (t) => {
         return !r.width || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > Math.min(k.bottom, innerHeight) + 1 || !o || !e.contains(o);
     }).map((e) => e.dataset.typ || e.id));
     const LANG = "Eine Glocke klingelt schon, die andere noch nicht. Schau auf die roten Punkte: Der Ballon trifft deinen Dominostein nicht. Soll ich dir helfen? Drück auf Tipp!";
-    for (const [von, bis] of [[0, 19], [19, 38]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
+    for (const [von, bis] of [[0, 16], [16, 32], [32, 48]]) pruefe(`Handy drehen: In Level ${von + 1} bis ${bis} bleibt jedes Teil sichtbar`, async () => {
         const p = await seite(412, 700, { touch: true }), schlecht = [];
         for (let i = von; i < bis; i++) {
             await p.setViewportSize({ width: 412, height: 700 }); await H.oeffne(p, basis, i);

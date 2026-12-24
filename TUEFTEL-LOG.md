@@ -1,5 +1,13 @@
 # Tüftelmaschine: Arbeitslog
 
+## Arbeitsweise (vereinbart am 24.12.2026)
+- Bringt ein Vorgehen wenig für seinen Aufwand, früh darauf hinweisen und eine Alternative vorschlagen, nicht erst nach Stunden.
+- Auch sagen, wenn ein Auftrag klarer oder sparsamer formuliert sein könnte, mit einem konkreten Formulierungsvorschlag.
+- Automatische Tests bei jeder Änderung. Pro Ausbau eine Prüfrunde mit drei bis vier Prüfern, nur für neue und geänderte Level. Eine zweite Runde nur bei ernsten Funden.
+- Schluss ist, wenn kein wichtiger Fehler mehr offen ist, nicht bei einer bestimmten Punktzahl.
+- Prüfer: Haiku oder Sonnet 5.6, kein Opus.
+- Laufender Ausbau auf 48 Level: Prüfrunde 4 ist die letzte, danach Veröffentlichung.
+
 Nach einer Kontext-Komprimierung zuerst lesen.
 
 ## Stand
@@ -305,3 +313,102 @@ Alle sieben gelöst: 16 (4 Starts), 17 (erst im zweiten Anlauf, 12 Starts), 18 (
 **Ursache:** Der Vorrat links schnitt ab, was nicht in die Höhe passte. Mit sichtbarer Browserleiste bleiben quer nur etwa 280 bis 300 px, da fehlte in Level 8, 18 und 38 die Wippe. Die früheren Tests kannten nur größere Höhen und kein Drehen.
 **Behoben:** `ordne()` misst nach jedem Drehen, Levelwechsel und langen Satz nach: erst zweispaltig, dann „Rückgängig“ in die obere Leiste. Freies Bauen zeigt je Blatt nur so viele Teile, wie Platz haben. Hochkant verdeckte der gelbe Dreh-Hinweis Teile und Start lag unter dem Rand, beides behoben. Höhe kommt aus `innerHeight` (ältere Browser rechnen die Adressleiste sonst nicht ab).
 **Test:** alle 38 Level in sechs Fenstergrößen (bis 568 x 230), mit kurzem und langem Hinweis; Level 8 und 18 nach dem Drehen gelöst; alle Teile beim freien Bauen erreichbar.
+
+## Ausbau auf 48 Level: neue mechanische Teile und neue Reihenfolge
+**Auftrag:** zehn weitere Level, mehr mechanische Gegenstände (Zahnräder, falls machbar), Reihenfolge wirklich von leicht nach schwer. Danach nach `main`.
+**Neue Teile**
+- Laufband: trägt alles in Pfeilrichtung (Kontakt mit vorgegebener Bandgeschwindigkeit, 2,4 m/s).
+- Rohr: Viertelbogen aus Glas, lenkt um, frei drehbar.
+- Zahnrad: rastet beim Ablegen neben einem oder zwischen zwei Rädern genau ein. Räder eines Verbunds drehen gleich schnell, Nachbarn gegenläufig (Drehimpuls gemeinsam verteilt). Drei im Dreieck klemmen, wie in echt.
+- Mühlrad: Zahnrad mit vier Schaufeln, macht aus einer fallenden Kugel eine Drehung und umgekehrt.
+**Neue Level:** laufband, roehre, schaufel, zahnluecke (Einführung, ein Teil); leitung, zickzack, gegenlauf, muehlband (zwei); kraft (drei); finale4 (vier, zwei Glocken). Dazu der Auftrag „vier Räder“ beim freien Bauen.
+**Neue Reihenfolge:** Früher kam am Anfang jedes Kapitels wieder ein Level mit einem einzigen Teil (23 Pendel, 29 Trampolin, 31 Seilzug nach kniffligen Leveln). Jetzt stehen alle Einführungen in den ersten 20 Leveln, danach braucht jedes Level mindestens zwei Teile, die letzten vier brauchen je vier. Ein Test hält das fest. Kapitel ab 1, 11, 21, 33, 41. Sterne hängen an den Kennungen und bleiben erhalten.
+**Annahmen:** „Pedal“ meint das Pendel. Zahnräder und Laufband waren früher ausgeschlossen, der neue Auftrag wünscht sie. Magnete und Teilen bleiben draußen. Das Laufband wird im Text nur mit der Supermarktkasse erklärt.
+
+### Prüfrunde 1 (48 Level, acht unabhängige Prüfer)
+Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–12: 6, 13–22: 6, 23–31: 7, 32–40: 5, 41–48: 5.
+
+**Behoben**
+- Freies Bauen auf dem Tablet: Namen ragten aus den Kacheln. Bildgröße und Blättern richten sich jetzt nach der gemessenen Höhe (Test in acht Fenstergrößen).
+- Reihenfolge nach den gemessenen Schwierigkeiten: Wippe, Rohr und Zahnrad nach vorn, „Hüpfer“ und „Andersherum“ nach hinten, „Anschubsen“ ans Ende von Kapitel 2. Kapitel 3 und 4 ebenso nach gemessenen Werten (5 bis 7, dann 7 bis 9). Level mit drei Teilen erst ab 41. Ähnliche Sprung-Level liegen weiter auseinander.
+- Lag ein Teil am richtigen Platz, nur schief, bot der Tipp ein zweites an. Jetzt lässt er es drehen (Test).
+- Zwei gleiche Teile: Fips sagt „das linke Zahnrad“ statt „das Zahnrad“, und nennt zuerst eines, das auch wirklich an seinen Platz passt.
+- Rohr dreht in 45°-Schritten (zwei statt sechs Tipper für eine Vierteldrehung).
+- Pfeiltasten kurz nacheinander sind ein einziger Schritt für „Rückgängig“ (Test).
+
+**Verworfen (nachgestellt)**
+- „Eisenkugel berührt das Mühlrad in Gegenlauf nicht“: Das Rad dreht sich ohne eigene Teile fast drei Runden.
+- „Falscher Dreh-Tipp in Anschubsen“: Die Rampe stand auf 45° statt 30°, der Tipp war richtig.
+- „Pendel bewegt sich nicht“ (Pendeldomino): nachgemessen schwingt es rund 60° und trifft die Steine. Die Kugel bleibt nur liegen, weil in der Reihe ein Stein fehlt.
+- Mehr als drei Hinweistexte: Es sind drei Stufen je Teil, nicht je Level.
+- Aufgabe bleibt nach dem Sieg in der Sprechblase; Ziehen dreht in Schritten: so gewollt.
+- „Widersprüchliche“ Richtung in Gegenwind: Das Ziel liegt zwischen den beiden probierten Stellen, beide Hinweise stimmen.
+- Zwei Sterne trotz Tipps: so gewollt, nur „Ja, hilf mir“ kostet einen Stern.
+
+### Prüfrunde 2 (neun neue Prüfer)
+Punkte: Gestaltung 7, Didaktik und Physik 7, Technik 7, Kind 1–10: 7, 11–20: 6, 21–30: ohne Zahl, 31–37: 6, 38–43: 5, 44–48: 4. Alle Level bis 43 wurden gelöst, 44 und 48 auch; 45 bis 47 brach der Prüfer nach etwa 15 Starts mit ein bis drei richtigen Teilen ab.
+
+**Behoben**
+- Hochkant nach dem Zurückdrehen: Das gedrängte Layout blieb stehen, weil mit der alten Bildhöhe gemessen wurde (Test).
+- Zwei Tabs überschrieben sich gegenseitig die Sterne (Test).
+- Drei Abkürzungen: Gegenlauf (ein Zahnrad), Zwei Kugeln (nur Ventilator), Stromausfall (zwei Teile, 203 von 4060 Aufbauten, jetzt 0). Fester Test für alle drei.
+- Simsalabim: Ein einziges Pendel löste das Vier-Teile-Level. Zwei Wände schützen die erste Glocke (fester Test). Danach Suche mit halbem Raster über alle Level ab zwei Teilen: Zickzack, Mühlband, Pendeldomino und Steinfeder ebenfalls geschlossen, die übrigen waren dicht.
+- Laufband-Einführung: Brett 20 px tiefer, verzeiht ein tief gelegtes Band.
+- Lange Maschinen: Fips sagt, welches Teil so bleiben soll und wie viele noch fehlen (Test).
+- Texte: „Zieh erst den Seilzug ins Bild“ statt „Häng auf“, „viel schwerer“ statt „zwölfmal“, Pausenfenster ohne falsche Zahl.
+- Reihenfolge nach den Mittelwerten beider Runden.
+
+**Verworfen (nachgestellt)**
+- Eisenkugel falle durch den Seilzug-Balken: Der Balken liegt hinter der Schale, die Kugel landet in der Schale und zieht sie nach unten.
+- Kugel hänge auf der Rampenkante: Die Rampe steht höher als das Band, der Stoß ist richtig, und Fips nennt die Lösung.
+- Rohr in 45°-Schritten, Fips räumt ein falsches Teil nach Ankündigung weg, zwei Sterne trotz Tipps, Hilfe-Fenster über dem Kreis: so gewollt.
+- „Sechsmal nach links“ bei der Rampe: -165° ist dasselbe wie 15°.
+
+### Prüfrunde 3 (neun neue Prüfer)
+Gestaltung 8, Technik 8, Didaktik/Physik 6, Kind 1–12: 6, 13–22: 6, 23–32: 6, 33–40: 7, 41–44: 7, 45–48: 7. Alle Level von den Prüfern selbst gelöst, keins aufgegeben.
+Hinweis: Die zwei Prüfer für 41–48 liefen mit einem größeren Modell als anfangs vereinbart. Der Auftraggeber hat das danach freigegeben, ihre Punktzahlen zählen also.
+
+**Behoben**
+- Reihenfolge ab Level 11 nach der Schwierigkeit, die die Prüfer beim Spielen vergeben haben (Seilzug, Zickzack, Kerzen, Eis für Fips weiter vorn).
+- Hilfe „Sofort“: Der automatische Tipp blieb aus, wenn ein Teil saß und das Kind nur wiederholte (Test).
+- Hilfe „Erst später“: mittlere Stufe ergänzt, bei Dominosteinen passende Beobachtung (Test).
+- Hängt eine Kugel an der Kante eines höheren Teils, nennt Fips die Ursache (Tests).
+- „Es fehlen noch … Teile“ zählt nur, wenn keine weiteren eigenen Teile im Bild sind.
+- Eine Glocke klingelt, der Ballon klemmt: Fips spricht vom Ballon (Test).
+- Feuerwerk, Kugelbahn, die Glocken in finale3 und das Finale gingen mit weniger Teilen. Geschlossen (Test). Gefunden mit einer neuen Suche: Teile der Musterlösung festhalten, überall ein weiteres probieren.
+- Zwei Kugeln: Die Wippe hatte nur 25 Pixel Spielraum, jetzt 45 (Test).
+- Zwei Tabs mit derselben Aufgabe: Teile gehen nicht mehr verloren (Test).
+- Level 45 nennt sich nicht mehr „Meisterstück“. Erklärung bei zwei Glocken berichtigt.
+
+**Verworfen**
+- „Kein Pausenvorschlag nach fünf Leveln“: Er kommt beim Drücken auf „Weiter“. Die Prüfer hatten die Level direkt angewählt (Browsertest vorhanden).
+- „Drehknopf fehlt nach dem Ablegen“: nachgestellt, er ist sofort da. Nur nach einem Start muss man das Teil antippen.
+- „Leerer Name bei Deine Maschinen“: wird abgewiesen.
+- „Sackgasse beim Seilzug“: Der Hinweis stimmt, das Kippen gehört zur Lösung.
+- Spielfeld hochkant klein: nutzt schon die volle Breite, dafür gibt es den Hinweis zum Drehen.
+- Feuerwerk ist noch an wenigen einzelnen Stellen mit zwei Teilen möglich. Das bleibt als eigener Weg erlaubt.
+
+### Prüfrunde 4 (neun neue Prüfer, letzte Runde nach Absprache)
+Technik 8, Gestaltung 8, Didaktik/Physik 7, Kind 1–10: 6, 11–20: 5, 21–30: 6, 31–40: ohne Zahl, 41–44: 6, 45–48: 4.
+Ungelöst blieben beim Prüfer 37 und 38 (alte Zählung: schwerhebt, zweiwinde) sowie 47 und 48. 40 wurde nur angespielt.
+
+**Behoben**
+- Sackgasse: Teil genau im Kreis, Fips lobt, und es klappt trotzdem nicht, weil das andere Teil ein paar Pixel daneben steht. Jetzt rückt Fips beim letzten Teil alle richtigen Teile genau hin (Test).
+- Zwei Ventilatoren: Genau unter der Kugel gewann der Ventilator nie. Wand und Glocke versetzt, jetzt klappen 33 von 36 naheliegenden Aufbauten, einer allein reicht weiterhin nicht (Tests).
+- „Erst später“ nennt die Richtung erst beim zweiten knappen Fehlversuch (Test).
+- Der Tipp nennt den Grund auch, wenn das Teil schon im Bild liegt.
+- Nimmt Fips ein störendes Teil weg, sagt er, wie man es zurückholt.
+- Finale: Fehlt nur der Ballon, spricht Fips nicht mehr von der Eisenkugel (Test).
+- Reihenfolge nach den Werten aus Runde 3 und 4: Zahnrad früher, Eisbahn vor Seilzug, Kerzen und Zwei Kugeln weiter hinten.
+
+**Verworfen**
+- „Eisenkugel fällt durch die Schale“: Sie drückt die Schale nach unten. Nach dem Lauf steht der Seilzug wieder am Anfang, nur der rote Endpunkt bleibt unten.
+- „Gleicher Aufbau, anderes Ergebnis“ in Kerzen: Es lag eine zusätzliche Rampe im Weg.
+- „Start reagiert beim Hämmern nicht“: gewollt, schnelle Tipps zählen einmal.
+- Wippe waagrecht stellen: Sie muss schräg stehen, damit eine Seite oben ist.
+- Zwei Sterne trotz Tipps: so gewollt, nur „Ja, hilf mir“ kostet einen Stern.
+
+**Offen**
+- Die letzten vier Level sind sehr schwer. Ob sie für Kinder zu schwer sind, muss ein echtes Kind zeigen.
+- Nicht getestet: echte Handys und Tablets, echte Kinder, der Klang der Vorlesestimme.
+- In den Leveln mit zwei Teilen ähneln sich einige Ideen. Nächster Ausbau eher neue Aufgabenarten als noch mehr Level.

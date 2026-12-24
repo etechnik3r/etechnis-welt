@@ -159,6 +159,33 @@ var MALE = {
         rund(c, 2, -h / 2 + 2, m.b / 2 - 4, h - 4, 11); c.lineWidth = 4.6; c.strokeStyle = "#07444f"; c.stroke(); c.lineWidth = 2; c.strokeStyle = "#8df0ee"; c.stroke();
         c.fillStyle = "#fff"; c.beginPath(); c.moveTo(-23, -9); c.lineTo(-8, 0); c.lineTo(-23, 9); c.fill();
     },
+    band: function (c, o) {
+        var m = MASS.band, b = m.b / 2, r = m.h / 2, s = (o.laeuft || (o.dreh < 0 ? -1 : 1) * m.tempo) < 0 ? -1 : 1, z = (o.zeit || 0) * m.tempo * 100, i, l = 38, v = (z % l + l) % l;
+        rund(c, -b + 1, -r + 1, m.b - 2, m.h - 2, r - 1); voll(c, "#39424f", "#141a22", 3);
+        rund(c, -b + 6, -r + 6, m.b - 12, m.h - 12, r - 6); voll(c, lin(c, 0, -r + 6, 0, r - 6, ["#ffd98a", "#f2a93b"]), "#7a4a00", 2);
+        // Noppen laufen oben mit, unten zurück
+        c.save(); c.beginPath(); c.rect(-b + r, -r - 1, m.b - 2 * r, m.h + 2); c.clip(); for (i = -4; i < 5; i++) [-1, 1].forEach(function (u) { c.fillStyle = "#aebccb"; c.fillRect(i * l - 6 - u * s * v, u * (r - 3.4) - 1.6, 12, 3.2); }); c.restore();
+        [-1, 1].forEach(function (u) { c.save(); c.translate(u * (b - r), 0); c.beginPath(); c.arc(0, 0, r - 4, 0, 7); voll(c, "#e8eef4", "#4a5d70", 2); c.rotate(s * z / r); strich(c, "#4a5d70", 2.4, [[-r + 6, 0], [r - 6, 0]]); strich(c, "#4a5d70", 2.4, [[0, -r + 6], [0, r - 6]]); c.restore(); });
+        c.lineCap = c.lineJoin = "round"; [-44, 0, 44].forEach(function (x) { c.beginPath(); c.moveTo(x - s * 10, 0); c.lineTo(x + s * 9, 0); c.moveTo(x + s * 3, -5.500); c.lineTo(x + s * 10, 0); c.lineTo(x + s * 3, 5.500); c.lineWidth = 6; c.strokeStyle = "#7a4a00"; c.stroke(); c.lineWidth = 2.6; c.strokeStyle = "#fff"; c.stroke(); });
+        c.lineCap = "butt";
+    },
+    rohr: function (c, o) {
+        // Glasrohr: Die Kugel bleibt darin sichtbar
+        var m = MASS.rohr, i = m.mitte - m.weit / 2, a = m.mitte + m.weit / 2, w = m.wand, x = m.c, y = -m.c, q = Math.PI / 2, p = Math.PI;
+        c.beginPath(); c.arc(x, y, a + w - 1, q, p); c.arc(x, y, i - w + 1, p, q, true); c.closePath(); c.fillStyle = "rgba(120,205,235,0.34)"; c.fill();
+        c.lineCap = "round"; [[a + w / 2, 9], [i - w / 2, 9]].forEach(function (k) { c.beginPath(); c.arc(x, y, k[0], q, p); c.lineWidth = k[1]; c.strokeStyle = "#0d4a63"; c.stroke(); c.lineWidth = 4; c.strokeStyle = "#5cc4ea"; c.stroke(); });
+        c.beginPath(); c.arc(x, y, a - 9, q + 0.35, p - 0.3); c.lineWidth = 5; c.strokeStyle = "rgba(255,255,255,0.75)"; c.stroke(); c.lineCap = "butt";
+        // Ringe an beiden Öffnungen
+        [[x - m.mitte, y - 3, 0], [x + 3, y + m.mitte, q]].forEach(function (k) { [-1, 1].forEach(function (s) { c.save(); c.translate(k[0], k[1]); c.rotate(k[2]); rund(c, s * (m.weit / 2 + w / 2 + 1) - 7, -4, 14, 12, 4); voll(c, "#ffc93c", "#7a5200", 2.4); c.restore(); }); });
+        if (o.fest) { c.save(); c.rotate(0); schraube(c, x - (a + w / 2) * Math.SQRT1_2, y + (a + w / 2) * Math.SQRT1_2); c.restore(); }
+    },
+    zahnrad: function (c, o) { zaehne(c, o, ["#ffe08a", "#ffc02e", "#d98a00"], "#6b4600"); speichen(c, o, "#6b4600", 24); achse(c, o); },
+    muehlrad: function (c, o) {
+        var m = MASS.muehlrad, w = o.rad || 0, i;
+        zaehne(c, o, ["#c7f0a4", "#7cc653", "#46902a"], "#21490f");
+        c.save(); c.rotate(w); for (i = 0; i < 4; i++) { c.rotate(Math.PI / 2); rund(c, 12, -m.dick / 2 - 1, m.reich - 12, m.dick + 2, 4); voll(c, lin(c, 0, -5, 0, 5, ["#ffd591", "#c47a24"]), "#6b3f12", 2.4); rund(c, m.reich - 14, -m.dick / 2 - 2, 14, m.dick + 4, 3); voll(c, "#e5484d", "#6b1218", 2.4); } c.restore();
+        achse(c, o);
+    },
     glocke: function (c, o) {
         var m = MASS.glocke, oy = m.arm - 14, b = m.b / 2, u = oy + m.h;
         c.save(); c.rotate(o.pendel || 0);
@@ -172,6 +199,26 @@ var MALE = {
         rund(c, -13, -8, 26, 13, 5); voll(c, lin(c, 0, -8, 0, 5, ["#f4f8fb", "#8fa2b3"]), "#4a5d70"); schraube(c, 0, -1.500);
     }
 };
+// Zahnkranz. Der Versatz sorgt dafür, dass die Zähne von Nachbarn sichtbar ineinandergreifen
+var versatz = {};
+function ort(o) { return Math.round(o.x) + "/" + Math.round(o.y); }
+function merkeZaehne(teile) {
+    var r = teile.filter(function (t) { return P.TYPEN[t.typ].zahn; }), p = 2 * Math.PI / MASS.zahnrad.zaehne; versatz = {};
+    r.forEach(function (s) {
+        if (versatz[ort(s)] !== undefined) return;
+        var offen = [s]; versatz[ort(s)] = 0;
+        while (offen.length) { var a = offen.pop(); r.forEach(function (b) { if (a === b || versatz[ort(b)] !== undefined || !P.greift(a, b)) return; versatz[ort(b)] = (2 * Math.atan2(b.y - a.y, b.x - a.x) - versatz[ort(a)] - p / 2) % p; offen.push(b); }); }
+    });
+}
+function zaehne(c, o, farben, tinte) {
+    var m = MASS.zahnrad, n = m.zaehne, w = (versatz[ort(o)] || 0) + (o.rad || 0), a = m.r + m.zahn - 1, b = m.r - m.zahn, p = 2 * Math.PI / n, i, k;
+    c.beginPath(); for (i = 0; i < n; i++) { k = w + i * p; [[b, -0.31], [a, -0.15], [a, 0.15], [b, 0.31]].forEach(function (q) { c.lineTo(q[0] * Math.cos(k + q[1] * p), q[0] * Math.sin(k + q[1] * p)); }); }
+    c.closePath(); c.lineJoin = "round"; voll(c, rad(c, -14, -16, 4, a * 1.5, farben), tinte, 2.6);
+}
+function speichen(c, o, tinte, r) {      // Löcher und ein roter Punkt machen das Drehen sichtbar
+    c.save(); c.rotate(o.rad || 0); for (var i = 0; i < 4; i++) { c.beginPath(); c.arc(r, 0, 8.500, 0, 7); c.fillStyle = i ? "#fff3cf" : "#e5484d"; c.fill(); c.lineWidth = 2; c.strokeStyle = tinte; c.stroke(); c.rotate(Math.PI / 2); } c.restore();
+}
+function achse(c, o) { c.beginPath(); c.arc(0, 0, 9, 0, 7); voll(c, "#dfe8ef", "#4a5d70", 2.4); if (o.fest) schraube(c, 0, 0); else { c.beginPath(); c.arc(0, 0, 3, 0, 7); c.fillStyle = "#4a5d70"; c.fill(); } }
 // Ein Teil an seinem Platz. o: { typ, x, y, dreh | winkel (rad), fest, … }
 function teil(c, o) {
     c.save(); c.translate(o.x, o.y); c.lineCap = "butt";
@@ -191,7 +238,7 @@ function leinwand(canvas, b, h) {      // scharf auf jedem Bildschirm, 1 Einheit
 }
 // Verkleinertes Teil für Vorrat und Ziehen
 function symbol(canvas, typ, dreh, b, h) {
-    var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0 }, r = rahmen(t), c = leinwand(canvas, b, h), s = Math.min((b - 6) / r.b, (h - 6) / r.h, 1.1);
+    var t = { typ: typ, x: 0, y: 0, dreh: dreh || 0 }, r = rahmen(t), v = P.TYPEN[typ].zahn || typ === "rohr" ? 8 : 0, c = leinwand(canvas, b, h), s = Math.min((b - 6) / (r.b + 2 * v), (h - 6) / (r.h + 2 * v), 1.1);
     c.translate(b / 2, h / 2); c.scale(s, s); c.translate(-(r.x + r.b / 2), -(r.y + r.h / 2)); teil(c, t);
 }
 // Halter über Kugel oder Kiste: hält sie bis zum Start fest, offen = losgelassen
@@ -242,5 +289,5 @@ function wind(c, o, zeit, blass) {
     }
     c.restore();
 }
-root.TueftelBild = { teil: teil, rahmen: rahmen, symbol: symbol, leinwand: leinwand, halter: halter, hintergrund: hintergrund, wind: wind, rund: rund, lin: lin, rad: rad, strich: strich, TINTE: TINTE, schatten: function (m) { schattenMass = m; } };
+root.TueftelBild = { merkeZaehne: merkeZaehne, teil: teil, rahmen: rahmen, symbol: symbol, leinwand: leinwand, halter: halter, hintergrund: hintergrund, wind: wind, rund: rund, lin: lin, rad: rad, strich: strich, TINTE: TINTE, schatten: function (m) { schattenMass = m; } };
 })(typeof self !== "undefined" ? self : this);
