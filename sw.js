@@ -4,7 +4,7 @@
    geänderten Service Worker, installiert ihn und die Seite zeigt
    das "Neue Version verfügbar"-Banner (siehe js/app.js).
    ============================================================ */
-const CACHE = "ew-cache-v46";
+const CACHE = "ew-cache-v47";
 
 // Kern-Dateien (App-Shell). Relative Pfade, damit es auch unter
 // einem Unterverzeichnis (GitHub Pages) funktioniert.
@@ -19,17 +19,6 @@ const CORE = [
     "dienstplan-apotheke.html",
     "programmieren-lernen.html",
     "tueftelmaschine.html",
-    "css/tueftel.css?v=13",
-    "js/planck.min.js?v=13",
-    "js/tueftel-physik.js?v=13",
-    "js/tueftel-bild.js?v=13",
-    "js/tueftel-mission.js?v=13",
-    "js/tueftel-ton.js?v=13",
-    "js/tueftel-stimme.js?v=13",
-    "js/tueftel-versuche.js?v=13",
-    "js/tueftel-labor.js?v=13",
-    "js/tueftel-spiel.js?v=13",
-    "data/tueftel-level.json?v=13",
     "css/site.css",
     "css/tools.css",
     "js/app.js",
@@ -52,7 +41,7 @@ self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(
-                keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+                keys.filter((k) => k.startsWith("ew-cache-") && k !== CACHE).map((k) => caches.delete(k))))
             .then(() => self.clients.claim())
     );
 });
