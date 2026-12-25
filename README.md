@@ -17,7 +17,8 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
 ├── programmieren-lernen.html          Lernspiel: Programmieren mit Funki für Kinder ab der 3. Klasse (eigenständig, hell)
-├── tueftelmaschine.html              Weiterleitung zur ausgezogenen Tüftelmaschine (eigenes Repo)
+├── tueftelmaschine.html              Weiterleitung auf die Tüftelmaschine
+├── tueftelmaschine/                  Veröffentlichte Kopie des Spiels (nicht von Hand ändern)
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
 │   ├── site.css                       Design-System (Tokens) + Basis + Navigation
@@ -147,10 +148,11 @@ Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, oh
 - **Ablauf:** `simulate()` rechnet das Programm komplett durch und erkennt Endlosschleifen, erst danach wird es abgespielt.
 - Fortschritt bleibt im Browser (`ew-funki-v1`). „Vorlesen“ erscheint nur, wenn der Rechner eine deutsche Stimme hat.
 
-## Lernspiel: Tüftelmaschine (ausgezogen)
+## Lernspiel: Tüftelmaschine (eigenes Repo)
 
-Das Spiel liegt seit 25.12.2026 im Repo [tueftelmaschine](https://github.com/etechnik3r/tueftelmaschine)
-und wird unter `../tueftelmaschine/` verlinkt. `tueftelmaschine.html` leitet alte Lesezeichen dorthin weiter.
+Der Quelltext liegt im privaten Repo `etechnik3r/tueftelmaschine`. Der Ordner `tueftelmaschine/`
+ist nur die veröffentlichte Kopie: Eine Action dort ersetzt ihn bei jedem Push auf `main`,
+deshalb hier nichts von Hand ändern. `tueftelmaschine.html` leitet alte Lesezeichen dorthin weiter.
 
 ## Ratgeber: Langstrecke – Nachtfahrt mit dem Elektroauto
 
