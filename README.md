@@ -16,6 +16,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── waermepumpe-heizkurve.html         Rechner: Heizkurve Wolf (BM-2), Wirkung der Temperaturanpassung
 ├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
+├── raumplaner.html                    Raumplaner 3D: Möbel stellen, drehen, messen (eigenständig)
 ├── programmieren-lernen.html          Lernspiel: Programmieren mit Funki für Kinder ab der 3. Klasse (eigenständig, hell)
 ├── tueftelmaschine.html              Weiterleitung auf die Tüftelmaschine
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
@@ -24,6 +25,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 │   └── tools.css                      Wiederverwendbare Bausteine für Rechner/Tools
 ├── js/
 │   ├── app.js                         Gemeinsame Logik (Nav, Update-Banner, PWA)
+│   ├── three-0.158.0.min.js           three.js (MIT), lokal, nur für den Raumplaner
 │   └── zendure-sim.js                 Regel-Engine (Port Zendure-HA) + Ersatzmodell
 ├── sw.js                              Service Worker (Offline + Update-Erkennung)
 ├── manifest.webmanifest               PWA-Manifest
@@ -52,7 +54,7 @@ Look & Feel passt ohne zusätzliches Styling.
 
 Links liegt eine feste Navigationsleiste (mobil als ausklappbares Menü),
 die die Themen gruppiert: **Elektromobilität** (inkl. Nachtfahrt-Ratgeber und Kostenvergleich Elektroauto),
-**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Dienstplaner, Programmieren für Kinder), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
+**Energie & Wärme** (inkl. Heizkurven-Rechner Wolf und Speicher-Simulation Zendure), **Planung** (Dienstplaner, Raumplaner 3D, Programmieren für Kinder), **Weitere Themen**. Ganz unten ein Zahnrad-Menü mit
 „App installieren" und „Nach Updates suchen".
 
 ## PWA & Update-Erkennung
@@ -131,6 +133,19 @@ Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schic
   eigenen `<style>`. Lücken sind bernsteinfarben. Das Apotheken-A ist eine geschützte Marke, deshalb
   nur ein neutrales Kreuz.
 - Die Seite ist öffentlich: im Code keine echten Namen von Betrieben oder Personen hinterlegen.
+
+## Werkzeug: Raumplaner 3D
+
+`raumplaner.html` (seit 27.12.2026, Cache `ew-cache-v48`) zeigt ein **erfundenes Beispielzimmer** in WebGL
+(three.js r158, lokal in `js/`). Alles Weitere steckt in der einen HTML-Datei, die Oberflächen liegen in `img/raumplaner/`.
+
+- **Funktionen:** Möbel ziehen und drehen, Maßband, fünf Varianten, eigene Varianten, Kennzahlen (TV-Abstand,
+  Blickwinkel, breitester Laufweg, Ofenabstand, Überschneidungen), Lampen einzeln schaltbar, Tag/Abend.
+- **Raum ändern:** Startmaße in `ROOM`, Möbelgrößen in `SIZE`, Aufstellungen in `place()`.
+- **Licht:** Im Stillstand werden viele Teilbilder gemittelt (weiche Schatten, Lichtabpraller, Bodenspiegelung).
+- **Oberflächen geändert?** `?v=` hinter den Bildnamen erhöhen, weil Bilder cache-first kommen.
+- **Speicher:** `ew-raumplaner-v1`, nur im Browser. „Stand kopieren/einfügen“ überträgt ihn als Text.
+- Die Seite ist öffentlich: keine echten Raummaße, Wohnungsfotos oder Namen im Code hinterlegen.
 
 ## Lernspiel: Programmieren mit Funki
 

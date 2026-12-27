@@ -4,7 +4,7 @@
    geänderten Service Worker, installiert ihn und die Seite zeigt
    das "Neue Version verfügbar"-Banner (siehe js/app.js).
    ============================================================ */
-const CACHE = "ew-cache-v47";
+const CACHE = "ew-cache-v48";
 
 // Kern-Dateien (App-Shell). Relative Pfade, damit es auch unter
 // einem Unterverzeichnis (GitHub Pages) funktioniert.
@@ -17,6 +17,7 @@ const CORE = [
     "waermepumpe-heizkurve.html",
     "dienstplaner.html",
     "dienstplan-apotheke.html",
+    "raumplaner.html",
     "programmieren-lernen.html",
     "tueftelmaschine.html",
     "css/site.css",
