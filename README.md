@@ -141,7 +141,9 @@ Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schic
 - **Funktionen:** Möbel ziehen und drehen, Maßband, fünf Varianten, eigene Varianten, Kennzahlen (TV-Abstand,
   Blickwinkel, breitester Laufweg, Ofenabstand, Überschneidungen), Lampen einzeln schaltbar, Tag/Abend.
 - **Raum ändern:** Startmaße in `ROOM`, Möbelgrößen in `SIZE`, Aufstellungen in `place()`.
-- **Licht:** Im Stillstand werden viele Teilbilder gemittelt (weiche Schatten, Lichtabpraller, Bodenspiegelung).
+- **Licht:** Genau fünf Lampen (`KS`). Das gestreute Licht rechnet `bakeJob()` einmal je Anordnung im Worker in ein
+  Punktgitter; Blickwechsel rechnen nichts neu. Im Stillstand glätten bis zu 32 Teilbilder nur noch Kanten und Schatten.
+- **Durchblick:** Garten und Küche (`around()`) sind einzeln abschaltbar, dann erscheint die matte Fläche.
 - **Oberflächen geändert?** `?v=` hinter den Bildnamen erhöhen, weil Bilder cache-first kommen.
 - **Speicher:** `ew-raumplaner-v1`, nur im Browser. „Stand kopieren/einfügen“ überträgt ihn als Text.
 - Die Seite ist öffentlich: keine echten Raummaße, Wohnungsfotos oder Namen im Code hinterlegen.
