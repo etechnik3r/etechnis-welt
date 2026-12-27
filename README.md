@@ -17,7 +17,6 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
 ├── raumplaner.html                    Raumplaner 3D: Möbel stellen, drehen, messen (eigenständig)
-├── programmieren-lernen.html          Lernspiel: Programmieren mit Funki für Kinder ab der 3. Klasse (eigenständig, hell)
 ├── tueftelmaschine.html              Weiterleitung auf die Tüftelmaschine
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
@@ -147,20 +146,10 @@ Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schic
 - **Speicher:** `ew-raumplaner-v1`, nur im Browser. „Stand kopieren/einfügen“ überträgt ihn als Text.
 - Die Seite ist öffentlich: keine echten Raummaße, Wohnungsfotos oder Namen im Code hinterlegen.
 
-## Lernspiel: Programmieren mit Funki
+## Lernspiel: Funkis Programmierschule (eigenes Repo)
 
-`programmieren-lernen.html` (seit 22.12.2026, Cache `ew-cache-v33`) bringt Kindern ab der 3. Klasse
-Programmieren mit Bausteinen bei, ähnlich wie Scratch, aber einfacher. Hell, ohne Abhängigkeiten, alles in einer Datei.
-
-- **Aufbau:** 14 Aufgaben (Befehle → Reihenfolge → Fehlersuche → Schleifen → Bedingungen), danach „Deine eigene Welt“.
-  Zurück / Weiter und die Punktreihe oben zeigen, wo man steht. Bei neuen Bausteinen führt ein pinker Schritt-Hinweis.
-- **Bedienung:** Anklicken reicht immer; der Baustein landet an der gestrichelten Stelle. Ziehen mit der Maus geht zusätzlich
-  (ab 12 px, damit wackelige Klicks Klicks bleiben). Gemacht für PC/Laptop ab etwa 1280 × 620.
-- **Neue Aufgabe:** Eintrag in `LEVELS` (Karte als Text, Bausteine `pal`, Musterlösung `sol`, Tipps, Lernsatz).
-  Die Musterlösung wird nach den Tipps auf Wunsch vorgeführt und dient bei Aufgaben mit `steps` dazu, falsch gesetzte
-  Bausteine zu erkennen (weitere richtige Reihenfolge in `alt`).
-- **Ablauf:** `simulate()` rechnet das Programm komplett durch und erkennt Endlosschleifen, erst danach wird es abgespielt.
-- Fortschritt bleibt im Browser (`ew-funki-v1`). „Vorlesen“ erscheint nur, wenn der Rechner eine deutsche Stimme hat.
+Der Quelltext liegt im Repo `etechnik3r/funkis-programmierschule`, das Spiel unter
+<https://funkis-programmierschule.goericke.org/>. Die frühere Seite `programmieren-lernen.html` ist gelöscht, ohne Weiterleitung.
 
 ## Lernspiel: Tüftelmaschine (eigenes Repo)
 
