@@ -113,6 +113,9 @@ Möglich sind 10 Personen, Mo–So, 6 Varianten, Zyklen bis 12 Wochen; keine Sch
 - **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht.
 - **Zeitfelder:** Getipptes gilt erst bei Enter oder Verlassen (`zeitfeld()`), sonst würde schon die
   erste Ziffer übernommen.
+- **Geführte Einrichtung:** startet beim ersten Besuch (ohne gespeicherten Plan, Merker
+  `ew-dienstplan-tour`), jederzeit über „?“ im Kopf. Lichtkegel plus Karte, die Seite bleibt bedienbar;
+  Schritte in `TOUR`. Aus dem unberührten Beispiel werden beim Einrichten nur die Einsätze entfernt.
 - **Varianten:** „+ Variante“ (Kopie oder leer), Reiter zum Wechseln, „Vergleichen“ stellt alle
   nebeneinander und rechnet beim Bearbeiten mit (`vergleich()`, `mit(plan, f)` rechnet auf einer anderen
   Variante). Personen werden dabei über den Namen zugeordnet.

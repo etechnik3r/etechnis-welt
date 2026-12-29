@@ -74,6 +74,32 @@
 .dp-toast.auf { transform: translate(-50%, 0); visibility: visible; }
 .dp-toast button { min-height: 40px; padding: 0 14px; border: none; border-radius: 8px; background: #fff; color: #1f1d1d; font: inherit; font-weight: 700; cursor: pointer; }
 .dp-toast button[hidden] { display: none; }
+#tourBtn { margin-left: auto; font: 700 22px/1 var(--font); cursor: pointer; }
+.dp-top .backlink + #tourBtn { margin-left: 0; }
+/* Geführte Einrichtung: Lichtkegel auf dem Ziel, Karte daneben. Die Seite bleibt bedienbar. */
+.tour-licht { position: fixed; z-index: 60; border: 3px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(30,10,14,0.45); pointer-events: none; }
+.tour-licht.ohne { border: none; }
+.tour-karte { position: fixed; z-index: 90; width: 340px; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px); overflow-y: auto; padding: 14px 16px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(30,10,14,0.35); }
+.tour-karte:focus { outline: none; }
+.tour-karte h2 { font-size: 18px; margin: 2px 0 6px; }
+.tour-karte p { font-size: 15px; line-height: 1.45; margin-bottom: 10px; }
+.tour-karte .nr { font-size: 13px; color: var(--muted); }
+.tour-karte .zu { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: none; background: none; font-size: 24px; color: var(--muted); cursor: pointer; }
+.tour-karte .btn { min-height: 44px; }
+.tour-fuss { display: flex; justify-content: space-between; gap: 8px; }
+.tour-fuss .primary { margin-left: auto; }
+.tour-zahl { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 15px; }
+.tour-zahl b { min-width: 2ch; text-align: center; font: 700 22px var(--mono); }
+.tour-zahl .btn { width: 48px; font-size: 22px; padding: 0; }
+.tour-stand { font-weight: 700; }
+body.tour { padding-bottom: 60vh; }
+body.tour .dp-toast { top: 10px; bottom: auto; }
+body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
+@media (max-width: 700px) {
+    .tour-karte { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; max-height: 56vh; border-radius: 16px 16px 0 0; }
+    body.tour.tippt .tour-karte .rest { display: none; }   /* Tastatur offen: nur die Knöpfe zeigen */
+    body.tour .dp-edit { bottom: var(--tourh, 8px); }
+}
 .dp-toast button:focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .dp-toast { transition: none; } }
 #druck { display: none; }
@@ -416,6 +442,7 @@
         <svg class="dp-cross" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#c8102e"/></svg>
         <h1 class="tool-title">Dienstplaner</h1>
         <a class="backlink" href="dienstplaner.html">&#8592; Startseite</a>
+        <button class="io-btn" id="tourBtn" type="button" aria-label="Schritt für Schritt erklärt" title="Schritt für Schritt erklärt">?</button>
         <div class="io">
             <button class="io-btn" id="ioBtn" type="button" aria-label="Menü: Team, Plan, Weitergeben" aria-expanded="false" aria-controls="ioMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.4 5.0L10.5 2.5L13.5 2.5L13.6 5.0L15.8 5.9L17.6 4.2L19.8 6.4L18.1 8.2L19.0 10.4L21.5 10.5L21.5 13.5L19.0 13.6L18.1 15.8L19.8 17.6L17.6 19.8L15.8 18.1L13.6 19.0L13.5 21.5L10.5 21.5L10.4 19.0L8.2 18.1L6.4 19.8L4.2 17.6L5.9 15.8L5.0 13.6L2.5 13.5L2.5 10.5L5.0 10.4L5.9 8.2L4.2 6.4L6.4 4.2L8.2 5.9z"/></svg></button>
             <div class="io-menu" id="ioMenu" hidden>
@@ -636,6 +663,7 @@
     function ohneZyklus(s) { s.wk = 1; s.start = 0; s.blocks.forEach(function (b) { b.w = 1; }); return s; }
     function speicherOk(d) { return !!d && d.v === 4 && Array.isArray(d.plaene) && d.plaene.length > 0 && d.plaene.length <= MAXPLAN && d.akt % 1 === 0 && !!d.plaene[d.akt] && d.plaene.every(gueltig); }
 
+    var TKEY = "ew-dienstplan-tour", neuHier = false;
     var D, S, undo = [], sel = null, view = null, drag = null, gesichert = "", KZ = {}, wo = 0, vergl = false;   // wo = gezeigte Zykluswoche
     // Handy: tag = gezeigter Wochentag, null = ganze Woche als Übersicht
     var MQ = window.matchMedia("(max-width: 700px)"), tag = 0;
@@ -663,6 +691,7 @@
             } catch (e) { /* dann die erste Fassung versuchen */ }
             try { s = JSON.parse(localStorage.getItem(ALT)); if (s && s.open.length === 6) { s = migrieren(s); if (!gueltig(s)) s = null; } else s = null; } catch (e) { s = null; }
         }
+        neuHier = !s;
         setD({ v: 4, akt: 0, plaene: [s || standard()] });
         gesichert = JSON.stringify(D);   // erst speichern, wenn sich etwas ändert
     }
@@ -1479,7 +1508,7 @@
     $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; alles(); toast("Alle Einsätze gelöscht.", true); };
     $("btnPrint").onclick = function () { druck(); window.print(); };
     $("btnReset").onclick = function () { merk(); var t = S.title; S = D.plaene[D.akt] = standard(); S.title = t; sel = null; alles(); einst(); toast("Plan auf das Beispiel zurückgesetzt.", true); };
-    $("startBtn").onclick = zuEinstellungen;
+    $("startBtn").onclick = function () { tourStart(1); };
     function zuEinstellungen() {
         $("settings").open = true; $("settings").scrollIntoView({ block: "start" });
         $("setPeople").querySelector("input").focus({ preventScroll: true });
@@ -1499,7 +1528,7 @@
         name("Neue Variante", "Variante " + n, function (v) {
             merk(); var s = JSON.parse(JSON.stringify(S)); s.title = freierName(v); if ($("nmLeer").checked) s.blocks = [];
             D.plaene.push(s); oeffnen(D.plaene.length - 1);
-            toast("„" + s.title + "“ angelegt. Oben wechselst du zwischen den Varianten.", true);
+            toast("„" + s.title + "“ angelegt. Oben lässt sich zwischen den Varianten wechseln.", true);
         }, true);
     }
     function planWeg() { merk(); var t = S.title; D.plaene.splice(D.akt, 1); D.akt = 0; S = D.plaene[0]; sel = null; alles(); einst(); toast("„" + t + "“ gelöscht.", true); }
@@ -1607,11 +1636,16 @@
         });
         if (alt >= 0) { var ziel = $("settings").querySelectorAll(q)[alt]; if (ziel) ziel.focus({ preventScroll: true }); }
     }
-    $("btnAdd").onclick = function () {
+    function personDazu() {
+        if (S.people.length >= MAXP) return;
         merk();
         var col = 0, n = S.people.length + 1; while (S.people.some(function (p) { return p.col === col; })) col++;
         while (S.people.some(function (p) { return p.name === "Person " + n; })) n++;
         S.people.push({ id: S.next++, name: "Person " + n, h: 15, col: col % 10, fix: false, off: false }); alles(); einst();
+    }
+    $("btnAdd").onclick = function () {
+        if (S.people.length >= MAXP) return;
+        personDazu();
         var i = $("setPeople").lastChild.querySelector("input"); i.focus(); i.select();
     };
     $("setMin").onchange = function () { merk(); S.min = +this.value; alles(); };
@@ -1853,10 +1887,132 @@
         });
     };
 
+    /* ── Geführte Einrichtung ── */
+    var TOUR = [
+        { titel: "Willkommen beim Dienstplaner" },
+        { titel: "Zuerst: Ihr Team", ziel: ["#setPeople", "#btnAdd"], auf: true, zahl: true,
+          text: "Wie viele sind Sie? Dann in jedes Feld den Namen und daneben die Stunden pro Woche eintragen." },
+        { titel: "Wann ist geöffnet?", ziel: ["#setOpen", "#btnCopy"], auf: true,
+          text: "Geöffnete Tage anhaken und die Uhrzeiten eintragen. „Pause“ ist die Mittagspause. Tipp: erst Montag ausfüllen, dann „Montag auf Di–Fr kopieren“." },
+        { titel: "Wie viele müssen da sein?", ziel: ["#setMin", "#setMin ~ .dp-mehr"], auch: ".field-row", auf: true,
+          text: "Meist reicht 1. Muss immer eine bestimmte Person anwesend sein, etwa eine approbierte, dann setzen Sie oben bei ihr den Haken „verantwortlich“." },
+        { titel: "Den Plan füllen", ziel: ["#btnFill"], stand: true,
+          text: "Tippen Sie auf „Lücken füllen“. Das Tool verteilt die Stunden, und zwar mit den gesetzlichen Pausen." },
+        { titel: "Selbst anpassen", ziel: ["#week"],
+          text: "Freie Fläche antippen legt einen Einsatz an. Einen Block antippen, dann lässt er sich verschieben, verlängern, anderen geben oder löschen. Gelb heißt: Hier fehlt jemand." },
+        { titel: "Wechselnde Wochen?", ziel: [".dp-rhy"],
+          text: "Nur falls nötig, etwa jeden zweiten Freitag frei: Block antippen, „Wechsel“ wählen und für jede Woche festlegen, wer kommt." },
+        { titel: "Varianten ausprobieren", ziel: ["#plans"],
+          text: "Mit „+ Variante“ legen Sie eine zweite Fassung an, ohne die erste zu verlieren. Ab zwei Varianten gibt es „Vergleichen“." },
+        { titel: "Fertig!", ziel: ["#ioBtn"],
+          text: "Hinter dem Zahnrad: drucken, als Datei sichern oder weitergeben. Der Plan bleibt in diesem Browser gespeichert. Das „?“ daneben startet diese Erklärung noch einmal." }
+    ];
+    var tour = null;   // { nr, licht, karte, offen }
+    function istBeispiel() { return D.plaene.length === 1 && inhalt(S) === inhalt(standard()); }
+    function gesehen() { try { localStorage.setItem(TKEY, "1"); } catch (e) { /* dann eben beim nächsten Mal wieder */ } }
+    function tourStart(nr) {
+        if (!tour) {
+            tour = { licht: el("div", "tour-licht"), karte: el("div", "tour-karte"), offen: $("settings").open };
+            tour.karte.setAttribute("role", "dialog"); tour.karte.setAttribute("aria-labelledby", "tourTitel"); tour.karte.tabIndex = -1;
+            document.body.appendChild(tour.licht); document.body.appendChild(tour.karte); document.body.classList.add("tour");
+            sel = null; vergl = false; alles(); folgen();
+        }
+        schritt(nr);
+    }
+    function tourEnde() {
+        if (!tour) return;
+        gesehen(); tour.licht.remove(); tour.karte.remove(); $("settings").open = tour.offen; tour = null;
+        document.body.classList.remove("tour", "tippt"); document.documentElement.style.removeProperty("--tourh");
+        window.scrollTo({ top: 0, behavior: "instant" }); $("tourBtn").focus({ preventScroll: true });
+    }
+    function schritt(nr) {
+        // Beim Einrichten aus dem unberührten Beispiel stören die Beispieleinsätze nur
+        var geleert = false;
+        if (nr === 1 && istBeispiel()) { merk(); S.blocks = []; alles(); einst(); geleert = true; }
+        tour.nr = nr;
+        var s = TOUR[nr], k = tour.karte; k.textContent = "";
+        var zu = knopf("zu", "×", tourEnde, "Erklärung beenden"), h = el("h2", "", s.titel), rest = el("div", "rest"); h.id = "tourTitel"; h.style.paddingRight = "36px";
+        k.appendChild(zu);
+        if (nr) k.appendChild(el("div", "nr", "Schritt " + nr + " von " + (TOUR.length - 1)));
+        k.appendChild(h); k.appendChild(rest);
+        var fuss = el("div", "tour-fuss");
+        if (!nr) {
+            rest.appendChild(el("p", "", "In wenigen Schritten zum eigenen Wochenplan: Team eintragen, Öffnungszeiten angeben, Plan füllen lassen. " +
+                (istBeispiel() ? "Gerade sehen Sie ein Beispiel." : "Ihr Plan wird dabei nicht verändert, solange Sie nichts eingeben.")));
+            fuss.appendChild(knopf("btn", "Erst umschauen", tourEnde));
+            fuss.appendChild(knopf("btn primary", "Los geht’s", function () { schritt(1); }));
+        } else {
+            rest.appendChild(el("p", "", s.text));
+            if (geleert) rest.appendChild(el("p", "nr", "Die Beispieleinsätze sind entfernt. „Rückgängig“ holt sie zurück."));
+            if (s.zahl) {
+                var z = el("div", "tour-zahl"); z.appendChild(el("span", "", "Teamgröße"));
+                z.appendChild(knopf("btn", "−", function () { if (S.people.length > 1) $("setPeople").lastChild.querySelector("button").click(); tourStand(); }, "Eine Person weniger"));
+                z.appendChild(el("b", "", ""));
+                z.appendChild(knopf("btn", "+", function () { personDazu(); tourStand(); }, "Eine Person mehr"));
+                rest.appendChild(z);
+            }
+            if (s.stand) rest.appendChild(el("p", "tour-stand", ""));
+            fuss.appendChild(knopf("btn", "Zurück", function () { schritt(nr - 1); }));
+            var letzter = nr === TOUR.length - 1;
+            fuss.appendChild(knopf("btn primary", letzter ? "Los planen" : "Weiter", letzter ? tourEnde : function () { schritt(nr + 1); }));
+        }
+        k.appendChild(fuss);
+        $("settings").open = !!s.auf || tour.offen;
+        if (nr) gesehen();
+        tourStand(); hinscrollen(); lage(); k.focus({ preventScroll: true });
+    }
+    function tourStand() {
+        if (!tour) return;
+        var k = tour.karte, b = k.querySelector(".tour-zahl b"), p = k.querySelector(".tour-stand");
+        if (b) b.textContent = S.people.length;
+        if (p) { var z = kennzahlen(); p.textContent = "Besetzt: " + (z.auf ? z.proz + " %" : "–"); p.className = "tour-stand " + (z.auf && z.proz === 100 ? "is-ok" : "is-bad"); }
+    }
+    function ziele() {
+        var s = TOUR[tour.nr], r = null;
+        (s.ziel || []).forEach(function (q) {
+            var e = document.querySelector(q); if (e && s.auch) e = e.closest(s.auch) || e;
+            if (!e || !e.getClientRects().length) return;
+            var a = e.getBoundingClientRect();
+            r = r ? { left: Math.min(r.left, a.left), top: Math.min(r.top, a.top), right: Math.max(r.right, a.right), bottom: Math.max(r.bottom, a.bottom) } : { left: a.left, top: a.top, right: a.right, bottom: a.bottom };
+        });
+        return r;
+    }
+    function hinscrollen() {
+        var r = ziele(); if (!r) { window.scrollTo({ top: 0, behavior: "instant" }); return; }
+        var frei = window.innerHeight - (MQ.matches ? tour.karte.offsetHeight : 0), h = r.bottom - r.top;
+        window.scrollTo({ top: window.scrollY + r.top - Math.max(80, Math.min(110, (frei - h) / 2)), behavior: "instant" });
+    }
+    // Lichtkegel und Karte folgen dem Ziel
+    function lage() {
+        var r = ziele(), l = tour.licht.style, k = tour.karte, W = document.documentElement.clientWidth, H = window.innerHeight;
+        tour.licht.classList.toggle("ohne", !r);
+        if (r) { l.left = r.left - 8 + "px"; l.top = r.top - 8 + "px"; l.width = r.right - r.left + 16 + "px"; l.height = r.bottom - r.top + 16 + "px"; }
+        else { l.left = l.top = "50%"; l.width = l.height = "0px"; }
+        if (MQ.matches) { k.style.left = k.style.top = ""; document.documentElement.style.setProperty("--tourh", k.offsetHeight + 8 + "px"); return; }
+        var w = k.offsetWidth, h = k.offsetHeight, g = 18, x, y;
+        var klemm = function (v, max) { return Math.max(10, Math.min(v, max - 10)); };
+        if (!r) { x = (W - w) / 2; y = (H - h) / 2; }
+        else if (r.bottom + g + h < H) { x = klemm(r.left, W - w); y = r.bottom + g; }
+        else if (r.right + g + w < W) { x = r.right + g; y = klemm(r.top, H - h); }
+        else if (r.left - g - w > 0) { x = r.left - g - w; y = klemm(r.top, H - h); }
+        else if (r.top - g - h > 0) { x = klemm(r.left, W - w); y = r.top - g - h; }
+        else { x = W - w - 16; y = H - h - 16; }
+        // die Bearbeiten-Leiste bleibt frei
+        if (!$("edit").hidden) { var e = $("edit").getBoundingClientRect(); if (x < e.right && x + w > e.left && y < e.bottom && y + h > e.top) y = Math.max(10, e.top - h - 10); }
+        k.style.left = x + "px"; k.style.top = y + "px";
+    }
+    function folgen() { if (!tour) return; if (tour.nr !== undefined) { lage(); tourStand(); } requestAnimationFrame(folgen); }
+    $("tourBtn").onclick = function () { tour ? tourEnde() : tourStart(0); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tour && !document.querySelector("dialog[open]")) tourEnde(); });
+    function tippt(e) { document.body.classList.toggle("tippt", e.type === "focusin" && e.target.matches && e.target.matches("input:not([type=checkbox]):not([type=radio])")); }
+    document.addEventListener("focusin", tippt); document.addEventListener("focusout", tippt);
+
     MQ.addEventListener("change", function () { sel = null; hint(); alles(); });
     var breite = 0;
     window.addEventListener("resize", function () { if (drag) return; var w = $("area").parentNode.parentNode.clientWidth; if (w !== breite) { breite = w; alles(); } });
     start(); hint(); alles(); einst();
+    var schon = null; try { schon = localStorage.getItem(TKEY); } catch (e) { /* ohne Speicher jedes Mal anbieten */ }
+    if (neuHier && !schon) tourStart(0);
 })();
 </script>
 
