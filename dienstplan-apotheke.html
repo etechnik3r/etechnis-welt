@@ -163,6 +163,59 @@
 #quer { margin-top: 6px; text-align: center; }
 .dp-edit label:first-child { flex: 2 1 170px; }
 
+/* Zyklus und Varianten */
+.dp-rhy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+.dp-rhy label { font-size: var(--fs-sm); color: var(--muted); }
+.dp-rhy select { width: auto; min-height: 44px; margin-left: 6px; font-family: var(--font); }
+.dp-weeks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.dp-weeks[hidden], .dp-edw[hidden], #nmArt[hidden], #startRow[hidden] { display: none; }
+.dp-weeks .tab { position: relative; min-width: 48px; min-height: 48px; padding: 2px 12px; font-size: 15px; line-height: 1.2; color: var(--text); }
+.dp-weeks .tab.active { color: #fff; }
+.dp-weeks small { display: block; font-size: 12px; opacity: 0.85; }
+.dp-weeks .tab.gap::after { content: "!"; position: absolute; top: -5px; right: -3px; width: 18px; height: 18px; border-radius: 9px; background: var(--neg); color: #fff; font-size: 13px; line-height: 18px; font-weight: 800; }
+.dp-weeks .tab:focus-visible, .wchip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dp-block .rh { position: absolute; right: 2px; top: 2px; padding: 0 4px; border-radius: 4px; background: var(--c); color: #fff; font: 700 11px/16px var(--font); pointer-events: none; }
+.dp-block .rh:empty { display: none; }
+.dp-area.narrow .dp-block .rh { left: 0; right: 0; top: 0; padding: 0; border-radius: 0; font-size: 10px; overflow: hidden; }
+.dp-area.narrow .dp-block:has(.rh:not(:empty)) { padding-top: 18px; }
+.dp-area.mini .dp-block .rh { display: none; }
+.dp-wochen { display: flex; flex-wrap: wrap; gap: 2px 10px; font: 13px var(--mono); }
+.dp-wochen small { color: var(--muted); }
+.dp-wochen .jetzt { font-weight: 700; }
+.dp-edw { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.wchip { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; cursor: pointer; }
+.wchip[aria-pressed=true] { background: var(--text); color: #fff; border-color: var(--text); font-weight: 700; }
+.wchip.nur { margin-left: 6px; }
+.stift { color: var(--muted); font-weight: 400; }
+.dp-plans .plan-vgl { border-color: var(--text); font-weight: 600; }
+.dp-plans .plan-vgl[aria-pressed=true] { background: var(--text); color: #fff; }
+.vgl-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.vgl-kopf h2 { font-size: 18px; margin: 0; }
+#vgl { margin-top: 16px; scroll-margin-top: 8px; }
+#vgl[hidden] { display: none; }
+#vgl .btn { min-height: 44px; }
+.vgl-scroll { overflow-x: auto; }
+#vglTab { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: calc(110px + var(--n) * 150px); font-size: var(--fs-sm); }
+#vglTab th, #vglTab td { padding: 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+#vglTab th { position: sticky; left: 0; z-index: 1; width: 110px; background: #fff; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+#vglTab td.akt { background: var(--accent-weak); }
+#vglTab .best { color: var(--pos); font-weight: 700; }
+#vglTab small { display: block; font-size: 13px; color: var(--muted); }
+#vglTab small.is-ok { color: var(--pos); } #vglTab small.is-bad { color: var(--neg); }
+#vglTab .btn { width: 100%; padding: 6px 10px; background: #fff; }
+#vglTab .btn[aria-pressed=true] { background: var(--accent); color: #fff; }
+.mini { position: relative; height: 110px; margin-bottom: 4px; background: #ebe5e3; border-radius: 4px; overflow: hidden; }
+.mini.klein { height: 60px; }
+.mini i { position: absolute; border-radius: 2px; }
+.mini .auf { background: #fff; border-radius: 0; }
+.mini .fehlt { background: #ffd98a; border: 1px solid var(--neg); }
+.mini .neu { box-shadow: 0 0 0 2px #1f1d1d; z-index: 1; }
+.mini-tage { display: flex; } .mini-tage span { flex: 1 1 0; text-align: center; font-size: 12px; color: var(--muted); }
+#rhDlg label, #nmDlg .check-row { color: var(--text); }
+#rhDlg .tool-input { min-height: 44px; font-family: var(--font); }
+.rh-n { display: block; margin: 12px 0; }
+.rh-wer label { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; margin-bottom: 8px; }
+
 /* Bearbeiten-Leiste bleibt am unteren Rand sichtbar */
 .dp-edit { position: sticky; bottom: 8px; z-index: 10; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .dp-edit[hidden] { display: none; }
@@ -238,11 +291,22 @@
     .dp-week.multi .dp-block { border-radius: 3px; background: var(--c); color: #fff; }
     .dp-week.multi .dp-block span.n, .dp-week.multi .dp-lanes { display: none; }
     .dp-week.multi .dp-block b.n { font-size: 10px; margin: 0 -2px; }
-    .dp-edit:not([hidden]) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 8px; margin-top: 8px; }
+    .dp-edit:not([hidden]) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: 8px; margin-top: 8px; }
     .dp-edit .tool-input { font-family: var(--font); padding: 6px 2px 6px 6px; }
-    .dp-edit label { grid-column: span 3; line-height: 1.25; }
+    .dp-edit label { grid-column: span 6; line-height: 1.25; }
     .dp-toast { width: calc(100vw - 20px); justify-content: space-between; }
-    .dp-edit .btn { grid-column: span 2; }
+    body:has(#edit:not([hidden])) .dp-toast { top: 10px; bottom: auto; }   /* verdeckt die Leiste nicht */
+    body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
+    .dp-edit .btn { grid-column: span 3; padding: 0 2px; font-size: 14px; }
+    .dp-edw { grid-column: 1 / -1; }
+    .dp-rhy label { width: 100%; display: flex; align-items: center; }
+    .dp-rhy select { flex: 1 1 auto; }
+    .dp-weeks { width: 100%; }
+    .dp-weeks .tab { flex: 1 1 48px; padding: 2px 4px; }
+    .dp-wochen { grid-column: 1 / -1; }
+    #vglTab { min-width: calc(80px + var(--n) * 126px); }
+    #vglTab th { width: 80px; padding: 8px 4px; font-size: 13px; }
+    #vglTab td { padding: 8px 5px; }
     .dp-edit .msg { grid-column: 1 / -1; }
     .ctrl-card { padding: 14px 12px; }
     #table th, #table td { padding: 8px 4px; }
@@ -258,6 +322,8 @@
     body > *:not(#druck) { display: none !important; }
     #druck { display: block; color: #000; font-size: 11pt; }
     #druck h1 { font-size: 20pt; margin-bottom: 4mm; }
+    #druck h2 { font-size: 13pt; margin: 4mm 0 2mm; }
+    #druck .teil { break-inside: avoid; }
     #druck table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     #druck th, #druck td { border: 1px solid #888; padding: 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
     #druck td div { white-space: nowrap; }
@@ -354,9 +420,9 @@
             <button class="io-btn" id="ioBtn" type="button" aria-label="Menü: Team, Plan, Weitergeben" aria-expanded="false" aria-controls="ioMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.4 5.0L10.5 2.5L13.5 2.5L13.6 5.0L15.8 5.9L17.6 4.2L19.8 6.4L18.1 8.2L19.0 10.4L21.5 10.5L21.5 13.5L19.0 13.6L18.1 15.8L19.8 17.6L17.6 19.8L15.8 18.1L13.6 19.0L13.5 21.5L10.5 21.5L10.4 19.0L8.2 18.1L6.4 19.8L4.2 17.6L5.9 15.8L5.0 13.6L2.5 13.5L2.5 10.5L5.0 10.4L5.9 8.2L4.2 6.4L6.4 4.2L8.2 5.9z"/></svg></button>
             <div class="io-menu" id="ioMenu" hidden>
                 <button type="button" id="ioTeam">Team und &Ouml;ffnungszeiten</button>
-                <div class="io-kopf">Plan</div>
+                <div class="io-kopf">Diese Variante</div>
                 <button type="button" id="ioName">Umbenennen</button>
-                <button type="button" id="ioKopie">Kopie anlegen</button>
+                <button type="button" id="ioKopie">Neue Variante</button>
                 <button type="button" id="ioWeg">L&ouml;schen</button>
                 <button type="button" id="ioPrint">Drucken</button>
                 <div class="io-kopf">Sichern und weitergeben</div>
@@ -370,13 +436,13 @@
     </div></header>
     <div class="tool">
         <div class="dp-warn" id="warn" role="alert" hidden><span id="warnTxt"></span><button class="btn" id="warnBtn" type="button">Als Textdatei sichern</button></div>
-        <div class="dp-plans" id="plans" role="group" aria-label="Pl&auml;ne"></div>
+        <div class="dp-plans" id="plans" role="group" aria-label="Varianten"></div>
         <div class="dp-start" id="start"><span>Das ist ein Beispiel.</span><button class="btn" id="startBtn" type="button">Eigenes Team eintragen</button></div>
 
         <div class="readouts">
             <div class="readout"><div class="r-label">Besetzt</div><div class="r-value" id="roCov"></div></div>
-            <div class="readout"><div class="r-label">Fehlt</div><div class="r-value" id="roGap"></div></div>
-            <div class="readout"><div class="r-label">Zu zweit</div><div class="r-value" id="roDbl"></div></div>
+            <div class="readout"><div class="r-label" id="roGapL">Fehlt</div><div class="r-value" id="roGap"></div></div>
+            <div class="readout"><div class="r-label" id="roDblL">Zu zweit</div><div class="r-value" id="roDbl"></div></div>
         </div>
 
         <div class="dp-people" id="people"></div>
@@ -392,6 +458,8 @@
                 </div>
                 <div class="dp-hint" id="hint"></div>
             </div>
+            <div class="dp-rhy"><label>Rhythmus <select class="tool-input" id="setWk"><option value="1">jede Woche gleich</option><option value="2">2 Wochen im Wechsel</option><option value="3">3 Wochen im Wechsel</option><option value="4">4 Wochen im Wechsel</option><option value="5">5 Wochen im Wechsel</option><option value="6">6 Wochen im Wechsel</option><option value="10">10 Wochen im Wechsel</option><option value="12">12 Wochen im Wechsel</option></select></label>
+                <div class="tabs dp-weeks" id="weeks" role="group" aria-label="Woche im Zyklus" hidden></div></div>
             <div class="tabs dp-tabs" id="tabs"></div>
             <div class="dp-scroll">
                 <div class="dp-week" id="week">
@@ -411,11 +479,19 @@
                 <label>Tag<select class="tool-input" id="edDay"></select></label>
                 <label>Von<input class="tool-input" type="time" id="edFrom"></label>
                 <label>Bis<input class="tool-input" type="time" id="edTo"></label>
+                <div class="dp-edw" id="edWeeks" role="group" aria-label="Gilt in Woche" hidden></div>
+                <button class="btn" id="edWechsel">Wechsel</button>
                 <button class="btn" id="edSplit">Teilen</button>
                 <button class="btn" id="edDel">L&ouml;schen</button>
                 <button class="btn primary" id="edClose">OK</button>
                 <div class="msg" id="edMsg" role="status"></div>
             </div>
+        </div>
+
+        <div class="panel" id="vgl" hidden>
+            <div class="vgl-kopf"><h2>Varianten im Vergleich</h2><button class="btn" id="vglZu" type="button">Schlie&szlig;en</button></div>
+            <div class="vgl-scroll"><table id="vglTab"></table></div>
+            <p class="footnote">Name anklicken: diese Variante oben bearbeiten, der Vergleich rechnet mit. Dunkler Rand: anders als die bearbeitete.</p>
         </div>
 
         <div class="controls">
@@ -444,6 +520,8 @@
                     <div id="setMinTag"></div>
                     <p class="footnote">Ohne Mittagspause gilt 13 Uhr als Grenze.</p>
                 </details>
+                <div class="field-row" id="startRow"><label class="s-label" for="setStart">Woche 1 beginnt am (f&uuml;r Kalenderwochen)</label>
+                    <input class="tool-input" type="date" id="setStart"></div>
                 <div class="field-row"><label class="s-label" for="setSnap">Schrittweite beim Verschieben</label>
                     <select class="tool-input" id="setSnap"><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select></div>
                 <label class="check-row"><input type="checkbox" id="setBreak"> Mittagspause abziehen</label>
@@ -475,7 +553,20 @@
     <form id="nmForm">
         <h2 id="nmTitle"></h2>
         <input class="tool-input" id="nmText" maxlength="40" aria-labelledby="nmTitle">
+        <div id="nmArt"><label class="check-row"><input type="radio" name="nmart" checked> <span id="nmKopie"></span></label>
+            <label class="check-row"><input type="radio" name="nmart" id="nmLeer"> Leer, mit gleichem Team</label></div>
         <div class="btn-row"><button class="btn primary">OK</button><button class="btn" type="button" id="nmClose">Abbrechen</button></div>
+    </form>
+</dialog>
+
+<dialog class="io-dlg" id="rhDlg" aria-labelledby="rhTitle">
+    <form id="rhForm">
+        <h2 id="rhTitle">Im Wechsel</h2>
+        <p id="rhInfo"></p>
+        <label class="rh-n">Wiederholt sich alle <select class="tool-input" id="rhN"><option value="2">2 Wochen</option><option value="3">3 Wochen</option><option value="4">4 Wochen</option><option value="5">5 Wochen</option><option value="6">6 Wochen</option></select></label>
+        <div class="rh-wer" id="rhWer"></div>
+        <p class="msg is-bad" id="rhMsg" role="alert"></p>
+        <div class="btn-row"><button class="btn primary">&Uuml;bernehmen</button><button class="btn" type="button" id="rhClose">Abbrechen</button></div>
     </form>
 </dialog>
 
@@ -485,21 +576,23 @@
 <script>
 (function () {
     "use strict";
-    var KEY = "ew-dienstplan-v3", ALT = "ew-dienstplan-v1", UKEY = "ew-dienstplan-undo", PXH = 46;
+    var KEY = "ew-dienstplan-v4", ALT3 = "ew-dienstplan-v3", ALT = "ew-dienstplan-v1", UKEY = "ew-dienstplan-undo", PXH = 46;
     var TAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
     var LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
     var FARBEN = ["#2266b3", "#7d4bb8", "#0d7d78", "#8a5a2b", "#b8367a", "#5d7414", "#3b3f8f", "#0a7ea4", "#666666", "#94402f"];
-    var RASTER = [15, 30, 60], MAXP = 10, MAXPLAN = 3, MAXMIN = 5;
+    var RASTER = [15, 30, 60], MAXP = 10, MAXPLAN = 6, MAXMIN = 5, WOCHEN = [1, 2, 3, 4, 5, 6, 10, 12];
     var $ = function (id) { return document.getElementById(id); };
 
     /* ── Datenmodell ──
        D = { v, akt, plaene: [S, …] }, S = aktueller Plan.
-       open[Tag] = { on, t: [von, bis, von, bis] in Minuten (2. Paar null = keine Mittagspause), m: [vormittags, nachmittags] Mindestbesetzung, 0 = allgemeine } */
+       open[Tag] = { on, t: [von, bis, von, bis] in Minuten (2. Paar null = keine Mittagspause), m: [vormittags, nachmittags] Mindestbesetzung, 0 = allgemeine }
+       wk = Wochen im Zyklus, start = Montag von Woche 1 (Wochen seit 05.01.1970, 0 = offen)
+       blocks[].w = Bitmaske der Zykluswochen, in denen der Einsatz gilt (Bit 0 = Woche 1) */
     function standard() {
         var open = [], i;
         for (i = 0; i < 5; i++) open.push({ on: true, t: [480, 810, 870, 1080], m: [0, 0] });
         open.push({ on: true, t: [540, 780, null, null], m: [0, 0] }, sonntag());
-        var s = { title: "Normalplan", people: [
+        var s = { title: "Normalplan", wk: 1, start: 0, people: [
             { id: 1, name: "Apotheker M", h: 15, col: 0, fix: false, off: false },
             { id: 2, name: "Apotheker A", h: 15, col: 1, fix: false, off: false },
             { id: 3, name: "Apotheker F", h: 30, col: 2, fix: false, off: false }
@@ -511,13 +604,13 @@
          [3, 3, 480, 810], [3, 3, 870, 1080], [1, 3, 600, 780],
          [2, 4, 480, 810], [2, 4, 870, 1080], [3, 4, 600, 780],
          [2, 5, 540, 780]
-        ].forEach(function (b) { s.blocks.push({ id: s.next++, p: b[0], d: b[1], s: b[2], e: b[3] }); });
+        ].forEach(function (b) { s.blocks.push({ id: s.next++, p: b[0], d: b[1], s: b[2], e: b[3], w: 1 }); });
         return s;
     }
     function sonntag() { return { on: false, t: [540, 780, null, null], m: [0, 0] }; }
     function gueltig(s) {
         var z = function (v) { return typeof v === "number" && isFinite(v); }, ganz = function (v, a, b) { return z(v) && v % 1 === 0 && v >= a && v <= b; };
-        return !!s && typeof s.title === "string" && Array.isArray(s.people) && s.people.length > 0 && s.people.length <= MAXP &&
+        return !!s && typeof s.title === "string" && WOCHEN.indexOf(s.wk) >= 0 && ganz(s.start, 0, 8191) && Array.isArray(s.people) && s.people.length > 0 && s.people.length <= MAXP &&
             s.people.every(function (p) { return p && z(p.id) && typeof p.name === "string" && z(p.h) && p.h >= 0 && p.h <= 60 && ganz(p.col, 0, 9) && typeof p.fix === "boolean" && typeof p.off === "boolean"; }) &&
             Array.isArray(s.open) && s.open.length === 7 &&
             s.open.every(function (o) {
@@ -526,7 +619,7 @@
             }) &&
             z(s.next) && ganz(s.min, 1, MAXMIN) && RASTER.indexOf(s.snap) >= 0 && typeof s.brk === "boolean" &&
             Array.isArray(s.blocks) && s.blocks.length <= 1000 && s.blocks.every(function (b) {
-                return b && z(b.id) && TAGE[b.d] && ganz(b.s, 0, 1439) && ganz(b.e, 1, 1440) && b.e > b.s &&
+                return b && z(b.id) && TAGE[b.d] && ganz(b.s, 0, 1439) && ganz(b.e, 1, 1440) && b.e > b.s && ganz(b.w, 1, (1 << s.wk) - 1) &&
                     s.people.some(function (p) { return p.id === b.p; });
             });
     }
@@ -537,15 +630,18 @@
         s.open.forEach(function (o) { o.m = [0, 0]; });
         if (s.v !== 2) s.open[5].on = true;
         s.open.push(sonntag()); delete s.v;
-        return s;
+        return ohneZyklus(s);
     }
-    function speicherOk(d) { return !!d && d.v === 3 && Array.isArray(d.plaene) && d.plaene.length > 0 && d.plaene.length <= MAXPLAN && d.akt % 1 === 0 && !!d.plaene[d.akt] && d.plaene.every(gueltig); }
+    // Fassung 3 kannte keine Zyklen: alles gilt jede Woche
+    function ohneZyklus(s) { s.wk = 1; s.start = 0; s.blocks.forEach(function (b) { b.w = 1; }); return s; }
+    function speicherOk(d) { return !!d && d.v === 4 && Array.isArray(d.plaene) && d.plaene.length > 0 && d.plaene.length <= MAXPLAN && d.akt % 1 === 0 && !!d.plaene[d.akt] && d.plaene.every(gueltig); }
 
-    var D, S, undo = [], sel = null, view = null, drag = null, gesichert = "", KZ = {};
+    var D, S, undo = [], sel = null, view = null, drag = null, gesichert = "", KZ = {}, wo = 0, vergl = false;   // wo = gezeigte Zykluswoche
     // Handy: tag = gezeigter Wochentag, null = ganze Woche als Übersicht
     var MQ = window.matchMedia("(max-width: 700px)"), tag = 0;
     function uebersicht() { return MQ.matches && tag === null; }
     function setD(d) { D = d; S = D.plaene[D.akt]; }
+    function mit(plan, f) { var alt = S; S = plan; try { return f(); } finally { S = alt; } }   // Rechnung auf eine andere Variante anwenden
 
     /* ── Laden und Speichern ── */
     function start() {
@@ -561,9 +657,13 @@
             try { localStorage.setItem(KEY + "-defekt", roh); } catch (e) { /* nichts zu retten */ }
             warnung("Der gespeicherte Plan war beschädigt. Angezeigt wird das Beispiel.");
         } else {
+            try {
+                d = JSON.parse(localStorage.getItem(ALT3));
+                if (d && d.v === 3) { d.v = 4; d.plaene.forEach(ohneZyklus); if (speicherOk(d)) { setD(d); gesichert = JSON.stringify(D); return; } }
+            } catch (e) { /* dann die erste Fassung versuchen */ }
             try { s = JSON.parse(localStorage.getItem(ALT)); if (s && s.open.length === 6) { s = migrieren(s); if (!gueltig(s)) s = null; } else s = null; } catch (e) { s = null; }
         }
-        setD({ v: 3, akt: 0, plaene: [s || standard()] });
+        setD({ v: 4, akt: 0, plaene: [s || standard()] });
         gesichert = JSON.stringify(D);   // erst speichern, wenn sich etwas ändert
     }
     function save() {
@@ -620,6 +720,34 @@
         offen.forEach(function (p) { var n = 1, a = Array.from(kurz(p))[0].toUpperCase(); while (belegt[a + n]) n++; belegt[a + n] = 1; KZ[p.id] = a + n; });
     }
 
+    /* ── Zykluswochen ── */
+    function alle() { return (1 << S.wk) - 1; }
+    function wochen(m) { var r = []; for (var i = 0; i < 12; i++) if (m >> i & 1) r.push(i); return r; }
+    function anz(m) { return wochen(m).length; }
+    function wText(m) { return m === alle() ? "" : (anz(m) > 1 ? "Wochen " : "Woche ") + wochen(m).map(function (i) { return i + 1; }).join(" + "); }
+    function wKurz(m) { return m === alle() ? "" : " · " + wText(m); }
+    // Muster auf neue Zykluslänge fortsetzen (2 → 6: 1 0 1 0 1 0) oder kürzen
+    function setWk(n) {
+        var alt = S.wk; S.wk = n;
+        S.blocks.forEach(function (b) { var m = 0; for (var i = 0; i < n; i++) if (b.w >> i % alt & 1) m |= 1 << i; b.w = m; });
+        S.blocks = S.blocks.filter(function (b) { return b.w; });
+        buendeln();
+    }
+    // gleiche Einsätze derselben Person in verschiedenen Wochen zusammenfassen
+    function buendeln() {
+        var m = {};
+        S.blocks = S.blocks.filter(function (b) {
+            var k = [b.p, b.d, b.s, b.e].join(), a = m[k];
+            if (a && !(a.w & b.w)) { a.w |= b.w; return false; }
+            m[k] = b; return true;
+        });
+    }
+    function heute() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - 4) / 7); }
+    function montag(x) { return new Date((x * 7 + 4) * 864e5); }
+    function kw(x) { var d = new Date((x * 7 + 7) * 864e5), j = Date.UTC(d.getUTCFullYear(), 0, 1); return Math.floor((d - j) / 864e5 / 7) + 1; }
+    // Kalenderwoche, in der Zykluswoche w als Nächstes (oder gerade) läuft
+    function naechste(w) { var t = heute(), a = S.start + w; if (t < S.start) return a; return t + ((a - t) % S.wk + S.wk) % S.wk; }
+
     /* ── Rechnung (alles in Minuten) ── */
     function zeitFehler(o) {
         var t = o.t;
@@ -640,17 +768,21 @@
         return S.brk && o.on && o.t[2] !== null && s < o.t[1] && e > o.t[2] ? o.t[2] - o.t[1] : 0;
     }
     function dauer(b) { return b.e - b.s - pauseIn(b.d, b.s, b.e); }
-    function summe(pid, d) {
+    // w = Zykluswoche, ohne w der ganze Zyklus
+    function summe(pid, d, w) {
         if (person(pid).off) return 0;
-        return S.blocks.reduce(function (a, b) { return a + (b.p === pid && (d === undefined || b.d === d) ? dauer(b) : 0); }, 0);
+        return S.blocks.reduce(function (a, b) {
+            if (b.p !== pid || d != null && b.d !== d) return a;
+            return a + dauer(b) * (w === undefined ? anz(b.w) : b.w >> w & 1);
+        }, 0);
     }
-    function rest(p) { return p.h * 60 - summe(p.id); }
+    function rest(p) { return p.h * 60 * S.wk - summe(p.id); }   // im ganzen Zyklus
     // Grenze vormittags/nachmittags: Mittagspause, sonst 13 Uhr
     function grenze(d) { var t = S.open[d].t; return t[2] === null ? 780 : t[2]; }
     function minBei(d, m) { return S.open[d].m[m < grenze(d) ? 0 : 1] || S.min; }
     // Öffnungszeit in Abschnitte gleicher Lage zerlegen: n da, f fehlen, r = verantwortliche Person fehlt
-    function besetzung(d) {
-        var bl = S.blocks.filter(function (b) { return b.d === d && !person(b.p).off; }), out = [], fix = S.people.some(function (p) { return p.fix; });
+    function besetzung(d, w) {
+        var bl = S.blocks.filter(function (b) { return b.d === d && b.w >> w & 1 && !person(b.p).off; }), out = [], fix = S.people.some(function (p) { return p.fix; });
         offen(d).forEach(function (seg) {
             var c = [seg[0], seg[1]], last = null;
             bl.forEach(function (b) { c.push(b.s, b.e); }); c.push(grenze(d));
@@ -665,84 +797,110 @@
         });
         return out;
     }
+    // gleiche Lücken verschiedener Wochen stehen in einem Eintrag (Maske w)
     function luecken() {
-        var r = [];
-        TAGE.forEach(function (_, d) { r = r.concat(besetzung(d).filter(function (a) { return a.f > 0; })); });
+        var r = [], k = {};
+        TAGE.forEach(function (_, d) {
+            var tag = [];
+            for (var w = 0; w < S.wk; w++) besetzung(d, w).forEach(function (a) {
+                if (!a.f) return;
+                var id = [d, a.s, a.e, a.f, a.r].join();
+                if (k[id]) k[id].w |= 1 << w; else tag.push(k[id] = { d: d, s: a.s, e: a.e, f: a.f, r: a.r, w: 1 << w });
+            });
+            r = r.concat(tag);
+        });
         return r;
     }
     // Arbeitszeitgesetz §§ 3, 4, 5. mass = Summe der Überschreitungen, damit „füllen“ nichts verschlimmert
+    // Der Zyklus läuft im Kreis: vor Woche 1 liegt die letzte Woche
     function regeln(p) {
-        var texte = [], mass = 0, vorher = null, woche = 0;
-        function hin(d, t, m) { texte.push({ d: d, t: t }); mass += m; }
+        var gef = {}, texte = [], mass = 0, summeZ = 0, N = 7 * S.wk, tage = [], i;
+        function hin(i, t, m) {
+            var d = i === null ? null : i % 7, k = d + t;
+            if (!gef[k]) texte.push(gef[k] = { d: d, t: t, w: 0 });
+            gef[k].w |= i === null ? alle() : 1 << Math.floor(i / 7); mass += m;
+        }
         if (p.off) return { texte: texte, mass: 0 };
-        TAGE.forEach(function (t, d) {
-            var teile = [], tagSumme = 0, run = 0, max = 0, pause = 0, end = null;
-            S.blocks.filter(function (b) { return b.p === p.id && b.d === d; }).sort(function (a, b) { return a.s - b.s; }).forEach(function (b) {
-                if (pauseIn(d, b.s, b.e)) teile.push([b.s, S.open[d].t[1]], [S.open[d].t[2], b.e]); else teile.push([b.s, b.e]);
-            });
-            if (!teile.length) { vorher = null; return; }
+        for (i = 0; i < N; i++) tage.push([]);
+        S.blocks.forEach(function (b) {
+            if (b.p !== p.id) return;
+            for (var w = 0; w < S.wk; w++) if (b.w >> w & 1) {
+                if (pauseIn(b.d, b.s, b.e)) tage[w * 7 + b.d].push([b.s, S.open[b.d].t[1]], [S.open[b.d].t[2], b.e]); else tage[w * 7 + b.d].push([b.s, b.e]);
+            }
+        });
+        tage.forEach(function (t) { t.sort(function (a, b) { return a[0] - b[0]; }); });
+        tage.forEach(function (teile, i) {
+            if (!teile.length) return;
+            var tagSumme = 0, run = 0, max = 0, pause = 0, end = null, v = tage[(i + N - 1) % N];
             teile.forEach(function (x) {
                 var luft = end === null ? 0 : x[0] - end;
                 if (luft >= 15) { pause += luft; run = 0; }   // kürzere Unterbrechungen gelten nicht als Pause
                 run += x[1] - x[0]; tagSumme += x[1] - x[0]; end = x[1]; max = Math.max(max, run);
             });
-            var soll = tagSumme > 540 ? 45 : tagSumme > 360 ? 30 : 0;
-            if (vorher !== null && 1440 - vorher + teile[0][0] < 660) hin(d, "nur " + std(1440 - vorher + teile[0][0]) + " Ruhe seit dem Vortag (mind. 11 h)", 660 - (1440 - vorher + teile[0][0]));
-            if (tagSumme > 600) hin(d, std(tagSumme) + " am Tag (max. 10 h)", tagSumme - 600);
-            if (max > 360) hin(d, std(max) + " ohne Pause (max. 6 h)", max - 360);
-            else if (pause < soll) hin(d, pause + " min Pause (mind. " + soll + " min)", soll - pause);
-            vorher = end; woche += tagSumme;
+            var soll = tagSumme > 540 ? 45 : tagSumme > 360 ? 30 : 0, ruhe = v.length ? 1440 - v[v.length - 1][1] + teile[0][0] : 1440;
+            if (ruhe < 660) hin(i, "nur " + std(ruhe) + " Ruhe seit dem Vortag (mind. 11 h)", 660 - ruhe);
+            if (tagSumme > 600) hin(i, std(tagSumme) + " am Tag (max. 10 h)", tagSumme - 600);
+            if (max > 360) hin(i, std(max) + " ohne Pause (max. 6 h)", max - 360);
+            else if (pause < soll) hin(i, pause + " min Pause (mind. " + soll + " min)", soll - pause);
+            summeZ += tagSumme;
         });
-        if (woche > 2880) hin(null, std(woche) + " in der Woche (im Schnitt max. 48 h)", woche - 2880);
+        if (summeZ / S.wk > 2880) hin(null, std(summeZ / S.wk) + " in der Woche (im Schnitt max. 48 h)", summeZ - 2880 * S.wk);
         return { texte: texte, mass: mass };
     }
     function hinweise() {
         var r = [];
-        S.people.forEach(function (p) { regeln(p).texte.forEach(function (x) { r.push((x.d === null ? "" : TAGE[x.d] + ": ") + p.name + " " + x.t); }); });
+        S.people.forEach(function (p) { regeln(p).texte.forEach(function (x) { r.push((x.d === null ? "" : TAGE[x.d] + ": ") + p.name + " " + x.t + wKurz(x.w)); }); });
         return r;
     }
 
     /* ── Platzieren: Blöcke derselben Person dürfen sich nicht überschneiden ── */
-    function frei(id, pid, d, s, e) {
-        return s >= 0 && e <= 1440 && !S.blocks.some(function (b) { return b.id !== id && b.p === pid && b.d === d && b.s < e && b.e > s; });
+    function frei(id, pid, d, s, e, w) {
+        return s >= 0 && e <= 1440 && !S.blocks.some(function (b) { return b.id !== id && b.p === pid && b.d === d && b.w & w && b.s < e && b.e > s; });
     }
     function naechster(b, d, s, lo, hi) {
         var len = b.e - b.s;
         s = Math.max(lo, Math.min(hi - len, s));
         for (var k = 0; k <= 1440; k += S.snap) {
-            if (s - k >= lo && frei(b.id, b.p, d, s - k, s - k + len)) return s - k;
-            if (s + k + len <= hi && frei(b.id, b.p, d, s + k, s + k + len)) return s + k;
+            if (s - k >= lo && frei(b.id, b.p, d, s - k, s - k + len, b.w)) return s - k;
+            if (s + k + len <= hi && frei(b.id, b.p, d, s + k, s + k + len, b.w)) return s + k;
         }
         return null;
     }
-    function neuBlock(pid, d, s, e) { var b = { id: S.next++, p: pid, d: d, s: s, e: e }; S.blocks.push(b); return b; }
+    function neuBlock(pid, d, s, e, w) { var b = { id: S.next++, p: pid, d: d, s: s, e: e, w: w }; S.blocks.push(b); return b; }
     function anlegen(pid, d, m) {
-        var p = person(pid), s, e, r = rest(p);
+        var p = person(pid), s, e, r, w = 0, jetzt = 1 << wo;
         if (p.off) { toast(p.name + " ist als abwesend markiert."); return; }
         var seg = offen(d).filter(function (o) { return m >= o[0] && m < o[1]; })[0];
         if (seg) {
             s = seg[0]; e = seg[1];
-            besetzung(d).forEach(function (a) { if (a.f && m >= a.s && m < a.e) { s = a.s; e = a.e; } });
+            // in einer Lücke gilt der neue Block für alle Wochen mit dieser Lücke
+            luecken().forEach(function (a) { if (a.d === d && a.w & jetzt && m >= a.s && m < a.e) { s = a.s; e = a.e; w = a.w; } });
         } else { s = Math.floor(m / S.snap) * S.snap; e = Math.min(1440, s + 60); }
+        if (!w) w = alle();
+        if (!frei(null, pid, d, m, Math.min(1440, m + 1), w)) w = jetzt;
+        r = Math.floor(rest(p) / anz(w));
         S.blocks.forEach(function (b) {
-            if (b.p !== pid || b.d !== d) return;
+            if (b.p !== pid || b.d !== d || !(b.w & w)) return;
             if (b.e <= m) s = Math.max(s, b.e); else e = Math.min(e, b.s);
         });
-        if (r >= S.snap) e = Math.min(e, s + r);
+        if (r >= S.snap) e = Math.min(e, s + (w === alle() && S.wk === 1 ? r : Math.floor(r / 15) * 15));
         if (e - s < 5) return;
-        merk(); sel = neuBlock(pid, d, s, e).id; if (MQ.matches) tag = d; alles();
+        merk(); sel = neuBlock(pid, d, s, e, w).id; if (MQ.matches) tag = d; alles();
     }
 
     /* ── Lücken füllen: höchstens 6 h am Stück, keine neuen Regelverstöße, möglichst gleichmäßig ── */
     function kandidat(g, spaeter) {
         var best = null;
         S.people.forEach(function (p) {
-            var r = rest(p);
+            var n = anz(g.w), r = rest(p) / n;
+            if (n > 1) r = Math.floor(r / 15) * 15;
             if (p.off || r <= 0 || g.r && !p.fix) return;
-            var eigene = S.blocks.filter(function (b) { return b.p === p.id && b.d === g.d; }).sort(function (a, b) { return a.s - b.s; });
+            var eigene = S.blocks.filter(function (b) { return b.p === p.id && b.d === g.d && b.w & g.w; }).sort(function (a, b) { return a.s - b.s; });
             var stuecke = [], a = g.s, vor = regeln(p).mass;
             eigene.forEach(function (b) { if (b.e <= a || b.s >= g.e) return; if (b.s > a) stuecke.push([a, b.s]); a = Math.max(a, b.e); });
             if (a < g.e) stuecke.push([a, g.e]);
+            // Wochenenden im Zyklus reihum verteilen
+            var we = S.wk > 1 && g.d > 4 ? S.blocks.reduce(function (a, b) { return a | (b.p === p.id && b.d === g.d ? b.w : 0); }, 0) : 0;
             stuecke.forEach(function (q) {
                 for (var s = q[0]; s < q[1]; s += S.snap) {
                     var ganz = q[1] - s, ziel = ganz, n = Math.ceil(ganz / 360);
@@ -752,11 +910,11 @@
                         var bleibt = ganz - L; an = an || zu && !bleibt;
                         if (L < 120 && !an && (bleibt || !g.kurz)) break;             // keine Kurzeinsätze
                         if (bleibt > 0 && bleibt < 120 && L - (120 - bleibt) >= 120) continue;   // keinen kleinen Rest lassen
-                        S.blocks.push({ id: -1, p: p.id, d: g.d, s: s, e: s + L });
+                        S.blocks.push({ id: -1, p: p.id, d: g.d, s: s, e: s + L, w: g.w });
                         var gut = regeln(p).mass <= vor; S.blocks.pop();
                         if (!gut) continue;
-                        var wert = L / Math.min(ganz, 360) + r / Math.max(60, p.h * 60) + (an ? 0.3 : 0);
-                        if (!best || wert > best.wert) best = { p: p.id, d: g.d, s: s, e: s + L, wert: wert };
+                        var wert = L / Math.min(ganz, 360) + r * n / Math.max(60, p.h * 60 * S.wk) + (an ? 0.3 : 0) - 2 * anz(we);
+                        if (!best || wert > best.wert) best = { p: p.id, d: g.d, s: s, e: s + L, w: g.w, wert: wert };
                         break;
                     }
                     if (!spaeter) break;
@@ -766,25 +924,35 @@
         return best;
     }
     function einsetzen(k) {
-        var a = S.blocks.filter(function (b) { return b.p === k.p && b.d === k.d && b.e === k.s; })[0], z = S.blocks.filter(function (b) { return b.p === k.p && b.d === k.d && b.s === k.e; })[0];
+        var a = S.blocks.filter(function (b) { return b.p === k.p && b.d === k.d && b.w === k.w && b.e === k.s; })[0], z = S.blocks.filter(function (b) { return b.p === k.p && b.d === k.d && b.w === k.w && b.s === k.e; })[0];
         if (a) { a.e = k.e; return a; }
         if (z) { z.s = k.s; return z; }
-        return neuBlock(k.p, k.d, k.s, k.e);
+        return neuBlock(k.p, k.d, k.s, k.e, k.w);
+    }
+    // erst dieselbe Person für alle Wochen der Lücke, sonst Woche für Woche
+    function versuche(g) {
+        var k = g.d > 4 && S.wk > 1 ? null : kandidat(g) || kandidat(g, true), m = wochen(g.w);
+        for (var i = 0; !k && i < m.length; i++) {
+            var x = { d: g.d, s: g.s, e: g.e, r: g.r, w: 1 << m[i], kurz: g.kurz };
+            k = kandidat(x) || kandidat(x, true);
+        }
+        return k;
     }
     function fuellen() {
         var tot = [], neu = 0, alt = JSON.stringify(D), vorher = luecken();
-        for (var n = 0; n < 400; n++) {
-            var alle = luecken().filter(function (x) { return !tot.some(function (t) { return t.d === x.d && t.r === x.r && t.s <= x.s && t.e >= x.e; }); });
-            if (!alle.length) break;
+        for (var n = 0; n < 2000; n++) {
+            var offene = luecken().filter(function (x) { return !tot.some(function (t) { return t.d === x.d && t.r === x.r && t.s <= x.s && t.e >= x.e && !(x.w & ~t.w); }); });
+            if (!offene.length) break;
+            if (S.wk > 1) offene.sort(function (a, b) { return (b.d > 4) - (a.d > 4); });   // Wochenenden zuerst
             // zusammenhängende Lücken als Ganzes betrachten
-            var g = { d: alle[0].d, s: alle[0].s, e: alle[0].e, r: alle[0].r };
-            alle.forEach(function (x) { if (x.d === g.d && x.s === g.e && x.r === g.r) g.e = x.e; });
+            var g = { d: offene[0].d, s: offene[0].s, e: offene[0].e, r: offene[0].r, w: offene[0].w };
+            offene.forEach(function (x) { if (x.d === g.d && x.s === g.e && x.r === g.r && x.w === g.w) g.e = x.e; });
             // kurze Einsätze nur, wenn die Lücke von Anfang an so kurz war
             g.kurz = vorher.some(function (x) { return x.d === g.d && x.s === g.s && x.e === g.e; });
-            var k = kandidat(g) || kandidat(g, true);
+            var k = versuche(g);
             if (k) { einsetzen(k); neu++; } else tot.push(g);
         }
-        if (neu) undo.push(alt);
+        if (neu) { undo.push(alt); buendeln(); }
         sel = null; alles();
         var lk = luecken(), da = S.people.filter(function (p) { return !p.off; });
         if (!lk.length) { toast(neu ? "Alle Lücken gefüllt." : "Keine Lücken.", !!neu); return; }
@@ -795,18 +963,20 @@
     }
     function besetzen(g) {
         g.kurz = true;
-        var k = kandidat(g) || kandidat(g, true);
-        if (!k) S.people.some(function (p) { if (p.off || g.r && !p.fix || !frei(null, p.id, g.d, g.s, g.e)) return false; k = { p: p.id, d: g.d, s: g.s, e: g.e }; return true; });
+        var k = versuche(g);
+        if (!k) [g.w].concat(wochen(g.w).map(function (i) { return 1 << i; })).some(function (w) {
+            return S.people.some(function (p) { if (p.off || g.r && !p.fix || !frei(null, p.id, g.d, g.s, g.e, w)) return false; k = { p: p.id, d: g.d, s: g.s, e: g.e, w: w }; return true; });
+        });
         if (!k) { toast("Dafür ist niemand frei."); return; }
-        merk(); sel = einsetzen(k).id; if (MQ.matches) tag = k.d; alles(); zumEditor();
+        merk(); var b = einsetzen(k); sel = b.id; if (!(b.w >> wo & 1)) wo = wochen(b.w)[0]; if (MQ.matches) tag = k.d; alles(); zumEditor();
     }
     function neuerEinsatz() {
-        var tage = uebersicht() ? view.alle : view.days, g = luecken().filter(function (x) { return tage.indexOf(x.d) >= 0; })[0];
+        var tage = uebersicht() ? view.alle : view.days, g = luecken().filter(function (x) { return x.w >> wo & 1 && tage.indexOf(x.d) >= 0; })[0];
         if (g) { besetzen(g); return; }
         var leute = S.people.filter(function (p) { return !p.off; }).sort(function (a, b) { return rest(b) - rest(a); });
         var ok = leute.some(function (p) {
             return tage.some(function (d) { return offen(d).some(function (o) {
-                for (var s = o[0]; s + S.snap <= o[1]; s += S.snap) if (frei(null, p.id, d, s, s + S.snap)) { anlegen(p.id, d, s); return true; }
+                for (var s = o[0]; s + S.snap <= o[1]; s += S.snap) if (frei(null, p.id, d, s, s + S.snap, 1 << wo)) { anlegen(p.id, d, s); return true; }
                 return false;
             }); });
         });
@@ -846,7 +1016,7 @@
         });
         for (m = view.lo; m <= view.hi; m += 60) area.appendChild(bg("dp-hour", null, null, m, null));
         view.days.forEach(function (d, i) {
-            besetzung(d).forEach(function (a) {
+            besetzung(d, wo).forEach(function (a) {
                 if (a.f) area.appendChild(bg("dp-gap", "calc(" + i * W + "% + 2px)", "calc(" + W + "% - 4px)", a.s, a.e));
                 if (a.n) area.appendChild(bg("dp-cov" + (a.n > 1 ? " c2" : ""), "calc(" + i * W + "% + 3px)", null, a.s, a.e));
             });
@@ -856,19 +1026,20 @@
     // Block-Elemente bleiben beim Ziehen bestehen, sonst reißt die Touch-Geste ab
     function bloecke() {
         var area = $("area"), W = 100 / view.days.length, np = S.people.length, da = {}, lang = spur() >= 88;
-        area.querySelectorAll(".dp-block").forEach(function (x) { var b = block(+x.dataset.id); if (b && view.days.indexOf(b.d) >= 0) da[b.id] = x; else x.remove(); });
+        area.querySelectorAll(".dp-block").forEach(function (x) { var b = block(+x.dataset.id); if (b && b.w >> wo & 1 && view.days.indexOf(b.d) >= 0) da[b.id] = x; else x.remove(); });
         S.blocks.forEach(function (b) {
             var p = person(b.p), i = view.days.indexOf(b.d), lane = S.people.indexOf(p), x = da[b.id];
-            if (i < 0) return;
+            if (i < 0 || !(b.w >> wo & 1)) return;
             if (!x) {
                 x = el("button", "dp-block"); x.type = "button"; x.dataset.id = b.id;
                 ["w1", "w2", "w3", "n1", "n2"].forEach(function (k) { x.appendChild(el(k[1] === "1" ? "b" : "span", k[0] + " " + k)); });
-                x.appendChild(el("i", "h t")); x.appendChild(el("i", "h b"));
+                x.appendChild(el("i", "h t")); x.appendChild(el("i", "h b")); x.appendChild(el("i", "rh"));
                 area.appendChild(x);
             }
             var c = x.children;
             c[0].textContent = lang ? kurz(p) : KZ[p.id]; c[1].textContent = std(dauer(b)); c[2].textContent = hm(b.s) + "–\u200b" + hm(b.e);
             c[3].textContent = KZ[p.id]; c[4].textContent = std(dauer(b)).replace(" h", "");
+            c[7].textContent = b.w === alle() ? "" : anz(b.w) > 3 ? anz(b.w) + "/" + S.wk : (anz(b.w) > 2 ? "" : "W") + wochen(b.w).map(function (i) { return i + 1; }).join("+");
             x.style.setProperty("--c", farbe(p));
             x.style.left = "calc(" + i * W + "% + 12px + (" + W + "% - 15px) * " + lane / np + ")";
             x.style.width = "calc((" + W + "% - 15px) / " + np + " - 2px)";
@@ -878,14 +1049,14 @@
             x.classList.toggle("sel", sel === b.id);
             x.classList.toggle("drag", !!drag && drag.moved && drag.id === b.id);
             x.setAttribute("aria-pressed", sel === b.id);
-            x.setAttribute("aria-label", p.name + ", " + LANG[b.d] + " " + hm(b.s) + " bis " + hm(b.e) + ", " + std(dauer(b)) + (p.off ? ", abwesend" : ""));
+            x.setAttribute("aria-label", p.name + ", " + LANG[b.d] + " " + hm(b.s) + " bis " + hm(b.e) + ", " + std(dauer(b)) + (b.w === alle() ? "" : ", nur " + wText(b.w)) + (p.off ? ", abwesend" : ""));
         });
     }
     function reiter() {
         var box = $("tabs"), lk = luecken(), fokus = box.contains(document.activeElement); box.textContent = "";
         [null].concat(view.alle).forEach(function (d) {
-            var fehlt = d !== null && lk.some(function (g) { return g.d === d; });
-            var b = knopf("tab" + (d === tag ? " active" : "") + (fehlt ? " gap" : ""), d === null ? "Woche" : TAGE[d], function () { zeigTag(d); }, d === null ? "" : LANG[d] + (fehlt ? ", Besetzung fehlt" : ""));
+            var fehlt = d !== null && lk.some(function (g) { return g.d === d && g.w >> wo & 1; });
+            var b = knopf("tab" + (d === tag ? " active" : "") + (fehlt ? " gap" : ""), d === null ? "Alle" : TAGE[d], function () { zeigTag(d); }, d === null ? "Alle Tage" : LANG[d] + (fehlt ? ", Besetzung fehlt" : ""));
             b.setAttribute("aria-pressed", d === tag); box.appendChild(b);
         });
         if (fokus) box.querySelector(".active").focus({ preventScroll: true });
@@ -893,19 +1064,33 @@
     function planleiste() {
         var box = $("plans"), fokus = box.contains(document.activeElement); box.textContent = "";
         D.plaene.forEach(function (p, i) {
-            var b = knopf("plan-tab" + (i === D.akt ? " active" : ""), p.title, function () { if (i === D.akt) { umbenennen(); return; } setD({ v: 3, akt: i, plaene: D.plaene }); sel = null; alles(); einst(); }, i === D.akt ? p.title + ", umbenennen" : p.title + " öffnen");
-            if (i === D.akt) b.setAttribute("aria-current", "true");
+            var b = knopf("plan-tab" + (i === D.akt ? " active" : ""), p.title, function () { if (i === D.akt) { umbenennen(); return; } oeffnen(i); }, i === D.akt ? p.title + ", umbenennen" : p.title + " öffnen");
+            if (i === D.akt) { b.setAttribute("aria-current", "true"); b.appendChild(el("span", "stift", " ✎")); }
             box.appendChild(b);
         });
-        if (D.plaene.length < MAXPLAN) box.appendChild(knopf("plan-neu", "+ Kopie", kopie, "Plan kopieren, zum Beispiel für eine Urlaubswoche"));
+        if (D.plaene.length < MAXPLAN) box.appendChild(knopf("plan-neu", "+ Variante", kopie));
+        if (D.plaene.length > 1) { var v = knopf("plan-vgl", "Vergleichen", function () { vergl = !vergl; alles(); if (vergl) $("vgl").scrollIntoView({ block: "start" }); }); v.setAttribute("aria-pressed", vergl); box.appendChild(v); }
         if (fokus) box.querySelector(".active").focus({ preventScroll: true });
     }
+    function oeffnen(i) { D.akt = i; setD(D); sel = null; alles(); einst(); }
+    function wochenleiste() {
+        var box = $("weeks"), fokus = box.contains(document.activeElement), lk = luecken(), t = heute(); box.textContent = "";
+        $("setWk").value = S.wk; box.hidden = S.wk === 1;
+        for (var w = 0; w < S.wk && S.wk > 1; w++) (function (w) {
+            var fehlt = lk.some(function (g) { return g.w >> w & 1; }), x = S.start ? naechste(w) : 0;
+            var b = knopf("tab" + (w === wo ? " active" : "") + (fehlt ? " gap" : ""), "", function () { wo = w; sel = null; alles(); }, "Woche " + (w + 1) + (x ? ", Kalenderwoche " + kw(x) + (x === t ? ", läuft gerade" : "") : "") + (fehlt ? ", Besetzung fehlt" : ""));
+            b.appendChild(el("span", "", (S.wk > 4 ? "W" : "Woche ") + (w + 1))); if (x) b.appendChild(el("small", "", x === t ? "jetzt" : "KW " + kw(x)));
+            b.setAttribute("aria-pressed", w === wo); box.appendChild(b);
+        })(w);
+        if (fokus && !box.hidden) box.querySelector(".active").focus({ preventScroll: true });
+    }
     function rahmen() {
+        if (wo >= S.wk) wo = 0;
         view = sicht(); kuerzel();
         var np = S.people.length, H = y(view.hi) + "px", m, start = standard().people;
         $("week").className = "dp-week " + (view.days.length === 1 && MQ.matches ? "single" : "multi");
         $("start").hidden = S.people.length !== 3 || !S.people.every(function (p, i) { return p.name === start[i].name; });
-        planleiste(); reiter();
+        planleiste(); wochenleiste(); reiter();
         $("week").style.minWidth = 40 + view.days.length * (uebersicht() ? 15 + np * 4 : MQ.matches ? 60 : Math.max(56, 15 + np * (S.people.some(function (p) { return KZ[p.id].length > 2; }) ? 36 : 24))) + "px";
         $("area").style.height = $("axis").style.height = H;
         $("axis").textContent = "";
@@ -922,31 +1107,41 @@
             h.appendChild(l); $("heads").appendChild(h);
         });
     }
-    function lueckeText(g) { return TAGE[g.d] + " " + hm(g.s) + "–" + hm(g.e) + (g.r ? " · verantwortliche Person fehlt" : g.f > 1 ? " · " + g.f + " Personen" : "") + " · " + std(g.e - g.s); }
-    function zahlen() {
-        var auf = 0, voll = 0, dbl = 0, fehl = 0, lk = luecken(), hw = hinweise(), aktivP = document.activeElement && document.activeElement.dataset.p;
+    function lueckeText(g) { return (g.w === alle() ? "" : wText(g.w) + " · ") + TAGE[g.d] + " " + hm(g.s) + "–" + hm(g.e) + (g.r ? " · verantwortliche Person fehlt" : g.f > 1 ? " · " + g.f + " Personen" : "") + " · " + std(g.e - g.s); }
+    function kennzahlen() {   // über den ganzen Zyklus
+        var k = { auf: 0, voll: 0, dbl: 0, fehl: 0 };
         TAGE.forEach(function (_, d) {
-            besetzung(d).forEach(function (a) {
-                var l = a.e - a.s; auf += l; fehl += l * a.f;
-                if (!a.f) voll += l;
-                if (a.n > 1) dbl += l;
+            for (var w = 0; w < S.wk; w++) besetzung(d, w).forEach(function (a) {
+                var l = a.e - a.s; k.auf += l; k.fehl += l * a.f;
+                if (!a.f) k.voll += l;
+                if (a.n > 1) k.dbl += l;
             });
         });
-        // abrunden: 100 % nur, wenn wirklich alles besetzt ist
-        $("roCov").textContent = auf ? Math.floor(voll / auf * 100) + " %" : "–";
+        k.proz = k.auf ? Math.floor(k.voll / k.auf * 100) : 0;   // abrunden: 100 % nur, wenn wirklich alles besetzt ist
+        return k;
+    }
+    function zahlen() {
+        var k0 = kennzahlen(), auf = k0.auf, fehl = k0.fehl, lk = luecken(), hw = hinweise(), aktivP = document.activeElement && document.activeElement.dataset.p;
+        $("roCov").textContent = auf ? k0.proz + " %" : "–";
         $("roGap").textContent = std(fehl); $("roGap").className = "r-value " + (fehl ? "is-bad" : "is-ok");
-        $("roDbl").textContent = std(dbl);
+        $("roDbl").textContent = std(k0.dbl);
+        $("roGapL").textContent = "Fehlt" + (S.wk > 1 ? " in " + S.wk + " Wochen" : ""); $("roDblL").textContent = "Zu zweit" + (S.wk > 1 ? " in " + S.wk + " Wochen" : "");
 
-        var box = $("people"); box.textContent = "";
+        var box = $("people"), zyk = S.wk > 1 ? " im Zyklus" : ""; box.textContent = "";
         S.people.forEach(function (p) {
-            var i = summe(p.id), diff = p.h * 60 - i, k = el("div", "dp-person" + (p.off ? " off" : "")), t = el("div", "dp-person-top"), n = el("div", "dp-name");
+            var z0 = summe(p.id), i = z0 / S.wk, diff = p.h * 60 * S.wk - z0, k = el("div", "dp-person" + (p.off ? " off" : "")), t = el("div", "dp-person-top"), n = el("div", "dp-name");
             k.style.setProperty("--c", farbe(p));
             n.appendChild(el("i", "", KZ[p.id])); n.appendChild(document.createTextNode(p.name));
             if (p.fix) { var st = el("span", "dp-fix", "verantwortlich"); n.appendChild(st); }
-            t.appendChild(n); t.appendChild(el("div", "dp-hrs", std(i).replace(" h", "") + " / " + std(p.h * 60))); k.appendChild(t);
+            t.appendChild(n); t.appendChild(el("div", "dp-hrs", (S.wk > 1 ? "Ø " : "") + std(i).replace(" h", "") + " / " + std(p.h * 60))); k.appendChild(t);
             var bar = el("div", "dp-bar"), f = el("span"); f.style.width = (p.h ? Math.min(100, i / p.h / 0.6) : 0) + "%"; bar.appendChild(f); k.appendChild(bar);
+            if (S.wk > 1 && !p.off) {
+                var wz = el("div", "dp-wochen");
+                for (var w = 0; w < S.wk; w++) { var q = el("span", w === wo ? "jetzt" : "", std(summe(p.id, null, w)).replace(" h", "")); q.title = "Woche " + (w + 1); q.insertBefore(el("small", "", "W" + (w + 1) + " "), q.firstChild); wz.appendChild(q); }
+                k.appendChild(wz);
+            }
             var u = el("div", "dp-unten");
-            u.appendChild(el("div", "dp-state " + (p.off ? "" : !diff ? "is-ok" : diff < 0 ? "is-bad" : ""), p.off ? "abwesend" : !diff ? "✓ passt" : diff > 0 ? "noch " + std(diff) : std(-diff) + " zu viel"));
+            u.appendChild(el("div", "dp-state " + (p.off ? "" : !diff ? "is-ok" : diff < 0 ? "is-bad" : ""), p.off ? "abwesend" : !diff ? "✓ passt" : diff > 0 ? "noch " + std(diff) + zyk : std(-diff) + " zu viel" + zyk));
             var o = knopf("dp-off", "Abwesend", function () {
                 merk(); person(p.id).off = !p.off; alles();
                 toast(p.name + (p.off ? " ist abwesend. Die Einsätze bleiben gemerkt." : " ist wieder da."), true);
@@ -958,7 +1153,7 @@
         var ul = $("gaps"); ul.textContent = "";
         lk.forEach(function (g) {
             var li = el("li"), t = lueckeText(g);
-            li.appendChild(knopf("dp-jump is-bad", t, function () { zeigTag(g.d); $("week").scrollIntoView({ block: "center" }); }, t + ", im Plan zeigen"));
+            li.appendChild(knopf("dp-jump is-bad", t, function () { if (!(g.w >> wo & 1)) wo = wochen(g.w)[0]; zeigTag(g.d); $("week").scrollIntoView({ block: "center" }); }, t + ", im Plan zeigen"));
             li.appendChild(knopf("btn", "Besetzen", function () { besetzen(g); }, t + " besetzen"));
             ul.appendChild(li);
         });
@@ -968,11 +1163,10 @@
         var tb = $("table"); tb.textContent = "";
         function zeile(kopf, werte, t) { var r = el("tr"); r.appendChild(el(t || "td", "", kopf)); werte.forEach(function (w) { r.appendChild(el(t || "td", "", w)); }); tb.appendChild(r); }
         function z(m) { return m ? std(m).replace(" h", "") : "–"; }
-        zeile("Stunden", view.alle.map(function (d) { return TAGE[d]; }).concat("Woche"), "th");
-        S.people.forEach(function (p) { zeile(kurz(p), view.alle.map(function (d) { return z(summe(p.id, d)); }).concat(z(summe(p.id)))); });
-        zeile("Fehlt", view.alle.map(function (d) {
-            return z(lk.reduce(function (a, g) { return a + (g.d === d ? (g.e - g.s) * g.f : 0); }, 0));
-        }).concat(z(fehl)));
+        zeile(S.wk > 1 ? "Woche " + (wo + 1) : "Stunden", view.alle.map(function (d) { return TAGE[d]; }).concat("Summe"), "th");
+        S.people.forEach(function (p) { zeile(kurz(p), view.alle.map(function (d) { return z(summe(p.id, d, wo)); }).concat(z(summe(p.id, null, wo)))); });
+        function fehlt(d) { return lk.reduce(function (a, g) { return a + (g.w >> wo & 1 && (d === null || g.d === d) ? (g.e - g.s) * g.f : 0); }, 0); }
+        zeile("Fehlt", view.alle.map(function (d) { return z(fehlt(d)); }).concat(z(fehlt(null))));
         $("btnUndo").disabled = !undo.length;
     }
     function edMeldung(t, schlecht) { $("edMsg").textContent = t; $("edMsg").className = "msg" + (schlecht ? " is-bad" : ""); }
@@ -985,14 +1179,37 @@
         TAGE.forEach(function (_, d) { if (offen(d).length || d === b.d) { var o = el("option", "", LANG[d]); o.value = d; $("edDay").appendChild(o); } });
         $("edWho").value = b.p; $("edDay").value = b.d; $("edFrom").value = hm(b.s); $("edTo").value = b.e === 1440 ? "23:59" : hm(b.e);
         if (p.off) { t.push(p.name + " ist abwesend"); schlecht = true; }
-        if (r < 0) { t.push(p.name + ": " + std(-r) + " zu viel"); schlecht = true; }
-        regeln(p).texte.forEach(function (x) { if (x.d === b.d) { t.push(x.t); schlecht = true; } });
+        if (r < 0) { t.push(p.name + ": " + std(-r) + " zu viel" + (S.wk > 1 ? " im Zyklus" : "")); schlecht = true; }
+        regeln(p).texte.forEach(function (x) { if (x.d === b.d && x.w & b.w) { t.push(x.t + wKurz(x.w)); schlecht = true; } });
         if (!offen(b.d).some(function (o) { return b.s < o[1] && b.e > o[0]; })) t.push("außerhalb der Öffnungszeit");
         if (pa) t.push(std(pa) + " Mittagspause abgezogen");
         edMeldung(t.join(" · "), schlecht);
+        var box = $("edWeeks"), fk = Array.prototype.indexOf.call(box.children, document.activeElement); box.textContent = ""; box.hidden = S.wk === 1;
+        if (S.wk === 1) return;
+        box.appendChild(el("span", "", "Gilt in Woche"));
+        for (var w = 0; w < S.wk; w++) (function (w) {
+            var k = knopf("wchip", w + 1, function () { wocheUm(w); }, "Woche " + (w + 1)); k.setAttribute("aria-pressed", !!(b.w >> w & 1)); box.appendChild(k);
+        })(w);
+        if (anz(b.w) > 1) box.appendChild(knopf("wchip nur", "Nur Woche " + (wo + 1) + " ändern", abloesen));
+        if (fk > 0 && box.children[fk]) box.children[fk].focus({ preventScroll: true });
+    }
+    function wocheUm(w) {
+        var b = block(sel), bit = 1 << w;
+        if (!b || !aendern("ok")) return;
+        if (b.w === bit) { edMeldung("Mindestens eine Woche muss bleiben. Sonst „Löschen“.", true); return; }
+        if (!(b.w & bit) && !frei(b.id, b.p, b.d, b.s, b.e, bit)) { edMeldung(person(b.p).name + " ist in Woche " + (w + 1) + " da schon eingeteilt.", true); return; }
+        merk(); b.w ^= bit;
+        if (!(b.w >> wo & 1)) { sel = null; toast(person(b.p).name + " hat in Woche " + (w + 1) + " hier frei.", true); }
+        alles();
+    }
+    // Einsatz dieser Woche vom Rest trennen, damit Änderungen nur hier gelten
+    function abloesen() {
+        var b = block(sel), bit = 1 << wo; if (!b || b.w === bit || !aendern("ok")) return;
+        merk(); b.w &= ~bit; sel = neuBlock(b.p, b.d, b.s, b.e, bit).id; alles();
+        edMeldung("Änderungen gelten jetzt nur in Woche " + (wo + 1) + ".", false); $("edWho").focus({ preventScroll: true });
     }
     function zeigTag(d) { tag = d; sel = null; hint(); alles(); }
-    function alles() { rahmen(); grund(); bloecke(); zahlen(); editor(); save(); }
+    function alles() { rahmen(); grund(); bloecke(); zahlen(); editor(); vergleich(); save(); }
     function hint() {
         $("hint").textContent = uebersicht() ? "Tag antippen zum Bearbeiten." :
             window.matchMedia("(pointer: coarse)").matches ? "Freie Fläche antippen: neuer Block. Block antippen, dann ziehen." :
@@ -1030,11 +1247,11 @@
             if (v !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; }
         } else if (drag.mode === "t") {
             v = Math.max(view.lo, Math.min(b.e - kl, sn(drag.s + dm)));
-            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.e <= drag.s) v = Math.max(v, o.e); });
+            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.w & b.w && o.e <= drag.s) v = Math.max(v, o.e); });
             b.s = v;
         } else {
             v = Math.min(view.hi, Math.max(b.s + kl, sn(drag.e + dm)));
-            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.s >= drag.e) v = Math.min(v, o.s); });
+            S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.w & b.w && o.s >= drag.e) v = Math.min(v, o.s); });
             b.e = v;
         }
         grund(); bloecke(); zahlen();
@@ -1071,8 +1288,8 @@
         if (k === "Escape") sel = null;
         else if (k === "ArrowUp" || k === "ArrowDown") {
             var n = k === "ArrowUp" ? -S.snap : S.snap;
-            if (ev.shiftKey) { if (b.e + n - b.s >= 15 && frei(b.id, b.p, b.d, b.s, b.e + n)) b.e += n; }
-            else if (frei(b.id, b.p, b.d, b.s + n, b.e + n)) { b.s += n; b.e += n; }
+            if (ev.shiftKey) { if (b.e + n - b.s >= 15 && frei(b.id, b.p, b.d, b.s, b.e + n, b.w)) b.e += n; }
+            else if (frei(b.id, b.p, b.d, b.s + n, b.e + n, b.w)) { b.s += n; b.e += n; }
         } else if (k === "ArrowLeft" || k === "ArrowRight") {
             var d = view.alle[view.alle.indexOf(b.d) + (k === "ArrowLeft" ? -1 : 1)];
             if (d !== undefined && (v = naechster(b, d, b.s, 0, 1440)) !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; if (MQ.matches) tag = d; }
@@ -1103,11 +1320,11 @@
         if (e === 1439 || e === 0) e = 1440;
         if (e <= s && quelle === "von") e = Math.min(1440, s + b.e - b.s);   // Ende wandert mit
         if (e <= s) { edMeldung("„Bis“ muss nach „Von“ liegen.", true); return false; }
-        if (d !== b.d && !frei(b.id, p, d, s, e)) {   // anderer Tag: nächster freier Platz
-            var v = naechster({ id: b.id, p: p, s: s, e: e }, d, s, view.lo, view.hi);
+        if (d !== b.d && !frei(b.id, p, d, s, e, b.w)) {   // anderer Tag: nächster freier Platz
+            var v = naechster({ id: b.id, p: p, s: s, e: e, w: b.w }, d, s, view.lo, view.hi);
             if (v !== null) { e = v + e - s; s = v; }
         }
-        if (!frei(b.id, p, d, s, e)) { edMeldung(person(p).name + " ist da schon eingeteilt.", true); return false; }
+        if (!frei(b.id, p, d, s, e, b.w)) { edMeldung(person(p).name + " ist da schon eingeteilt.", true); return false; }
         if (p === b.p && d === b.d && s === b.s && e === b.e) return true;
         merk(); b.p = p; b.d = d; b.s = s; b.e = e; if (MQ.matches) tag = d; alles(); return true;
     }
@@ -1121,8 +1338,138 @@
         var b = block(sel), o = S.open[b.d], a = Math.round((b.s + b.e) / 2 / 15) * 15, c = a;
         if (pauseIn(b.d, b.s, b.e)) { a = o.t[1]; c = o.t[2]; }
         if (a - b.s < 15 || b.e - c < 15) { edMeldung("Der Einsatz ist zu kurz zum Teilen.", true); return; }
-        merk(); neuBlock(b.p, b.d, c, b.e); b.e = a; alles();
+        merk(); neuBlock(b.p, b.d, c, b.e, b.w); b.e = a; alles();
     };
+
+    /* ── Im Wechsel: je Woche eine andere Person oder frei ── */
+    var rh = null;
+    function ggt(a, b) { return b ? ggt(b, a % b) : a; }
+    // alle Einsätze gleicher Zeit, die sich mit diesem Block schon abwechseln
+    function reihe(b) {
+        var m = b.w;
+        return [b].concat(S.blocks.filter(function (x) { if (x.id === b.id || x.d !== b.d || x.s !== b.s || x.e !== b.e || x.w & m) return false; m |= x.w; return true; }));
+    }
+    function wechsel() {
+        var b = block(sel); if (!b || !aendern("ok")) return;
+        var r = reihe(b), wer = [], n, i;
+        for (i = 0; i < S.wk; i++) { var x = r.filter(function (q) { return q.w >> i & 1; })[0]; wer.push(x ? x.p : 0); }
+        for (n = 2; n <= 6; n++) if (S.wk % n === 0 && wer.every(function (p, i) { return p === wer[i % n]; })) break;
+        rh = { b: b.id };
+        if (n > 6 || wer.every(function (p) { return p === wer[0]; })) { rh.n = S.wk > 1 && S.wk <= 6 ? S.wk : 2; rh.wer = rundum(b.p, rh.n); }
+        else { rh.n = n; rh.wer = wer.slice(0, n); }
+        $("rhInfo").textContent = LANG[b.d] + " " + hm(b.s) + "–" + hm(b.e); $("rhMsg").textContent = "";
+        rhBau(); $("rhDlg").showModal();
+    }
+    function rundum(p, n) {
+        var l = S.people.filter(function (q) { return !q.off || q.id === p; }), a = l.indexOf(person(p)), r = [];
+        for (var i = 0; i < n; i++) r.push(i < l.length ? l[(a + i) % l.length].id : 0);
+        return r;
+    }
+    function rhBau() {
+        $("rhN").value = rh.n; var box = $("rhWer"); box.textContent = "";
+        rh.wer.forEach(function (p, i) {
+            var l = el("label", "", "Woche " + (i + 1)), s = wahl([[0, "– frei –"]].concat(S.people.map(function (q) { return [q.id, q.name]; })), p, "Woche " + (i + 1), function (v) { rh.wer[i] = v; });
+            l.appendChild(s); box.appendChild(l);
+        });
+    }
+    $("rhN").onchange = function () { rh.n = +this.value; rh.wer = rundum(block(rh.b).p, rh.n); rhBau(); };
+    $("rhClose").onclick = function () { $("rhDlg").close(); };
+    $("edWechsel").onclick = wechsel;
+    $("rhForm").onsubmit = function (e) {
+        e.preventDefault();
+        var b = block(rh.b), alt = JSON.stringify(D), n = S.wk * rh.n / ggt(S.wk, rh.n), vor = S.wk, r = reihe(b).map(function (x) { return x.id; }), masken = {}, fehler = "";
+        if (!rh.wer.some(Boolean)) { $("rhMsg").textContent = "Mindestens eine Woche braucht eine Person."; return; }
+        if (n > 12 || WOCHEN.indexOf(n) < 0) { $("rhMsg").textContent = "Mit dem Rhythmus der anderen Einsätze ergäbe das " + n + " Wochen. Möglich sind 12."; return; }
+        S.blocks = S.blocks.filter(function (x) { return r.indexOf(x.id) < 0; });
+        if (n !== vor) setWk(n);
+        for (var w = 0; w < n; w++) { var p = rh.wer[w % rh.n]; if (p) masken[p] = (masken[p] || 0) | 1 << w; }
+        var neu = [];
+        Object.keys(masken).forEach(function (p) {
+            wochen(masken[p]).forEach(function (w) { if (!fehler && !frei(null, +p, b.d, b.s, b.e, 1 << w)) fehler = person(+p).name + " ist in Woche " + (w + 1) + " da schon eingeteilt."; });
+            neu.push(neuBlock(+p, b.d, b.s, b.e, masken[p]));
+        });
+        if (fehler) { setD(JSON.parse(alt)); $("rhMsg").textContent = fehler; return; }
+        undo.push(alt); $("rhDlg").close();
+        var x = neu.filter(function (q) { return q.w >> wo & 1; })[0]; sel = x ? x.id : null; alles(); einst();
+        toast("Wechsel eingetragen." + (n !== vor ? " Der Plan läuft jetzt über " + n + " Wochen." : ""), true);
+    };
+    $("setWk").onchange = function () {
+        var n = +this.value, v = S.wk; if (n === v) return;
+        merk(); setWk(n); sel = null; alles(); einst();
+        toast(n === 1 ? "Jede Woche ist jetzt gleich (wie Woche 1)." : n > v ? "Der Plan läuft über " + n + " Wochen. Block antippen, um Wochen zu wählen." : "Gekürzt auf " + n + " Wochen.", true);
+    };
+
+    /* ── Varianten nebeneinander ── */
+    function vergleich() {
+        if (D.plaene.length < 2) vergl = false;
+        $("vgl").hidden = !vergl; if (!vergl) return;
+        var tb = $("vglTab"), P = D.plaene, fokus = tb.contains(document.activeElement), namen = []; tb.textContent = ""; tb.style.setProperty("--n", P.length);
+        function reihe(kopf, f, cls) { var r = el("tr", cls || ""); r.appendChild(el("th", "", kopf)).scope = "row"; P.forEach(function (p, i) { var c = el("td", i === D.akt ? "akt" : ""); mit(p, function () { f(c, i); }); r.appendChild(c); }); tb.appendChild(r); return r; }
+        function best(r, w, max) { var b = Math[max ? "max" : "min"].apply(null, w); if (w.some(function (x) { return x !== b; })) w.forEach(function (x, i) { if (x === b) r.children[i + 1].classList.add("best"); }); }
+        var K = P.map(function (p) { return mit(p, function () { var k = kennzahlen(); k.fehl /= S.wk; k.dbl /= S.wk; k.hw = hinweise().length; return k; }); });
+        reihe("Variante", function (c, i) { var b = knopf("btn", P[i].title, function () { oeffnen(i); }, P[i].title + (i === D.akt ? ", wird bearbeitet" : " bearbeiten")); b.setAttribute("aria-pressed", i === D.akt); c.appendChild(b); });
+        reihe("Plan", function (c, i) { mini(c, i); });
+        best(reihe("Besetzt", function (c, i) { c.textContent = K[i].auf ? K[i].proz + " %" : "–"; }), K.map(function (k) { return k.proz; }), true);
+        best(reihe("Fehlt je Woche", function (c, i) { c.textContent = std(K[i].fehl); }), K.map(function (k) { return k.fehl; }));
+        reihe("Zu zweit je Woche", function (c, i) { c.textContent = std(K[i].dbl); });
+        best(reihe("Regel-Hinweise", function (c, i) { c.textContent = K[i].hw; }), K.map(function (k) { return k.hw; }));
+        reihe("Rhythmus", function (c) { c.textContent = S.wk === 1 ? "jede Woche gleich" : S.wk + " Wochen"; });
+        P.forEach(function (p) { p.people.forEach(function (q) { if (namen.indexOf(q.name) < 0) namen.push(q.name); }); });
+        namen.forEach(function (n) {
+            reihe(n, function (c) {
+                var p = S.people.filter(function (q) { return q.name === n; })[0]; if (!p) { c.textContent = "–"; return; }
+                if (p.off) { c.textContent = "abwesend"; return; }
+                var z = summe(p.id), diff = z - p.h * 60 * S.wk;
+                c.appendChild(el("b", "", (S.wk > 1 ? "Ø " : "") + std(z / S.wk)));
+                c.appendChild(el("small", diff > 0 ? "is-bad" : diff ? "" : "is-ok", diff ? (diff > 0 ? "+" : "−") + std(Math.abs(diff) / S.wk) + " zum Soll" : "✓ passt"));
+                [5, 6].forEach(function (d) {
+                    if (!offen(d).length) return;
+                    var m = S.blocks.reduce(function (a, b) { return a | (b.p === p.id && b.d === d ? b.w : 0); }, 0);
+                    c.appendChild(el("small", "", LANG[d] + ": " + (S.wk === 1 ? (m ? "ja" : "frei") : anz(m) + " von " + S.wk)));
+                });
+            });
+        });
+        reihe("Anders als „" + S.title + "“", function (c, i) {
+            if (i === D.akt) { c.textContent = "wird bearbeitet"; return; }
+            var a = einzeln(P[D.akt], P[i].wk), b = einzeln(P[i], P[D.akt].wk), l = [];
+            Object.keys(b).forEach(function (k) { if (!a[k]) l.push([k, "+ "]); }); Object.keys(a).forEach(function (k) { if (!b[k]) l.push([k, "− "]); });
+            // gleiche Einträge verschiedener Wochen zusammenfassen
+            var z = {}; l.forEach(function (x) { var t = x[0].split("|"), k = x[1] + TAGE[t[1]] + " " + hm(+t[2]) + "–" + hm(+t[3]) + " " + t.slice(4).join("|"); z[k] = z[k] || { d: +t[1], s: +t[2], w: [] }; z[k].w.push(+t[0] + 1); });
+            var ks = Object.keys(z).sort(function (x, y) { return z[x].d - z[y].d || z[x].s - z[y].s; }), ges = P[i].wk * P[D.akt].wk / ggt(P[i].wk, P[D.akt].wk);
+            ks.slice(0, 8).forEach(function (k) { c.appendChild(el("small", "", k + (z[k].w.length === ges ? "" : " (W" + z[k].w.join("+") + ")"))); });
+            if (ks.length > 8) c.appendChild(el("small", "", "und " + (ks.length - 8) + " weitere"));
+            if (!ks.length) c.textContent = "gleiche Einsätze";
+        }, "diff");
+        if (fokus) { var f = tb.querySelector('[aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); }
+    }
+    // Einsätze Woche für Woche, bis beide Rhythmen aufgehen
+    function einzeln(p, wk2) {
+        var r = {}, n = p.wk * wk2 / ggt(p.wk, wk2);
+        p.blocks.forEach(function (b) { var q = p.people.filter(function (x) { return x.id === b.p; })[0]; if (q.off) return; for (var w = 0; w < n; w++) if (b.w >> w % p.wk & 1) r[[w, b.d, b.s, b.e, q.name].join("|")] = 1; });
+        return r;
+    }
+    // kleiner Wochenplan je Zykluswoche; dunkler Rand = anders als die bearbeitete Variante
+    function mini(c, i) {
+        var lo = 1440, hi = 0, days = [], ref = D.plaene[D.akt], R = einzeln(ref, S.wk);
+        D.plaene.forEach(function (p) { mit(p, function () { TAGE.forEach(function (_, d) { var o = offen(d).concat(S.blocks.filter(function (b) { return b.d === d; }).map(function (b) { return [b.s, b.e]; })); if (o.length && days.indexOf(d) < 0) days.push(d); o.forEach(function (x) { lo = Math.min(lo, x[0]); hi = Math.max(hi, x[1]); }); }); }); });
+        days.sort(); var W = 100 / Math.max(1, days.length), H = hi - lo, np = S.people.length;
+        function st(cls, l, w, s, e) { var x = el("i", cls); x.style.cssText = "left:" + l + "%;width:" + w + "%;top:" + (s - lo) / H * 100 + "%;height:" + (e - s) / H * 100 + "%"; return x; }
+        for (var w = 0; w < S.wk; w++) {
+            if (S.wk > 1) c.appendChild(el("small", "", "Woche " + (w + 1)));
+            var k = el("div", "mini" + (S.wk > 3 ? " klein" : ""));
+            days.forEach(function (d, j) {
+                offen(d).forEach(function (o) { k.appendChild(st("auf", j * W + 0.5, W - 1, o[0], o[1])); });
+                besetzung(d, w).forEach(function (a) { if (a.f) k.appendChild(st("fehlt", j * W + 0.5, W - 1, a.s, a.e)); });
+                S.blocks.forEach(function (b) {
+                    var p = person(b.p); if (b.d !== d || !(b.w >> w & 1) || p.off) return;
+                    var x = st(i !== D.akt && !R[[w, b.d, b.s, b.e, p.name].join("|")] ? "neu" : "", j * W + 1 + (W - 2) * S.people.indexOf(p) / np, (W - 2) / np * 0.86, b.s, b.e); x.style.background = farbe(p); k.appendChild(x);
+                });
+            });
+            k.setAttribute("role", "img"); k.setAttribute("aria-label", S.title + (S.wk > 1 ? ", Woche " + (w + 1) : "")); c.appendChild(k);
+        }
+        var t = el("div", "mini-tage"); days.forEach(function (d) { t.appendChild(el("span", "", TAGE[d])); }); c.appendChild(t);
+    }
+    $("vglZu").onclick = function () { vergl = false; alles(); $("plans").querySelector(".plan-vgl").focus(); };
 
     /* ── Knöpfe ── */
     $("btnFill").onclick = fuellen;
@@ -1140,37 +1487,47 @@
 
     /* ── Pläne: Kopie, Name, Löschen ── */
     var nmFertig = null;
-    function name(titel, wert, fertig) { $("nmTitle").textContent = titel; $("nmText").value = wert; nmFertig = fertig; $("nmDlg").showModal(); $("nmText").select(); }
+    function name(titel, wert, fertig, art) { $("nmArt").hidden = !art; $("nmTitle").textContent = titel; $("nmText").value = wert; nmFertig = fertig; $("nmDlg").showModal(); $("nmText").select(); }
     $("nmForm").onsubmit = function (e) { e.preventDefault(); var v = $("nmText").value.trim(); if (!v) return; $("nmDlg").close(); nmFertig(v); };
     $("nmClose").onclick = function () { $("nmDlg").close(); };
-    function umbenennen() { name("Plan umbenennen", S.title, function (v) { if (v === S.title) return; merk(); S.title = v; alles(); }); }
+    function umbenennen() { name("Variante umbenennen", S.title, function (v) { if (v === S.title) return; merk(); S.title = v; alles(); }); }
+    function freierName(n) { var k = 2, x = n; while (D.plaene.some(function (p) { return p.title === x; })) x = n.slice(0, 34) + " (" + k++ + ")"; return x; }
     function kopie() {
-        if (D.plaene.length >= MAXPLAN) { toast("Mehr als " + MAXPLAN + " Pläne gehen nicht. Sichere einen als Textdatei."); return; }
-        name("Name der Kopie", "Urlaubswoche", function (v) {
-            merk(); var s = JSON.parse(JSON.stringify(S)); s.title = v; D.plaene.push(s); D.akt = D.plaene.length - 1; S = s; sel = null; alles(); einst();
-            toast("Kopie angelegt. Der andere Plan bleibt unverändert.");
-        });
+        if (D.plaene.length >= MAXPLAN) { toast("Mehr als " + MAXPLAN + " Varianten gehen nicht."); return; }
+        var n = D.plaene.length + 1; while (D.plaene.some(function (p) { return p.title === "Variante " + n; })) n++;
+        $("nmKopie").textContent = "Kopie von „" + S.title + "“"; $("nmForm").reset();
+        name("Neue Variante", "Variante " + n, function (v) {
+            merk(); var s = JSON.parse(JSON.stringify(S)); s.title = freierName(v); if ($("nmLeer").checked) s.blocks = [];
+            D.plaene.push(s); oeffnen(D.plaene.length - 1);
+            toast("„" + s.title + "“ angelegt. Oben wechselst du zwischen den Varianten.", true);
+        }, true);
     }
     function planWeg() { merk(); var t = S.title; D.plaene.splice(D.akt, 1); D.akt = 0; S = D.plaene[0]; sel = null; alles(); einst(); toast("„" + t + "“ gelöscht.", true); }
 
     /* ── Aushang: Person × Tag mit vollen Namen ── */
     function druck() {
-        var box = $("druck"), t = el("table", S.people.length > 6 ? "eng" : ""), r = el("tr"), lk = luecken(); box.textContent = "";
+        var box = $("druck"), lk = luecken(); box.textContent = "";
         box.appendChild(el("h1", "", S.title));
-        r.appendChild(el("th", "", "")); view.alle.forEach(function (d) { r.appendChild(el("th", "", LANG[d])); }); r.appendChild(el("th", "", "Woche")); t.appendChild(r);
-        S.people.forEach(function (p) {
-            r = el("tr"); var n = el("th", "", p.name); n.style.borderLeft = "5px solid " + farbe(p); r.appendChild(n);
-            view.alle.forEach(function (d) {
-                var c = el("td", p.off ? "leer" : "");
-                if (p.off) c.textContent = "abwesend";
-                else S.blocks.filter(function (b) { return b.p === p.id && b.d === d; }).sort(function (a, b) { return a.s - b.s; }).forEach(function (b) { c.appendChild(el("div", "", hm(b.s) + "–" + hm(b.e))); });
-                r.appendChild(c);
+        function zeile(tab, werte, t) { var r = el("tr"); werte.forEach(function (w) { r.appendChild(el(t || "td", "", w)); }); tab.appendChild(r); return r; }
+        for (var w = 0; w < S.wk; w++) (function (w) {
+            var teil = el("div", "teil"), t = el("table", S.people.length > 6 ? "eng" : ""), r;
+            if (S.wk > 1) { var x = S.start ? naechste(w) : 0; teil.appendChild(el("h2", "", "Woche " + (w + 1) + (x ? " – KW " + kw(x) + " ab " + montag(x).toLocaleDateString("de-DE", { timeZone: "UTC" }) + ", dann alle " + S.wk + " Wochen" : ""))); }
+            zeile(t, [""].concat(view.alle.map(function (d) { return LANG[d]; }), "Woche"), "th");
+            S.people.forEach(function (p) {
+                r = el("tr"); var n = el("th", "", p.name); n.style.borderLeft = "5px solid " + farbe(p); r.appendChild(n);
+                view.alle.forEach(function (d) {
+                    var c = el("td", p.off ? "leer" : "");
+                    if (p.off) c.textContent = "abwesend";
+                    else S.blocks.filter(function (b) { return b.p === p.id && b.d === d && b.w >> w & 1; }).sort(function (a, b) { return a.s - b.s; }).forEach(function (b) { c.appendChild(el("div", "", hm(b.s) + "–" + hm(b.e))); });
+                    r.appendChild(c);
+                });
+                r.appendChild(el("td", "leer", p.off ? "–" : std(summe(p.id, null, w)))); t.appendChild(r);
             });
-            r.appendChild(el("td", "leer", p.off ? "–" : std(summe(p.id)))); t.appendChild(r);
-        });
-        r = el("tr", "auf"); r.appendChild(el("th", "", "Geöffnet"));
-        view.alle.forEach(function (d) { var c = el("td"); offen(d).forEach(function (o) { c.appendChild(el("div", "", hm(o[0]) + "–" + hm(o[1]))); }); if (!offen(d).length) c.textContent = "geschlossen"; r.appendChild(c); });
-        r.appendChild(el("td")); t.appendChild(r); box.appendChild(t);
+            r = el("tr", "auf"); r.appendChild(el("th", "", "Geöffnet"));
+            view.alle.forEach(function (d) { var c = el("td"); offen(d).forEach(function (o) { c.appendChild(el("div", "", hm(o[0]) + "–" + hm(o[1]))); }); if (!offen(d).length) c.textContent = "geschlossen"; r.appendChild(c); });
+            r.appendChild(el("td")); t.appendChild(r); teil.appendChild(t); box.appendChild(teil);
+        })(w);
+        if (S.wk > 1) box.appendChild(el("p", "", "Im Schnitt pro Woche: " + S.people.map(function (p) { return p.name + " " + (p.off ? "abwesend" : std(summe(p.id) / S.wk)); }).join(", ")));
         if (lk.length) box.appendChild(el("p", "", "Noch offen: " + lk.slice(0, 8).map(lueckeText).join("; ") + (lk.length > 8 ? " und " + (lk.length - 8) + " weitere" : "")));
         box.appendChild(el("p", "leer", "Stand " + new Date().toLocaleDateString("de-DE")));
     }
@@ -1203,6 +1560,7 @@
         });
         $("btnAdd").disabled = S.people.length >= MAXP;
         $("setMin").value = S.min; $("setSnap").value = S.snap; $("setBreak").checked = S.brk;
+        $("startRow").hidden = S.wk === 1; $("setStart").value = S.start ? montag(S.start).toISOString().slice(0, 10) : "";
 
         box = $("setMinTag"); box.textContent = "";
         var werte = [[0, "wie oben"]]; for (var k = 1; k <= MAXMIN; k++) werte.push([k, String(k)]);
@@ -1259,10 +1617,17 @@
     $("setMin").onchange = function () { merk(); S.min = +this.value; alles(); };
     $("setSnap").onchange = function () { merk(); S.snap = +this.value; alles(); };
     $("setBreak").onchange = function () { merk(); S.brk = this.checked; alles(); };
+    function startdatum(v) {
+        var d = Date.parse(v + "T00:00:00Z") / 864e5, x = v && d > 0 ? Math.floor((d - 4) / 7) : 0;
+        if (x > 8191 || v && x < 1) { einst(); return; }
+        if (x !== S.start) { merk(); S.start = x; alles(); }
+        $("setStart").value = x ? montag(x).toISOString().slice(0, 10) : "";
+    }
+    zeitfeld($("setStart"), function () { startdatum($("setStart").value); });
     $("btnCopy").onclick = function () { merk(); for (var i = 1; i < 5; i++) S.open[i] = JSON.parse(JSON.stringify(S.open[0])); alles(); einst(); toast("Montag auf Dienstag bis Freitag übertragen.", true); };
 
     /* ── Plan als Code: Bits packen, Prüfsumme, Base32 (nur A–Z und 2–7, übersteht jeden Messenger) ──
-       DP1 = Mo–Sa ohne Titel, DP2 = aktuelles Modell. Alte Codes müssen lesbar bleiben. */
+       DP1 = Mo–Sa ohne Titel, DP2 = ohne Zyklus, DP3 = aktuelles Modell. Alte Codes müssen lesbar bleiben. */
     var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     function crc(bytes) {
         var c = 0xFFFF;
@@ -1273,27 +1638,27 @@
         var bits = [], bytes = [], out = "", i;
         function w(v, n) { while (n--) bits.push(v >> n & 1); }
         function text(t) { var u = new TextEncoder().encode(t); w(u.length, 8); u.forEach(function (x) { w(x, 8); }); }
-        text(S.title); w(S.people.length, 4);
+        text(S.title); w(S.wk, 4); w(S.start, 13); w(S.people.length, 4);
         S.people.forEach(function (p) { text(p.name); w(Math.round(p.h * 4), 8); w(p.col, 4); w(p.fix ? 1 : 0, 1); w(p.off ? 1 : 0, 1); });
         S.open.forEach(function (o) { w(o.on ? 1 : 0, 1); w(o.t[0], 11); w(o.t[1], 11); w(o.t[2] === null ? 0 : 1, 1); if (o.t[2] !== null) { w(o.t[2], 11); w(o.t[3], 11); } w(o.m[0], 3); w(o.m[1], 3); });
         w(S.min, 3); w(RASTER.indexOf(S.snap), 2); w(S.brk ? 1 : 0, 1); w(S.blocks.length, 10);
-        S.blocks.forEach(function (b) { w(S.people.indexOf(person(b.p)), 4); w(b.d, 3); w(b.s, 11); w(b.e, 11); });
+        S.blocks.forEach(function (b) { w(S.people.indexOf(person(b.p)), 4); w(b.d, 3); w(b.s, 11); w(b.e, 11); w(b.w, S.wk); });
         while (bits.length % 8) bits.push(0);
         for (i = 0; i < bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2));
         w(crc(bytes), 16);
         while (bits.length % 5) bits.push(0);
         for (i = 0; i < bits.length; i += 5) out += ABC[parseInt(bits.slice(i, i + 5).join(""), 2)];
-        return "DP2" + out;
+        return "DP3" + out;
     }
     function entpacken(c) {
-        var bits = [], bytes = [], pos = 0, i, neu = c[2] === "2", kaputt = "Der Code ist unvollständig oder verändert.";
+        var bits = [], bytes = [], pos = 0, i, neu = c[2] !== "1", zy = c[2] === "3", kaputt = "Der Code ist unvollständig oder verändert.";
         c.slice(3).split("").forEach(function (z) { var v = ABC.indexOf(z); for (var n = 4; n >= 0; n--) bits.push(v >> n & 1); });
         for (i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2));
         var ende = bytes.length - 2;
         if (ende < 1 || crc(bytes.slice(0, ende)) !== bytes[ende] * 256 + bytes[ende + 1]) throw Error(kaputt);
         function r(n) { if (pos + n > ende * 8) throw Error(kaputt); var v = 0; while (n--) v = v * 2 + bits[pos++]; return v; }
         function text(n) { var u = [], k = r(n); while (k--) u.push(r(8)); return new TextDecoder().decode(new Uint8Array(u)); }
-        var s = { title: neu ? text(8) : "", people: [], open: [], blocks: [], next: 100 }, n = r(neu ? 4 : 3), o;
+        var s = { title: neu ? text(8) : "", wk: zy ? r(4) : 1, start: zy ? r(13) : 0, people: [], open: [], blocks: [], next: 100 }, n = r(neu ? 4 : 3), o;
         for (i = 0; i < n; i++) s.people.push({ id: i + 1, name: text(neu ? 8 : 7), h: r(8) / 4, col: r(neu ? 4 : 3), fix: neu && !!r(1), off: neu && !!r(1) });
         for (i = 0; i < (neu ? 7 : 6); i++) {
             o = { on: !!r(1), t: [r(11), r(11), null, null] }; if (r(1)) { o.t[2] = r(11); o.t[3] = r(11); }
@@ -1301,18 +1666,18 @@
             s.open.push(o);
         }
         s.min = r(neu ? 3 : 2); s.snap = RASTER[r(2)]; s.brk = !!r(1); n = r(10);
-        for (i = 0; i < n; i++) s.blocks.push({ id: s.next++, p: r(neu ? 4 : 3) + 1, d: r(3), s: r(11), e: r(11) });
+        for (i = 0; i < n; i++) s.blocks.push({ id: s.next++, p: r(neu ? 4 : 3) + 1, d: r(3), s: r(11), e: r(11), w: zy ? r(s.wk) : 1 });
         if (!neu) { s.v = 2; migrieren(s); }
         return s;
     }
     function ausCode(txt) {
         // Text davor und danach sowie Zeilenumbrüche im Code sind erlaubt: so viele Stücke anhängen, bis die Prüfsumme passt
-        var m = /\bDP[12][A-Z2-7]/i.exec(txt), fehler;
-        if (!m) throw Error("Das ist kein Dienstplan-Code. Er beginnt mit DP1 oder DP2.");
+        var m = /\bDP[1-3][A-Z2-7]/i.exec(txt), fehler;
+        if (!m) throw Error("Das ist kein Dienstplan-Code. Er beginnt mit DP.");
         var st = txt.slice(m.index).toUpperCase().split(/[\s\u200b-]+/), c = "";
         for (var i = 0; i < st.length; i++) {
             var x = /^[A-Z1-7]*/.exec(st[i])[0]; c += x;
-            if (!/^DP[12][A-Z2-7]+$/.test(c)) break;
+            if (!/^DP[1-3][A-Z2-7]+$/.test(c)) break;
             try { return entpacken(c); } catch (e) { fehler = e; }
             if (x !== st[i]) break;
         }
@@ -1325,7 +1690,9 @@
         function zt(a, b) { return hm(a) + "-" + hm(b); }
         var z = ["DIENSTPLAN", "Gespeichert am " + new Date().toLocaleDateString("de-DE"),
             "Diese Datei lässt sich im Dienstplaner über das Zahnrad wieder laden.",
-            "Alles bis zur Auswertung darf hier von Hand geändert werden.", "", "[Plan]", "Titel = " + S.title, "", "[Personen]"];
+            "Alles bis zur Auswertung darf hier von Hand geändert werden.", "", "[Plan]", "Titel = " + S.title, "Rhythmus = " + S.wk + (S.wk > 1 ? " Wochen" : " Woche")];
+        if (S.start) z.push("Woche 1 beginnt = " + montag(S.start).toLocaleDateString("de-DE", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" }));
+        z.push("", "[Personen]");
         S.people.forEach(function (p, i) { z.push(namen[i] + " = " + std(p.h * 60) + ", Farbe " + (p.col + 1) + (p.fix ? ", verantwortlich" : "") + (p.off ? ", abwesend" : "")); });
         z.push("", "[Öffnungszeiten]");
         S.open.forEach(function (o, d) {
@@ -1333,9 +1700,9 @@
             z.push(LANG[d] + " = " + (o.on ? t : "geschlossen (sonst " + t + ")") + (o.m[0] ? " | vormittags mindestens " + o.m[0] : "") + (o.m[1] ? " | nachmittags mindestens " + o.m[1] : ""));
         });
         z.push("", "[Regeln]", "Mindestbesetzung = " + S.min, "Raster = " + S.snap + " Minuten", "Mittagspause abziehen = " + (S.brk ? "ja" : "nein"), "", "[Einsätze]");
-        S.blocks.slice().sort(function (a, b) { return a.d - b.d || a.s - b.s; }).forEach(function (b) { z.push(LANG[b.d] + " | " + zt(b.s, b.e) + " | " + namen[S.people.indexOf(person(b.p))]); });
+        S.blocks.slice().sort(function (a, b) { return a.d - b.d || a.s - b.s; }).forEach(function (b) { z.push(LANG[b.d] + " | " + zt(b.s, b.e) + " | " + namen[S.people.indexOf(person(b.p))] + (b.w === alle() ? "" : " | Woche " + wochen(b.w).map(function (i) { return i + 1; }).join(", "))); });
         z.push("", "[Auswertung]", "(nur zur Information, wird beim Laden neu berechnet)");
-        S.people.forEach(function (p, i) { z.push(namen[i] + ": " + (p.off ? "abwesend" : std(summe(p.id)) + " von " + std(p.h * 60))); });
+        S.people.forEach(function (p, i) { z.push(namen[i] + ": " + (p.off ? "abwesend" : std(summe(p.id) / S.wk) + " von " + std(p.h * 60) + (S.wk > 1 ? " im Schnitt pro Woche" : ""))); });
         var lk = luecken();
         z.push(lk.length ? "Offen:" : "Alle Öffnungszeiten sind besetzt.");
         lk.forEach(function (g) { z.push("  " + lueckeText(g)); });
@@ -1355,7 +1722,12 @@
             if (!l) return;
             if ((m = /^\[(Plan|Personen|Öffnungszeiten|Regeln|Einsätze|Auswertung|Code)\]$/i.exec(l))) { teil = m[1].toLowerCase(); da[teil] = 1; return; }
             if (teil === "plan") {
-                m = /^Titel\s*=\s*(.+)$/i.exec(l); if (!m) nein("erwartet „Titel = Normalplan“"); s.title = m[1];
+                if ((m = /^Titel\s*=\s*(.+)$/i.exec(l))) s.title = m[1];
+                else if ((m = /^Rhythmus\s*=\s*(\d+)\s*(Wochen?)?$/i.exec(l))) { if (WOCHEN.indexOf(+m[1]) < 0) nein("Rhythmus 1 bis 6, 10 oder 12 Wochen"); s.wk = +m[1]; }
+                else if ((m = /^Woche 1 beginnt\s*=\s*(\d{1,2})\.(\d{1,2})\.(\d{4})$/i.exec(l))) {
+                    var dt = Date.UTC(+m[3], m[2] - 1, +m[1]), q0 = new Date(dt); if (q0.getUTCDate() !== +m[1] || q0.getUTCMonth() !== m[2] - 1 || m[3] < 1971 || m[3] > 2125) nein("Datum ungültig");
+                    s.start = Math.floor((dt / 864e5 - 4) / 7);
+                } else nein("erwartet „Titel = Normalplan“");
             } else if (teil === "personen") {
                 m = /^(.+?)\s*=\s*(\d+(?:[.,]\d+)?)\s*h((?:\s*,\s*(?:Farbe\s*\d+|verantwortlich|abwesend))*)$/i.exec(l);
                 if (!m) nein("erwartet „Name = 15 h“");
@@ -1378,11 +1750,13 @@
                 else if ((m = /^Mittagspause abziehen\s*=\s*(ja|nein)$/i.exec(l))) { s.brk = m[1].toLowerCase() === "ja"; regel.c = 1; }
                 else nein("Regel nicht verstanden");
             } else if (teil === "einsätze") {
-                m = /^([^|]+)\|([^|]+)\|(.+)$/.exec(l); if (!m) nein("erwartet „Montag | 08:00-13:30 | Name“");
+                var ma = 0, wm = /\|\s*(?:nur\s+)?Wochen?\s+(\d+(?:\s*[,+]\s*\d+)*)$/i.exec(l), lz = l;
+                if (wm) { lz = l.slice(0, wm.index).trim(); wm[1].split(/[,+]/).forEach(function (x) { if (+x < 1 || +x > s.wk) nein("Woche 1 bis " + s.wk); ma |= 1 << x - 1; }); }
+                m = /^([^|]+)\|([^|]+)\|(.+)$/.exec(lz); if (!m) nein("erwartet „Montag | 08:00-13:30 | Name“");
                 var z = zeiten(m[2]), wer = s.people.filter(function (p) { return p.name === m[3].trim(); })[0];
                 if (!wer) nein("Person steht nicht unter [Personen]");
                 if (z.length !== 2 || z[1] <= z[0]) nein("Zeiten ungültig");
-                s.blocks.push({ id: s.next++, p: wer.id, d: tagNr(m[1]), s: z[0], e: z[1] });
+                s.blocks.push({ id: s.next++, p: wer.id, d: tagNr(m[1]), s: z[0], e: z[1], w: ma || (1 << s.wk) - 1 });
             }
         });
         // Nur ein Code ohne Klartext: Code lesen
@@ -1392,24 +1766,46 @@
         if (!regel.a || !regel.b || !regel.c) throw Error("Unter [Regeln] fehlt eine Zeile.");
         return s;
     }
-    function uebernehmen(s) {
+    // Eine Datei kann mehrere Varianten enthalten, jede beginnt mit [Plan]
+    function lesen(txt) {
+        var z = txt.split(/\r\n|\n|\r/), a = [];
+        z.forEach(function (l, i) { if (/^\s*\[Plan\]\s*$/i.test(l)) a.push(i); });
+        if (a.length < 2) return [ausText(txt)];
+        return a.map(function (v, k) { return ausText(new Array(v + 1).join("\n") + z.slice(v, a[k + 1]).join("\n")); });   // Leerzeilen vorn: Zeilennummern stimmen
+    }
+    function pruefen(s) {
         if (s.people.length > MAXP) throw Error("Mehr als " + MAXP + " Personen gehen nicht.");
         if (s.people.some(function (p) { return !p.name.trim() || p.name.length > 36 || p.h > 60; })) throw Error("Name fehlt, ist zu lang oder die Wochenstunden liegen über 60.");
         s.title = s.title.trim().slice(0, 40) || "Normalplan";
         if (!gueltig(s)) throw Error("Der Plan ist unvollständig oder enthält ungültige Werte.");
         s.blocks.forEach(function (a, i) {
             s.blocks.slice(i + 1).forEach(function (b) {
-                if (a.p === b.p && a.d === b.d && a.s < b.e && a.e > b.s) throw Error(LANG[a.d] + ": " + s.people[a.p - 1].name + " ist doppelt eingeteilt.");
+                if (a.p === b.p && a.d === b.d && a.w & b.w && a.s < b.e && a.e > b.s) throw Error(LANG[a.d] + ": " + s.people[a.p - 1].name + " ist doppelt eingeteilt.");
             });
         });
-        merk(); S = D.plaene[D.akt] = s; sel = null; alles(); einst(); toast("Plan geladen.", true);
+    }
+    function inhalt(s) {
+        return JSON.stringify([s.title, s.wk, s.start, s.min, s.snap, s.brk, s.open.map(function (o) { return [o.on, o.t, o.m]; }), s.people.map(function (p) { return [p.name, p.h, p.col, p.fix, p.off]; }),
+            s.blocks.map(function (b) { return [s.people.map(function (p) { return p.id; }).indexOf(b.p), b.d, b.s, b.e, b.w].join(); }).sort()]);
+    }
+    // Geladenes kommt als Variante dazu und überschreibt nichts; nur das unberührte Beispiel wird ersetzt
+    function uebernehmen(neu) {
+        neu.forEach(pruefen);
+        var bsp = D.plaene.length === 1 && inhalt(S) === inhalt(standard()), da = bsp ? [] : D.plaene.map(inhalt), ziel = -1;
+        var dazu = neu.filter(function (s) { var i = da.indexOf(inhalt(s)); if (i >= 0 && ziel < 0) ziel = i; return i < 0; });
+        if (da.length + dazu.length > MAXPLAN) throw Error("Mehr als " + MAXPLAN + " Varianten gehen nicht. Bitte erst eine löschen (Zahnrad).");
+        if (!dazu.length) { oeffnen(ziel); toast("Diese Variante ist schon da."); return; }
+        merk(); if (bsp) D.plaene = [];
+        ziel = D.plaene.length;
+        dazu.forEach(function (s) { s.title = freierName(s.title); D.plaene.push(s); });
+        oeffnen(ziel); toast(dazu.length > 1 ? dazu.length + " Varianten geladen." : "„" + S.title + "“ geladen.", true);
     }
 
     /* ── Zahnrad-Menü und Dialog ── */
     var modus = "";
     function menue(auf) {
         $("ioMenu").hidden = !auf; $("ioBtn").setAttribute("aria-expanded", auf);
-        $("ioWeg").hidden = D.plaene.length < 2; $("ioKopie").hidden = D.plaene.length >= MAXPLAN;
+        $("ioWeg").hidden = D.plaene.length < 2; $("ioKopie").hidden = D.plaene.length >= MAXPLAN; $("ioFile").textContent = D.plaene.length > 1 ? "Alle Varianten als Textdatei" : "Als Textdatei speichern";
     }
     function dialog(m, titel, info, text, kn) {
         modus = m; $("ioTitle").textContent = titel; $("ioInfo").textContent = info; $("ioText").value = text; $("ioText").readOnly = m === "raus";
@@ -1424,8 +1820,8 @@
     }
     function sichern() {
         var a = document.createElement("a"), d = new Date(), z = function (v) { return ("0" + v).slice(-2); };
-        var n = S.title.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "plan";
-        a.href = URL.createObjectURL(new Blob(["\ufeff" + alsText()], { type: "text/plain;charset=utf-8" }));
+        var n = (D.plaene.length > 1 ? D.plaene.length + " Varianten" : S.title).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "plan";
+        a.href = URL.createObjectURL(new Blob(["\ufeff" + D.plaene.map(function (p) { return mit(p, alsText); }).join("\r\n")], { type: "text/plain;charset=utf-8" }));
         a.download = "dienstplan-" + n + "-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".txt";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
@@ -1437,13 +1833,13 @@
     function punkt(id, fn) { $(id).onclick = function () { menue(false); fn(); }; }
     punkt("ioTeam", zuEinstellungen); punkt("ioName", umbenennen); punkt("ioKopie", kopie); punkt("ioWeg", planWeg);
     punkt("ioPrint", function () { druck(); window.print(); });
-    punkt("ioCode", function () { dialog("raus", "Plan als Code", "Auf dem anderen Rechner über das Zahnrad einfügen. Der Code enthält auch die Namen und ist nicht verschlüsselt.", alsCode(), "Kopieren"); kopieren(); });
-    punkt("ioPaste", function () { dialog("rein", "Code einfügen", "Ersetzt den Plan „" + S.title + "“.", "", "Plan laden"); });
+    punkt("ioCode", function () { dialog("raus", "Plan als Code", "Enthält die Variante „" + S.title + "“. Auf dem anderen Rechner über das Zahnrad einfügen. Der Code enthält auch die Namen und ist nicht verschlüsselt.", alsCode(), "Kopieren"); kopieren(); });
+    punkt("ioPaste", function () { dialog("rein", "Code einfügen", "Der Plan kommt als weitere Variante dazu.", "", "Plan laden"); });
     punkt("ioFile", sichern); $("warnBtn").onclick = sichern;
     punkt("ioLoad", function () { $("ioInput").value = ""; $("ioInput").click(); });
     $("ioGo").onclick = function () {
         if (modus === "raus") { kopieren(); return; }
-        try { uebernehmen(ausText($("ioText").value)); $("ioDlg").close(); } catch (e) { meld(e.message, true); }
+        try { uebernehmen(lesen($("ioText").value)); $("ioDlg").close(); } catch (e) { meld(e.message, true); }
     };
     $("ioClose").onclick = function () { $("ioDlg").close(); };
     $("ioDlg").addEventListener("close", function () { $("ioBtn").focus({ preventScroll: true }); });
@@ -1453,7 +1849,7 @@
         f.arrayBuffer().then(function (buf) {
             var t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder("windows-1252").decode(buf); }   // alter Windows-Editor
             // Bei Fehlern steht der Text im Dialog und lässt sich gleich korrigieren
-            try { uebernehmen(ausText(t)); } catch (e) { dialog("rein", "Datei nicht geladen", "Der Text lässt sich hier direkt korrigieren.", t, "Plan laden"); meld(e.message, true); }
+            try { uebernehmen(lesen(t)); } catch (e) { dialog("rein", "Datei nicht geladen", "Der Text lässt sich hier direkt korrigieren.", t, "Plan laden"); meld(e.message, true); }
         });
     };
 

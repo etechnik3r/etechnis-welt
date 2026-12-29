@@ -101,10 +101,10 @@ Beispielwerte A = Smartset-Stand meiner Anlage vom 15.11.2026.
 
 ## Dashboard: Dienstplaner
 
-`dienstplan-apotheke.html` (seit 21.12.2026, Fassung 3 seit Cache `ew-cache-v32`) verteilt die
+`dienstplan-apotheke.html` (seit 21.12.2026, Fassung 4 mit Varianten und Zyklus seit Cache `ew-cache-v51`) verteilt die
 Wochenstunden eines Teams als verschiebbare Blöcke auf die Öffnungszeiten. Beispiel: Apotheke mit
 drei Personen (15, 15, 30 h), Mo–Fr 08:00–13:30 und 14:30–18:00, Sa 09:00–13:00 (49 h).
-Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schichten über Mitternacht.
+Möglich sind 10 Personen, Mo–So, 6 Varianten, Zyklen bis 12 Wochen; keine Schichten über Mitternacht.
 
 - **Vorschaltseite:** `dienstplaner.html` erklärt das Tool; Startseite → Vorschaltseite → Planer.
 - **Bedienung:** Block ziehen (Zeit/Tag), an der Kante Länge ändern, freie Fläche oder „+ Einsatz“
@@ -113,6 +113,14 @@ Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schic
 - **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht.
 - **Zeitfelder:** Getipptes gilt erst bei Enter oder Verlassen (`zeitfeld()`), sonst würde schon die
   erste Ziffer übernommen.
+- **Varianten:** „+ Variante“ (Kopie oder leer), Reiter zum Wechseln, „Vergleichen“ stellt alle
+  nebeneinander und rechnet beim Bearbeiten mit (`vergleich()`, `mit(plan, f)` rechnet auf einer anderen
+  Variante). Personen werden dabei über den Namen zugeordnet.
+- **Zyklus:** `wk` = Wochen im Zyklus, jeder Einsatz trägt eine Bitmaske `w` der Wochen, in denen er gilt.
+  Änderungen wirken in allen diesen Wochen; „Nur Woche n ändern“ löst eine heraus. „Wechsel“ verteilt einen
+  Einsatz reihum (Person oder frei je Woche); verschiedene Rhythmen ergeben das kleinste gemeinsame
+  Vielfache (2 und 3 → 6 Wochen, höchstens 12). Stunden, 48-h-Schnitt und Soll gelten über den Zyklus,
+  die Ruhezeit auch von der letzten zur ersten Woche. Startdatum optional, dann erscheinen Kalenderwochen.
 - **Besetzung:** allgemeine Mindestbesetzung, je Tag vormittags/nachmittags abweichend. Sind Personen als
   „verantwortlich“ markiert, muss in der Öffnungszeit immer eine davon da sein. „Abwesend“ zählt die
   Einsätze einer Person nicht mit, löscht sie aber nicht.
@@ -121,13 +129,13 @@ Möglich sind 10 Personen, Mo–So, 3 Pläne (z. B. Normal, Urlaub); keine Schic
 - **Hinweise (ArbZG §§ 3–5):** über 6 h ohne Pause, 30/45 min Gesamtpause ab mehr als 6/9 h, über 10 h am
   Tag, unter 11 h Ruhe, über 48 h pro Woche. Keine Tarifregeln, kein Jugendarbeitsschutz.
 - **„Lücken füllen“:** höchstens 6 h am Stück, keine neuen Verstöße, keine Einsätze unter 2 h; dann bleibt
-  lieber eine Lücke.
-- **Speicher:** `ew-dienstplan-v3` (alter Schlüssel `ew-dienstplan-v1` wird übernommen und bleibt liegen),
+  lieber eine Lücke. Im Zyklus werden Samstage und Sonntage reihum verteilt.
+- **Speicher:** `ew-dienstplan-v4` (`-v3` und `-v1` werden übernommen und bleiben liegen),
   „Rückgängig“ in `sessionStorage`. Gespeichert wird nur bei Änderungen, offene Fenster gleichen sich ab.
-- **Sichern und laden (Zahnrad):** Code `DP2…` (Bits gepackt, CRC-16, Base32) oder Textdatei. `DP1` bleibt
-  lesbar. Die Textdatei ist von Hand änderbar; fehlende Abschnitte werden gemeldet. Ändert sich das
-  Datenmodell, braucht der Code eine neue Kennung (`DP3`).
-- **Druck:** Aushang als Tabelle Person × Tag (`druck()`), nicht das Raster.
+- **Sichern und laden (Zahnrad):** Code `DP3…` (eine Variante; Bits gepackt, CRC-16, Base32) oder Textdatei
+  (alle Varianten). `DP1` und `DP2` bleiben lesbar. Geladenes kommt als Variante dazu und ersetzt nichts. Die Textdatei ist von Hand änderbar; fehlende Abschnitte werden gemeldet. Ändert sich das
+  Datenmodell, braucht der Code eine neue Kennung (`DP4`).
+- **Druck:** Aushang als Tabelle Person × Tag, je Zykluswoche eine (`druck()`), nicht das Raster.
 - **Farben:** nur diese Seite ist hell mit Apothekenrot; sie überschreibt die Tokens aus `site.css` im
   eigenen `<style>`. Lücken sind bernsteinfarben. Das Apotheken-A ist eine geschützte Marke, deshalb
   nur ein neutrales Kreuz.
