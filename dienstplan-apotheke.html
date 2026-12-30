@@ -233,7 +233,9 @@ body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -
 .bes-p b, .bes-p small { display: block; } .bes-p small { font-size: 13px; color: var(--muted); } .bes-p small.is-ok { color: var(--pos); } .bes-p small.is-bad { color: var(--neg); }
 .uchip:focus-visible, .bes-p:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .dp-start.stark { background: var(--accent-weak); border-color: var(--accent); font-weight: 600; }
-.dp-start.stark .btn { background: var(--accent); }
+.dp-start.stark .btn.primary { background: var(--accent); }
+#startTxt { flex: 1 1 auto; }
+.tour-weg { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; font-size: 14px; }
 .rh-satz { margin-top: 10px; padding: 10px; border-radius: 8px; background: var(--panel-2); }
 .tour-karte ol { margin: 0 0 14px 20px; font-size: 15px; line-height: 1.6; }
 .tour-fuss.start { flex-direction: column; } .tour-fuss.start .primary { margin: 0; }
@@ -359,7 +361,7 @@ body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -
     .wer-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dp-start .btn { width: 100%; }
     .dp-rhy label { width: 100%; display: flex; align-items: center; }
-    .dp-rhy select { flex: 1 1 auto; }
+    .dp-rhy select { flex: 1 1 0; min-width: 0; }
     .dp-weeks { width: 100%; }
     .dp-weeks .tab { flex: 1 1 48px; padding: 2px 4px; }
     .dp-wochen, .dp-person.zyk .dp-bar, .dp-person.zyk .dp-unten { grid-column: 1 / -1; }
@@ -498,7 +500,7 @@ body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -
     </div></header>
     <div class="tool">
         <div class="dp-warn" id="warn" role="alert" hidden><span id="warnTxt"></span><button class="btn" id="warnBtn" type="button">Als Textdatei sichern</button></div>
-        <div class="dp-start" id="start"><span id="startTxt"></span><button class="btn" id="startBtn" type="button"></button></div>
+        <div class="dp-start" id="start"><span id="startTxt"></span><button class="btn" id="startBtn" type="button"></button><button class="btn" id="startNeu" type="button" hidden>Von vorn beginnen</button></div>
         <div class="dp-plans" id="plans" role="group" aria-label="Varianten"></div>
 
         <div class="readouts">
@@ -1185,6 +1187,7 @@ body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -
         var stark = offenN || bsp || !S.blocks.length && stand() !== "fertig";
         $("start").classList.toggle("stark", stark); $("startBtn").classList.toggle("primary", stark);
         $("startBtn").onclick = function () { tourStart(offenN ? n : 1); };
+        $("startNeu").hidden = !offenN;
     }
     function oeffnen(i) { D.akt = i; setD(D); sel = null; alles(); einst(); }
     // Auswahl bleibt beim Wochenwechsel erhalten: wer hat dieselbe Zeit in der neuen Woche?
@@ -1677,6 +1680,7 @@ body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -
     $("btnNeu").onclick = neuerEinsatz;
     $("btnUndo").onclick = zurueck;
     $("toastBtn").onclick = zurueck;
+    $("startNeu").onclick = vonVorn;
     $("toastNur").onclick = function () { if (tNur) tNur(); };
     $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; alles(); toast("Alle Einsätze gelöscht.", true); };
     $("btnPrint").onclick = function () { druck(); window.print(); };
@@ -2098,6 +2102,17 @@ body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -
         gesehen(tour.nr > 5 ? "fertig" : tour.nr); tour.licht.remove(); tour.karte.remove(); $("settings").open = tour.offen; tour = null;
         document.body.classList.remove("tour", "tippt"); document.documentElement.style.removeProperty("--tourh");
         window.scrollTo({ top: 0, behavior: "instant" }); einstieg(); $("startBtn").focus({ preventScroll: true });
+    }
+    // Von vorn: nur dieser Plan wird geleert, andere Varianten bleiben. Zurückholen geht direkt in der Karte.
+    function vonVorn() {
+        var alt = JSON.stringify(D), frisch = standard(); frisch.title = S.title; frisch.blocks = [];
+        var anders = inhalt(S) !== inhalt(frisch);
+        if (anders) { merk(); S = D.plaene[D.akt] = frisch; wo = 0; sel = null; alles(); einst(); }
+        tourStart(1);
+        if (!anders) return;
+        var z = el("div", "tour-weg"); z.appendChild(el("span", "", "Eingaben entfernt."));
+        z.appendChild(knopf("btn", "Zurückholen", function () { merk(); setD(JSON.parse(alt)); sel = null; alles(); einst(); z.remove(); tourStand(); lage(); tour.karte.focus({ preventScroll: true }); }));
+        tour.karte.querySelector(".rest").appendChild(z); lage();
     }
     function schritt(nr) {
         // Beim Einrichten aus dem unberührten Beispiel stören die Beispieleinsätze nur

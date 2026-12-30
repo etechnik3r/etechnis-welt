@@ -114,7 +114,8 @@ Möglich sind 10 Personen, Mo–So, 6 Varianten, Zyklen bis 12 Wochen; keine Sch
 - **Zeitfelder:** Getipptes gilt erst bei Enter oder Verlassen (`zeitfeld()`), sonst würde schon die
   erste Ziffer übernommen.
 - **Geführte Einrichtung:** startet beim ersten Besuch, danach immer über „Schritt für Schritt einrichten“
-  unter dem Kopf; nach Abbruch geht es beim selben Schritt weiter (`ew-dienstplan-einrichtung`: Schritt oder
+  unter dem Kopf; nach Abbruch geht es beim selben Schritt weiter
+  oder mit „Von vorn beginnen“ bei Schritt 1 mit geleertem Plan, zurückholbar (`ew-dienstplan-einrichtung`: Schritt oder
   „fertig“). Schritte in `TOUR`, die Seite bleibt bedienbar. Aus dem unberührten Beispiel werden beim
   Einrichten nur die Einsätze entfernt.
 - **„Besetzen …“** in der Liste „Noch unbesetzt“ klappt die Personen auf, mit Reststunden und Regelverstößen
