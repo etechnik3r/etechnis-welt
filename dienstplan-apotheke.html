@@ -74,12 +74,10 @@
 .dp-toast.auf { transform: translate(-50%, 0); visibility: visible; }
 .dp-toast button { min-height: 40px; padding: 0 14px; border: none; border-radius: 8px; background: #fff; color: #1f1d1d; font: inherit; font-weight: 700; cursor: pointer; }
 .dp-toast button[hidden] { display: none; }
-#tourBtn { margin-left: auto; font: 700 22px/1 var(--font); cursor: pointer; }
-.dp-top .backlink + #tourBtn { margin-left: 0; }
 /* Geführte Einrichtung: Lichtkegel auf dem Ziel, Karte daneben. Die Seite bleibt bedienbar. */
 .tour-licht { position: fixed; z-index: 60; border: 3px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(30,10,14,0.45); pointer-events: none; }
 .tour-licht.ohne { border: none; }
-.tour-karte { position: fixed; z-index: 90; width: 340px; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px); overflow-y: auto; padding: 14px 16px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(30,10,14,0.35); }
+.tour-karte { position: fixed; z-index: 110; width: 340px; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px); overflow-y: auto; padding: 14px 16px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(30,10,14,0.35); }
 .tour-karte:focus { outline: none; }
 .tour-karte h2 { font-size: 18px; margin: 2px 0 6px; }
 .tour-karte p { font-size: 15px; line-height: 1.45; margin-bottom: 10px; }
@@ -101,6 +99,8 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     body.tour .dp-edit { bottom: var(--tourh, 8px); }
 }
 .dp-toast button:focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; }
+body:has(#edit:not([hidden])) .dp-toast { top: 10px; bottom: auto; }   /* verdeckt die Leiste nicht */
+body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 @media (prefers-reduced-motion: reduce) { .dp-toast { transition: none; } }
 #druck { display: none; }
 .dp-settings > summary { cursor: pointer; min-height: 48px; padding: 12px 16px; margin-bottom: 14px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
@@ -199,7 +199,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 .dp-weeks .tab.active { color: #fff; }
 .dp-weeks small { display: block; font-size: 12px; opacity: 0.85; }
 .dp-weeks .tab.gap::after { content: "!"; position: absolute; top: -5px; right: -3px; width: 18px; height: 18px; border-radius: 9px; background: var(--neg); color: #fff; font-size: 13px; line-height: 18px; font-weight: 800; }
-.dp-weeks .tab:focus-visible, .wchip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dp-weeks .tab:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .dp-block .rh { position: absolute; right: 2px; top: 2px; padding: 0 4px; border-radius: 4px; background: var(--c); color: #fff; font: 700 11px/16px var(--font); pointer-events: none; }
 .dp-block .rh:empty { display: none; }
 .dp-area.narrow .dp-block .rh { left: 0; right: 0; top: 0; padding: 0; border-radius: 0; font-size: 10px; overflow: hidden; }
@@ -209,9 +209,34 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 .dp-wochen small { color: var(--muted); }
 .dp-wochen .jetzt { font-weight: 700; }
 .dp-edw { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
-.wchip { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; cursor: pointer; }
-.wchip[aria-pressed=true] { background: var(--text); color: #fff; border-color: var(--text); font-weight: 700; }
-.wchip.nur { margin-left: 6px; }
+.wer-kopf, .bes-kopf { flex: 1 1 100%; font-weight: 700; color: var(--text); }
+.wer-gitter { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.dp-edit .wer-gitter label { grid-column: auto; font-size: var(--fs-xs); color: var(--muted); }
+.dp-edit .wer-gitter label.jetzt { color: var(--accent-2); font-weight: 700; }
+.wer-gitter label.jetzt select { border-color: var(--accent); }
+.wer-gitter small { display: block; }
+.umfang { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.uchip { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; cursor: pointer; }
+.uchip[aria-pressed=true] { border: 2px solid var(--accent); color: var(--accent-2); font-weight: 700; }
+.dp-block.geist { background: rgba(255,255,255,0.8); border-style: dashed; color: var(--muted); cursor: default; }
+.dp-block.geist .h { display: none; }
+#wkHint { flex: 1 1 100%; }
+#wkHint[hidden], #edWhoL[hidden] { display: none; }
+.dp-list li.auf { flex-wrap: wrap; }
+.dp-list li.auf .dp-jump { flex: 1 1 60%; }
+.bes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; padding: 8px; border-radius: 10px; background: var(--panel-2); }
+.bes-kopf { grid-column: 1 / -1; }
+.bes-p { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.bes-p:hover:not(:disabled) { border-color: var(--accent); }
+.bes-p:disabled { opacity: 0.55; cursor: default; }
+.bes-p i { flex: 0 0 auto; min-width: 28px; padding: 0 5px; border-radius: 5px; background: var(--c); color: #fff; font-style: normal; font-weight: 700; font-size: 13px; line-height: 24px; text-align: center; }
+.bes-p b, .bes-p small { display: block; } .bes-p small { font-size: 13px; color: var(--muted); } .bes-p small.is-ok { color: var(--pos); } .bes-p small.is-bad { color: var(--neg); }
+.uchip:focus-visible, .bes-p:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dp-start.stark { background: var(--accent-weak); border-color: var(--accent); font-weight: 600; }
+.dp-start.stark .btn { background: var(--accent); }
+.rh-satz { margin-top: 10px; padding: 10px; border-radius: 8px; background: var(--panel-2); }
+.tour-karte ol { margin: 0 0 14px 20px; font-size: 15px; line-height: 1.6; }
+.tour-fuss.start { flex-direction: column; } .tour-fuss.start .primary { margin: 0; }
 .stift { color: var(--muted); font-weight: 400; }
 .dp-plans .plan-vgl { border-color: var(--text); font-weight: 600; }
 .dp-plans .plan-vgl[aria-pressed=true] { background: var(--text); color: #fff; }
@@ -269,6 +294,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 .dp-times .tool-input { padding: 8px 4px; min-height: 44px; font-size: var(--fs-sm); text-align: center; }
 .dp-times .check-row { margin: 0; gap: 6px; min-height: 44px; color: var(--text); }
 .dp-times .cap { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+@media (max-width: 1250px) { .dp-settings .controls { grid-template-columns: minmax(0, 1fr); } }
 /* Seitenleiste eingeklappt (site.css): Menüknopf im Kopf, scrollt mit */
 @media (max-width: 900px) {
     .nav-toggle { position: absolute; }
@@ -321,15 +347,25 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     .dp-edit .tool-input { font-family: var(--font); padding: 6px 2px 6px 6px; }
     .dp-edit label { grid-column: span 6; line-height: 1.25; }
     .dp-toast { width: calc(100vw - 20px); justify-content: space-between; }
-    body:has(#edit:not([hidden])) .dp-toast { top: 10px; bottom: auto; }   /* verdeckt die Leiste nicht */
-    body:has(#edit:not([hidden])) .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     .dp-edit .btn { grid-column: span 3; padding: 0 2px; font-size: 14px; }
     .dp-edw { grid-column: 1 / -1; }
+    .dp-edit.zyklus > label { grid-column: span 4; }
+    .umfang > span { flex: 1 1 100%; }
+    .umfang .uchip { flex: 1 1 0; }
+    .dp-edit .uchip { padding: 0 9px; font-size: 14px; }
+    .dp-edit #edWechsel { grid-column: 1 / -1; }
+    .dp-edit #edWechsel ~ .btn { grid-column: span 4; }
+    .dp-edit { max-height: 70vh; overflow-y: auto; }
+    .wer-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dp-start .btn { width: 100%; }
     .dp-rhy label { width: 100%; display: flex; align-items: center; }
     .dp-rhy select { flex: 1 1 auto; }
     .dp-weeks { width: 100%; }
     .dp-weeks .tab { flex: 1 1 48px; padding: 2px 4px; }
-    .dp-wochen { grid-column: 1 / -1; }
+    .dp-wochen, .dp-person.zyk .dp-bar, .dp-person.zyk .dp-unten { grid-column: 1 / -1; }
+    .dp-person.zyk .dp-unten { justify-content: space-between; }
+    .dp-toast { flex-wrap: wrap; justify-content: flex-end; }
+    .dp-toast > span { flex: 1 1 auto; }
     #vglTab { min-width: calc(80px + var(--n) * 126px); }
     #vglTab th { width: 80px; padding: 8px 4px; font-size: 13px; }
     #vglTab td { padding: 8px 5px; }
@@ -442,7 +478,6 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         <svg class="dp-cross" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#c8102e"/></svg>
         <h1 class="tool-title">Dienstplaner</h1>
         <a class="backlink" href="dienstplaner.html">&#8592; Startseite</a>
-        <button class="io-btn" id="tourBtn" type="button" aria-label="Schritt für Schritt erklärt" title="Schritt für Schritt erklärt">?</button>
         <div class="io">
             <button class="io-btn" id="ioBtn" type="button" aria-label="Menü: Team, Plan, Weitergeben" aria-expanded="false" aria-controls="ioMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.4 5.0L10.5 2.5L13.5 2.5L13.6 5.0L15.8 5.9L17.6 4.2L19.8 6.4L18.1 8.2L19.0 10.4L21.5 10.5L21.5 13.5L19.0 13.6L18.1 15.8L19.8 17.6L17.6 19.8L15.8 18.1L13.6 19.0L13.5 21.5L10.5 21.5L10.4 19.0L8.2 18.1L6.4 19.8L4.2 17.6L5.9 15.8L5.0 13.6L2.5 13.5L2.5 10.5L5.0 10.4L5.9 8.2L4.2 6.4L6.4 4.2L8.2 5.9z"/></svg></button>
             <div class="io-menu" id="ioMenu" hidden>
@@ -453,8 +488,8 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
                 <button type="button" id="ioWeg">L&ouml;schen</button>
                 <button type="button" id="ioPrint">Drucken</button>
                 <div class="io-kopf">Sichern und weitergeben</div>
-                <button type="button" id="ioCode">Code kopieren</button>
-                <button type="button" id="ioPaste">Code einf&uuml;gen</button>
+                <button type="button" id="ioCode">Plan als Code kopieren</button>
+                <button type="button" id="ioPaste">Plan aus Code laden</button>
                 <button type="button" id="ioFile">Als Textdatei speichern</button>
                 <button type="button" id="ioLoad">Textdatei laden</button>
             </div>
@@ -463,8 +498,8 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     </div></header>
     <div class="tool">
         <div class="dp-warn" id="warn" role="alert" hidden><span id="warnTxt"></span><button class="btn" id="warnBtn" type="button">Als Textdatei sichern</button></div>
+        <div class="dp-start" id="start"><span id="startTxt"></span><button class="btn" id="startBtn" type="button"></button></div>
         <div class="dp-plans" id="plans" role="group" aria-label="Varianten"></div>
-        <div class="dp-start" id="start"><span>Das ist ein Beispiel.</span><button class="btn" id="startBtn" type="button">Eigenes Team eintragen</button></div>
 
         <div class="readouts">
             <div class="readout"><div class="r-label">Besetzt</div><div class="r-value" id="roCov"></div></div>
@@ -485,8 +520,9 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
                 </div>
                 <div class="dp-hint" id="hint"></div>
             </div>
-            <div class="dp-rhy"><label>Rhythmus <select class="tool-input" id="setWk"><option value="1">jede Woche gleich</option><option value="2">2 Wochen im Wechsel</option><option value="3">3 Wochen im Wechsel</option><option value="4">4 Wochen im Wechsel</option><option value="5">5 Wochen im Wechsel</option><option value="6">6 Wochen im Wechsel</option><option value="10">10 Wochen im Wechsel</option><option value="12">12 Wochen im Wechsel</option></select></label>
-                <div class="tabs dp-weeks" id="weeks" role="group" aria-label="Woche im Zyklus" hidden></div></div>
+            <div class="dp-rhy"><label>Wochen <select class="tool-input" id="setWk"><option value="1">jede Woche gleich</option><option value="2">Woche 1 und 2 im Wechsel</option><option value="3">3 Wochen im Wechsel</option><option value="4">4 Wochen im Wechsel</option><option value="5">5 Wochen im Wechsel</option><option value="6">6 Wochen im Wechsel</option><option value="10">10 Wochen im Wechsel</option><option value="12">12 Wochen im Wechsel</option></select></label>
+                <div class="tabs dp-weeks" id="weeks" role="group" aria-label="Angezeigte Woche" hidden></div>
+                <p class="dp-hint" id="wkHint" hidden></p></div>
             <div class="tabs dp-tabs" id="tabs"></div>
             <div class="dp-scroll">
                 <div class="dp-week" id="week">
@@ -502,12 +538,12 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
                 <span><i style="background:#ffd98a;border:1px solid var(--neg);height:14px"></i>fehlt</span>
             </div>
             <div class="dp-edit" id="edit" role="group" aria-label="Einsatz bearbeiten" hidden>
-                <label>Wer<select class="tool-input" id="edWho"></select></label>
+                <div class="dp-edw" id="edWeeks" role="group" aria-label="Wer kommt in welcher Woche" hidden></div>
+                <label id="edWhoL">Wer<select class="tool-input" id="edWho"></select></label>
                 <label>Tag<select class="tool-input" id="edDay"></select></label>
                 <label>Von<input class="tool-input" type="time" id="edFrom"></label>
                 <label>Bis<input class="tool-input" type="time" id="edTo"></label>
-                <div class="dp-edw" id="edWeeks" role="group" aria-label="Gilt in Woche" hidden></div>
-                <button class="btn" id="edWechsel">Wechsel</button>
+                <button class="btn" id="edWechsel">Wochen abwechseln …</button>
                 <button class="btn" id="edSplit">Teilen</button>
                 <button class="btn" id="edDel">L&ouml;schen</button>
                 <button class="btn primary" id="edClose">OK</button>
@@ -523,7 +559,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 
         <div class="controls">
             <div class="ctrl-card">
-                <div class="ctrl-head">Offen</div>
+                <div class="ctrl-head">Noch unbesetzt</div>
                 <ul class="dp-list" id="gaps"></ul>
             </div>
             <div class="ctrl-card">
@@ -567,7 +603,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     </div>
 </div>
 
-<div class="dp-toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="toastBtn" hidden>R&uuml;ckg&auml;ngig</button></div>
+<div class="dp-toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="toastNur" hidden></button><button type="button" id="toastBtn" hidden>R&uuml;ckg&auml;ngig</button></div>
 
 <dialog class="io-dlg" id="ioDlg" aria-labelledby="ioTitle">
     <h2 id="ioTitle"></h2>
@@ -588,10 +624,11 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 
 <dialog class="io-dlg" id="rhDlg" aria-labelledby="rhTitle">
     <form id="rhForm">
-        <h2 id="rhTitle">Im Wechsel</h2>
+        <h2 id="rhTitle">Wer kommt in welcher Woche?</h2>
         <p id="rhInfo"></p>
         <label class="rh-n">Wiederholt sich alle <select class="tool-input" id="rhN"><option value="2">2 Wochen</option><option value="3">3 Wochen</option><option value="4">4 Wochen</option><option value="5">5 Wochen</option><option value="6">6 Wochen</option></select></label>
         <div class="rh-wer" id="rhWer"></div>
+        <p class="rh-satz" id="rhSatz" role="status"></p>
         <p class="msg is-bad" id="rhMsg" role="alert"></p>
         <div class="btn-row"><button class="btn primary">&Uuml;bernehmen</button><button class="btn" type="button" id="rhClose">Abbrechen</button></div>
     </form>
@@ -663,8 +700,8 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     function ohneZyklus(s) { s.wk = 1; s.start = 0; s.blocks.forEach(function (b) { b.w = 1; }); return s; }
     function speicherOk(d) { return !!d && d.v === 4 && Array.isArray(d.plaene) && d.plaene.length > 0 && d.plaene.length <= MAXPLAN && d.akt % 1 === 0 && !!d.plaene[d.akt] && d.plaene.every(gueltig); }
 
-    var TKEY = "ew-dienstplan-tour", neuHier = false;
-    var D, S, undo = [], sel = null, view = null, drag = null, gesichert = "", KZ = {}, wo = 0, vergl = false;   // wo = gezeigte Zykluswoche
+    var TKEY = "ew-dienstplan-einrichtung", TALT = "ew-dienstplan-tour", neuHier = false;
+    var D, S, undo = [], sel = null, view = null, drag = null, gesichert = "", KZ = {}, wo = 0, vergl = false, nurWo = false, nurFuer = null, besAuf = "";   // wo = gezeigte Zykluswoche
     // Handy: tag = gezeigter Wochentag, null = ganze Woche als Übersicht
     var MQ = window.matchMedia("(max-width: 700px)"), tag = 0;
     function uebersicht() { return MQ.matches && tag === null; }
@@ -717,8 +754,11 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         if (!undo.length) return;
         setD(JSON.parse(undo.pop())); sel = null; alles(); einst(); toast("Rückgängig gemacht.");
     }
-    var tTimer;
-    function toast(t, mitUndo) {
+    var tTimer, tStand = null, tNur = null;
+    // nur = Funktion für „Nur Woche n“, wenn eine Änderung alle Wochen betraf
+    function toast(t, mitUndo, nur) {
+        tStand = mitUndo ? undo[undo.length - 1] : null; tNur = nur || null;
+        $("toastNur").hidden = !nur; $("toastNur").textContent = "Nur Woche " + (wo + 1);
         clearTimeout(tTimer); $("toastTxt").textContent = t; $("toastBtn").hidden = !mitUndo; $("toast").classList.add("auf");
         tTimer = setTimeout(function () { $("toast").classList.remove("auf"); }, mitUndo ? 9000 : 4500);
     }
@@ -999,6 +1039,40 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         if (!k) { toast("Dafür ist niemand frei."); return; }
         merk(); var b = einsetzen(k); sel = b.id; if (!(b.w >> wo & 1)) wo = wochen(b.w)[0]; if (MQ.matches) tag = k.d; alles(); zumEditor();
     }
+    // Liste „Noch unbesetzt“: Person selbst wählen, mit den Folgen für ihr Stundenkonto
+    function gKey(g) { return [g.d, g.s, g.e, g.w].join(); }
+    function besetzWahl(g) {
+        var box = el("div", "bes"), kopf = el("div", "bes-kopf"), laenge = (g.e - g.s) * anz(g.w), zyk = S.wk > 1 ? " in " + S.wk + " Wochen" : "", liste = [];
+        S.people.forEach(function (p) {
+            if (p.off) return;
+            var x = { p: p, r: rest(p) - laenge, zu: g.r && !p.fix ? "nicht als verantwortlich markiert" : !frei(null, p.id, g.d, g.s, g.e, g.w) ? "arbeitet da schon" : "" };
+            if (!x.zu) {
+                var vor = regeln(p).texte.map(function (y) { return y.d + y.t; });
+                S.blocks.push({ id: -1, p: p.id, d: g.d, s: g.s, e: g.e, w: g.w });
+                x.regel = regeln(p).texte.filter(function (y) { return vor.indexOf(y.d + y.t) < 0 && y.d !== null; })[0]; S.blocks.pop();
+            }
+            liste.push(x);
+        });
+        function rang(x) { return x.zu ? 3 : x.r < 0 ? 2 : x.regel ? 1 : 0; }
+        liste.sort(function (a, b) { return rang(a) - rang(b) || b.r - a.r; });
+        kopf.textContent = S.wk === 1 ? "Wer übernimmt?" : "Wer übernimmt in " + (wText(g.w) || "allen " + S.wk + " Wochen") + "? Zusammen " + std(laenge) + ".";
+        box.appendChild(kopf);
+        liste.forEach(function (x) {
+            var b = knopf("bes-p", "", function () { besetzMit(g, x.p); }); b.disabled = !!x.zu; b.style.setProperty("--c", farbe(x.p));
+            b.appendChild(el("i", "", KZ[x.p.id])); var tx = el("span"); tx.appendChild(el("b", "", x.p.name));
+            tx.appendChild(el("small", x.zu ? "" : x.r < 0 || x.regel ? "is-bad" : "is-ok", x.zu || (x.r > 0 ? "danach noch " + std(x.r) + " frei" + zyk : !x.r ? "danach genau ausgelastet" : "danach " + std(-x.r) + " zu viel" + zyk) + (x.regel ? " · " + x.regel.t : "")));
+            b.appendChild(tx); box.appendChild(b);
+        });
+        if (!liste.length) kopf.textContent = "Niemand ist da.";
+        if (g.w === alle() && S.people.length > 1 && !g.r) box.appendChild(knopf("bes-p", "Mehrere im Wochenwechsel …", function () { var l = liste.filter(function (x) { return !x.zu; })[0] || liste[0]; wechselDialog(g.d, g.s, g.e, [], l.p.id); }));
+        return box;
+    }
+    function besetzMit(g, p) {
+        var i = luecken().map(gKey).indexOf(gKey(g));
+        merk(); einsetzen({ p: p.id, d: g.d, s: g.s, e: g.e, w: g.w }); buendeln(); sel = null; alles();
+        toast(p.name + " übernimmt " + LANG[g.d] + " " + hm(g.s) + "–" + hm(g.e) + (wText(g.w) ? ", " + wText(g.w) : "") + ".", true);
+        var k = $("gaps").querySelectorAll(".bes-auf"); if (k.length) k[Math.min(i, k.length - 1)].focus({ preventScroll: true });
+    }
     function neuerEinsatz() {
         var tage = uebersicht() ? view.alle : view.days, g = luecken().filter(function (x) { return x.w >> wo & 1 && tage.indexOf(x.d) >= 0; })[0];
         if (g) { besetzen(g); return; }
@@ -1011,7 +1085,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         });
         if (ok) zumEditor(); else toast("Hier ist niemand mehr frei.");
     }
-    function zumEditor() { $("edWho").focus({ preventScroll: true }); if (!MQ.matches) $("edit").scrollIntoView({ block: "nearest" }); }
+    function zumEditor() { ($("edWhoL").hidden ? $("edWeeks").querySelector("select") : $("edWho")).focus({ preventScroll: true }); if (!MQ.matches) $("edit").scrollIntoView({ block: "nearest" }); }
 
     /* ── Anzeige ── */
     function sicht() {
@@ -1054,11 +1128,12 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     function spur() { return ($("area").clientWidth / view.days.length - 15) / S.people.length; }
     // Block-Elemente bleiben beim Ziehen bestehen, sonst reißt die Touch-Geste ab
     function bloecke() {
+        var gb = block(sel), geist = gb && !inWoche(reihe(gb), wo) ? gb.id : null;
         var area = $("area"), W = 100 / view.days.length, np = S.people.length, da = {}, lang = spur() >= 88;
-        area.querySelectorAll(".dp-block").forEach(function (x) { var b = block(+x.dataset.id); if (b && b.w >> wo & 1 && view.days.indexOf(b.d) >= 0) da[b.id] = x; else x.remove(); });
+        area.querySelectorAll(".dp-block").forEach(function (x) { var b = block(+x.dataset.id); if (b && (b.w >> wo & 1 || b.id === geist) && view.days.indexOf(b.d) >= 0) da[b.id] = x; else x.remove(); });
         S.blocks.forEach(function (b) {
             var p = person(b.p), i = view.days.indexOf(b.d), lane = S.people.indexOf(p), x = da[b.id];
-            if (i < 0 || !(b.w >> wo & 1)) return;
+            if (i < 0 || !(b.w >> wo & 1) && b.id !== geist) return;
             if (!x) {
                 x = el("button", "dp-block"); x.type = "button"; x.dataset.id = b.id;
                 ["w1", "w2", "w3", "n1", "n2"].forEach(function (k) { x.appendChild(el(k[1] === "1" ? "b" : "span", k[0] + " " + k)); });
@@ -1074,7 +1149,8 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
             x.style.width = "calc((" + W + "% - 15px) / " + np + " - 2px)";
             x.style.top = y(b.s) + 1 + "px"; x.style.height = Math.max(12, y(b.e) - y(b.s) - 2) + "px";
             x.classList.toggle("short", y(b.e) - y(b.s) < 75);
-            x.classList.toggle("off", p.off);
+            x.classList.toggle("off", p.off); x.classList.toggle("geist", b.id === geist);
+            if (b.id === geist) { c[1].textContent = c[4].textContent = "frei"; c[2].textContent = ""; }
             x.classList.toggle("sel", sel === b.id);
             x.classList.toggle("drag", !!drag && drag.moved && drag.id === b.id);
             x.setAttribute("aria-pressed", sel === b.id);
@@ -1101,13 +1177,27 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         if (D.plaene.length > 1) { var v = knopf("plan-vgl", "Vergleichen", function () { vergl = !vergl; alles(); if (vergl) $("vgl").scrollIntoView({ block: "start" }); }); v.setAttribute("aria-pressed", vergl); box.appendChild(v); }
         if (fokus) box.querySelector(".active").focus({ preventScroll: true });
     }
+    // Zeile unter dem Kopf: führt immer in die Einrichtung, bei neuem oder abgebrochenem Plan deutlich
+    function einstieg() {
+        var n = +stand() || 0, offenN = n > 0 && n < 6, bsp = istBeispiel();
+        $("startTxt").textContent = offenN ? "Einrichtung unterbrochen bei Schritt " + n + " von " + (TOUR.length - 1) + "." : bsp ? "Das ist nur ein Beispiel." : !S.blocks.length ? "Dieser Plan ist noch leer." : "Team, Zeiten oder Regeln ändern?";
+        $("startBtn").textContent = offenN ? "Einrichtung fortsetzen" : bsp ? "Eigenen Plan Schritt für Schritt einrichten" : "Schritt für Schritt einrichten";
+        var stark = offenN || bsp || !S.blocks.length && stand() !== "fertig";
+        $("start").classList.toggle("stark", stark); $("startBtn").classList.toggle("primary", stark);
+        $("startBtn").onclick = function () { tourStart(offenN ? n : 1); };
+    }
     function oeffnen(i) { D.akt = i; setD(D); sel = null; alles(); einst(); }
+    // Auswahl bleibt beim Wochenwechsel erhalten: wer hat dieselbe Zeit in der neuen Woche?
+    function zeigWoche(w) {
+        var b = block(sel), x = b && inWoche(reihe(b), w); wo = w; nurWo = false; if (x) sel = x.id; alles();
+    }
     function wochenleiste() {
         var box = $("weeks"), fokus = box.contains(document.activeElement), lk = luecken(), t = heute(); box.textContent = "";
-        $("setWk").value = S.wk; box.hidden = S.wk === 1;
+        $("setWk").value = S.wk; box.hidden = S.wk === 1; $("wkHint").hidden = S.wk === 1;
+        $("wkHint").textContent = "Hier sehen Sie Woche " + (wo + 1) + " von " + S.wk + ", danach geht es wieder mit Woche 1 los. Einen Block anklicken, um festzulegen, wer in welcher Woche kommt.";
         for (var w = 0; w < S.wk && S.wk > 1; w++) (function (w) {
             var fehlt = lk.some(function (g) { return g.w >> w & 1; }), x = S.start ? naechste(w) : 0;
-            var b = knopf("tab" + (w === wo ? " active" : "") + (fehlt ? " gap" : ""), "", function () { wo = w; sel = null; alles(); }, "Woche " + (w + 1) + (x ? ", Kalenderwoche " + kw(x) + (x === t ? ", läuft gerade" : "") : "") + (fehlt ? ", Besetzung fehlt" : ""));
+            var b = knopf("tab" + (w === wo ? " active" : "") + (fehlt ? " gap" : ""), "", function () { zeigWoche(w); }, "Woche " + (w + 1) + (x ? ", Kalenderwoche " + kw(x) + (x === t ? ", läuft gerade" : "") : "") + (fehlt ? ", Besetzung fehlt" : ""));
             b.appendChild(el("span", "", (S.wk > 4 ? "W" : "Woche ") + (w + 1))); if (x) b.appendChild(el("small", "", x === t ? "jetzt" : "KW " + kw(x)));
             b.setAttribute("aria-pressed", w === wo); box.appendChild(b);
         })(w);
@@ -1116,9 +1206,9 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     function rahmen() {
         if (wo >= S.wk) wo = 0;
         view = sicht(); kuerzel();
-        var np = S.people.length, H = y(view.hi) + "px", m, start = standard().people;
+        var np = S.people.length, H = y(view.hi) + "px", m;
         $("week").className = "dp-week " + (view.days.length === 1 && MQ.matches ? "single" : "multi");
-        $("start").hidden = S.people.length !== 3 || !S.people.every(function (p, i) { return p.name === start[i].name; });
+        einstieg();
         planleiste(); wochenleiste(); reiter();
         $("week").style.minWidth = 40 + view.days.length * (uebersicht() ? 15 + np * 4 : MQ.matches ? 60 : Math.max(56, 15 + np * (S.people.some(function (p) { return KZ[p.id].length > 2; }) ? 36 : 24))) + "px";
         $("area").style.height = $("axis").style.height = H;
@@ -1156,9 +1246,9 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         $("roDbl").textContent = std(k0.dbl);
         $("roGapL").textContent = "Fehlt" + (S.wk > 1 ? " in " + S.wk + " Wochen" : ""); $("roDblL").textContent = "Zu zweit" + (S.wk > 1 ? " in " + S.wk + " Wochen" : "");
 
-        var box = $("people"), zyk = S.wk > 1 ? " im Zyklus" : ""; box.textContent = "";
+        var box = $("people"), zyk = S.wk > 1 ? " in " + S.wk + " Wochen" : ""; box.textContent = "";
         S.people.forEach(function (p) {
-            var z0 = summe(p.id), i = z0 / S.wk, diff = p.h * 60 * S.wk - z0, k = el("div", "dp-person" + (p.off ? " off" : "")), t = el("div", "dp-person-top"), n = el("div", "dp-name");
+            var z0 = summe(p.id), i = z0 / S.wk, diff = p.h * 60 * S.wk - z0, k = el("div", "dp-person" + (p.off ? " off" : "") + (S.wk > 1 ? " zyk" : "")), t = el("div", "dp-person-top"), n = el("div", "dp-name");
             k.style.setProperty("--c", farbe(p));
             n.appendChild(el("i", "", KZ[p.id])); n.appendChild(document.createTextNode(p.name));
             if (p.fix) { var st = el("span", "dp-fix", "verantwortlich"); n.appendChild(st); }
@@ -1183,7 +1273,11 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         lk.forEach(function (g) {
             var li = el("li"), t = lueckeText(g);
             li.appendChild(knopf("dp-jump is-bad", t, function () { if (!(g.w >> wo & 1)) wo = wochen(g.w)[0]; zeigTag(g.d); $("week").scrollIntoView({ block: "center" }); }, t + ", im Plan zeigen"));
-            li.appendChild(knopf("btn", "Besetzen", function () { besetzen(g); }, t + " besetzen"));
+            var auf = besAuf === gKey(g), bk = knopf("btn bes-auf", auf ? "Schließen" : "Besetzen …", function () {
+                besAuf = auf ? "" : gKey(g); zahlen();
+                var z = $("gaps").querySelectorAll(".bes-auf")[lk.indexOf(g)]; if (z) z.focus({ preventScroll: true });
+            }, t + (auf ? ", Auswahl schließen" : ", Person auswählen"));
+            bk.setAttribute("aria-expanded", auf); li.appendChild(bk); if (auf) { li.className = "auf"; li.appendChild(besetzWahl(g)); }
             ul.appendChild(li);
         });
         if (!lk.length) ul.appendChild(el("li", "is-ok", auf ? "✓ Alles besetzt" : "Keine Öffnungszeiten eingetragen."));
@@ -1200,45 +1294,76 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     }
     function edMeldung(t, schlecht) { $("edMsg").textContent = t; $("edMsg").className = "msg" + (schlecht ? " is-bad" : ""); }
     function editor() {
-        var b = block(sel); $("edit").hidden = !b;
-        if (!b) return;
-        var p = person(b.p), t = [], schlecht = false, r = rest(p), pa = pauseIn(b.d, b.s, b.e);
+        var b = block(sel); $("edit").hidden = !b; $("edit").classList.toggle("zyklus", S.wk > 1);
+        if (!b) { nurWo = false; nurFuer = null; return; }
+        var t = [], schlecht = false, pa = pauseIn(b.d, b.s, b.e), rei = reihe(b);
         $("edWho").textContent = ""; $("edDay").textContent = "";
-        S.people.forEach(function (q) { var o = el("option", "", q.name); o.value = q.id; $("edWho").appendChild(o); });
+        if (!(b.w >> wo & 1) || sel !== nurFuer) nurWo = false;
+        nurFuer = sel; $("edWhoL").hidden = S.wk > 1;
+        personenWahl($("edWho"), b, b.p, 0);
         TAGE.forEach(function (_, d) { if (offen(d).length || d === b.d) { var o = el("option", "", LANG[d]); o.value = d; $("edDay").appendChild(o); } });
         $("edWho").value = b.p; $("edDay").value = b.d; $("edFrom").value = hm(b.s); $("edTo").value = b.e === 1440 ? "23:59" : hm(b.e);
-        if (p.off) { t.push(p.name + " ist abwesend"); schlecht = true; }
-        if (r < 0) { t.push(p.name + ": " + std(-r) + " zu viel" + (S.wk > 1 ? " im Zyklus" : "")); schlecht = true; }
-        regeln(p).texte.forEach(function (x) { if (x.d === b.d && x.w & b.w) { t.push(x.t + wKurz(x.w)); schlecht = true; } });
+        rei.forEach(function (x) {
+            var p = person(x.p), r = rest(p);
+            if (p.off) { t.push(p.name + " ist abwesend"); schlecht = true; }
+            if (r < 0) { t.push(p.name + ": " + std(-r) + " zu viel" + (S.wk > 1 ? " in " + S.wk + " Wochen" : "")); schlecht = true; }
+            regeln(p).texte.forEach(function (y) { if (y.d === b.d && y.w & x.w) { t.push((rei.length > 1 ? p.name + ": " : "") + y.t + wKurz(y.w)); schlecht = true; } });
+        });
         if (!offen(b.d).some(function (o) { return b.s < o[1] && b.e > o[0]; })) t.push("außerhalb der Öffnungszeit");
         if (pa) t.push(std(pa) + " Mittagspause abgezogen");
+        else if (S.brk && S.open[b.d].on && S.open[b.d].t[2] !== null && b.s < S.open[b.d].t[2] && b.e > S.open[b.d].t[1]) t.push("Zeit in der Mittagspause zählt als Arbeit");
         edMeldung(t.join(" · "), schlecht);
-        var box = $("edWeeks"), fk = Array.prototype.indexOf.call(box.children, document.activeElement); box.textContent = ""; box.hidden = S.wk === 1;
+        $("edWechsel").textContent = S.wk === 1 ? "Wochen abwechseln …" : "Wochenwechsel ändern …";
+        wochenWahl(b, rei);
+    }
+    function personenWahl(s, b, holder, w) {
+        S.people.forEach(function (q) {
+            var r = rest(q), zu = q.id !== holder && (q.off || !frei(null, q.id, b.d, b.s, b.e, 1 << w));
+            var o = el("option", "", q.name + (q.id === holder ? "" : q.off ? " · abwesend" : zu ? " · arbeitet da schon" : r > 0 ? " · noch " + std(r) + " frei" : " · keine Stunden frei"));
+            o.value = q.id; o.disabled = zu; s.appendChild(o);
+        });
+        s.value = holder;
+    }
+    // Je Zykluswoche eine Auswahl: wer kommt, oder frei
+    function wochenWahl(b, rei) {
+        var box = $("edWeeks"), fk = document.activeElement && document.activeElement.dataset.f; box.textContent = ""; box.hidden = S.wk === 1;
         if (S.wk === 1) return;
-        box.appendChild(el("span", "", "Gilt in Woche"));
+        box.appendChild(el("div", "wer-kopf", "Wer kommt in welcher Woche?"));
+        var gitter = el("div", "wer-gitter"), belegt = rei.reduce(function (m, x) { return m | x.w; }, 0);
         for (var w = 0; w < S.wk; w++) (function (w) {
-            var k = knopf("wchip", w + 1, function () { wocheUm(w); }, "Woche " + (w + 1)); k.setAttribute("aria-pressed", !!(b.w >> w & 1)); box.appendChild(k);
+            var h = inWoche(rei, w), l = el("label", w === wo ? "jetzt" : "", "Woche " + (w + 1) + (w === wo ? " (angezeigt)" : "")), s = el("select", "tool-input"), o = el("option", "", "– niemand –");
+            o.value = 0; s.appendChild(o); personenWahl(s, b, h ? h.p : 0, w); s.dataset.f = "w" + w;
+            s.onchange = function () { wocheSetzen(w, +s.value); };
+            l.appendChild(s);
+            // arbeitet jemand aus dieser Reihe in der Woche zu anderer Zeit, das dazusagen
+            var a = h ? [] : S.blocks.filter(function (x) { return x.d === b.d && x.w >> w & 1 && (rei.some(function (y) { return y.p === x.p; }) ||
+                x.s < b.e && x.e > b.s && !S.blocks.some(function (y) { return y.p === x.p && y.d === b.d && y.w & b.w && y.s < b.e && y.e > b.s; })); });
+            var nah = a.filter(function (x) { return x.s < b.e && x.e > b.s; }); if (nah.length) a = nah;
+            if (a.length) { o.textContent = a.map(function (x) { return KZ[x.p] + " " + hm(x.s) + "–" + hm(x.e); }).join(", "); l.appendChild(el("small", "", "eigene Zeit")); }
+            gitter.appendChild(l);
         })(w);
-        if (anz(b.w) > 1) box.appendChild(knopf("wchip nur", "Nur Woche " + (wo + 1) + " ändern", abloesen));
-        if (fk > 0 && box.children[fk]) box.children[fk].focus({ preventScroll: true });
+        box.appendChild(gitter);
+        if (b.w >> wo & 1 && anz(belegt) > 1) {
+            var u = el("div", "umfang"); u.setAttribute("role", "group"); u.setAttribute("aria-label", "Tag und Zeit ändern für"); u.appendChild(el("span", "", "Tag und Zeit ändern für"));
+            [["alle Wochen", false], ["nur Woche " + (wo + 1), true]].forEach(function (x, i) { var k = knopf("uchip", x[0], function () { nurWo = x[1]; editor(); }); k.setAttribute("aria-pressed", nurWo === x[1]); k.dataset.f = "u" + i; u.appendChild(k); });
+            box.appendChild(u);
+        } else if (anz(belegt) === 1) box.appendChild(el("div", "umfang", "Diese Zeit gilt nur in " + wText(belegt) + "."));
+        if (fk) { var z = box.querySelector('[data-f="' + fk + '"]'); if (z) z.focus({ preventScroll: true }); }
     }
-    function wocheUm(w) {
-        var b = block(sel), bit = 1 << w;
-        if (!b || !aendern("ok")) return;
-        if (b.w === bit) { edMeldung("Mindestens eine Woche muss bleiben. Sonst „Löschen“.", true); return; }
-        if (!(b.w & bit) && !frei(b.id, b.p, b.d, b.s, b.e, bit)) { edMeldung(person(b.p).name + " ist in Woche " + (w + 1) + " da schon eingeteilt.", true); return; }
-        merk(); b.w ^= bit;
-        if (!(b.w >> wo & 1)) { sel = null; toast(person(b.p).name + " hat in Woche " + (w + 1) + " hier frei.", true); }
-        alles();
-    }
-    // Einsatz dieser Woche vom Rest trennen, damit Änderungen nur hier gelten
-    function abloesen() {
-        var b = block(sel), bit = 1 << wo; if (!b || b.w === bit || !aendern("ok")) return;
-        merk(); b.w &= ~bit; sel = neuBlock(b.p, b.d, b.s, b.e, bit).id; alles();
-        edMeldung("Änderungen gelten jetzt nur in Woche " + (wo + 1) + ".", false); $("edWho").focus({ preventScroll: true });
+    function wocheSetzen(w, pid) {
+        if (!block(sel) || !aendern("ok")) { editor(); return; }
+        var b = block(sel), rei = reihe(b), bit = 1 << w, h = inWoche(rei, w), y = rei.filter(function (x) { return x.p === pid; })[0];
+        if (!pid && rei.every(function (x) { return !(x.w & ~bit); })) { editor(); edMeldung("In einer Woche muss jemand kommen. Sonst „Löschen“ wählen.", true); return; }
+        merk();
+        if (h) h.w &= ~bit;
+        if (pid && y) y.w |= bit; else if (pid) rei.push(neuBlock(pid, b.d, b.s, b.e, bit));
+        S.blocks = S.blocks.filter(function (x) { return x.w; }); rei = rei.filter(function (x) { return x.w; });
+        sel = (inWoche(rei, wo) || rei[0]).id; ordnen(); alles();
     }
     function zeigTag(d) { tag = d; sel = null; hint(); alles(); }
-    function alles() { rahmen(); grund(); bloecke(); zahlen(); editor(); vergleich(); save(); }
+    function alles() {
+        if (tStand !== null && undo[undo.length - 1] !== tStand) { tStand = null; $("toast").classList.remove("auf"); }
+        rahmen(); grund(); bloecke(); zahlen(); editor(); vergleich(); save(); }
     function hint() {
         $("hint").textContent = uebersicht() ? "Tag antippen zum Bearbeiten." :
             window.matchMedia("(pointer: coarse)").matches ? "Freie Fläche antippen: neuer Block. Block antippen, dann ziehen." :
@@ -1256,6 +1381,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         var x = ev.target.closest(".dp-block");
         if (!x || ev.button || drag || uebersicht()) return;
         var b = block(+x.dataset.id);
+        if (!(b.w >> wo & 1)) return;   // Platzhalter „frei“
         // Finger: erst antippen (auswählen), dann ziehen; sonst scrollt die Seite
         if (ev.pointerType !== "mouse" && sel !== b.id) return;
         var o = ort(ev);
@@ -1266,8 +1392,10 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     area.addEventListener("pointermove", function (ev) {
         if (!drag || ev.pointerId !== drag.ptr) return;
         if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 5) return;
-        drag.moved = true; sel = drag.id;
-        var b = block(drag.id), dm = (ev.clientY - drag.y) / PXH * 60, sn = function (v) { return Math.round(v / S.snap) * S.snap; }, v;
+        var b = block(drag.id);
+        if (!drag.moved) { if (sel !== b.id) nurWo = false; drag.g = gruppe(b); loesen(b); }
+        drag.moved = true; sel = nurFuer = drag.id;
+        var war = [b.d, b.s, b.e], dm = (ev.clientY - drag.y) / PXH * 60, sn = function (v) { return Math.round(v / S.snap) * S.snap; }, v;
         var kl = Math.min(S.snap, drag.e - drag.s);   // kürzeste Länge
         if (drag.mode === "m") {
             var i = Math.max(0, Math.min(view.days.length - 1, drag.day0 + view.days.indexOf(ort(ev).d) - drag.d0)), d = view.days[i];
@@ -1283,6 +1411,8 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
             S.blocks.forEach(function (o) { if (o.id !== b.id && o.p === b.p && o.d === b.d && o.w & b.w && o.s >= drag.e) v = Math.min(v, o.s); });
             b.e = v;
         }
+        if (drag.g.some(function (x) { return x !== b && !frei(x.id, x.p, b.d, b.s, b.e, x.w); })) { b.d = war[0]; b.s = war[1]; b.e = war[2]; }
+        drag.g.forEach(function (x) { x.d = b.d; x.s = b.s; x.e = b.e; });
         grund(); bloecke(); zahlen();
     });
     var keinKlick = false;
@@ -1291,7 +1421,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         var g = drag; drag = null; keinKlick = true;
         setTimeout(function () { keinKlick = false; }, 0);
         if (ev.type === "pointercancel") setD(JSON.parse(g.alt));
-        else if (g.moved && JSON.stringify(D) !== g.alt) undo.push(g.alt);
+        else if (g.moved && JSON.stringify(D) !== g.alt) { undo.push(g.alt); ordnen(); alles(); alleWochenMelden(g.id); return; }
         else if (!g.moved) sel = sel === g.id && ev.pointerType !== "mouse" ? null : g.id;
         alles();
     }
@@ -1305,28 +1435,41 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         var o = ort(ev), i = Math.max(0, Math.min(S.people.length - 1, Math.floor(o.x / o.w * S.people.length)));
         anlegen(S.people[i].id, o.d, Math.max(0, Math.min(1439, o.m)));
     });
+    // Wirkte eine Änderung auf mehrere Wochen, das sagen und „nur diese Woche“ anbieten
+    function alleWochenMelden(id) {
+        var b = block(sel); if (S.wk === 1 || nurWo || !b || !(b.w >> wo & 1)) return;
+        var m = reihe(b).reduce(function (a, x) { return a | x.w; }, 0), d = b.d, s = b.s, e = b.e; if (anz(m) < 2) return;
+        toast("Geändert in " + (wText(m) || "allen Wochen") + ".", true, function () {
+            setD(JSON.parse(undo.pop())); sel = nurFuer = id; nurWo = true;
+            var x = block(id); if (!x) { nurWo = false; sel = null; alles(); return; }
+            merk(); versetzen(x, d, s, e); ordnen(); alles(); toast("Nur Woche " + (wo + 1) + " geändert.", true);
+        });
+    }
     function loeschen() {
         var b = block(sel); if (!b) return;
-        merk(); S.blocks.splice(S.blocks.indexOf(b), 1); sel = null; alles();
-        toast("Einsatz gelöscht.", true); $("btnNeu").focus({ preventScroll: true });
+        var nur = nurWo, g = gruppe(b); merk(); loesen(b);
+        S.blocks = S.blocks.filter(function (x) { return g.indexOf(x) < 0; }); sel = null; alles();
+        toast(S.wk === 1 ? "Einsatz gelöscht." : nur ? "In Woche " + (wo + 1) + " gelöscht." : "Einsatz in allen Wochen gelöscht.", true); $("btnNeu").focus({ preventScroll: true });
     }
     area.addEventListener("keydown", function (ev) {
         var x = ev.target.closest(".dp-block"); if (!x || uebersicht()) return;
         var b = block(+x.dataset.id), k = ev.key, alt = JSON.stringify(D), v;
+        if (sel !== b.id) nurWo = false;
+        if (!(b.w >> wo & 1)) return;
         if (k === "Delete" || k === "Backspace") { ev.preventDefault(); sel = b.id; loeschen(); return; }
         if (k === "Escape") sel = null;
         else if (k === "ArrowUp" || k === "ArrowDown") {
             var n = k === "ArrowUp" ? -S.snap : S.snap;
-            if (ev.shiftKey) { if (b.e + n - b.s >= 15 && frei(b.id, b.p, b.d, b.s, b.e + n, b.w)) b.e += n; }
-            else if (frei(b.id, b.p, b.d, b.s + n, b.e + n, b.w)) { b.s += n; b.e += n; }
+            if (!ev.shiftKey) versetzen(b, b.d, b.s + n, b.e + n); else if (b.e + n - b.s >= 15) versetzen(b, b.d, b.s, b.e + n);
         } else if (k === "ArrowLeft" || k === "ArrowRight") {
             var d = view.alle[view.alle.indexOf(b.d) + (k === "ArrowLeft" ? -1 : 1)];
-            if (d !== undefined && (v = naechster(b, d, b.s, 0, 1440)) !== null) { var len = b.e - b.s; b.d = d; b.s = v; b.e = v + len; if (MQ.matches) tag = d; }
+            if (d !== undefined && (v = naechster(b, d, b.s, 0, 1440)) !== null && versetzen(b, d, v, v + b.e - b.s) && MQ.matches) tag = d;
         } else return;
         ev.preventDefault();
         if (JSON.stringify(D) !== alt) undo.push(alt);
-        if (k !== "Escape") sel = b.id;
-        alles(); zumBlock(b.id);
+        if (k !== "Escape") { sel = nurFuer = b.id; ordnen(); }
+        alles(); if (k !== "Escape" && JSON.stringify(D) !== alt) alleWochenMelden(b.id);
+        zumBlock(sel || b.id);
     });
     function zumBlock(id) { var x = area.querySelector('[data-id="' + id + '"]'); if (x) x.focus({ preventScroll: true }); }
 
@@ -1349,13 +1492,15 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         if (e === 1439 || e === 0) e = 1440;
         if (e <= s && quelle === "von") e = Math.min(1440, s + b.e - b.s);   // Ende wandert mit
         if (e <= s) { edMeldung("„Bis“ muss nach „Von“ liegen.", true); return false; }
-        if (d !== b.d && !frei(b.id, p, d, s, e, b.w)) {   // anderer Tag: nächster freier Platz
-            var v = naechster({ id: b.id, p: p, s: s, e: e, w: b.w }, d, s, view.lo, view.hi);
+        if (S.wk > 1) p = b.p;
+        if (d !== b.d && !frei(b.id, p, d, s, e, gilt(b))) {   // anderer Tag: nächster freier Platz
+            var v = naechster({ id: b.id, p: p, s: s, e: e, w: gilt(b) }, d, s, view.lo, view.hi);
             if (v !== null) { e = v + e - s; s = v; }
         }
-        if (!frei(b.id, p, d, s, e, b.w)) { edMeldung(person(p).name + " ist da schon eingeteilt.", true); return false; }
         if (p === b.p && d === b.d && s === b.s && e === b.e) return true;
-        merk(); b.p = p; b.d = d; b.s = s; b.e = e; if (MQ.matches) tag = d; alles(); return true;
+        var g = gruppe(b), x = g.filter(function (x) { return !frei(x.id, x === b ? p : x.p, d, s, e, gilt(x)); })[0];
+        if (x) { edMeldung(person(x === b ? p : x.p).name + " ist da schon eingeteilt" + (S.wk > 1 ? " (" + (wText(gilt(x)) || "jede Woche") + ")" : "") + ".", true); return false; }
+        merk(); loesen(b); g.forEach(function (x) { x.d = d; x.s = s; x.e = e; }); b.p = p; var id = b.id; ordnen(); if (MQ.matches) tag = d; alles(); alleWochenMelden(id); return true;
     }
     zeitfeld($("edFrom"), function () { aendern("von"); });
     zeitfeld($("edTo"), function () { aendern("bis"); });
@@ -1367,27 +1512,48 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         var b = block(sel), o = S.open[b.d], a = Math.round((b.s + b.e) / 2 / 15) * 15, c = a;
         if (pauseIn(b.d, b.s, b.e)) { a = o.t[1]; c = o.t[2]; }
         if (a - b.s < 15 || b.e - c < 15) { edMeldung("Der Einsatz ist zu kurz zum Teilen.", true); return; }
-        merk(); neuBlock(b.p, b.d, c, b.e, b.w); b.e = a; alles();
+        merk(); var g = gruppe(b); loesen(b); g.forEach(function (x) { neuBlock(x.p, x.d, c, x.e, x.w); x.e = a; }); alles();
     };
 
     /* ── Im Wechsel: je Woche eine andere Person oder frei ── */
     var rh = null;
     function ggt(a, b) { return b ? ggt(b, a % b) : a; }
-    // alle Einsätze gleicher Zeit, die sich mit diesem Block schon abwechseln
+    // Alle Einsätze dieser Zeit, die sich mit b abwechseln. Wer in einer Woche von b parallel arbeitet, gehört nicht dazu.
     function reihe(b) {
-        var m = b.w;
-        return [b].concat(S.blocks.filter(function (x) { if (x.id === b.id || x.d !== b.d || x.s !== b.s || x.e !== b.e || x.w & m) return false; m |= x.w; return true; }));
+        var m = b.w, gleich = S.blocks.filter(function (x) { return x.id !== b.id && x.d === b.d && x.s === b.s && x.e === b.e; });
+        gleich.sort(function (x, y) { return (y.p === b.p) - (x.p === b.p); });
+        return [b].concat(gleich.filter(function (x) {
+            if (x.w & m || x.p !== b.p && gleich.some(function (y) { return y.p === x.p && y.w & b.w; })) return false;
+            m |= x.w; return true;
+        }));
+    }
+    function inWoche(r, w) { return r.filter(function (x) { return x.w >> w & 1; })[0]; }
+    // Einsätze, auf die eine Änderung von Tag und Zeit wirkt
+    function gruppe(b) { return S.wk === 1 || nurWo ? [b] : reihe(b); }
+    function gilt(x) { return nurWo ? 1 << wo : x.w; }
+    // diese Woche herauslösen; b behält seine Kennung, damit eine laufende Geste nicht abreißt
+    function loesen(b) { if (nurWo && b.w !== 1 << wo) { neuBlock(b.p, b.d, b.s, b.e, b.w & ~(1 << wo)); b.w = 1 << wo; } }
+    function ordnen() {
+        var b = block(sel); buendeln();
+        if (b && !block(sel)) sel = S.blocks.filter(function (x) { return x.p === b.p && x.d === b.d && x.s === b.s && x.e === b.e; })[0].id;
+    }
+    function versetzen(b, d, s, e) {   // true, wenn für alle Betroffenen Platz ist
+        var g = gruppe(b);
+        if (s < 0 || e > 1440 || g.some(function (x) { return !frei(x.id, x.p, d, s, e, gilt(x)); })) return false;
+        loesen(b); g.forEach(function (x) { x.d = d; x.s = s; x.e = e; }); return true;
     }
     function wechsel() {
         var b = block(sel); if (!b || !aendern("ok")) return;
-        var r = reihe(b), wer = [], n, i;
-        for (i = 0; i < S.wk; i++) { var x = r.filter(function (q) { return q.w >> i & 1; })[0]; wer.push(x ? x.p : 0); }
-        for (n = 2; n <= 6; n++) if (S.wk % n === 0 && wer.every(function (p, i) { return p === wer[i % n]; })) break;
-        rh = { b: b.id };
-        if (n > 6 || wer.every(function (p) { return p === wer[0]; })) { rh.n = S.wk > 1 && S.wk <= 6 ? S.wk : 2; rh.wer = rundum(b.p, rh.n); }
+        b = block(sel); wechselDialog(b.d, b.s, b.e, reihe(b), b.p);
+    }
+    function wechselDialog(d, s, e, r, p) {
+        var wer = [], n, i;
+        for (i = 0; i < S.wk; i++) { var x = inWoche(r, i); wer.push(x ? x.p : 0); }
+        for (n = 2; n <= 6; n++) if (S.wk % n === 0 && wer.every(function (q, i) { return q === wer[i % n]; })) break;
+        rh = { d: d, s: s, e: e, p: p, ids: r.map(function (x) { return x.id; }) };
+        if (n > 6 || wer.every(function (q) { return q === wer[0]; })) { rh.n = S.wk > 1 && S.wk <= 6 ? S.wk : 2; rh.wer = rundum(p, rh.n); }
         else { rh.n = n; rh.wer = wer.slice(0, n); }
-        $("rhInfo").textContent = LANG[b.d] + " " + hm(b.s) + "–" + hm(b.e); $("rhMsg").textContent = "";
-        rhBau(); $("rhDlg").showModal();
+        $("rhMsg").textContent = ""; rhBau(); $("rhDlg").showModal();
     }
     function rundum(p, n) {
         var l = S.people.filter(function (q) { return !q.off || q.id === p; }), a = l.indexOf(person(p)), r = [];
@@ -1397,16 +1563,22 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     function rhBau() {
         $("rhN").value = rh.n; var box = $("rhWer"); box.textContent = "";
         rh.wer.forEach(function (p, i) {
-            var l = el("label", "", "Woche " + (i + 1)), s = wahl([[0, "– frei –"]].concat(S.people.map(function (q) { return [q.id, q.name]; })), p, "Woche " + (i + 1), function (v) { rh.wer[i] = v; });
+            var l = el("label", "", "Woche " + (i + 1)), s = wahl([[0, "– niemand –"]].concat(S.people.map(function (q) { return [q.id, q.name]; })), p, "Woche " + (i + 1), function (v) { rh.wer[i] = v; rhSatz(); });
             l.appendChild(s); box.appendChild(l);
         });
+        rhSatz();
     }
-    $("rhN").onchange = function () { rh.n = +this.value; rh.wer = rundum(block(rh.b).p, rh.n); rhBau(); };
+    function rhSatz() {
+        var n = S.wk * rh.n / ggt(S.wk, rh.n);
+        $("rhInfo").textContent = LANG[rh.d] + ", " + hm(rh.s) + "–" + hm(rh.e) + " Uhr";
+        $("rhSatz").textContent = rh.wer.map(function (p, i) { return "Woche " + (i + 1) + ": " + (p ? person(p).name : "niemand"); }).join(", ") + ". Danach wieder von vorn." + (n !== S.wk && n <= 12 ? " Der Plan läuft dann über " + n + " Wochen, damit alle Wechsel aufgehen." : "");
+    }
+    $("rhN").onchange = function () { rh.n = +this.value; rh.wer = rundum(rh.p, rh.n); rhBau(); };
     $("rhClose").onclick = function () { $("rhDlg").close(); };
     $("edWechsel").onclick = wechsel;
     $("rhForm").onsubmit = function (e) {
         e.preventDefault();
-        var b = block(rh.b), alt = JSON.stringify(D), n = S.wk * rh.n / ggt(S.wk, rh.n), vor = S.wk, r = reihe(b).map(function (x) { return x.id; }), masken = {}, fehler = "";
+        var b = rh, alt = JSON.stringify(D), n = S.wk * rh.n / ggt(S.wk, rh.n), vor = S.wk, r = rh.ids, masken = {}, fehler = "";
         if (!rh.wer.some(Boolean)) { $("rhMsg").textContent = "Mindestens eine Woche braucht eine Person."; return; }
         if (n > 12 || WOCHEN.indexOf(n) < 0) { $("rhMsg").textContent = "Mit dem Rhythmus der anderen Einsätze ergäbe das " + n + " Wochen. Möglich sind 12."; return; }
         S.blocks = S.blocks.filter(function (x) { return r.indexOf(x.id) < 0; });
@@ -1419,13 +1591,13 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         });
         if (fehler) { setD(JSON.parse(alt)); $("rhMsg").textContent = fehler; return; }
         undo.push(alt); $("rhDlg").close();
-        var x = neu.filter(function (q) { return q.w >> wo & 1; })[0]; sel = x ? x.id : null; alles(); einst();
+        sel = (inWoche(neu, wo) || neu[0]).id; ordnen(); if (MQ.matches) tag = b.d; alles(); einst();
         toast("Wechsel eingetragen." + (n !== vor ? " Der Plan läuft jetzt über " + n + " Wochen." : ""), true);
     };
     $("setWk").onchange = function () {
         var n = +this.value, v = S.wk; if (n === v) return;
         merk(); setWk(n); sel = null; alles(); einst();
-        toast(n === 1 ? "Jede Woche ist jetzt gleich (wie Woche 1)." : n > v ? "Der Plan läuft über " + n + " Wochen. Block antippen, um Wochen zu wählen." : "Gekürzt auf " + n + " Wochen.", true);
+        toast(n === 1 ? "Jede Woche ist jetzt gleich (wie Woche 1)." : n > v ? "Der Plan läuft jetzt über " + n + " Wochen." : "Gekürzt auf " + n + " Wochen.", true);
     };
 
     /* ── Varianten nebeneinander ── */
@@ -1505,10 +1677,10 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     $("btnNeu").onclick = neuerEinsatz;
     $("btnUndo").onclick = zurueck;
     $("toastBtn").onclick = zurueck;
+    $("toastNur").onclick = function () { if (tNur) tNur(); };
     $("btnClear").onclick = function () { if (!S.blocks.length) return; merk(); S.blocks = []; sel = null; alles(); toast("Alle Einsätze gelöscht.", true); };
     $("btnPrint").onclick = function () { druck(); window.print(); };
     $("btnReset").onclick = function () { merk(); var t = S.title; S = D.plaene[D.akt] = standard(); S.title = t; sel = null; alles(); einst(); toast("Plan auf das Beispiel zurückgesetzt.", true); };
-    $("startBtn").onclick = function () { tourStart(1); };
     function zuEinstellungen() {
         $("settings").open = true; $("settings").scrollIntoView({ block: "start" });
         $("setPeople").querySelector("input").focus({ preventScroll: true });
@@ -1889,27 +2061,29 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
 
     /* ── Geführte Einrichtung ── */
     var TOUR = [
-        { titel: "Willkommen beim Dienstplaner" },
+        { titel: "Neuen Plan einrichten" },
         { titel: "Zuerst: Ihr Team", ziel: ["#setPeople", "#btnAdd"], auf: true, zahl: true,
           text: "Wie viele sind Sie? Dann in jedes Feld den Namen und daneben die Stunden pro Woche eintragen." },
         { titel: "Wann ist geöffnet?", ziel: ["#setOpen", "#btnCopy"], auf: true,
-          text: "Geöffnete Tage anhaken und die Uhrzeiten eintragen. „Pause“ ist die Mittagspause. Tipp: erst Montag ausfüllen, dann „Montag auf Di–Fr kopieren“." },
+          text: "Geöffnete Tage anhaken und die Uhrzeiten eintragen. „Pause“ ist die Mittagspause. Tipp: erst Montag ausfüllen, dann ganz unten „Montag auf Di–Fr kopieren“." },
         { titel: "Wie viele müssen da sein?", ziel: ["#setMin", "#setMin ~ .dp-mehr"], auch: ".field-row", auf: true,
           text: "Meist reicht 1. Muss immer eine bestimmte Person anwesend sein, etwa eine approbierte, dann setzen Sie oben bei ihr den Haken „verantwortlich“." },
+        { titel: "Ist jede Woche gleich?", ziel: [".dp-rhy"],
+          text: "Wenn ja: einfach „Weiter“. Wechselt sich jemand ab, zum Beispiel jeden zweiten Samstag, dann hier „Woche 1 und 2 im Wechsel“ wählen. Wer in welcher Woche kommt, legen Sie gleich am einzelnen Einsatz fest." },
         { titel: "Den Plan füllen", ziel: ["#btnFill"], stand: true,
-          text: "Tippen Sie auf „Lücken füllen“. Das Tool verteilt die Stunden, und zwar mit den gesetzlichen Pausen." },
-        { titel: "Selbst anpassen", ziel: ["#week"],
-          text: "Freie Fläche antippen legt einen Einsatz an. Einen Block antippen, dann lässt er sich verschieben, verlängern, anderen geben oder löschen. Gelb heißt: Hier fehlt jemand." },
-        { titel: "Wechselnde Wochen?", ziel: [".dp-rhy"],
-          text: "Nur falls nötig, etwa jeden zweiten Freitag frei: Block antippen, „Wechsel“ wählen und für jede Woche festlegen, wer kommt." },
-        { titel: "Varianten ausprobieren", ziel: ["#plans"],
+          text: "„Lücken füllen“ verteilt die offenen Zeiten auf alle, die noch Stunden frei haben, mit den gesetzlichen Pausen. Lieber selbst einteilen? Dann „Weiter“." },
+        { titel: "Selbst einteilen und ändern", ziel: ["#week"],
+          text: "Gelb heißt: Hier fehlt jemand. In die Spalte einer Person klicken legt einen Einsatz an. Einen Block anklicken: Unten lassen sich Person, Tag und Zeit ändern, bei wechselnden Wochen für jede Woche einzeln. Freie Zeiten stehen auch in der Liste unter dem Plan, dort wählen Sie mit „Besetzen“ eine Person." },
+        { titel: "Varianten vergleichen", ziel: ["#plans"],
           text: "Mit „+ Variante“ legen Sie eine zweite Fassung an, ohne die erste zu verlieren. Ab zwei Varianten gibt es „Vergleichen“." },
-        { titel: "Fertig!", ziel: ["#ioBtn"],
-          text: "Hinter dem Zahnrad: drucken, als Datei sichern oder weitergeben. Der Plan bleibt in diesem Browser gespeichert. Das „?“ daneben startet diese Erklärung noch einmal." }
+        { titel: "Fertig eingerichtet!", ziel: ["#ioBtn"],
+          text: "Hinter dem Zahnrad: drucken, als Datei sichern oder weitergeben. Der Plan bleibt in diesem Browser gespeichert. Die Einrichtung lässt sich oben jederzeit neu starten." }
     ];
     var tour = null;   // { nr, licht, karte, offen }
     function istBeispiel() { return D.plaene.length === 1 && inhalt(S) === inhalt(standard()); }
-    function gesehen() { try { localStorage.setItem(TKEY, "1"); } catch (e) { /* dann eben beim nächsten Mal wieder */ } }
+    var merkt = null;   // Schrittnummer oder "fertig"
+    function stand() { if (merkt === null) try { merkt = localStorage.getItem(TKEY) || ""; } catch (e) { merkt = ""; } return merkt; }
+    function gesehen(v) { merkt = String(v); try { localStorage.setItem(TKEY, merkt); } catch (e) { /* dann eben beim nächsten Mal wieder */ } }
     function tourStart(nr) {
         if (!tour) {
             tour = { licht: el("div", "tour-licht"), karte: el("div", "tour-karte"), offen: $("settings").open };
@@ -1921,9 +2095,9 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     }
     function tourEnde() {
         if (!tour) return;
-        gesehen(); tour.licht.remove(); tour.karte.remove(); $("settings").open = tour.offen; tour = null;
+        gesehen(tour.nr > 5 ? "fertig" : tour.nr); tour.licht.remove(); tour.karte.remove(); $("settings").open = tour.offen; tour = null;
         document.body.classList.remove("tour", "tippt"); document.documentElement.style.removeProperty("--tourh");
-        window.scrollTo({ top: 0, behavior: "instant" }); $("tourBtn").focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "instant" }); einstieg(); $("startBtn").focus({ preventScroll: true });
     }
     function schritt(nr) {
         // Beim Einrichten aus dem unberührten Beispiel stören die Beispieleinsätze nur
@@ -1937,10 +2111,12 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         k.appendChild(h); k.appendChild(rest);
         var fuss = el("div", "tour-fuss");
         if (!nr) {
-            rest.appendChild(el("p", "", "In wenigen Schritten zum eigenen Wochenplan: Team eintragen, Öffnungszeiten angeben, Plan füllen lassen. " +
-                (istBeispiel() ? "Gerade sehen Sie ein Beispiel." : "Ihr Plan wird dabei nicht verändert, solange Sie nichts eingeben.")));
-            fuss.appendChild(knopf("btn", "Erst umschauen", tourEnde));
-            fuss.appendChild(knopf("btn primary", "Los geht’s", function () { schritt(1); }));
+            rest.appendChild(el("p", "", "Jeder Plan braucht ein paar Angaben. Wir gehen sie der Reihe nach mit Ihnen durch:"));
+            var ol = el("ol"); ["Team und Wochenstunden", "Öffnungszeiten", "Mindestbesetzung", "Wochen im Wechsel, falls nötig", "Plan füllen"].forEach(function (x) { ol.appendChild(el("li", "", x)); }); rest.appendChild(ol);
+            rest.appendChild(el("p", "", "Danach zeigen wir kurz, wie Sie ändern, vergleichen und sichern."));
+            fuss.classList.add("start");
+            fuss.appendChild(knopf("btn primary", "Schritt für Schritt einrichten", function () { schritt(1); }));
+            fuss.appendChild(knopf("btn", "Nur das Beispiel ansehen", tourEnde));
         } else {
             rest.appendChild(el("p", "", s.text));
             if (geleert) rest.appendChild(el("p", "nr", "Die Beispieleinsätze sind entfernt. „Rückgängig“ holt sie zurück."));
@@ -1952,13 +2128,13 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
                 rest.appendChild(z);
             }
             if (s.stand) rest.appendChild(el("p", "tour-stand", ""));
-            fuss.appendChild(knopf("btn", "Zurück", function () { schritt(nr - 1); }));
+            if (nr > 1) fuss.appendChild(knopf("btn", "Zurück", function () { schritt(nr - 1); }));
             var letzter = nr === TOUR.length - 1;
-            fuss.appendChild(knopf("btn primary", letzter ? "Los planen" : "Weiter", letzter ? tourEnde : function () { schritt(nr + 1); }));
+            fuss.appendChild(knopf("btn primary", letzter ? "Zum Planer" : "Weiter", letzter ? tourEnde : function () { schritt(nr + 1); }));
         }
         k.appendChild(fuss);
         $("settings").open = !!s.auf || tour.offen;
-        if (nr) gesehen();
+        if (nr) { gesehen(nr); einstieg(); }
         tourStand(); hinscrollen(); lage(); k.focus({ preventScroll: true });
     }
     function tourStand() {
@@ -1980,7 +2156,9 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     function hinscrollen() {
         var r = ziele(); if (!r) { window.scrollTo({ top: 0, behavior: "instant" }); return; }
         var frei = window.innerHeight - (MQ.matches ? tour.karte.offsetHeight : 0), h = r.bottom - r.top;
-        window.scrollTo({ top: window.scrollY + r.top - Math.max(80, Math.min(110, (frei - h) / 2)), behavior: "instant" });
+        var oben = Math.max(80, Math.min(110, (frei - h) / 2)), unter = window.innerHeight - h - tour.karte.offsetHeight - 30;
+        if (!MQ.matches && unter >= 12) oben = Math.min(oben, unter);   // so passt die Karte darunter
+        window.scrollTo({ top: window.scrollY + r.top - oben, behavior: "instant" });
     }
     // Lichtkegel und Karte folgen dem Ziel
     function lage() {
@@ -1989,20 +2167,19 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
         if (r) { l.left = r.left - 8 + "px"; l.top = r.top - 8 + "px"; l.width = r.right - r.left + 16 + "px"; l.height = r.bottom - r.top + 16 + "px"; }
         else { l.left = l.top = "50%"; l.width = l.height = "0px"; }
         if (MQ.matches) { k.style.left = k.style.top = ""; document.documentElement.style.setProperty("--tourh", k.offsetHeight + 8 + "px"); return; }
-        var w = k.offsetWidth, h = k.offsetHeight, g = 18, x, y;
-        var klemm = function (v, max) { return Math.max(10, Math.min(v, max - 10)); };
-        if (!r) { x = (W - w) / 2; y = (H - h) / 2; }
-        else if (r.bottom + g + h < H) { x = klemm(r.left, W - w); y = r.bottom + g; }
+        var w = k.offsetWidth, h = k.offsetHeight, g = 18, x, y, L = document.querySelector(".page").getBoundingClientRect().left;   // rechts vom Seitenmenü
+        var klemm = function (v, max) { return Math.max(10, Math.min(v, max - 10)); }, klemmX = function (v) { return Math.max(L + 10, Math.min(v, W - w - 10)); };
+        if (!r) { x = L + (W - L - w) / 2; y = (H - h) / 2; }
         else if (r.right + g + w < W) { x = r.right + g; y = klemm(r.top, H - h); }
-        else if (r.left - g - w > 0) { x = r.left - g - w; y = klemm(r.top, H - h); }
-        else if (r.top - g - h > 0) { x = klemm(r.left, W - w); y = r.top - g - h; }
+        else if (r.bottom + g + h < H) { x = klemmX(r.left); y = r.bottom + g; }
+        else if (r.left - g - w > L + 10) { x = r.left - g - w; y = klemm(r.top, H - h); }
+        else if (r.top - g - h > 0) { x = klemmX(r.left); y = r.top - g - h; }
         else { x = W - w - 16; y = H - h - 16; }
         // die Bearbeiten-Leiste bleibt frei
         if (!$("edit").hidden) { var e = $("edit").getBoundingClientRect(); if (x < e.right && x + w > e.left && y < e.bottom && y + h > e.top) y = Math.max(10, e.top - h - 10); }
         k.style.left = x + "px"; k.style.top = y + "px";
     }
     function folgen() { if (!tour) return; if (tour.nr !== undefined) { lage(); tourStand(); } requestAnimationFrame(folgen); }
-    $("tourBtn").onclick = function () { tour ? tourEnde() : tourStart(0); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tour && !document.querySelector("dialog[open]")) tourEnde(); });
     function tippt(e) { document.body.classList.toggle("tippt", e.type === "focusin" && e.target.matches && e.target.matches("input:not([type=checkbox]):not([type=radio])")); }
     document.addEventListener("focusin", tippt); document.addEventListener("focusout", tippt);
@@ -2011,7 +2188,7 @@ body.tour .dp-toast:not(.auf) { transform: translate(-50%, -140%); }
     var breite = 0;
     window.addEventListener("resize", function () { if (drag) return; var w = $("area").parentNode.parentNode.clientWidth; if (w !== breite) { breite = w; alles(); } });
     start(); hint(); alles(); einst();
-    var schon = null; try { schon = localStorage.getItem(TKEY); } catch (e) { /* ohne Speicher jedes Mal anbieten */ }
+    var schon = null; try { schon = localStorage.getItem(TKEY) || localStorage.getItem(TALT); } catch (e) { /* ohne Speicher jedes Mal anbieten */ }
     if (neuHier && !schon) tourStart(0);
 })();
 </script>

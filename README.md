@@ -113,15 +113,19 @@ Möglich sind 10 Personen, Mo–So, 6 Varianten, Zyklen bis 12 Wochen; keine Sch
 - **Handy (bis 700 px):** ein Tag groß, Tage als Reiter („!“ = Lücke), „Woche“ als Übersicht.
 - **Zeitfelder:** Getipptes gilt erst bei Enter oder Verlassen (`zeitfeld()`), sonst würde schon die
   erste Ziffer übernommen.
-- **Geführte Einrichtung:** startet beim ersten Besuch (ohne gespeicherten Plan, Merker
-  `ew-dienstplan-tour`), jederzeit über „?“ im Kopf. Lichtkegel plus Karte, die Seite bleibt bedienbar;
-  Schritte in `TOUR`. Aus dem unberührten Beispiel werden beim Einrichten nur die Einsätze entfernt.
+- **Geführte Einrichtung:** startet beim ersten Besuch, danach immer über „Schritt für Schritt einrichten“
+  unter dem Kopf; nach Abbruch geht es beim selben Schritt weiter (`ew-dienstplan-einrichtung`: Schritt oder
+  „fertig“). Schritte in `TOUR`, die Seite bleibt bedienbar. Aus dem unberührten Beispiel werden beim
+  Einrichten nur die Einsätze entfernt.
+- **„Besetzen …“** in der Liste „Noch unbesetzt“ klappt die Personen auf, mit Reststunden und Regelverstößen
+  nach der Übernahme; eingetragen wird genau die Lücke.
 - **Varianten:** „+ Variante“ (Kopie oder leer), Reiter zum Wechseln, „Vergleichen“ stellt alle
   nebeneinander und rechnet beim Bearbeiten mit (`vergleich()`, `mit(plan, f)` rechnet auf einer anderen
   Variante). Personen werden dabei über den Namen zugeordnet.
 - **Zyklus:** `wk` = Wochen im Zyklus, jeder Einsatz trägt eine Bitmaske `w` der Wochen, in denen er gilt.
-  Änderungen wirken in allen diesen Wochen; „Nur Woche n ändern“ löst eine heraus. „Wechsel“ verteilt einen
-  Einsatz reihum (Person oder frei je Woche); verschiedene Rhythmen ergeben das kleinste gemeinsame
+  In der Leiste steht je Woche eine Personenauswahl. Einsätze gleicher Zeit, die sich abwechseln, bilden eine
+  Reihe (`reihe()`): Tag und Zeit ändern sich gemeinsam, außer bei „nur Woche n“. „Wochen abwechseln“
+  verteilt reihum; verschiedene Rhythmen ergeben das kleinste gemeinsame
   Vielfache (2 und 3 → 6 Wochen, höchstens 12). Stunden, 48-h-Schnitt und Soll gelten über den Zyklus,
   die Ruhezeit auch von der letzten zur ersten Woche. Startdatum optional, dann erscheinen Kalenderwochen.
 - **Besetzung:** allgemeine Mindestbesetzung, je Tag vormittags/nachmittags abweichend. Sind Personen als
