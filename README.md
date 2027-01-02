@@ -168,7 +168,8 @@ Möglich sind 10 Personen, Mo–So, 6 Varianten, Zyklen bis 12 Wochen; keine Sch
 ## Spiel: Weltenläufer
 
 `weltenlaeufer.html` – Laufspiel auf Canvas in einer Datei, ohne Abhängigkeiten. Zwei Welten (je 350 m),
-drei Spuren, Springen; Tastatur und Wischen. Bestwerte liegen lokal (`wl_hs_vulkan`, `wl_hs_wiese`).
+drei Spuren, Springen, Zeitmessung, Ton abschaltbar; Tastatur und Wischen. Keine Bestwerte.
+Im Code markiert: „Aus deinem Auszug“ (übernommene Vorlage) und „Ergänzt“ (in der Vorlage fehlende Teile).
 Start über die Kachel auf der Startseite oder die Navigation (Gruppe „Spiele“).
 
 ## Lernspiel: Funkis Programmierschule (eigenes Repo)

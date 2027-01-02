@@ -1,267 +1,97 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Weltenläufer</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #000000; color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    canvas#gameCanvas {
-      display: block; width: 100%; height: 100%;
-      touch-action: none;
-    }
-
-    /* Overlay Containers */
-    .overlay {
-      position: fixed; inset: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      justify-content: safe center;
-      overflow-y: auto;
-      z-index: 20;
-    }
-    .hidden { display: none !important; }
-    .overlay > * { flex-shrink: 0; }
-
-    /* Phase 1: Start Screen (Black, Title, Canvas Globe, Neon Green Button) */
-    #startScreen {
-      background: #000000;
-      gap: clamp(12px, 3vh, 28px);
-    }
-    .game-title {
-      font-size: clamp(2.4rem, 6vw, 4.2rem);
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 4px 24px rgba(255,255,255,0.18);
-    }
-    #globeCanvas {
-      width: min(260px, 55vw, 36vh);
-      height: min(260px, 55vw, 36vh);
-      display: block;
-    }
-    .globe-play-btn {
-      padding: 18px 56px;
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #052e16;
-      background: linear-gradient(180deg, #86ff96 0%, #39ff5a 50%, #19e048 100%);
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 0 28px rgba(57, 255, 90, 0.72), 0 0 56px rgba(57, 255, 90, 0.35), 0 6px 20px rgba(0, 0, 0, 0.6);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .globe-play-btn:hover {
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 0 36px rgba(100, 255, 125, 0.9), 0 0 68px rgba(57, 255, 90, 0.45), 0 8px 24px rgba(0, 0, 0, 0.6);
-    }
-    .globe-play-btn:active {
-      transform: translateY(1px) scale(0.98);
-    }
-
-    /* Phase 2: World Selection */
-    #worldSelectScreen {
-      background: radial-gradient(circle at top, #151520 0%, #050508 70%, #000000 100%);
-      padding: 24px;
-      gap: 28px;
-    }
-    .select-title {
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .worlds-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 20px;
-      width: min(860px, 94vw);
-    }
-    .world-card {
-      background: #14141c;
-      border: 2px solid #2a2a38;
-      border-radius: 18px;
-      padding: 24px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .world-card.unlocked:hover {
-      transform: translateY(-4px);
-    }
-    .world-card.vulkan { border-color: #f97316; background: linear-gradient(180deg, #21120c 0%, #100c0b 100%); }
-    .world-card.wiese { border-color: #22c55e; background: linear-gradient(180deg, #0d2116 0%, #0a1410 100%); }
-    .world-card.locked { opacity: 0.5; filter: grayscale(0.7); }
-    .world-badge {
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.1);
-    }
-    .world-card h3 { font-size: 1.5rem; font-weight: 800; }
-    .world-card p { font-size: 0.92rem; color: #cbd5e1; }
-    .world-btn {
-      margin-top: 8px;
-      padding: 11px 28px;
-      border: none;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      color: #fff;
-    }
-    .world-btn.vulkan-btn { background: linear-gradient(180deg, #fb923c, #ea580c); }
-    .world-btn.wiese-btn { background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16; }
-    .back-btn {
-      background: transparent;
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      padding: 10px 24px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .back-btn:hover { background: rgba(255,255,255,0.08); }
-
-    .home-link { color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
-    .home-link:hover { color: #ffffff; }
-
-    /* HUD */
-    #hud {
-      position: fixed;
-      top: 14px; left: 16px; right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 15;
-      font-weight: 800;
-      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
-    }
-    .hud-pill {
-      background: rgba(0,0,0,0.6);
-      border: 1px solid rgba(255,255,255,0.18);
-      padding: 8px 16px;
-      border-radius: 999px;
-      backdrop-filter: blur(4px);
-    }
-    .lives { color: #ef4444; letter-spacing: 0.12em; }
-
-    /* End Screens (Game Over / Victory) */
-    #endScreen {
-      background: rgba(0, 0, 0, 0.78);
-      gap: 18px;
-      text-align: center;
-      padding: 24px;
-    }
-    #endTitle {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    #endStats {
-      font-size: 1.15rem;
-      color: #e2e8f0;
-      line-height: 1.6;
-    }
-    .end-actions {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 8px;
-    }
-    .action-btn {
-      padding: 13px 30px;
-      border: none;
-      border-radius: 999px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-primary { background: #39ff5a; color: #052e16; }
-    .btn-secondary { background: #334155; color: #ffffff; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Weltenläufer</title>
+<style>
+/* Ergänzt: Gerüst */
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+canvas#gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.overlay { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; justify-content: safe center; gap: clamp(10px, 2.4vh, 22px); padding: 16px;
+  overflow-y: auto; text-align: center; background: rgba(5,5,8,0.92); }
+.overlay > * { flex-shrink: 0; }
+.hidden { display: none !important; }
+h1 { font-size: clamp(2rem, 7vw, 4rem); letter-spacing: 0.12em; text-transform: uppercase; }
+h2 { font-size: clamp(1.4rem, 4vw, 2.4rem); text-transform: uppercase; }
+#startOverlay { background: #000; }
+#globeBtn { background: none; border: 0; cursor: pointer; }
+#globeCanvas { width: min(240px, 55vw, 34vh); height: min(240px, 55vw, 34vh); display: block; }
+button.big { padding: 14px 44px; font-size: 1.15rem; font-weight: 900; letter-spacing: 0.1em; color: #fff;
+  border: 0; border-radius: 999px; cursor: pointer; text-transform: uppercase; }
+.green { background: #39ff5a; color: #052e16 !important; }
+.orange { background: linear-gradient(180deg, #fb923c, #ea580c); box-shadow: 0 6px 0 #7c2d12; }
+.plain { background: none; border: 1px solid #475569; color: #e2e8f0; padding: 9px 22px; border-radius: 999px; cursor: pointer; }
+.home-link { color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: min(760px, 96vw); }
+.world-tile { flex: 1 1 200px; max-width: 360px; border: 2px solid #2a2a38; border-radius: 18px; padding: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s; }
+.world-tile.active { border-color: #f97316; background: linear-gradient(180deg, #2a140c, #100c0b); cursor: pointer; }
+.world-meta { font-size: 0.9rem; color: #cbd5e1; }
+#hud { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; flex-wrap: wrap;
+  gap: 6px; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; pointer-events: none; }
+#hud > div, #muteBtn { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 12px; color: #fff; }
+#muteBtn { pointer-events: auto; cursor: pointer; }
+#progress { position: fixed; left: 0; bottom: 0; height: 6px; width: 100%; background: rgba(0,0,0,0.5); z-index: 10; }
+#progressFill { height: 100%; width: 0; background: #39ff5a; }
+#swipeHint { position: fixed; bottom: 22px; width: 100%; text-align: center; z-index: 10; pointer-events: none; font-size: 0.9rem; }
+/* Aus deinem Auszug */
+.world-tile.active:hover { transform: translateY(-3px); border-color: #ffd166; box-shadow: 0 14px 32px rgba(255, 95, 20, 0.35); } .world-tile.meadow-active { border-color: rgba(74, 222, 128, 0.8); background: linear-gradient(180deg, rgba(14, 58, 38, 0.92) 0%, rgba(10, 32, 24, 0.96) 100%); box-shadow: 0 10px 28px rgba(34, 197, 94, 0.25); cursor: pointer; } .world-tile.meadow-active:hover { transform: translateY(-3px); border-color: #7dd3fc; box-shadow: 0 14px 32px rgba(56, 189, 248, 0.32); } .world-tile.meadow-active .world-meta { color: #a7f3d0; } .meadow-play-btn { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); box-shadow: 0 6px 0 #14532d, 0 10px 22px rgba(34, 197, 94, 0.4); } .meadow-play-btn:active { box-shadow: 0 2px 0 #14532d, 0 5px 12px rgba(34, 197, 94, 0.35); } .world-tile.locked { opacity: 0.56; }
+</style>
 </head>
 <body>
+<canvas id="gameCanvas"></canvas>
+<div id="hud" class="hidden">
+  <div id="worldBadge">🌋 <span id="worldNameVal">Vulkanwelt</span></div>
+  <div>🔥 <span id="distVal">0 / 350 m</span></div>
+  <div>⏱️ <span id="timeVal">0.0 s</span></div>
+  <div id="livesBadge">❤️❤️❤️</div>
+  <button id="muteBtn" type="button" aria-label="Ton an/aus">🔊</button>
+</div>
+<div id="progress"><div id="progressFill"></div></div>
+<div id="swipeHint" class="hidden">Wischen oder Pfeiltasten: Spur wechseln · Tippen oder ↑: springen</div>
 
-  <canvas id="gameCanvas"></canvas>
+<div id="startOverlay" class="overlay">
+  <h1>Weltenläufer</h1>
+  <button id="globeBtn" type="button" aria-label="Welt wählen"><canvas id="globeCanvas" width="320" height="320"></canvas></button>
+  <button id="globePlayBtn" class="big green" type="button">Spielen</button>
+  <a class="home-link" href="index.html">← etechnik3rs Welt</a>
+</div>
 
-  <!-- HUD -->
-  <div id="hud" class="hidden">
-    <div class="hud-pill" id="hudWorld">Vulkanwelt</div>
-    <div class="hud-pill" id="hudDist">0 / 350 m</div>
-    <div class="hud-pill lives" id="hudLives">♥♥♥</div>
-  </div>
-
-  <!-- Phase 1: Start Screen -->
-  <div id="startScreen" class="overlay">
-    <div class="game-title">Weltenläufer</div>
-    <canvas id="globeCanvas" width="320" height="320"></canvas>
-    <button id="startPlayBtn" class="globe-play-btn" type="button">SPIELEN</button>
-    <a class="home-link" href="index.html">← etechnik3rs Welt</a>
-  </div>
-
-  <!-- Phase 2: World Selection -->
-  <div id="worldSelectScreen" class="overlay hidden">
-    <div class="select-title">Wähle deine Welt</div>
-    <div class="worlds-grid">
-      <div class="world-card unlocked vulkan">
-        <span class="world-badge">Welt 1</span>
-        <h3>Vulkanwelt</h3>
-        <p>350 m · Obsidian-Strecke</p>
-        <p style="font-size:0.82rem;color:#fb923c;">Bestwert: <span id="hsVulkan">0</span> m</p>
-        <button class="world-btn vulkan-btn" type="button" onclick="startWorld('vulkan')">Spielen</button>
-      </div>
-      <div class="world-card unlocked wiese">
-        <span class="world-badge">Welt 2</span>
-        <h3>Blumenwiese</h3>
-        <p>350 m · Grüne Wiese</p>
-        <p style="font-size:0.82rem;color:#4ade80;">Bestwert: <span id="hsWiese">0</span> m</p>
-        <button class="world-btn wiese-btn" type="button" onclick="startWorld('wiese')">Spielen</button>
-      </div>
-      <div class="world-card locked">
-        <span class="world-badge">Welt 3</span>
-        <h3>Bald verfügbar</h3>
-        <p>Weitere Welt in Arbeit</p>
-      </div>
+<div id="worldSelectOverlay" class="overlay hidden">
+  <h2>Wähle deine Welt</h2>
+  <div class="tiles">
+    <div class="world-tile active" id="vulkanWorldCard">
+      <div>🌋</div><h3>Vulkanwelt</h3><div class="world-meta">350 m · Obsidian-Strecke</div>
+      <button id="startBtn" class="big orange" type="button">Spielen</button>
     </div>
-    <button class="back-btn" type="button" id="backToGlobeBtn">Zurück</button>
-  </div>
-
-  <!-- Game Over / Victory -->
-  <div id="endScreen" class="overlay hidden">
-    <div id="endTitle">Ziel erreicht!</div>
-    <div id="endStats">Distanz: 350 m</div>
-    <div class="end-actions">
-      <button id="retryBtn" class="action-btn btn-primary" type="button">Nochmal</button>
-      <button id="toWorldsBtn" class="action-btn btn-secondary" type="button">Welten-Übersicht</button>
+    <div class="world-tile meadow-active" id="meadowWorldCard">
+      <div>🌼</div><h3>Blumenwiese</h3><div class="world-meta">350 m · Grüne Wiese</div>
+      <button id="startMeadowBtn" class="big meadow-play-btn" type="button">Spielen</button>
     </div>
   </div>
+  <button id="backToGlobeBtn" class="plain" type="button">Zurück</button>
+</div>
 
-  <script>
-    // Draw crisp Canvas Globe (no inline SVG so every viewer renders it cleanly)
-    (function drawGlobe() {
+<div id="gameOverOverlay" class="overlay hidden">
+  <h2 style="color:#f97316">Game Over</h2>
+  <p id="gameOverText"></p>
+  <button id="restartBtn" class="big green" type="button">Nochmal</button>
+  <button class="plain toWorlds" type="button">Welten-Übersicht</button>
+</div>
+
+<div id="winOverlay" class="overlay hidden">
+  <h2 style="color:#39ff5a">Ziel erreicht!</h2>
+  <p id="winText"></p>
+  <button id="winRestartBtn" class="big green" type="button">Nochmal</button>
+  <button class="plain toWorlds" type="button">Welten-Übersicht</button>
+</div>
+
+<script>
+(function drawGlobe() {
       const gc = document.getElementById('globeCanvas');
       if (!gc) return;
       const g = gc.getContext('2d');
@@ -331,33 +161,26 @@
       g.stroke();
     })();
 
-    // Core Game Setup
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const hud = document.getElementById('hud');
-    const hudWorld = document.getElementById('hudWorld');
-    const hudDist = document.getElementById('hudDist');
-    const hudLives = document.getElementById('hudLives');
-    const startScreen = document.getElementById('startScreen');
-    const worldSelectScreen = document.getElementById('worldSelectScreen');
-    const endScreen = document.getElementById('endScreen');
-    const endTitle = document.getElementById('endTitle');
-    const endStats = document.getElementById('endStats');
-
-    const TRACK_LENGTH = 350;
-    const FINISH_CLEAR = 30;
-    const VISIBLE_DIST = 95;
-
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // Audio Engine (safe try/catch)
+// --- Aus deinem Auszug ---
+// --- 3. DOM-Referenzen ---
+var canvas = document.getElementById('gameCanvas'); var ctx = canvas.getContext('2d'); var worldBadge = document.getElementById('worldBadge'); var worldNameVal = document.getElementById('worldNameVal'); var distVal = document.getElementById('distVal'); var timeVal = document.getElementById('timeVal'); var livesBadge = document.getElementById('livesBadge'); var muteBtn = document.getElementById('muteBtn'); var progressFill = document.getElementById('progressFill'); var swipeHint = document.getElementById('swipeHint'); var startOverlay = document.getElementById('startOverlay'); var worldSelectOverlay = document.getElementById('worldSelectOverlay'); var globeBtn = document.getElementById('globeBtn'); var globePlayBtn = document.getElementById('globePlayBtn'); var backToGlobeBtn = document.getElementById('backToGlobeBtn'); var vulkanWorldCard = document.getElementById('vulkanWorldCard'); var meadowWorldCard = document.getElementById('meadowWorldCard'); var startMeadowBtn = document.getElementById('startMeadowBtn'); var gameOverOverlay = document.getElementById('gameOverOverlay'); var winOverlay = document.getElementById('winOverlay'); var startBtn = document.getElementById('startBtn');
+// --- Ergänzt: Konstanten und Variablen, die im Auszug fehlten ---
+var GOAL_DIST = 350, SAFE_END_DIST = GOAL_DIST + 60, LANE_WIDTH_WORLD = 2.4;
+var CAM_BACK = 6, VIEW_DIST = 95, GRAVITY = 56, JUMP_SPEED = 16.8, HIT_HALF_Z = 0.9;
+var restartBtn = document.getElementById('restartBtn'), winRestartBtn = document.getElementById('winRestartBtn');
+var hud = document.getElementById('hud'), progress = document.getElementById('progress');
+var width = 0, height = 0, horizonY = 0, groundY = 0, screenScaleUnit = 1;
+var lives = 3, runTime = 0, worldTime = 0, lastStartTimestamp = 0, hintTimerId = null;
+var targetLane = 0, playerX = 0, playerY = 0, velY = 0, jumpBuffer = 0, invuln = 0, muted = false;
+// --- 6. Spielzustand ---
+var gameState = 'menu'; 
+// 'menu' | 'worldSelect' | 'playing' | 'win' | 'gameover'
+var currentWorld = 'vulkan'; 
+// 'vulkan' | 'meadow'
+var playerZ = 0; 
+// Welt-Objekte
+var obstacles = []; var decorProps = []; var particles = []; var confetti = []; var embers = []; var clouds = []; var butterflies = [];
+// Audio Engine (safe try/catch)
     let audioCtx = null;
     function ensureAudio() {
       try {
@@ -372,7 +195,7 @@
     function sfxHit() {
       try {
         ensureAudio();
-        if (!audioCtx) return;
+        if (!audioCtx || muted) return;
         const now = audioCtx.currentTime;
         // Deep rock thump
         const osc = audioCtx.createOscillator();
@@ -409,7 +232,7 @@
     function sfxJump() {
       try {
         ensureAudio();
-        if (!audioCtx) return;
+        if (!audioCtx || muted) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -423,642 +246,285 @@
       } catch (e) {}
     }
 
-    // High scores
-    function readHS(key) {
-      try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; }
+// --- Aus deinem Auszug ---
+function initAtmosphere() { embers = []; for (var i = 0; i < 34; i++) { embers.push({ x: Math.random() * width, y: Math.random() * height, r: 1.4 + Math.random() * 2.4, speed: 22 + Math.random() * 48, drift: (Math.random() - 0.5) * 30, alpha: 0.3 + Math.random() * 0.55 }); } 
+// Sanfte weiße Wolken für die Blumenwiese
+clouds = []; for (var ci = 0; ci < 6; ci++) { clouds.push({ x: Math.random() * width, y: 26 + Math.random() * Math.max(40, horizonY * 0.52), scale: 0.7 + Math.random() * 0.65, speed: 8 + Math.random() * 14 }); } 
+// Bunte Schmetterlinge für die Blumenwiese
+var bfColors = ['#fde047', '#f472b6', '#60a5fa', '#fb923c', '#ffffff']; butterflies = []; for (var bi = 0; bi < 10; bi++) { butterflies.push({ x: Math.random() * width, y: horizonY * 0.45 + Math.random() * (height * 0.42), vx: (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 24), phase: Math.random() * Math.PI * 2, size: 5 + Math.random() * 4, color: bfColors[bi % bfColors.length] }); } }
+// Feste Platzierung aller Hindernisse zwischen z = 28 und z = 320 m (letzte 30 m komplett frei)
+function buildCourse() { obstacles = []; decorProps = []; var lanes = [-1, 0, 1]; var z = 28; var maxObstacleZ = GOAL_DIST - 30; if (currentWorld === 'meadow') { while (z <= maxObstacleZ) { var mr = Math.random(); if (mr < 0.34) { var ml1 = lanes[Math.floor(Math.random() * 3)]; obstacles.push({ type: 'flower', lane: ml1, z: z, x: ml1 * LANE_WIDTH_WORLD, hit: false }); } else if (mr < 0.66) { var ml2 = lanes[Math.floor(Math.random() * 3)]; obstacles.push({ type: 'stump', lane: ml2, z: z, x: ml2 * LANE_WIDTH_WORLD, hit: false }); } else if (mr < 0.86) { var ml3 = lanes[Math.floor(Math.random() * 3)]; obstacles.push({ type: 'molehill', lane: ml3, z: z, x: ml3 * LANE_WIDTH_WORLD, hit: false }); } else { 
+// Doppel-Hindernis: mindestens 1 Spur bleibt garantiert frei
+var mFree = lanes[Math.floor(Math.random() * 3)]; for (var mi = 0; mi < lanes.length; mi++) { var ml = lanes[mi]; if (ml !== mFree) { var mTypes = ['flower', 'stump', 'molehill']; var mt = mTypes[Math.floor(Math.random() * mTypes.length)]; obstacles.push({ type: mt, lane: ml, z: z, x: ml * LANE_WIDTH_WORLD, hit: false }); } } } z += 14.0 + Math.random() * 5.0; } 
+// Feste Deko-Büsche & Bäume seitlich der Wiese
+for (var mdz = 8; mdz < SAFE_END_DIST; mdz += 14) { var mSides = [-1, 1]; for (var msi = 0; msi < mSides.length; msi++) { var mSide = mSides[msi]; var mOffset = 6.8 + Math.random() * 5.2; decorProps.push({ type: Math.random() < 0.5 ? 'meadow_bush' : 'meadow_tree', x: mSide * mOffset, z: mdz + Math.random() * 5, h: 2.2 + Math.random() * 2.2, w: 1.4 + Math.random() * 0.9 }); } } return; }
+// --- Ergänzt: Vulkanstrecke (im Auszug nach "if (r < 0.28) {" abgebrochen) ---
+    while (z <= maxObstacleZ) {
+        var r = Math.random();
+        var type = r < 0.28 ? 'magma_crack' : r < 0.54 ? 'basalt' : r < 0.78 ? 'geyser' : 'bomb';
+        var lane = lanes[Math.floor(Math.random() * 3)];
+        obstacles.push({ type: type, lane: lane, z: z, x: lane * LANE_WIDTH_WORLD, hit: false });
+        z += 14.0 + Math.random() * 5.0;
     }
-    const highScores = {
-      vulkan: readHS('wl_hs_vulkan'),
-      wiese: readHS('wl_hs_wiese')
-    };
-    function updateHSUI() {
-      document.getElementById('hsVulkan').textContent = Math.floor(highScores.vulkan);
-      document.getElementById('hsWiese').textContent = Math.floor(highScores.wiese);
+    for (var dz = 8; dz < SAFE_END_DIST; dz += 14) {
+        [-1, 1].forEach(function (side) {
+            decorProps.push({ type: dz > GOAL_DIST ? 'safe_rock' : 'rock', x: side * (6.8 + Math.random() * 5.2),
+                z: dz + Math.random() * 5, h: 1.6 + Math.random() * 2.4, w: 1.4 + Math.random() * 1.2 });
+        });
     }
-    updateHSUI();
-
-    // Game State
-    let currentWorld = 'vulkan';
-    let state = 'menu'; // menu | playing | ended
-    let distance = 0;
-    let speed = 25; // slightly faster base speed
-    let lives = 3;
-    let invuln = 0;
-    let shake = 0;
-
-    let targetLane = 1; // 0, 1, 2
-    let lanePos = 1.0;
-    let jumpY = 0;
-    let jumpVy = 0;
-    let jumpBuffer = 0;
-    const GRAVITY = 56;
-    const JUMP_SPEED = 16.8;
-
-    let obstacles = [];
-    let clouds = [];
-    let butterflies = [];
-    let cracks = [];
-    let lastTime = 0;
-    let animTime = 0;
-
-    function seededRandom(seed) {
-      let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-      return x - Math.floor(x);
+}
+// --- Aus deinem Auszug ---
+function updateHud() { var d = Math.min(GOAL_DIST, Math.floor(playerZ)); if (worldBadge && worldNameVal) { worldBadge.firstChild.textContent = currentWorld === 'meadow' ? '🌼 ' : '🌋 '; worldNameVal.textContent = currentWorld === 'meadow' ? 'Blumenwiese' : 'Vulkanwelt'; } distVal.textContent = d + ' / ' + GOAL_DIST + ' m'; timeVal.textContent = runTime.toFixed(1) + ' s'; progressFill.style.width = Math.min(100, (playerZ / GOAL_DIST) * 100) + '%'; livesBadge.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives)); } 
+// Garantiert zuverlässiger Start (mit Doppel-Trigger-Schutz für touchstart + click)
+function startGame(e, worldId) { if (e && typeof e.preventDefault === 'function') { e.preventDefault(); } var now = Date.now(); if (now - lastStartTimestamp < 250) return; lastStartTimestamp = now; if (worldId === 'vulkan' || worldId === 'meadow') { currentWorld = worldId; } ensureAudio(); resetGame(); gameState = 'playing'; hideOverlay(startOverlay); hideOverlay(worldSelectOverlay); hideOverlay(gameOverOverlay); hideOverlay(winOverlay); swipeHint.classList.remove('hidden'); if (hintTimerId) clearTimeout(hintTimerId); hintTimerId = setTimeout(function () { swipeHint.classList.add('hidden'); }, 5500); }
+// --- 8. Update-Loop ---
+function update(dt) { worldTime += dt; if (currentWorld === 'meadow') { for (var cli = 0; cli < clouds.length; cli++) { var cl = clouds[cli]; cl.x += cl.speed * dt; if (cl.x - 120 * cl.scale > width) { cl.x = -120 * cl.scale; cl.y = 26 + Math.random() * Math.max(40, horizonY * 0.52); } } for (var bfi = 0; bfi < butterflies.length; bfi++) { var bf = butterflies[bfi]; bf.x += bf.vx * dt; bf.y += Math.sin(worldTime * 3.2 + bf.phase) * 18 * dt; if (bf.x < -30) bf.x = width + 30; if (bf.x > width + 30) bf.x = -30; } } else { 
+// Glutfunken
+for (var i = 0; i < embers.length; i++) { var em = embers[i]; em.y -= em.speed * dt; em.x += Math.sin(worldTime * 1.4 + em.r) * em.drift * dt; if (em.y < -10) { em.y = height + 10; em.x = Math.random() * width; } } }
+    // --- Ergänzt: Spielerbewegung ---
+    if (gameState !== 'playing') return;
+    runTime += dt;
+    playerZ += Math.min(34, 25 + playerZ * 0.02) * dt;
+    playerX += (targetLane * LANE_WIDTH_WORLD - playerX) * Math.min(1, dt * 20);
+    if (jumpBuffer > 0) {
+        jumpBuffer -= dt;
+        if (playerY <= 0.01) { velY = JUMP_SPEED; jumpBuffer = 0; sfxJump(); }
     }
+    if (playerY > 0 || velY > 0) {
+        playerY += velY * dt; velY -= GRAVITY * dt;
+        if (playerY <= 0) { playerY = 0; velY = 0; }
+    }
+    if (invuln > 0) invuln -= dt;
+    var halfHitZ = HIT_HALF_Z, effectiveLaneX = playerX;
+    for (var oi = 0; oi < obstacles.length && gameState === 'playing'; oi++) {
+        var ob = obstacles[oi];
+        if (ob.hit) continue;
+        var relZ = ob.z - playerZ;
+        // Aus deinem Auszug:
+        if (Math.abs(relZ) <= halfHitZ && Math.abs(effectiveLaneX - ob.x) < 0.96) { if (ob.type === 'magma_crack') { if (playerY < 0.35) { ob.hit = true; triggerHit('Du bist in eine glühende Magma-Spalte getreten!'); } } else if (ob.type === 'basalt') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen schroffen Basaltfelsen geprallt!'); } } else if (ob.type === 'geyser') { ob.hit = true; triggerHit('Ein heißer Lava-Geysir hat dir den Weg versperrt!'); } else if (ob.type === 'bomb') { if (relZ < 1.5 && playerY < 1.1) { ob.hit = true; triggerHit('Eine herabfallende Vulkanbombe hat dich getroffen!'); } } else if (ob.type === 'flower') { if (playerY < 0.85) { ob.hit = true; triggerHit('Du bist in ein großes Blumenbeet gestolpert!'); } } else if (ob.type === 'stump') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen Baumstumpf geprallt!'); } } else if (ob.type === 'molehill') { if (playerY < 0.72) { ob.hit = true; triggerHit('Du bist über einen Maulwurfshügel gestolpert!'); } } }
+    }
+    if (gameState === 'playing' && playerZ >= GOAL_DIST) {
+        gameState = 'win';
+        document.getElementById('winText').textContent = 'Zeit: ' + runTime.toFixed(1) + ' s · Leben: ' + lives;
+        showOverlay(winOverlay);
+    }
+    updateHud();
+}
 
-    function generateWorldData(world) {
-      obstacles = [];
-      cracks = [];
-      clouds = [];
-      butterflies = [];
+// --- Ergänzt: Hilfsfunktionen ---
+function showOverlay(el) { el.classList.remove('hidden'); swipeHint.classList.add('hidden'); }
+function hideOverlay(el) { el.classList.add('hidden'); }
+function triggerHit(msg) {
+    if (invuln > 0 || gameState !== 'playing') return;
+    lives--; invuln = 1.1; sfxHit();
+    if (lives <= 0) {
+        gameState = 'gameover';
+        document.getElementById('gameOverText').textContent = msg + ' (' + Math.floor(playerZ) + ' m)';
+        showOverlay(gameOverOverlay);
+    }
+}
+function resetGame() {
+    playerZ = 0; runTime = 0; lives = 3; invuln = 0;
+    targetLane = 0; playerX = 0; playerY = 0; velY = 0; jumpBuffer = 0;
+    initAtmosphere(); buildCourse(); updateHud();
+    hud.classList.remove('hidden'); progress.classList.remove('hidden');
+}
+function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    horizonY = height * 0.34; groundY = height * 0.82;
+    screenScaleUnit = Math.min(width * 0.8 / (3 * LANE_WIDTH_WORLD), height * 0.11);
+}
+function projectWorld(x, y, z) {
+    var depth = z - playerZ + CAM_BACK;
+    if (depth < 1.5) return null;
+    var k = CAM_BACK / depth;
+    return { x: width / 2 + x * k * screenScaleUnit,
+             y: horizonY + (groundY - horizonY) * k - y * k * screenScaleUnit, scale: k };
+}
 
-      // Obstacles (leave last 30m clear)
-      let z = 24;
-      let idx = 0;
-      while (z < TRACK_LENGTH - FINISH_CLEAR) {
-        const lane = Math.floor(seededRandom(idx + (world === 'wiese' ? 99 : 1)) * 3);
-        const r = seededRandom(idx * 3.7 + (world === 'wiese' ? 200 : 10));
-        let type;
-        if (world === 'vulkan') {
-          type = r < 0.45 ? 'rock' : (r < 0.78 ? 'geyser' : 'crystal');
-        } else {
-          type = r < 0.36 ? 'flower' : (r < 0.68 ? 'stump' : 'molehill');
+// --- Aus deinem Auszug ---
+function drawSkyAndVolcano() { if (currentWorld === 'meadow') { 
+// Strahlend blauer, ruhiger Himmel
+var mSky = ctx.createLinearGradient(0, 0, 0, horizonY + 24); mSky.addColorStop(0, '#0ea5e9'); mSky.addColorStop(0.55, '#7dd3fc'); mSky.addColorStop(1, '#e0f2fe'); ctx.fillStyle = mSky; ctx.fillRect(0, 0, width, horizonY + 24); 
+// Warme, leuchtende Sonne
+var sunX = width * 0.78; var sunY = Math.max(46, horizonY * 0.42); var sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 92); sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)'); sunGlow.addColorStop(0.35, 'rgba(250, 204, 21, 0.55)'); sunGlow.addColorStop(1, 'rgba(250, 204, 21, 0)'); ctx.fillStyle = sunGlow; ctx.beginPath(); ctx.arc(sunX, sunY, 92, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(sunX, sunY, 32, 0, Math.PI * 2); ctx.fill(); 
+// Sanfte weiße Wolken
+ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'; for (var cli = 0; cli < clouds.length; cli++) { var cl = clouds[cli]; var cs = cl.scale; ctx.beginPath(); ctx.arc(cl.x, cl.y, 22 * cs, 0, Math.PI * 2); ctx.arc(cl.x + 22 * cs, cl.y - 8 * cs, 26 * cs, 0, Math.PI * 2); ctx.arc(cl.x + 48 * cs, cl.y, 20 * cs, 0, Math.PI * 2); ctx.fill(); } 
+// Sanfte grüne Hügel am Horizont
+ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(0, horizonY + 8); ctx.quadraticCurveTo(width * 0.18, horizonY - height * 0.08, width * 0.4, horizonY + 4); ctx.quadraticCurveTo(width * 0.65, horizonY - height * 0.1, width * 0.9, horizonY + 2); ctx.lineTo(width, horizonY + 8); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(0, horizonY + 10); ctx.quadraticCurveTo(width * 0.3, horizonY - height * 0.04, width * 0.58, horizonY + 6); ctx.quadraticCurveTo(width * 0.82, horizonY - height * 0.05, width, horizonY + 10); ctx.closePath(); ctx.fill(); 
+// Grüne Wiese unterhalb des Horizonts
+var meadowBg = ctx.createLinearGradient(0, horizonY, 0, height); meadowBg.addColorStop(0, '#4ade80'); meadowBg.addColorStop(0.45, '#22c55e'); meadowBg.addColorStop(1, '#15803d'); ctx.fillStyle = meadowBg; ctx.fillRect(0, horizonY, width, height - horizonY); return; }
+var sky = ctx.createLinearGradient(0, 0, 0, horizonY + 24); sky.addColorStop(0, '#18141b');
+    // Ergänzt: Rest des Vulkanhimmels
+    sky.addColorStop(0.55, '#1f0d10'); sky.addColorStop(1, '#4a170c');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, width, horizonY + 24);
+    var ground = ctx.createLinearGradient(0, horizonY, 0, height);
+    ground.addColorStop(0, '#1e0b08'); ground.addColorStop(1, '#090404');
+    ctx.fillStyle = ground; ctx.fillRect(0, horizonY, width, height - horizonY);
+    ctx.fillStyle = '#12080a'; ctx.beginPath(); ctx.moveTo(0, horizonY);
+    ctx.lineTo(width * 0.18, horizonY - height * 0.09); ctx.lineTo(width * 0.34, horizonY - height * 0.18);
+    ctx.lineTo(width * 0.41, horizonY - height * 0.18); ctx.lineTo(width * 0.58, horizonY);
+    ctx.lineTo(width * 0.78, horizonY - height * 0.11); ctx.lineTo(width, horizonY); ctx.fill();
+}
+
+// --- Ergänzt: Kopf der Streckenschleife ---
+function edge(z) { return Math.sin(z * 0.35) * 0.3 + Math.sin(z * 0.9) * 0.15; }
+function drawRoad() {
+    for (var i = 47; i >= 0; i--) {
+        var zNear = Math.floor(playerZ / 2) * 2 + i * 2 - 4, zFar = zNear + 2;
+        var half = LANE_WIDTH_WORLD * 1.62;
+        var nz = Math.max(zNear, playerZ - CAM_BACK + 1.6);
+        if (zFar <= nz) continue;
+        var pFL = projectWorld(-half + edge(zFar), 0, zFar), pFR = projectWorld(half - edge(zFar + 7), 0, zFar);
+        var pNL = projectWorld(-half + edge(nz), 0, nz), pNR = projectWorld(half - edge(nz + 7), 0, nz);
+        if (!pFL || !pNL) continue;
+        // Aus deinem Auszug:
+        ctx.fillStyle = currentWorld === 'meadow' ? '#16a34a' : '#0e0e12'; ctx.beginPath(); ctx.moveTo(pFL.x, pFL.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pNR.x, pNR.y); ctx.lineTo(pNL.x, pNL.y); ctx.closePath(); ctx.fill(); 
+// Gezackte Außenkanten
+ctx.strokeStyle = currentWorld === 'meadow' ? '#86efac' : (zNear >= GOAL_DIST ? '#71717a' : '#d97706'); ctx.lineWidth = Math.max(1.5, 3.4 * pNL.scale * 0.65); ctx.beginPath(); ctx.moveTo(pFL.x, pFL.y); ctx.lineTo(pNL.x, pNL.y); ctx.moveTo(pFR.x, pFR.y); ctx.lineTo(pNR.x, pNR.y); ctx.stroke();
+    }
+    // In der Blumenwiese gibt es keine Lava-Risse auf der glatten grünen Bahn
+    if (currentWorld === 'meadow') return;
+    // 2. Seltene, stark verzweigte Lava-Risse (alle 44 m fest in der Welt verankert)
+    // Ergänzt: Zeichnen der Risse
+    function drawCrackSegment(ax, az, bx, bz, widthFactor, alphaFactor) {
+        var a = projectWorld(ax, 0, az), b = projectWorld(bx, 0, bz);
+        if (!a || !b) return;
+        ctx.strokeStyle = 'rgba(251, 146, 60, ' + alphaFactor + ')';
+        ctx.lineWidth = Math.max(1, widthFactor * a.scale);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (var cz = 22; cz < GOAL_DIST; cz += 44) {
+        if (cz < playerZ - 3 || cz > playerZ + VIEW_DIST) continue;
+        var fade = Math.max(0, 1 - (cz - playerZ) / VIEW_DIST);
+        for (var s = 0; s < 8; s++) {
+            var x0 = -3.6 + s * 0.9, z0 = cz + Math.sin(cz + s * 2.1) * 0.9;
+            var x1 = x0 + 0.9, z1 = cz + Math.sin(cz + (s + 1) * 2.1) * 0.9;
+            drawCrackSegment(x0, z0, x1, z1, 5, 0.85 * fade);
+            drawCrackSegment(x1, z1, x1 + Math.sin(s * 5) * 0.8, z1 + (s % 2 ? 1.8 : -1.8), 2.5, 0.6 * fade);
         }
-        obstacles.push({ z, lane, type, hit: false, seed: idx });
-        z += 15 + seededRandom(idx * 7.3) * 10;
-        idx++;
-      }
+    }
+}
 
-      // Sparse heavily branched lava cracks for Vulkanwelt
-      if (world === 'vulkan') {
-        for (let cz = 22; cz < TRACK_LENGTH; cz += 44) {
-          cracks.push({ z: cz, seed: Math.round(cz * 13) });
+// --- Aus deinem Auszug ---
+function drawDecor(prop) { var base = projectWorld(prop.x, 0, prop.z); var top = projectWorld(prop.x, prop.h, prop.z); if (!base || !top) return; var w = prop.w * base.scale * screenScaleUnit; if (prop.type === 'meadow_bush') { ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(base.x, base.y - w * 0.3, w * 0.52, 0, Math.PI * 2); ctx.arc(base.x - w * 0.38, base.y - w * 0.16, w * 0.34, 0, Math.PI * 2); ctx.arc(base.x + w * 0.38, base.y - w * 0.16, w * 0.34, 0, Math.PI * 2); ctx.fill(); return; } if (prop.type === 'meadow_tree') { var trunkW = Math.max(3, w * 0.24); ctx.fillStyle = '#78350f'; ctx.fillRect(base.x - trunkW * 0.5, top.y + w * 0.45, trunkW, base.y - (top.y + w * 0.45)); ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(top.x, top.y + w * 0.2, w * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(top.x - w * 0.18, top.y + w * 0.08, w * 0.48, 0, Math.PI * 2); ctx.fill(); return; } ctx.fillStyle = prop.type === 'safe_rock' ? '#2c3d35' : '#1f1417'; ctx.strokeStyle = prop.type === 'safe_rock' ? '#4a6b5b' : '#422c30'; ctx.lineWidth = Math.max(1, 2 * base.scale); ctx.beginPath(); ctx.moveTo(base.x - w * 0.55, base.y); ctx.lineTo(top.x - w * 0.35, top.y); ctx.lineTo(top.x + w * 0.32, top.y); ctx.lineTo(base.x + w * 0.55, base.y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+function drawObstacle(ob) { var p = projectWorld(ob.x, 0, ob.z); if (!p) return; var s = p.scale * (screenScaleUnit / 95); if (ob.type === 'flower') { var fw = LANE_WIDTH_WORLD * 0.66 * p.scale * screenScaleUnit; var fh = 0.92 * p.scale * screenScaleUnit; 
+// Schatten
+ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, fw * 0.56, Math.max(2, fh * 0.18), 0, 0, Math.PI * 2); ctx.fill(); 
+// Grünes Blätterbett
+ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.ellipse(p.x, p.y - fh * 0.25, fw * 0.5, fh * 0.34, 0, 0, Math.PI * 2); ctx.fill(); 
+// Drei große bunte Blütenköpfe
+var blooms = [ { dx: -0.28, dy: 0.65, c: '#f472b6' }, { dx: 0, dy: 0.86, c: '#facc15' }, { dx: 0.28, dy: 0.62, c: '#fb923c' } ]; for (var bi = 0; bi < blooms.length; bi++) { var bl = blooms[bi]; var bx = p.x + fw * bl.dx; var by = p.y - fh * bl.dy; var br = Math.max(3, fw * 0.16); ctx.fillStyle = bl.c; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(bx, by, br * 0.42, 0, Math.PI * 2); ctx.fill(); } return; } if (ob.type === 'stump') { var sw = LANE_WIDTH_WORLD * 0.56 * p.scale * screenScaleUnit; var sh = 0.95 * p.scale * screenScaleUnit; ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, sw * 0.6, Math.max(2, sh * 0.2), 0, 0, Math.PI * 2); ctx.fill(); 
+// Dunkle Baumrinde
+ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p.x - sw * 0.48, p.y); ctx.lineTo(p.x - sw * 0.36, p.y - sh * 0.82); ctx.lineTo(p.x + sw * 0.36, p.y - sh * 0.82); ctx.lineTo(p.x + sw * 0.48, p.y); ctx.closePath(); ctx.fill(); ctx.stroke(); 
+// Helle Schnittfläche mit Jahresringen
+ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.ellipse(p.x, p.y - sh * 0.82, sw * 0.36, Math.max(2, sh * 0.14), 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.ellipse(p.x, p.y - sh * 0.82, sw * 0.2, Math.max(1, sh * 0.08), 0, 0, Math.PI * 2); ctx.stroke(); return; } if (ob.type === 'molehill') { var mw = LANE_WIDTH_WORLD * 0.62 * p.scale * screenScaleUnit; var mh = 0.72 * p.scale * screenScaleUnit; ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, mw * 0.56, Math.max(2, mh * 0.2), 0, 0, Math.PI * 2); ctx.fill(); 
+// Dunkler Erdhügel
+ctx.fillStyle = '#4a2e1b'; ctx.strokeStyle = '#2c190d'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p.x - mw * 0.5, p.y); ctx.quadraticCurveTo(p.x, p.y - mh * 1.45, p.x + mw * 0.5, p.y); ctx.closePath(); ctx.fill(); ctx.stroke(); 
+// Kleine Erdklumpen
+ctx.fillStyle = '#6c4327'; ctx.beginPath(); ctx.arc(p.x - mw * 0.16, p.y - mh * 0.32, Math.max(1.5, mw * 0.07), 0, Math.PI * 2); ctx.arc(p.x + mw * 0.18, p.y - mh * 0.24, Math.max(1.5, mw * 0.06), 0, Math.PI * 2); ctx.fill(); return; }
+// --- Ergänzt: Vulkan-Hindernisse ---
+    var u = p.scale * screenScaleUnit, lw = LANE_WIDTH_WORLD * u;
+    function shape(color, pts) {
+        ctx.fillStyle = color; ctx.beginPath();
+        pts.forEach(function (q, i) { ctx[i ? 'lineTo' : 'moveTo'](p.x + q[0] * lw, p.y - q[1] * u); });
+        ctx.closePath(); ctx.fill();
+    }
+    function dot(color, dx, dy, rad) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p.x + dx * lw, p.y - dy * u, rad * u, 0, Math.PI * 2); ctx.fill(); }
+    if (ob.type === 'magma_crack') {
+        shape('#c2410c', [[-0.42, 0], [-0.2, 0.22], [0.05, 0.1], [0.42, 0.2], [0.3, -0.15], [0, -0.06], [-0.3, -0.2]]);
+        shape('#fde047', [[-0.28, 0], [-0.1, 0.1], [0.08, 0.02], [0.3, 0.08], [0.1, -0.06], [-0.1, -0.04]]);
+    } else if (ob.type === 'basalt') {
+        shape('#3f3f46', [[-0.36, 0], [-0.24, 0.9], [0.08, 1.05], [0.36, 0.55], [0.34, 0]]);
+        shape('#52525b', [[-0.24, 0.9], [0.08, 1.05], [0.02, 0.4], [-0.16, 0.35]]);
+    } else if (ob.type === 'geyser') {
+        shape('#292524', [[-0.34, 0], [-0.16, 0.3], [0.16, 0.3], [0.34, 0]]);
+        for (var i = 0; i < 12; i++) {
+            var t = (worldTime * 1.8 + i * 0.083) % 1;
+            dot(t < 0.4 ? '#fef08a' : t < 0.75 ? '#f97316' : '#dc2626', Math.sin(i * 2.4) * 0.22 * t, 0.3 + t * 2.4, 0.2 * (1 - t * 0.5));
         }
-      }
-
-      // Clouds & butterflies for Blumenwiese
-      if (world === 'wiese') {
-        for (let i = 0; i < 6; i++) {
-          clouds.push({ x: Math.random() * W, y: 50 + Math.random() * (H * 0.22), s: 0.7 + Math.random() * 0.7, v: 12 + Math.random() * 14 });
-        }
-        for (let i = 0; i < 7; i++) {
-          butterflies.push({
-            x: Math.random() * W, y: H * 0.25 + Math.random() * H * 0.35,
-            phase: Math.random() * Math.PI * 2,
-            color: ['#facc15', '#fb7185', '#38bdf8', '#c084fc'][i % 4]
-          });
-        }
-      }
+    } else if (ob.type === 'bomb') {
+        var fall = Math.max(0, Math.min(1, (ob.z - playerZ - 4) / 30)) * 6;
+        ctx.fillStyle = 'rgba(239,68,68,0.4)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, lw * 0.34, u * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+        dot('#f97316', 0, 0.55 + fall, 0.62); dot('#3f1d12', 0, 0.5 + fall, 0.5);
     }
+}
 
-    function showScreen(screen) {
-      startScreen.classList.add('hidden');
-      worldSelectScreen.classList.add('hidden');
-      endScreen.classList.add('hidden');
-      hud.classList.add('hidden');
-      if (screen === 'start') startScreen.classList.remove('hidden');
-      if (screen === 'select') { updateHSUI(); worldSelectScreen.classList.remove('hidden'); }
-      if (screen === 'playing') hud.classList.remove('hidden');
-      if (screen === 'end') endScreen.classList.remove('hidden');
-    }
+// --- Aus deinem Auszug ---
+function drawParticles() { if (currentWorld === 'meadow') { 
+// Flatternde bunte Schmetterlinge
+for (var bfi = 0; bfi < butterflies.length; bfi++) { var bf = butterflies[bfi]; var flap = 0.35 + 0.65 * Math.abs(Math.sin(worldTime * 12 + bf.phase)); ctx.save(); ctx.translate(bf.x, bf.y); ctx.fillStyle = bf.color; ctx.beginPath(); ctx.ellipse(-bf.size * 0.6, 0, bf.size * 0.7 * flap, bf.size * 0.55, -0.3, 0, Math.PI * 2); ctx.ellipse(bf.size * 0.6, 0, bf.size * 0.7 * flap, bf.size * 0.55, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } } else { for (var i = 0; i < embers.length; i++) { var em = embers[i]; ctx.fillStyle = 'rgba(255, 190, 70, ' + em.alpha + ')'; ctx.beginPath(); ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2); ctx.fill(); } }
+}
 
-    function startWorld(world) {
-      ensureAudio();
-      currentWorld = world;
-      state = 'playing';
-      distance = 0;
-      speed = 25;
-      lives = 3;
-      invuln = 0;
-      shake = 0;
-      targetLane = 1;
-      lanePos = 1;
-      jumpY = 0;
-      jumpVy = 0;
-      jumpBuffer = 0;
-      generateWorldData(world);
-      hudWorld.textContent = world === 'vulkan' ? 'Vulkanwelt' : 'Blumenwiese';
-      updateHUD();
-      showScreen('playing');
-      lastTime = performance.now();
-    }
-
-    function updateHUD() {
-      hudDist.textContent = `${Math.min(TRACK_LENGTH, Math.floor(distance))} / ${TRACK_LENGTH} m`;
-      hudLives.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
-    }
-
-    function finishGame(won) {
-      state = 'ended';
-      const distFloor = Math.min(TRACK_LENGTH, Math.floor(distance));
-      if (distFloor > highScores[currentWorld]) {
-        highScores[currentWorld] = distFloor;
-        try { localStorage.setItem('wl_hs_' + currentWorld, String(distFloor)); } catch (e) {}
-      }
-      endTitle.textContent = won ? 'Ziel erreicht!' : 'Game Over';
-      endTitle.style.color = won ? '#39ff5a' : '#f97316';
-      endStats.innerHTML = `Welt: <b>${currentWorld === 'vulkan' ? 'Vulkanwelt' : 'Blumenwiese'}</b><br>Distanz: <b>${distFloor} / ${TRACK_LENGTH} m</b><br>Bestwert: <b>${Math.floor(highScores[currentWorld])} m</b>`;
-      showScreen('end');
-    }
-
-    // Button listeners
-    let clickLock = false;
-    function safeBind(id, fn) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const handler = (e) => {
-        if (e.type === 'touchstart') e.preventDefault();
-        if (clickLock) return;
-        clickLock = true;
-        setTimeout(() => clickLock = false, 180);
-        fn();
-      };
-      el.addEventListener('click', handler);
-      el.addEventListener('touchstart', handler, { passive: false });
-    }
-    safeBind('startPlayBtn', () => { ensureAudio(); showScreen('select'); });
-    safeBind('backToGlobeBtn', () => showScreen('start'));
-    safeBind('retryBtn', () => startWorld(currentWorld));
-    safeBind('toWorldsBtn', () => showScreen('select'));
-
-    // Controls (instant response + input buffering)
-    window.addEventListener('keydown', (e) => {
-      if (state === 'menu') {
-        if (e.key === 'Enter' || e.key === ' ') {
-          if (!startScreen.classList.contains('hidden')) {
-            ensureAudio(); showScreen('select');
-          }
-        }
-        return;
-      }
-      if (state !== 'playing') return;
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        targetLane = Math.max(0, targetLane - 1);
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        targetLane = Math.min(2, targetLane + 1);
-      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
-        e.preventDefault();
-        jumpBuffer = 0.16;
-      }
-    });
-
-    // Touch controls
-    let touchStartX = 0, touchStartY = 0;
-    canvas.addEventListener('touchstart', (e) => {
-      if (state !== 'playing') return;
-      const t = e.touches[0];
-      touchStartX = t.clientX;
-      touchStartY = t.clientY;
-    }, { passive: true });
-    canvas.addEventListener('touchend', (e) => {
-      if (state !== 'playing') return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - touchStartX;
-      const dy = t.clientY - touchStartY;
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) {
-        if (dx < 0) targetLane = Math.max(0, targetLane - 1);
-        else targetLane = Math.min(2, targetLane + 1);
-      } else if (dy < -20 || (Math.abs(dx) < 25 && Math.abs(dy) < 25)) {
-        jumpBuffer = 0.16;
-      }
-    }, { passive: true });
-
-    // Perspective projection helper
-    function project(laneFloat, relZ, heightOffset = 0) {
-      const horizonY = H * 0.34;
-      const camZ = Math.max(1.2, relZ + 4.5);
-      const scale = 320 / camZ;
-      const y = horizonY + (H * 0.68) * (4.5 / camZ) - heightOffset * scale;
-      const roadHalfW = W * 0.38;
-      const xCenter = W * 0.5;
-      const laneOffset = (laneFloat - 1) * (roadHalfW * 0.62);
-      const x = xCenter + laneOffset * (4.5 / camZ);
-      return { x, y, scale, ratio: 4.5 / camZ };
-    }
-
-    function jaggedEdge(worldZ) {
-      return Math.sin(worldZ * 0.35) * 0.12 + Math.sin(worldZ * 0.9) * 0.06;
-    }
-
-    function drawBackground() {
-      const horizonY = H * 0.34;
-      if (currentWorld === 'vulkan') {
-        const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-        sky.addColorStop(0, '#09060a');
-        sky.addColorStop(0.55, '#1f0d10');
-        sky.addColorStop(1, '#4a170c');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, horizonY + 4);
-
-        const ground = ctx.createLinearGradient(0, horizonY, 0, H);
-        ground.addColorStop(0, '#1e0b08');
-        ground.addColorStop(1, '#090404');
-        ctx.fillStyle = ground;
-        ctx.fillRect(0, horizonY, W, H - horizonY);
-
-        // Distant volcano silhouette
-        ctx.fillStyle = '#12080a';
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        ctx.lineTo(W * 0.18, horizonY - H * 0.09);
-        ctx.lineTo(W * 0.34, horizonY - H * 0.18);
-        ctx.lineTo(W * 0.41, horizonY - H * 0.18);
-        ctx.lineTo(W * 0.58, horizonY);
-        ctx.lineTo(W * 0.78, horizonY - H * 0.11);
-        ctx.lineTo(W, horizonY);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        // Blumenwiese blue sky
-        const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(1, '#bae6fd');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, horizonY + 4);
-
-        // Sun
-        const sx = W * 0.82, sy = H * 0.12;
-        const sunGrad = ctx.createRadialGradient(sx, sy, 8, sx, sy, 58);
-        sunGrad.addColorStop(0, '#fef08a');
-        sunGrad.addColorStop(0.4, '#facc15');
-        sunGrad.addColorStop(1, 'rgba(250,204,21,0)');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 58, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Clouds
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        for (const c of clouds) {
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, 18 * c.s, 0, Math.PI * 2);
-          ctx.arc(c.x + 18 * c.s, c.y - 6 * c.s, 22 * c.s, 0, Math.PI * 2);
-          ctx.arc(c.x + 38 * c.s, c.y, 17 * c.s, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Rolling green hills
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        ctx.quadraticCurveTo(W * 0.25, horizonY - 46, W * 0.5, horizonY);
-        ctx.quadraticCurveTo(W * 0.78, horizonY - 58, W, horizonY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Lower meadow ground
-        ctx.fillStyle = '#15803d';
-        ctx.fillRect(0, horizonY, W, H - horizonY);
-      }
-    }
-
-    function drawRoad() {
-      const steps = 42;
-      const roadColor = currentWorld === 'vulkan' ? '#0e0e12' : '#22c55e';
-      const edgeColor = currentWorld === 'vulkan' ? '#1c1917' : '#16a34a';
-
-      for (let i = steps; i >= 0; i--) {
-        const z0 = (i / steps) * VISIBLE_DIST;
-        const z1 = ((i + 1) / steps) * VISIBLE_DIST;
-        const wz0 = distance + z0;
-        const wz1 = distance + z1;
-
-        const left0 = -0.62 + jaggedEdge(wz0);
-        const right0 = 2.62 - jaggedEdge(wz0 + 7);
-        const left1 = -0.62 + jaggedEdge(wz1);
-        const right1 = 2.62 - jaggedEdge(wz1 + 7);
-
-        const pL0 = project(left0, z0);
-        const pR0 = project(right0, z0);
-        const pL1 = project(left1, z1);
-        const pR1 = project(right1, z1);
-
-        ctx.fillStyle = roadColor;
-        ctx.beginPath();
-        ctx.moveTo(pL1.x, pL1.y);
-        ctx.lineTo(pR1.x, pR1.y);
-        ctx.lineTo(pR0.x, pR0.y);
-        ctx.lineTo(pL0.x, pL0.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Subtle rim border
-        ctx.strokeStyle = edgeColor;
-        ctx.lineWidth = Math.max(1, 3 * pL0.ratio);
-        ctx.beginPath();
-        ctx.moveTo(pL1.x, pL1.y);
-        ctx.lineTo(pL0.x, pL0.y);
-        ctx.moveTo(pR1.x, pR1.y);
-        ctx.lineTo(pR0.x, pR0.y);
-        ctx.stroke();
-      }
-
-      // Organic heavily branched lava cracks on Vulkanwelt
-      if (currentWorld === 'vulkan') {
-        for (const c of cracks) {
-          const relZ = c.z - distance;
-          if (relZ < -2 || relZ > VISIBLE_DIST) continue;
-          const pLeft = project(-0.6, relZ);
-          const pRight = project(2.6, relZ);
-          const span = pRight.x - pLeft.x;
-          const yBase = pLeft.y;
-          const alpha = Math.max(0, Math.min(1, 1 - relZ / VISIBLE_DIST));
-
-          ctx.save();
-          ctx.lineCap = 'round';
-          // Outer soft glow
-          ctx.strokeStyle = `rgba(234, 88, 12, ${0.42 * alpha})`;
-          ctx.lineWidth = Math.max(1.5, 5.5 * pLeft.ratio);
-          ctx.beginPath();
-          const segs = 10;
-          const pts = [];
-          for (let s = 0; s <= segs; s++) {
-            const t = s / segs;
-            const px = pLeft.x + span * t;
-            const py = yBase + Math.sin(c.seed + t * 14) * 9 * pLeft.ratio;
-            pts.push({ x: px, y: py });
-            if (s === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-
-          // Branches
-          for (let b = 1; b < segs; b++) {
-            if (b % 2 === 0 || b === 3 || b === 7) {
-              const bp = pts[b];
-              const dir = b % 4 === 0 ? -1 : 1;
-              const bx1 = bp.x + (seededRandom(c.seed + b) - 0.5) * 34 * pLeft.ratio;
-              const by1 = bp.y + dir * (16 + seededRandom(c.seed + b * 2) * 18) * pLeft.ratio;
-              ctx.lineWidth = Math.max(1, 3 * pLeft.ratio);
-              ctx.beginPath();
-              ctx.moveTo(bp.x, bp.y);
-              ctx.lineTo(bx1, by1);
-              ctx.stroke();
-
-              // Sub-branch
-              const bx2 = bx1 + (seededRandom(c.seed + b * 5) - 0.5) * 20 * pLeft.ratio;
-              const by2 = by1 + dir * 10 * pLeft.ratio;
-              ctx.lineWidth = Math.max(0.8, 1.8 * pLeft.ratio);
-              ctx.beginPath();
-              ctx.moveTo(bx1, by1);
-              ctx.lineTo(bx2, by2);
-              ctx.stroke();
-            }
-          }
-
-          // Inner bright orange core
-          ctx.strokeStyle = `rgba(251, 146, 60, ${0.85 * alpha})`;
-          ctx.lineWidth = Math.max(0.8, 1.8 * pLeft.ratio);
-          ctx.beginPath();
-          for (let s = 0; s < pts.length; s++) {
-            if (s === 0) ctx.moveTo(pts[s].x, pts[s].y);
-            else ctx.lineTo(pts[s].x, pts[s].y);
-          }
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-    }
-
-    function drawFinishBanner() {
-      const relZ = TRACK_LENGTH - distance;
-      if (relZ < -2 || relZ > VISIBLE_DIST) return;
-      const pL = project(-0.6, relZ);
-      const pR = project(2.6, relZ);
-      const postH = 85 * pL.ratio;
-      const bannerH = 26 * pL.ratio;
-
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(pL.x - 4 * pL.ratio, pL.y - postH, 8 * pL.ratio, postH);
-      ctx.fillRect(pR.x - 4 * pR.ratio, pR.y - postH, 8 * pR.ratio, postH);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(pL.x, pL.y - postH, pR.x - pL.x, bannerH);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1, 2 * pL.ratio);
-      ctx.strokeRect(pL.x, pL.y - postH, pR.x - pL.x, bannerH);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${Math.max(10, Math.floor(18 * pL.ratio))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('ZIEL', (pL.x + pR.x) / 2, pL.y - postH + bannerH / 2);
-    }
-
-    function drawObstacle(o) {
-      const relZ = o.z - distance;
-      if (relZ < -2 || relZ > VISIBLE_DIST) return;
-      const p = project(o.lane, relZ);
-      const s = p.ratio * 42;
-
-      ctx.save();
-      if (o.type === 'rock') {
-        ctx.fillStyle = '#3f3f46';
-        ctx.beginPath();
-        ctx.moveTo(p.x - s * 0.9, p.y);
-        ctx.lineTo(p.x - s * 0.55, p.y - s * 0.95);
-        ctx.lineTo(p.x + s * 0.25, p.y - s * 1.15);
-        ctx.lineTo(p.x + s * 0.95, p.y - s * 0.55);
-        ctx.lineTo(p.x + s * 0.9, p.y);
-        ctx.closePath();
-        ctx.fill();
-      } else if (o.type === 'crystal') {
-        ctx.fillStyle = '#ea580c';
-        ctx.beginPath();
-        ctx.moveTo(p.x - s * 0.45, p.y);
-        ctx.lineTo(p.x, p.y - s * 1.45);
-        ctx.lineTo(p.x + s * 0.45, p.y);
-        ctx.closePath();
-        ctx.fill();
-      } else if (o.type === 'geyser') {
-        // Dark basalt crater
-        ctx.fillStyle = '#292524';
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y - s * 0.08, s * 0.72, s * 0.28, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Spraying magma droplets
-        for (let i = 0; i < 9; i++) {
-          const t = ((animTime * 2.2 + i * 0.19 + o.seed) % 1);
-          const angle = (i - 4) * 0.18;
-          const dx = Math.sin(angle) * s * 1.1 * t;
-          const dy = -Math.sin(t * Math.PI) * s * (1.3 + (i % 3) * 0.35);
-          ctx.fillStyle = t < 0.4 ? '#fef08a' : (t < 0.75 ? '#f97316' : '#dc2626');
-          ctx.beginPath();
-          ctx.arc(p.x + dx, p.y - s * 0.15 + dy, Math.max(1.5, s * 0.14 * (1 - t * 0.4)), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (o.type === 'flower') {
-        ctx.fillStyle = '#15803d';
-        ctx.fillRect(p.x - s * 0.08, p.y - s * 0.9, s * 0.16, s * 0.9);
-        ctx.fillStyle = o.seed % 2 === 0 ? '#f43f5e' : '#eab308';
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.arc(p.x + Math.cos(a) * s * 0.34, p.y - s * 0.95 + Math.sin(a) * s * 0.34, s * 0.24, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y - s * 0.95, s * 0.18, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (o.type === 'stump') {
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(p.x - s * 0.65, p.y - s * 0.72, s * 1.3, s * 0.72);
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y - s * 0.72, s * 0.65, s * 0.24, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (o.type === 'molehill') {
-        ctx.fillStyle = '#573725';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, s * 0.78, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawPlayer() {
-      const p = project(lanePos, 2.2, jumpY);
-      const s = p.ratio * 40;
-      const blink = invuln > 0 && Math.floor(invuln * 14) % 2 === 0;
-      if (blink) return;
-
-      // Ground shadow
-      const sh = project(lanePos, 2.2, 0);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath();
-      ctx.ellipse(sh.x, sh.y, s * 0.55, s * 0.16, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Body
-      ctx.fillStyle = currentWorld === 'vulkan' ? '#38bdf8' : '#2563eb';
-      ctx.beginPath();
-      (ctx.roundRect || ctx.rect).call(ctx, p.x - s * 0.34, p.y - s * 1.3, s * 0.68, s * 0.85, s * 0.16);
-      ctx.fill();
-
-      // Head
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - s * 1.62, s * 0.32, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Legs
-      ctx.fillStyle = '#1e293b';
-      const stride = Math.sin(animTime * 16) * (jumpY > 0.1 ? 0.1 : 0.22) * s;
-      ctx.fillRect(p.x - s * 0.26, p.y - s * 0.45, s * 0.2, s * 0.45 + stride * 0.5);
-      ctx.fillRect(p.x + s * 0.06, p.y - s * 0.45, s * 0.2, s * 0.45 - stride * 0.5);
-    }
-
-    function drawButterflies(dt) {
-      if (currentWorld !== 'wiese') return;
-      for (const b of butterflies) {
-        b.phase += dt * 10;
-        b.x += dt * 28;
-        b.y += Math.sin(b.phase * 0.3) * 18 * dt;
-        if (b.x > W + 20) b.x = -20;
-        const wing = Math.abs(Math.sin(b.phase)) * 7 + 2;
-        ctx.fillStyle = b.color;
-        ctx.beginPath();
-        ctx.ellipse(b.x - 4, b.y, wing, 4, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(b.x + 4, b.y, wing, 4, 0.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function loop(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000 || 0.016));
-      lastTime = now;
-      animTime += dt;
-
-      if (state === 'playing') {
-        distance += speed * dt;
-        speed = Math.min(34, 25 + distance * 0.02);
-
-        // Very responsive lane switching
-        lanePos += (targetLane - lanePos) * Math.min(1, dt * 20);
-
-        // Jump buffering + snappier jump
-        if (jumpBuffer > 0) {
-          jumpBuffer -= dt;
-          if (jumpY <= 0.01) {
-            jumpVy = JUMP_SPEED;
-            jumpBuffer = 0;
-            sfxJump();
-          }
-        }
-        if (jumpY > 0 || jumpVy > 0) {
-          jumpY += jumpVy * dt;
-          jumpVy -= GRAVITY * dt;
-          if (jumpY <= 0) {
-            jumpY = 0;
-            jumpVy = 0;
-          }
-        }
-
-        if (invuln > 0) invuln -= dt;
-        if (shake > 0) shake = Math.max(0, shake - dt * 18);
-
-        // Collision check
-        for (const o of obstacles) {
-          if (o.hit) continue;
-          const dz = o.z - distance;
-          if (dz > 1.2 && dz < 3.1) {
-            if (Math.abs(o.lane - lanePos) < 0.48 && jumpY < 0.95) {
-              o.hit = true;
-              if (invuln <= 0) {
-                lives--;
-                invuln = 1.1;
-                shake = 8;
-                sfxHit();
-                if (lives <= 0) {
-                  finishGame(false);
-                }
-              }
-            }
-          }
-        }
-
-        if (distance >= TRACK_LENGTH) {
-          finishGame(true);
-        }
-        updateHUD();
-      }
-
-      // Clouds drift
-      if (currentWorld === 'wiese') {
-        for (const c of clouds) {
-          c.x -= c.v * dt;
-          if (c.x < -100) c.x = W + 80;
-        }
-      }
-
-      // Render frame
-      ctx.save();
-      if (shake > 0) {
-        ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-      }
-      drawBackground();
-      drawRoad();
-      drawFinishBanner();
-
-      // Sort obstacles back-to-front
-      const visible = obstacles
-        .filter(o => o.z - distance > -2 && o.z - distance < VISIBLE_DIST)
-        .sort((a, b) => b.z - a.z);
-      for (const o of visible) drawObstacle(o);
-
-      drawPlayer();
-      drawButterflies(dt);
-      ctx.restore();
-
-      requestAnimationFrame(loop);
-    }
-
-    // Initial preview background
-    generateWorldData('vulkan');
-    showScreen('start');
+// --- Ergänzt: Figur und Bildaufbau ---
+function drawPlayer() {
+    if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) return;
+    var p = projectWorld(playerX, playerY, playerZ), sh = projectWorld(playerX, 0, playerZ), s = screenScaleUnit * 0.95;
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, s * 0.55, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = currentWorld === 'meadow' ? '#2563eb' : '#38bdf8'; ctx.fillRect(p.x - s * 0.34, p.y - s * 1.3, s * 0.68, s * 0.85);
+    ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(p.x, p.y - s * 1.62, s * 0.32, 0, Math.PI * 2); ctx.fill();
+    var stride = Math.sin(worldTime * 16) * (playerY > 0.1 ? 0.1 : 0.22) * s;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(p.x - s * 0.26, p.y - s * 0.45, s * 0.2, s * 0.45 + stride * 0.5);
+    ctx.fillRect(p.x + s * 0.06, p.y - s * 0.45, s * 0.2, s * 0.45 - stride * 0.5);
+}
+function drawFinish() {
+    var l = projectWorld(-4, 0, GOAL_DIST), r = projectWorld(4, 0, GOAL_DIST);
+    if (!l || GOAL_DIST - playerZ > VIEW_DIST) return;
+    var u = l.scale * screenScaleUnit;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(l.x, l.y - 3.4 * u, r.x - l.x, u);
+    ctx.fillRect(l.x, l.y - 3.4 * u, 0.25 * u, 3.4 * u); ctx.fillRect(r.x - 0.25 * u, l.y - 3.4 * u, 0.25 * u, 3.4 * u);
+    ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.max(9, 0.7 * u) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('ZIEL', (l.x + r.x) / 2, l.y - 2.9 * u);
+}
+function render() {
+    drawSkyAndVolcano(); drawRoad();
+    function visible(o) { return o.z - playerZ > -3 && o.z - playerZ < VIEW_DIST; }
+    decorProps.filter(visible).sort(function (a, b) { return b.z - a.z; }).forEach(drawDecor);
+    drawFinish();
+    obstacles.filter(visible).sort(function (a, b) { return b.z - a.z; }).forEach(drawObstacle);
+    drawPlayer(); drawParticles();
+}
+var lastTime = performance.now();
+function loop(now) {
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000 || 0.016));
+    lastTime = now;
+    update(dt); render();
     requestAnimationFrame(loop);
-  </script>
+}
+
+// --- Ergänzt: Menü und Steuerung ---
+function toSelect() { gameState = 'worldSelect'; ensureAudio(); hideOverlay(startOverlay); hideOverlay(gameOverOverlay); hideOverlay(winOverlay);
+    hud.classList.add('hidden'); progress.classList.add('hidden'); showOverlay(worldSelectOverlay); }
+globeBtn.addEventListener('click', toSelect);
+globePlayBtn.addEventListener('click', toSelect);
+backToGlobeBtn.addEventListener('click', function () { gameState = 'menu'; hideOverlay(worldSelectOverlay); showOverlay(startOverlay); });
+Array.prototype.forEach.call(document.querySelectorAll('.toWorlds'), function (b) { b.addEventListener('click', toSelect); });
+muteBtn.addEventListener('click', function () { muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊'; muteBtn.blur(); });
+function move(d) { targetLane = Math.max(-1, Math.min(1, targetLane + d)); }
+window.addEventListener('keydown', function (e) {
+    if (gameState !== 'playing') return;
+    var k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') move(-1);
+    else if (k === 'arrowright' || k === 'd') move(1);
+    else if (k === 'arrowup' || k === 'w' || k === ' ') { e.preventDefault(); jumpBuffer = 0.16; }
+});
+var touchX = 0, touchY = 0;
+canvas.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+canvas.addEventListener('touchend', function (e) {
+    if (gameState !== 'playing') return;
+    var dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) move(dx < 0 ? -1 : 1);
+    else if (dy < -20 || (Math.abs(dx) < 25 && Math.abs(dy) < 25)) jumpBuffer = 0.16;
+}, { passive: true });
+window.addEventListener('resize', resize);
+
+// --- Aus deinem Auszug: Start-Knöpfe ---
+vulkanWorldCard.addEventListener('click', function (e) { startGame(e, 'vulkan'); }); vulkanWorldCard.addEventListener('touchstart', function (e) { startGame(e, 'vulkan'); }, { passive: false }); startBtn.addEventListener('click', function (e) { startGame(e, 'vulkan'); }); startBtn.addEventListener('touchstart', function (e) { startGame(e, 'vulkan'); }, { passive: false }); meadowWorldCard.addEventListener('click', function (e) { startGame(e, 'meadow'); }); meadowWorldCard.addEventListener('touchstart', function (e) { startGame(e, 'meadow'); }, { passive: false }); startMeadowBtn.addEventListener('click', function (e) { startGame(e, 'meadow'); }); startMeadowBtn.addEventListener('touchstart', function (e) { startGame(e, 'meadow'); }, { passive: false }); restartBtn.addEventListener('click', function (e) { startGame(e, currentWorld); }); restartBtn.addEventListener('touchstart', function (e) { startGame(e, currentWorld); }, { passive: false }); winRestartBtn.addEventListener('click', function (e) { startGame(e, currentWorld); }); winRestartBtn.addEventListener('touchstart', function (e) { startGame(e, currentWorld); }, { passive: false });
+
+resize(); initAtmosphere(); buildCourse(); progress.classList.add('hidden');
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
