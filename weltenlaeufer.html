@@ -43,6 +43,18 @@ button.big { padding: 14px 44px; font-size: 1.15rem; font-weight: 900; letter-sp
 #swipeHint { position: fixed; bottom: 22px; width: 100%; text-align: center; z-index: 10; pointer-events: none; font-size: 0.9rem; }
 /* Aus deinem Auszug */
 .world-tile.active:hover { transform: translateY(-3px); border-color: #ffd166; box-shadow: 0 14px 32px rgba(255, 95, 20, 0.35); } .world-tile.meadow-active { border-color: rgba(74, 222, 128, 0.8); background: linear-gradient(180deg, rgba(14, 58, 38, 0.92) 0%, rgba(10, 32, 24, 0.96) 100%); box-shadow: 0 10px 28px rgba(34, 197, 94, 0.25); cursor: pointer; } .world-tile.meadow-active:hover { transform: translateY(-3px); border-color: #7dd3fc; box-shadow: 0 14px 32px rgba(56, 189, 248, 0.32); } .world-tile.meadow-active .world-meta { color: #a7f3d0; } .meadow-play-btn { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); box-shadow: 0 6px 0 #14532d, 0 10px 22px rgba(34, 197, 94, 0.4); } .meadow-play-btn:active { box-shadow: 0 2px 0 #14532d, 0 5px 12px rgba(34, 197, 94, 0.35); } .world-tile.locked { opacity: 0.56; }
+.world-tile.moon-active { border-color: #a1a1aa; background: linear-gradient(180deg, #1c1d24, #050507); cursor: pointer; }
+.world-tile.moon-active:hover { transform: translateY(-3px); border-color: #fff; }
+.moon-play-btn { background: linear-gradient(180deg, #d4d4d8, #71717a); color: #111 !important; box-shadow: 0 6px 0 #3f3f46; }
+@media (max-width: 640px) { .world-tile { flex-basis: 100%; padding: 8px; gap: 3px; } .world-tile .big { padding: 9px 34px; font-size: 1rem; } }
+.gear { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 1.6rem; border-radius: 50%; border: 1px solid #475569; background: #111827; cursor: pointer; }
+#avatarCanvas { width: 150px; height: 170px; border-radius: 18px; background: radial-gradient(circle at 50% 35%, #475569, #0f172a); }
+.choice { width: min(420px, 96vw); }
+.choice h3 { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.08em; }
+.choice div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.choice button { min-width: 40px; height: 40px; border-radius: 999px; border: 3px solid #334155; background: #1e293b; color: #fff; font-weight: 700; padding: 0 10px; cursor: pointer; }
+.choice button.on { border-color: #fff; box-shadow: 0 0 0 3px #38bdf8; }
+.moon #progressFill { background: linear-gradient(90deg, #71717a, #fafafa); }
 </style>
 </head>
 <body>
@@ -61,10 +73,12 @@ button.big { padding: 14px 44px; font-size: 1.15rem; font-weight: 900; letter-sp
   <h1>Weltenläufer</h1>
   <button id="globeBtn" type="button" aria-label="Welt wählen"><canvas id="globeCanvas" width="320" height="320"></canvas></button>
   <button id="globePlayBtn" class="big green" type="button">Spielen</button>
+  <button class="gear" type="button" aria-label="Aussehen wählen">⚙️</button>
   <a class="home-link" href="index.html">← etechnik3rs Welt</a>
 </div>
 
 <div id="worldSelectOverlay" class="overlay hidden">
+  <button class="gear" type="button" aria-label="Aussehen wählen">⚙️</button>
   <h2>Wähle deine Welt</h2>
   <div class="tiles">
     <div class="world-tile active" id="vulkanWorldCard">
@@ -75,8 +89,19 @@ button.big { padding: 14px 44px; font-size: 1.15rem; font-weight: 900; letter-sp
       <div>🌼</div><h3>Blumenwiese</h3><div class="world-meta">350 m · Grüne Wiese</div>
       <button id="startMeadowBtn" class="big meadow-play-btn" type="button">Spielen</button>
     </div>
+    <div class="world-tile moon-active" id="moonWorldCard">
+      <div>🌕</div><h3>Mondwelt</h3><div class="world-meta">350 m · Kraterfeld</div>
+      <button id="startMoonBtn" class="big moon-play-btn" type="button">Spielen</button>
+    </div>
   </div>
   <button id="backToGlobeBtn" class="plain" type="button">Zurück</button>
+</div>
+
+<div id="avatarOverlay" class="overlay hidden">
+  <h2>Dein Aussehen</h2>
+  <canvas id="avatarCanvas" width="300" height="340"></canvas>
+  <div id="avatarChoices" style="display:contents"></div>
+  <button id="avatarDoneBtn" class="big green" type="button">Fertig</button>
 </div>
 
 <div id="gameOverOverlay" class="overlay hidden">
@@ -261,6 +286,18 @@ function buildCourse() { obstacles = []; decorProps = []; var lanes = [-1, 0, 1]
 var mFree = lanes[Math.floor(Math.random() * 3)]; for (var mi = 0; mi < lanes.length; mi++) { var ml = lanes[mi]; if (ml !== mFree) { var mTypes = ['flower', 'stump', 'molehill']; var mt = mTypes[Math.floor(Math.random() * mTypes.length)]; obstacles.push({ type: mt, lane: ml, z: z, x: ml * LANE_WIDTH_WORLD, hit: false }); } } } z += 14.0 + Math.random() * 5.0; } 
 // Feste Deko-Büsche & Bäume seitlich der Wiese
 for (var mdz = 8; mdz < SAFE_END_DIST; mdz += 14) { var mSides = [-1, 1]; for (var msi = 0; msi < mSides.length; msi++) { var mSide = mSides[msi]; var mOffset = 6.8 + Math.random() * 5.2; decorProps.push({ type: Math.random() < 0.5 ? 'meadow_bush' : 'meadow_tree', x: mSide * mOffset, z: mdz + Math.random() * 5, h: 2.2 + Math.random() * 2.2, w: 1.4 + Math.random() * 0.9 }); } } return; }
+if (currentWorld === 'moon') {
+    while (z <= maxObstacleZ) {
+        var q = Math.random(), ln = lanes[Math.floor(Math.random() * 3)];
+        obstacles.push({ type: q < 0.36 ? 'crater' : q < 0.68 ? 'boulder' : 'meteor', lane: ln, z: z, x: ln * LANE_WIDTH_WORLD, hit: false });
+        z += 14.0 + Math.random() * 5.0;
+    }
+    for (var md = 6; md < SAFE_END_DIST; md += 9) [-1, 1].forEach(function (side) {
+        decorProps.push({ type: 'moon_crater', x: side * (7 + Math.random() * 7), z: md + Math.random() * 4, h: 0.1, w: 1.2 + Math.random() * 1.8 });
+        decorProps.push({ type: 'moon_rock', x: side * (4.9 + Math.random() * 7), z: md + 4 + Math.random() * 4, h: 1, w: 0.6 + Math.random() * 1.5 });
+    });
+    return;
+}
 // --- Ergänzt: Vulkanstrecke (im Auszug nach "if (r < 0.28) {" abgebrochen) ---
     while (z <= maxObstacleZ) {
         var r = Math.random();
@@ -277,9 +314,9 @@ for (var mdz = 8; mdz < SAFE_END_DIST; mdz += 14) { var mSides = [-1, 1]; for (v
     }
 }
 // --- Aus deinem Auszug ---
-function updateHud() { var d = Math.min(GOAL_DIST, Math.floor(playerZ)); if (worldBadge && worldNameVal) { worldBadge.firstChild.textContent = currentWorld === 'meadow' ? '🌼 ' : '🌋 '; worldNameVal.textContent = currentWorld === 'meadow' ? 'Blumenwiese' : 'Vulkanwelt'; } distVal.textContent = d + ' / ' + GOAL_DIST + ' m'; timeVal.textContent = runTime.toFixed(1) + ' s'; progressFill.style.width = Math.min(100, (playerZ / GOAL_DIST) * 100) + '%'; livesBadge.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives)); } 
+function updateHud() { var d = Math.min(GOAL_DIST, Math.floor(playerZ)); if (worldBadge && worldNameVal) { worldBadge.firstChild.textContent = currentWorld === 'meadow' ? '🌼 ' : currentWorld === 'moon' ? '🌕 ' : '🌋 '; worldNameVal.textContent = currentWorld === 'meadow' ? 'Blumenwiese' : currentWorld === 'moon' ? 'Mondwelt' : 'Vulkanwelt'; } distVal.textContent = d + ' / ' + GOAL_DIST + ' m'; timeVal.textContent = runTime.toFixed(1) + ' s'; progressFill.style.width = Math.min(100, (playerZ / GOAL_DIST) * 100) + '%'; livesBadge.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives)); } 
 // Garantiert zuverlässiger Start (mit Doppel-Trigger-Schutz für touchstart + click)
-function startGame(e, worldId) { if (e && typeof e.preventDefault === 'function') { e.preventDefault(); } var now = Date.now(); if (now - lastStartTimestamp < 250) return; lastStartTimestamp = now; if (worldId === 'vulkan' || worldId === 'meadow') { currentWorld = worldId; } ensureAudio(); resetGame(); gameState = 'playing'; hideOverlay(startOverlay); hideOverlay(worldSelectOverlay); hideOverlay(gameOverOverlay); hideOverlay(winOverlay); swipeHint.classList.remove('hidden'); if (hintTimerId) clearTimeout(hintTimerId); hintTimerId = setTimeout(function () { swipeHint.classList.add('hidden'); }, 5500); }
+function startGame(e, worldId) { if (e && typeof e.preventDefault === 'function') { e.preventDefault(); } var now = Date.now(); if (now - lastStartTimestamp < 250) return; lastStartTimestamp = now; if (worldId === 'vulkan' || worldId === 'meadow' || worldId === 'moon') { currentWorld = worldId; } ensureAudio(); resetGame(); gameState = 'playing'; hideOverlay(startOverlay); hideOverlay(worldSelectOverlay); hideOverlay(gameOverOverlay); hideOverlay(winOverlay); swipeHint.classList.remove('hidden'); if (hintTimerId) clearTimeout(hintTimerId); hintTimerId = setTimeout(function () { swipeHint.classList.add('hidden'); }, 5500); }
 // --- 8. Update-Loop ---
 function update(dt) { worldTime += dt; if (currentWorld === 'meadow') { for (var cli = 0; cli < clouds.length; cli++) { var cl = clouds[cli]; cl.x += cl.speed * dt; if (cl.x - 120 * cl.scale > width) { cl.x = -120 * cl.scale; cl.y = 26 + Math.random() * Math.max(40, horizonY * 0.52); } } for (var bfi = 0; bfi < butterflies.length; bfi++) { var bf = butterflies[bfi]; bf.x += bf.vx * dt; bf.y += Math.sin(worldTime * 3.2 + bf.phase) * 18 * dt; if (bf.x < -30) bf.x = width + 30; if (bf.x > width + 30) bf.x = -30; } } else { 
 // Glutfunken
@@ -304,7 +341,7 @@ for (var i = 0; i < embers.length; i++) { var em = embers[i]; em.y -= em.speed *
         if (ob.hit) continue;
         var relZ = ob.z - playerZ;
         // Aus deinem Auszug:
-        if (Math.abs(relZ) <= (ob.type === 'magma_crack' ? 1.35 : halfHitZ) && Math.abs(effectiveLaneX - ob.x) < 0.96) { if (ob.type === 'magma_crack') { if (playerY < 0.35) { ob.hit = true; triggerHit('Du bist in eine glühende Magma-Spalte getreten!'); } } else if (ob.type === 'basalt') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen schroffen Basaltfelsen geprallt!'); } } else if (ob.type === 'geyser') { ob.hit = true; triggerHit('Ein heißer Lava-Geysir hat dir den Weg versperrt!'); } else if (ob.type === 'bomb') { if (relZ < 1.5 && playerY < 1.1) { ob.hit = true; triggerHit('Eine herabfallende Vulkanbombe hat dich getroffen!'); } } else if (ob.type === 'flower') { if (playerY < 0.85) { ob.hit = true; triggerHit('Du bist in ein großes Blumenbeet gestolpert!'); } } else if (ob.type === 'stump') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen Baumstumpf geprallt!'); } } else if (ob.type === 'molehill') { if (playerY < 0.72) { ob.hit = true; triggerHit('Du bist über einen Maulwurfshügel gestolpert!'); } } }
+        if (Math.abs(relZ) <= (ob.type === 'magma_crack' || ob.type === 'crater' ? 1.35 : halfHitZ) && Math.abs(effectiveLaneX - ob.x) < 0.96) { if (ob.type === 'magma_crack') { if (playerY < 0.35) { ob.hit = true; triggerHit('Du bist in eine glühende Magma-Spalte getreten!'); } } else if (ob.type === 'basalt') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen schroffen Basaltfelsen geprallt!'); } } else if (ob.type === 'geyser') { ob.hit = true; triggerHit('Ein heißer Lava-Geysir hat dir den Weg versperrt!'); } else if (ob.type === 'bomb') { if (relZ < 1.5 && playerY < 1.1) { ob.hit = true; triggerHit('Eine herabfallende Vulkanbombe hat dich getroffen!'); } } else if (ob.type === 'crater') { if (playerY < 0.35) { ob.hit = true; triggerHit('Du bist in einen Mondkrater gestürzt!'); } } else if (ob.type === 'boulder') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen Felsbrocken geprallt!'); } } else if (ob.type === 'meteor') { if (playerY < 1.1) { ob.hit = true; triggerHit('Ein Meteorit hat dich getroffen!'); } } else if (ob.type === 'flower') { if (playerY < 0.85) { ob.hit = true; triggerHit('Du bist in ein großes Blumenbeet gestolpert!'); } } else if (ob.type === 'stump') { if (playerY < 0.95) { ob.hit = true; triggerHit('Du bist gegen einen Baumstumpf geprallt!'); } } else if (ob.type === 'molehill') { if (playerY < 0.72) { ob.hit = true; triggerHit('Du bist über einen Maulwurfshügel gestolpert!'); } } }
     }
     if (gameState === 'playing' && playerZ >= GOAL_DIST) {
         gameState = 'win';
@@ -327,7 +364,8 @@ function triggerHit(msg) {
     }
 }
 function resetGame() {
-    document.body.classList.toggle('lava', currentWorld !== 'meadow');
+    document.body.classList.toggle('lava', currentWorld === 'vulkan');
+    document.body.classList.toggle('moon', currentWorld === 'moon');
     playerZ = 0; runTime = 0; lives = 3; invuln = 0;
     targetLane = 0; playerX = 0; playerY = 0; velY = 0; jumpBuffer = 0;
     initAtmosphere(); buildCourse(); updateHud();
@@ -360,7 +398,8 @@ ridge(height * 0.085, height * 0.045, 9, 1.3, '#7fa9d6', '#c3dcef');
 ridge(height * 0.045, height * 0.03, 7, 4.1, '#5aa877', '#a9d8a8');
 ridge(height * 0.014, height * 0.018, 11, 2.2, '#3f9a4a', '#7cc56a');
 for (var ti = 0; ti < 60; ti++) { var tx = hash(ti, 1) * width, ts = 10 + hash(1, ti) * 14; if (Math.abs(tx - width / 2) > width * 0.08) ctx.drawImage(treeSprites[ti % 3], tx - ts / 2, horizonY + 7 - ts * 1.3, ts, ts * 1.3); }
-drawFloor(true); return; }
+drawFloor('grass'); return; }
+if (currentWorld === 'moon') { drawMoonSky(); drawFloor('moon'); return; }
 var sky = ctx.createLinearGradient(0, 0, 0, horizonY + 24); sky.addColorStop(0, '#18141b');
     // Ergänzt: Rest des Vulkanhimmels
     sky.addColorStop(0.55, '#1f0d10'); sky.addColorStop(1, '#4a170c');
@@ -369,7 +408,7 @@ var sky = ctx.createLinearGradient(0, 0, 0, horizonY + 24); sky.addColorStop(0, 
     ctx.lineTo(width * 0.18, horizonY - height * 0.09); ctx.lineTo(width * 0.34, horizonY - height * 0.18);
     ctx.lineTo(width * 0.41, horizonY - height * 0.18); ctx.lineTo(width * 0.58, horizonY);
     ctx.lineTo(width * 0.78, horizonY - height * 0.11); ctx.lineTo(width, horizonY); ctx.fill();
-    drawFloor(false);
+    drawFloor('lava');
 }
 
 // --- Grafik: nahtlose Bodentexturen in echter Perspektive ---
@@ -428,12 +467,13 @@ var grassA = grassTexture([16, 32, 64, 128], [0.5, 0.6, 0.8, 0.7], 7), grassB = 
 var lavaPal = palettes([[0, 150, 22, 8], [0.3, 196, 40, 8], [0.52, 234, 78, 10], [0.72, 255, 128, 18], [0.88, 255, 170, 36], [1, 255, 214, 84]], [150, 44, 18]);
 var grassPal = palettes([[0, 26, 92, 38], [0.35, 45, 128, 46], [0.6, 72, 160, 52], [0.82, 116, 190, 64], [1, 170, 214, 92]], [150, 205, 160]);
 var floorCanvas = document.createElement('canvas'), floorCtx = floorCanvas.getContext('2d'), floorImg = null, floorPix = null;
-function drawFloor(meadow) {
+function drawFloor(kind) {
+    var meadow = kind !== 'lava', moon = kind === 'moon';
     var fw = Math.min(width, 600), scale = fw / width, fh = Math.ceil((height - horizonY) * scale);
     if (!floorImg || floorImg.width !== fw || floorImg.height !== fh) {
         floorCanvas.width = fw; floorCanvas.height = fh; floorImg = floorCtx.createImageData(fw, fh); floorPix = new Uint32Array(floorImg.data.buffer);
     }
-    var A = meadow ? grassA : lavaA, B = meadow ? grassB : lavaB, pal = meadow ? grassPal : lavaPal, t = meadow ? 0 : worldTime;
+    var A = moon ? moonA : meadow ? grassA : lavaA, B = moon ? moonB : meadow ? grassB : lavaB, pal = moon ? moonPal : meadow ? grassPal : lavaPal, t = meadow ? 0 : worldTime;
     var texel = TEX / (meadow ? 14 : 17), idx = 0;
     for (var r = 0; r < fh; r++) {
         var k = ((r + 0.5) / scale) / (groundY - horizonY), depth = CAM_BACK / k;
@@ -451,7 +491,7 @@ function drawFloor(meadow) {
     floorCtx.putImageData(floorImg, 0, 0);
     ctx.drawImage(floorCanvas, 0, horizonY, width, fh / scale);
     // Leuchten bzw. Dunst am Horizont
-    var glow = ctx.createLinearGradient(0, horizonY - 24, 0, horizonY + 60), rgb = meadow ? '214, 240, 220' : '255, 110, 30';
+    var glow = ctx.createLinearGradient(0, horizonY - 24, 0, horizonY + 60), rgb = moon ? '150, 152, 165' : meadow ? '214, 240, 220' : '255, 110, 30';
     glow.addColorStop(0, 'rgba(' + rgb + ', 0)'); glow.addColorStop(0.3, 'rgba(' + rgb + ', 0.6)'); glow.addColorStop(1, 'rgba(' + rgb + ', 0)');
     ctx.fillStyle = glow; ctx.fillRect(0, horizonY - 24, width, 84);
 }
@@ -535,6 +575,95 @@ function drawTufts() {
     }
 }
 
+// --- Grafik: Mondwelt ---
+function moonTexture() {
+    var out = grassTexture([8, 16, 32, 64, 128], [1, 0.7, 0.5, 0.4, 0.35], 61);
+    for (var n = 0; n < 70; n++) {
+        var cx = hash(n, 71) * TEX, cy = hash(71, n) * TEX, r = 3 + Math.pow(hash(n, n), 3) * 17;
+        for (var y = -r * 1.4 | 0; y <= r * 1.4; y++) for (var x = -r * 1.4 | 0; x <= r * 1.4; x++) {
+            var d = Math.sqrt(x * x + y * y) / r; if (d > 1.35) continue;
+            var i = ((cy + y) & 255) * TEX + ((cx + x) & 255);
+            var add = d < 0.85 ? -38 + (y / r) * 55 : d < 1.15 ? 30 - (y / r) * 35 : 8;
+            out[i] = Math.max(0, Math.min(255, out[i] + add));
+        }
+    }
+    return out;
+}
+var moonA = moonTexture(), moonB = grassTexture([4, 8, 16], [1, 0.5, 0.25], 91);
+var moonPal = palettes([[0, 38, 39, 44], [0.3, 82, 83, 88], [0.55, 122, 122, 126], [0.8, 165, 165, 168], [1, 214, 214, 214]], [70, 71, 80]);
+var rockSprites = [1, 2, 3].map(function (seed) { return sprite(320, 240, function (g) {
+    oval(g, 175, 210, 145, 22, 'rgba(0,0,0,0.55)');
+    var pts = [[40, 208]];
+    for (var i = 0; i <= 8; i++) { var a = Math.PI * (1 - i / 8), r = 0.82 + hash(i, seed) * 0.3; pts.push([160 + Math.cos(a) * 118 * r, 200 - Math.sin(a) * 150 * r]); }
+    pts.push([282, 208]); pts.push([210, 220]); pts.push([110, 218]);
+    function path() { g.beginPath(); pts.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.closePath(); }
+    var gr = g.createLinearGradient(70, 50, 250, 220); gr.addColorStop(0, '#d4d4d8'); gr.addColorStop(0.45, '#85858d'); gr.addColorStop(1, '#2e2e34');
+    g.fillStyle = gr; path(); g.fill(); g.save(); path(); g.clip();
+    for (var f = 1; f < pts.length - 4; f += 2) { g.fillStyle = f < 5 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.2)'; g.beginPath(); g.moveTo(pts[f][0], pts[f][1]); g.lineTo(pts[f + 1][0], pts[f + 1][1]); g.lineTo(140 + hash(f, seed) * 60, 120 + hash(seed, f) * 60); g.fill(); }
+    for (var k = 0; k < 220; k++) oval(g, 40 + hash(k, seed) * 240, 40 + hash(seed, k) * 180, 1 + hash(k, k) * 3, 1 + hash(k, k) * 2, k % 2 ? 'rgba(20,20,25,0.4)' : 'rgba(240,240,245,0.3)');
+    for (var c = 0; c < 5; c++) { var x = 90 + hash(c, seed + 3) * 140, y = 95 + hash(seed + 3, c) * 90, rad = 7 + hash(c, c + seed) * 12; oval(g, x, y, rad, rad * 0.7, '#4b4b52'); oval(g, x, y + rad * 0.18, rad * 0.8, rad * 0.48, '#6e6e76'); }
+    g.restore();
+}); });
+function drawRock(p, size, v) {
+    var w = size * p.scale * screenScaleUnit * 1.1;
+    ctx.drawImage(rockSprites[v], p.x - w / 2, p.y - w * 0.66, w, w * 0.75);
+}
+function drawCrater(x, z, rx, rz, deep) {
+    function ring(grow, shiftZ) {
+        var pts = [];
+        for (var i = 0; i < 22; i++) {
+            var a = i / 22 * Math.PI * 2, r = grow * (0.92 + hash(z, i) * 0.16);
+            var q = projectWorld(x + Math.cos(a) * rx * r, 0, Math.max(z + (shiftZ || 0) + Math.sin(a) * rz * r, playerZ - CAM_BACK + 1.6));
+            if (q) pts.push(q);
+        }
+        return pts;
+    }
+    var c = projectWorld(x, 0, z), outer = ring(1.2), lip = ring(1), inner = ring(0.86);
+    if (!c || lip.length < 3) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(175,175,182,0.45)'; trace(outer); ctx.fill();
+    ctx.fillStyle = '#c4c4ca'; trace(lip); ctx.fill();
+    trace(inner); ctx.fillStyle = '#6a6a72'; ctx.fill(); ctx.clip();
+    ctx.fillStyle = deep ? '#101014' : '#35353c'; trace(ring(0.82, deep ? -0.25 : -0.4)); ctx.fill();
+    ctx.fillStyle = deep ? '#000' : '#47474f'; trace(ring(deep ? 0.55 : 0.5, -0.35)); ctx.fill();
+    ctx.restore();
+}
+function drawMeteor(ob, p) {
+    var u = p.scale * screenScaleUnit, fall = Math.max(0, Math.min(1, (ob.z - playerZ - 4) / 30));
+    var mx = p.x + fall * u * 3, my = p.y - u * 0.55 - fall * u * 6.5;
+    oval(ctx, p.x, p.y, u * (0.8 - fall * 0.3), u * 0.18, 'rgba(239,68,68,' + (0.25 + 0.3 * Math.abs(Math.sin(worldTime * 8))) + ')');
+    if (fall > 0) {
+        var tail = ctx.createLinearGradient(mx, my, mx + u * 2, my - u * 4.3);
+        tail.addColorStop(0, 'rgba(255,220,130,0.95)'); tail.addColorStop(0.35, 'rgba(249,115,22,0.65)'); tail.addColorStop(1, 'rgba(249,115,22,0)');
+        ctx.fillStyle = tail; ctx.beginPath(); ctx.moveTo(mx - u * 0.6, my - u * 0.1); ctx.lineTo(mx + u * 2.1, my - u * 4.5); ctx.lineTo(mx + u * 0.55, my + u * 0.15); ctx.fill();
+        var glow = ctx.createRadialGradient(mx, my, u * 0.2, mx, my, u);
+        glow.addColorStop(0, 'rgba(255,170,60,0.9)'); glow.addColorStop(1, 'rgba(255,120,30,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(mx, my, u, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.save(); ctx.translate(mx, my); ctx.rotate(fall * 9);
+    ball(ctx, 0, 0, u * 0.6, '#a8a29e', '#292524');
+    [[-0.22, -0.1, 0.15], [0.2, 0.18, 0.12], [0.12, -0.25, 0.08]].forEach(function (k) { oval(ctx, k[0] * u, k[1] * u, k[2] * u, k[2] * u * 0.8, '#3f3a37'); });
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = Math.max(1, u * 0.05); ctx.beginPath(); ctx.moveTo(-u * 0.5, u * 0.05); ctx.lineTo(-u * 0.15, u * 0.2); ctx.lineTo(-u * 0.05, u * 0.5); ctx.stroke();
+    ctx.restore();
+}
+function drawMoonSky() {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, width, horizonY + 8);
+    for (var i = 0; i < 170; i++) {
+        var a = 0.45 + 0.55 * hash(i, 3) * (0.75 + 0.25 * Math.sin(worldTime * 2 + i));
+        oval(ctx, hash(i, 1) * width, hash(1, i) * horizonY, 0.5 + Math.pow(hash(i, i), 5) * 1.8, 0.5 + Math.pow(hash(i, i), 5) * 1.8, 'rgba(255,255,255,' + a + ')');
+    }
+    // Die Erde am Himmel
+    var ex = width * 0.76, ey = Math.max(110, horizonY * 0.5), r = Math.min(46, width * 0.09);
+    ball(ctx, ex, ey, r, '#60b5ff', '#0b2a6b');
+    ctx.save(); ctx.beginPath(); ctx.arc(ex, ey, r, 0, Math.PI * 2); ctx.clip();
+    oval(ctx, ex - r * 0.3, ey - r * 0.2, r * 0.34, r * 0.48, '#3f9e52', 0.5); oval(ctx, ex + r * 0.4, ey + r * 0.35, r * 0.4, r * 0.26, '#3f9e52', -0.4);
+    oval(ctx, ex, ey - r * 0.55, r * 0.75, r * 0.11, 'rgba(255,255,255,0.7)', 0.15); oval(ctx, ex - r * 0.15, ey + r * 0.4, r * 0.65, r * 0.09, 'rgba(255,255,255,0.6)', -0.2);
+    oval(ctx, ex + r * 0.65, ey + r * 0.45, r * 1.05, r * 1.05, 'rgba(0,0,10,0.45)');
+    ctx.restore();
+    function ridge(amp, freq, phase, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, horizonY + 8); for (var x = 0; x <= width + 8; x += 8) { var t = x / width * freq + phase; ctx.lineTo(x, horizonY - amp * (0.7 + 0.5 * Math.sin(t) + 0.28 * Math.sin(t * 2.7) + 0.12 * Math.sin(t * 7.3))); } ctx.lineTo(width, horizonY + 8); ctx.fill(); }
+    ridge(height * 0.05, 8, 0.6, '#3a3b43'); ridge(height * 0.022, 13, 3, '#5a5b63');
+}
+
 // --- Grafik: zackige Lavalöcher ---
 function jaggedHole(ob, grow, lift) {
     var pts = [];
@@ -592,12 +721,12 @@ function drawRoad() {
         var pNL = projectWorld(-half + edge(nz), 0, nz), pNR = projectWorld(half - edge(nz + 7), 0, nz);
         if (!pFL || !pNL) continue;
         // Aus deinem Auszug:
-        ctx.fillStyle = currentWorld === 'meadow' ? ((zNear / 2) % 2 ? '#3fa845' : '#4ab54c') : '#0e0e12'; ctx.beginPath(); ctx.moveTo(pFL.x, pFL.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pNR.x, pNR.y); ctx.lineTo(pNL.x, pNL.y); ctx.closePath(); ctx.fill(); 
+        ctx.fillStyle = currentWorld === 'meadow' ? ((zNear / 2) % 2 ? '#3fa845' : '#4ab54c') : currentWorld === 'moon' ? ((zNear / 2) % 2 ? '#3d3e45' : '#45464e') : '#0e0e12'; ctx.beginPath(); ctx.moveTo(pFL.x, pFL.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pNR.x, pNR.y); ctx.lineTo(pNL.x, pNL.y); ctx.closePath(); ctx.fill(); 
 // Gezackte Außenkanten
-ctx.strokeStyle = currentWorld === 'meadow' ? '#d9f99d' : '#fbbf24'; ctx.lineWidth = Math.max(1.5, 3.4 * pNL.scale * 0.65); ctx.beginPath(); ctx.moveTo(pFL.x, pFL.y); ctx.lineTo(pNL.x, pNL.y); ctx.moveTo(pFR.x, pFR.y); ctx.lineTo(pNR.x, pNR.y); ctx.stroke();
+ctx.strokeStyle = currentWorld === 'meadow' ? '#d9f99d' : currentWorld === 'moon' ? '#e4e4e7' : '#fbbf24'; ctx.lineWidth = Math.max(1.5, 3.4 * pNL.scale * 0.65); ctx.beginPath(); ctx.moveTo(pFL.x, pFL.y); ctx.lineTo(pNL.x, pNL.y); ctx.moveTo(pFR.x, pFR.y); ctx.lineTo(pNR.x, pNR.y); ctx.stroke();
     }
     // In der Blumenwiese gibt es keine Lava-Risse auf der glatten grünen Bahn
-    if (currentWorld === 'meadow') return;
+    if (currentWorld !== 'vulkan') return;
     // 2. Seltene, stark verzweigte Lava-Risse (alle 44 m fest in der Welt verankert)
     // Ergänzt: Zeichnen der Risse
     function drawCrackSegment(ax, az, bx, bz, widthFactor, alphaFactor) {
@@ -620,8 +749,8 @@ ctx.strokeStyle = currentWorld === 'meadow' ? '#d9f99d' : '#fbbf24'; ctx.lineWid
 }
 
 // --- Aus deinem Auszug ---
-function drawDecor(prop) { var base = projectWorld(prop.x, 0, prop.z); var top = projectWorld(prop.x, prop.h, prop.z); if (!base || !top) return; var w = prop.w * base.scale * screenScaleUnit; var v = Math.floor(hash(prop.z, prop.x) * 6); if (prop.type === 'meadow_bush') { var bw = w * 1.5; ctx.drawImage(bushSprites[v % 2], base.x - bw / 2, base.y - bw * 0.63, bw, bw * 0.69); return; } if (prop.type === 'meadow_tree') { var tw = w * 1.8, th = base.y - top.y + w * 0.7; ctx.drawImage(treeSprites[v % 3], base.x - tw / 2, base.y - th * 0.96, tw, th); return; } ctx.fillStyle = '#1f1417'; ctx.strokeStyle = '#c2410c'; ctx.lineWidth = Math.max(1, 2 * base.scale); ctx.beginPath(); ctx.moveTo(base.x - w * 0.55, base.y); ctx.lineTo(top.x - w * 0.35, top.y); ctx.lineTo(top.x + w * 0.32, top.y); ctx.lineTo(base.x + w * 0.55, base.y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-function drawObstacle(ob) { var p = projectWorld(ob.x, 0, ob.z); if (!p) return; var s = p.scale * (screenScaleUnit / 95); var img = ob.type === 'flower' ? flowerSprite : ob.type === 'stump' ? stumpSprite : ob.type === 'molehill' ? molehillSprite : null; if (img) { var m = p.scale * screenScaleUnit / 160; ctx.drawImage(img, p.x - 160 * m, p.y - 210 * m, 320 * m, 240 * m); return; }
+function drawDecor(prop) { if (prop.type === 'moon_crater') { drawCrater(prop.x, prop.z, prop.w, prop.w, false); return; } if (prop.type === 'moon_rock') { var mp = projectWorld(prop.x, 0, prop.z); if (mp) drawRock(mp, prop.w, Math.floor(hash(prop.z, prop.x) * 3)); return; } var base = projectWorld(prop.x, 0, prop.z); var top = projectWorld(prop.x, prop.h, prop.z); if (!base || !top) return; var w = prop.w * base.scale * screenScaleUnit; var v = Math.floor(hash(prop.z, prop.x) * 6); if (prop.type === 'meadow_bush') { var bw = w * 1.5; ctx.drawImage(bushSprites[v % 2], base.x - bw / 2, base.y - bw * 0.63, bw, bw * 0.69); return; } if (prop.type === 'meadow_tree') { var tw = w * 1.8, th = base.y - top.y + w * 0.7; ctx.drawImage(treeSprites[v % 3], base.x - tw / 2, base.y - th * 0.96, tw, th); return; } ctx.fillStyle = '#1f1417'; ctx.strokeStyle = '#c2410c'; ctx.lineWidth = Math.max(1, 2 * base.scale); ctx.beginPath(); ctx.moveTo(base.x - w * 0.55, base.y); ctx.lineTo(top.x - w * 0.35, top.y); ctx.lineTo(top.x + w * 0.32, top.y); ctx.lineTo(base.x + w * 0.55, base.y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+function drawObstacle(ob) { var p = projectWorld(ob.x, 0, ob.z); if (!p) return; if (ob.type === 'crater') { drawCrater(ob.x, ob.z, 1.15, 1.65, true); return; } if (ob.type === 'boulder') { drawRock(p, 1.5, Math.floor(hash(ob.z, 4) * 3)); return; } if (ob.type === 'meteor') { drawMeteor(ob, p); return; } var s = p.scale * (screenScaleUnit / 95); var img = ob.type === 'flower' ? flowerSprite : ob.type === 'stump' ? stumpSprite : ob.type === 'molehill' ? molehillSprite : null; if (img) { var m = p.scale * screenScaleUnit / 160; ctx.drawImage(img, p.x - 160 * m, p.y - 210 * m, 320 * m, 240 * m); return; }
 // --- Ergänzt: Vulkan-Hindernisse ---
     var u = p.scale * screenScaleUnit, lw = LANE_WIDTH_WORLD * u;
     function shape(color, pts) {
@@ -651,16 +780,28 @@ function drawObstacle(ob) { var p = projectWorld(ob.x, 0, ob.z); if (!p) return;
 // --- Aus deinem Auszug ---
 function drawParticles() { if (currentWorld === 'meadow') { 
 // Flatternde bunte Schmetterlinge
-for (var bfi = 0; bfi < butterflies.length; bfi++) { var bf = butterflies[bfi]; var flap = 0.35 + 0.65 * Math.abs(Math.sin(worldTime * 12 + bf.phase)); ctx.save(); ctx.translate(bf.x, bf.y); for (var wing = -1; wing <= 1; wing += 2) { ctx.save(); ctx.scale(wing * flap, 1); var z = bf.size; ctx.fillStyle = bf.color; ctx.strokeStyle = 'rgba(60,30,10,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -z * 0.2); ctx.bezierCurveTo(z * 0.6, -z * 1.4, z * 1.8, -z, z * 1.2, 0); ctx.bezierCurveTo(z * 1.5, z * 0.7, z * 0.6, z * 1.2, 0, z * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); oval(ctx, z * 0.85, -z * 0.45, z * 0.2, z * 0.2, 'rgba(255,255,255,0.75)'); ctx.restore(); } oval(ctx, 0, 0, bf.size * 0.1, bf.size * 0.55, '#3b2410'); ctx.strokeStyle = '#3b2410'; ctx.beginPath(); ctx.moveTo(-bf.size * 0.4, -bf.size); ctx.lineTo(0, -bf.size * 0.55); ctx.lineTo(bf.size * 0.4, -bf.size); ctx.stroke(); ctx.restore(); } } else { for (var i = 0; i < embers.length; i++) { var em = embers[i]; if (em.y > horizonY - 20) continue; ctx.fillStyle = 'rgba(255, 190, 70, ' + em.alpha + ')'; ctx.beginPath(); ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2); ctx.fill(); } }
+for (var bfi = 0; bfi < butterflies.length; bfi++) { var bf = butterflies[bfi]; var flap = 0.35 + 0.65 * Math.abs(Math.sin(worldTime * 12 + bf.phase)); ctx.save(); ctx.translate(bf.x, bf.y); for (var wing = -1; wing <= 1; wing += 2) { ctx.save(); ctx.scale(wing * flap, 1); var z = bf.size; ctx.fillStyle = bf.color; ctx.strokeStyle = 'rgba(60,30,10,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -z * 0.2); ctx.bezierCurveTo(z * 0.6, -z * 1.4, z * 1.8, -z, z * 1.2, 0); ctx.bezierCurveTo(z * 1.5, z * 0.7, z * 0.6, z * 1.2, 0, z * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); oval(ctx, z * 0.85, -z * 0.45, z * 0.2, z * 0.2, 'rgba(255,255,255,0.75)'); ctx.restore(); } oval(ctx, 0, 0, bf.size * 0.1, bf.size * 0.55, '#3b2410'); ctx.strokeStyle = '#3b2410'; ctx.beginPath(); ctx.moveTo(-bf.size * 0.4, -bf.size); ctx.lineTo(0, -bf.size * 0.55); ctx.lineTo(bf.size * 0.4, -bf.size); ctx.stroke(); ctx.restore(); } } else if (currentWorld === 'vulkan') { for (var i = 0; i < embers.length; i++) { var em = embers[i]; if (em.y > horizonY - 20) continue; ctx.fillStyle = 'rgba(255, 190, 70, ' + em.alpha + ')'; ctx.beginPath(); ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2); ctx.fill(); } }
 }
 
 // --- Ergänzt: Figur und Bildaufbau ---
+var SKINS = [['#ffe0c7', '#f5cfb0'], ['#f2c19a', '#e0a87e'], ['#d69c6f', '#c0865a'], ['#a9714a', '#93603d'], ['#704529', '#5e3820']];
+var HAIRS = [['#b0703a', '#7a4520', '#3f210e'], ['#55504e', '#262322', '#0c0b0b'], ['#fff0a8', '#e8be4c', '#a87c1e'], ['#ff9a52', '#d65a1c', '#8a2f08'], ['#ffb3da', '#ec5fa8', '#9d2567'], ['#8fd3ff', '#2f8fe0', '#14508f']];
+var CLOTHES = [['#6d5cf0', '#4536c4', '#251a78'], ['#ff6b6b', '#d62f2f', '#7f1414'], ['#5ab8ff', '#1d7fd6', '#0d4279'], ['#5fd97a', '#249e47', '#0f5a27'], ['#ff8ccb', '#e0459a', '#8a1e5c'], ['#ffe266', '#eab308', '#8a6204'], ['#2f8f9d', '#217384', '#12485a']];
+var STYLES = ['Kurz', 'Lang', 'Zöpfe', 'Locken', 'Kappe'];
+var look = { skin: 1, style: 0, hair: 0, cape: 0, shirt: 6 };
+try { var saved = JSON.parse(localStorage.getItem('weltenlaeufer.look')) || {};
+    var max = { skin: SKINS.length, style: STYLES.length, hair: HAIRS.length, cape: CLOTHES.length + 1, shirt: CLOTHES.length };
+    for (var key in look) if (saved[key] >= 0 && saved[key] < max[key] && saved[key] % 1 === 0) look[key] = saved[key]; } catch (e) {}
 function drawPlayer() {
     if (invuln > 0 && Math.floor(invuln * 14) % 2 === 0) return;
     var p = projectWorld(playerX, playerY, playerZ), sh = projectWorld(playerX, 0, playerZ), s = screenScaleUnit * 0.95;
     oval(ctx, sh.x, sh.y, s * 0.55, s * 0.15, 'rgba(0,0,0,0.4)');
-    var air = playerY > 0.1, ph = worldTime * 13, swing = air ? 0 : Math.sin(ph), bob = air ? 0 : Math.abs(Math.cos(ph)) * 0.05;
-    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawAvatar(ctx, p.x, p.y, s, playerY > 0.1, worldTime * 13);
+}
+function drawAvatar(ctx, px, py, s, air, ph) {
+    var skin = SKINS[look.skin], hc = HAIRS[look.hair], shirt = CLOTHES[look.shirt], cape = CLOTHES[look.cape];
+    var swing = air ? 0 : Math.sin(ph), bob = air ? 0 : Math.abs(Math.cos(ph)) * 0.05;
+    ctx.save(); ctx.translate(px, py); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     function limb(pts, w, color) { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
     function grad(x0, x1, a, b, c) { var g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, a); g.addColorStop(0.45, b); g.addColorStop(1, c); return g; }
     // Beine und Stiefel
@@ -673,7 +814,7 @@ function drawPlayer() {
     }
     ctx.translate(0, -bob);
     // Oberkörper
-    ctx.fillStyle = grad(-0.34, 0.34, '#2f8f9d', '#217384', '#12485a');
+    ctx.fillStyle = grad(-0.34, 0.34, shirt[0], shirt[1], shirt[2]);
     ctx.beginPath(); ctx.moveTo(-0.34, -1.4); ctx.quadraticCurveTo(0, -1.56, 0.34, -1.4); ctx.lineTo(0.24, -0.74); ctx.quadraticCurveTo(0, -0.66, -0.24, -0.74); ctx.closePath(); ctx.fill();
     limb([-0.23, -0.79, 0.23, -0.79], 0.09, '#4a2a12');
     // Arme mit Händen
@@ -681,17 +822,18 @@ function drawPlayer() {
         var sw = -swing * d;
         var ex = d * (air ? 0.6 : 0.5), ey = air ? -1.4 : -1.08 - sw * 0.07;
         var hx = d * (air ? 0.72 : 0.57 - sw * 0.03), hy = air ? -1.72 : -0.82 - sw * 0.24;
-        limb([d * 0.29, -1.36, ex, ey], 0.18, d < 0 ? '#2f8f9d' : '#1d6575');
-        limb([ex, ey, hx, hy], 0.12, '#e9b58a');
+        limb([d * 0.29, -1.36, ex, ey], 0.18, d < 0 ? shirt[0] : shirt[1]);
+        limb([ex, ey, hx, hy], 0.12, skin[1]);
         limb([ex, ey, ex + (hx - ex) * 0.3, ey + (hy - ey) * 0.3], 0.15, '#6b3d1c');
         var up = air ? -1 : 1;
-        oval(ctx, hx, hy + up * 0.04, 0.085, 0.095, '#f2c19a');
-        limb([hx - d * 0.05, hy, hx - d * 0.11, hy + up * 0.05], 0.05, '#f2c19a');
-        for (var f = -1; f <= 1; f++) limb([hx + f * 0.045, hy + up * 0.08, hx + f * 0.052, hy + up * 0.15], 0.042, '#eab48c');
+        oval(ctx, hx, hy + up * 0.04, 0.085, 0.095, skin[0]);
+        limb([hx - d * 0.05, hy, hx - d * 0.11, hy + up * 0.05], 0.05, skin[0]);
+        for (var f = -1; f <= 1; f++) limb([hx + f * 0.045, hy + up * 0.08, hx + f * 0.052, hy + up * 0.15], 0.042, skin[0]);
     }
     // Wehender Umhang
     var flare = air ? 0.62 : 0.46, hem = air ? -0.74 : -0.46, w1 = Math.sin(ph * 0.8) * 0.07, w2 = Math.cos(ph * 0.8) * 0.07;
-    ctx.fillStyle = grad(-flare, flare, '#6d5cf0', '#4536c4', '#251a78');
+    if (cape) {
+    ctx.fillStyle = grad(-flare, flare, cape[0], cape[1], cape[2]);
     ctx.beginPath(); ctx.moveTo(-0.29, -1.45); ctx.quadraticCurveTo(0, -1.36, 0.29, -1.45);
     ctx.bezierCurveTo(0.42, -1.15, flare - 0.06, -0.9, flare + w1, hem + w2);
     ctx.quadraticCurveTo(flare * 0.6, hem - 0.08 + w1, flare * 0.34, hem + 0.07 - w2);
@@ -699,21 +841,49 @@ function drawPlayer() {
     ctx.quadraticCurveTo(-flare * 0.6, hem - 0.08 - w2, -flare + w2, hem - w1);
     ctx.bezierCurveTo(-flare + 0.06, -0.9, -0.42, -1.15, -0.29, -1.45); ctx.fill();
     ctx.strokeStyle = '#f5c451'; ctx.lineWidth = 0.03; ctx.stroke();
-    limb([-0.12, -1.34, -flare * 0.42 + w1, hem - 0.05], 0.045, 'rgba(20,10,70,0.45)');
-    limb([0.1, -1.34, flare * 0.4 + w2, hem - 0.05], 0.05, 'rgba(20,10,70,0.5)');
-    limb([-0.2, -1.33, -flare * 0.72, hem - 0.1], 0.03, 'rgba(190,180,255,0.4)');
+    limb([-0.12, -1.34, -flare * 0.42 + w1, hem - 0.05], 0.045, 'rgba(0,0,0,0.25)');
+    limb([0.1, -1.34, flare * 0.4 + w2, hem - 0.05], 0.05, 'rgba(0,0,0,0.28)');
+    limb([-0.2, -1.33, -flare * 0.72, hem - 0.1], 0.03, 'rgba(255,255,255,0.28)');
     oval(ctx, -0.24, -1.43, 0.055, 0.055, '#f5c451'); oval(ctx, 0.24, -1.43, 0.055, 0.055, '#f5c451');
+    }
     // Hals, Ohren, Haare
-    limb([0, -1.5, 0, -1.6], 0.16, '#e0a87e');
-    oval(ctx, -0.25, -1.7, 0.055, 0.08, '#f2c19a'); oval(ctx, 0.25, -1.7, 0.055, 0.08, '#e0a87e');
-    var hair = ctx.createRadialGradient(-0.09, -1.86, 0.02, 0, -1.74, 0.34); hair.addColorStop(0, '#b0703a'); hair.addColorStop(0.5, '#7a4520'); hair.addColorStop(1, '#3f210e');
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-0.24, -1.62);
-    ctx.bezierCurveTo(-0.38, -2.1, 0.38, -2.1, 0.24, -1.62);
-    [[0.21, -1.52], [0.14, -1.6], [0.08, -1.49], [0.01, -1.58], [-0.07, -1.48], [-0.13, -1.59], [-0.22, -1.51]].forEach(function (q) { ctx.lineTo(q[0], q[1]); });
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#7a4520'; ctx.beginPath(); ctx.moveTo(-0.08, -1.96); ctx.quadraticCurveTo(0.02 + w1, -2.14, 0.17 + w1, -2.06); ctx.quadraticCurveTo(0.05, -2.04, 0.07, -1.95); ctx.fill();
-    ctx.strokeStyle = 'rgba(230,170,105,0.7)'; ctx.lineWidth = 0.022;
-    [-0.13, -0.04, 0.06, 0.14].forEach(function (x) { ctx.beginPath(); ctx.moveTo(0.02, -1.94); ctx.quadraticCurveTo(x * 1.6, -1.84, x, -1.62); ctx.stroke(); });
+    limb([0, -1.5, 0, -1.6], 0.16, skin[1]);
+    oval(ctx, -0.25, -1.7, 0.055, 0.08, skin[0]); oval(ctx, 0.25, -1.7, 0.055, 0.08, skin[1]);
+    var hair = ctx.createRadialGradient(-0.09, -1.86, 0.02, 0, -1.74, 0.34); hair.addColorStop(0, hc[0]); hair.addColorStop(0.5, hc[1]); hair.addColorStop(1, hc[2]);
+    var style = STYLES[look.style];
+    function strands(end) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 0.022;
+        [-0.13, -0.04, 0.06, 0.14].forEach(function (x) { ctx.beginPath(); ctx.moveTo(0.02, -1.94); ctx.quadraticCurveTo(x * 1.6, -1.84, x, end); ctx.stroke(); });
+    }
+    function dome(edge) {
+        ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-0.24, -1.62); ctx.bezierCurveTo(-0.38, -2.1, 0.38, -2.1, 0.24, -1.62);
+        edge.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.closePath(); ctx.fill();
+    }
+    var jagged = [[0.21, -1.52], [0.14, -1.6], [0.08, -1.49], [0.01, -1.58], [-0.07, -1.48], [-0.13, -1.59], [-0.22, -1.51]];
+    if (style === 'Lang') {
+        ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-0.25, -1.75); ctx.bezierCurveTo(-0.38, -2.12, 0.38, -2.12, 0.25, -1.75);
+        ctx.quadraticCurveTo(0.34, -1.4, 0.3 + w1, -1.14); ctx.quadraticCurveTo(0.18, -1.2, 0.1 + w2, -1.07); ctx.quadraticCurveTo(0, -1.17, -0.11 + w1, -1.08); ctx.quadraticCurveTo(-0.2, -1.2, -0.3 + w2, -1.15); ctx.quadraticCurveTo(-0.34, -1.4, -0.25, -1.75); ctx.fill();
+        strands(-1.2);
+    } else if (style === 'Locken') {
+        oval(ctx, 0, -1.75, 0.27, 0.27, hc[1]);
+        for (var n = 0; n < 24; n++) { var a = n * 2.4, r = 0.28 * Math.sqrt((n + 0.5) / 24); ball(ctx, Math.cos(a) * r, -1.77 + Math.sin(a) * r, 0.1, hc[0], hc[2]); }
+    } else if (style === 'Kappe') {
+        dome(jagged);
+        ctx.fillStyle = grad(-0.28, 0.28, shirt[0], shirt[1], shirt[2]); ctx.beginPath(); ctx.moveTo(-0.28, -1.74); ctx.bezierCurveTo(-0.32, -2.14, 0.32, -2.14, 0.28, -1.74); ctx.quadraticCurveTo(0, -1.66, -0.28, -1.74); ctx.fill();
+        limb([0, -2.02, 0, -1.74], 0.018, 'rgba(0,0,0,0.3)'); oval(ctx, 0, -2.04, 0.04, 0.03, '#fff');
+    } else if (style === 'Zöpfe') {
+        dome([[0.16, -1.54], [0.05, -1.58], [0, -1.7], [-0.05, -1.58], [-0.16, -1.54]]);
+        strands(-1.6);
+        for (var z = -1; z <= 1; z += 2) {
+            for (var b = 0; b < 4; b++) ball(ctx, z * (0.22 + b * 0.035) + w1 * b * 0.25, -1.6 + b * 0.11, 0.085 - b * 0.008, hc[0], hc[2]);
+            var tx = z * 0.355 + w1 * 0.9;
+            oval(ctx, tx, -1.19, 0.07, 0.038, '#ff4d6d'); limb([tx, -1.17, tx + z * 0.015, -1.09], 0.06, hc[1]);
+        }
+    } else {
+        dome(jagged);
+        ctx.fillStyle = hc[1]; ctx.beginPath(); ctx.moveTo(-0.08, -1.96); ctx.quadraticCurveTo(0.02 + w1, -2.14, 0.17 + w1, -2.06); ctx.quadraticCurveTo(0.05, -2.04, 0.07, -1.95); ctx.fill();
+        strands(-1.62);
+    }
     ctx.restore();
 }
 function drawFinish() {
@@ -749,6 +919,32 @@ globePlayBtn.addEventListener('click', toSelect);
 backToGlobeBtn.addEventListener('click', function () { gameState = 'menu'; hideOverlay(worldSelectOverlay); showOverlay(startOverlay); });
 Array.prototype.forEach.call(document.querySelectorAll('.toWorlds'), function (b) { b.addEventListener('click', toSelect); });
 muteBtn.addEventListener('click', function () { muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊'; muteBtn.blur(); });
+// Zahnradmenü: eigenes Aussehen
+var avatarOverlay = document.getElementById('avatarOverlay'), avatarCanvas = document.getElementById('avatarCanvas'), avatarBack = startOverlay;
+function drawPreview() {
+    var g = avatarCanvas.getContext('2d'); g.clearRect(0, 0, 300, 340);
+    oval(g, 150, 312, 75, 16, 'rgba(0,0,0,0.4)'); drawAvatar(g, 150, 308, 130, false, 0);
+}
+[['skin', 'Hautfarbe', SKINS.map(function (c) { return c[0]; })], ['style', 'Frisur', STYLES], ['hair', 'Haarfarbe', HAIRS.map(function (c) { return c[1]; })],
+ ['shirt', 'Oberteil', CLOTHES.map(function (c) { return c[1]; })], ['cape', 'Umhang', CLOTHES.map(function (c) { return c[1]; }).concat(['Ohne'])]].forEach(function (group) {
+    var box = document.createElement('div'); box.className = 'choice'; box.innerHTML = '<h3>' + group[1] + '</h3><div></div>';
+    group[2].forEach(function (value, i) {
+        var b = document.createElement('button'); b.type = 'button';
+        if (value.charAt(0) === '#') { b.style.background = value; b.setAttribute('aria-label', group[1] + ' ' + (i + 1)); } else b.textContent = value;
+        if (look[group[0]] === i) b.className = 'on';
+        b.addEventListener('click', function () {
+            look[group[0]] = i;
+            Array.prototype.forEach.call(b.parentNode.children, function (o) { o.className = o === b ? 'on' : ''; });
+            try { localStorage.setItem('weltenlaeufer.look', JSON.stringify(look)); } catch (e) {}
+            drawPreview();
+        });
+        box.lastChild.appendChild(b);
+    });
+    document.getElementById('avatarChoices').appendChild(box);
+});
+Array.prototype.forEach.call(document.querySelectorAll('.gear'), function (b) { b.addEventListener('click', function () {
+    avatarBack = b.parentNode; hideOverlay(avatarBack); showOverlay(avatarOverlay); drawPreview(); }); });
+document.getElementById('avatarDoneBtn').addEventListener('click', function () { hideOverlay(avatarOverlay); showOverlay(avatarBack); });
 function move(d) { targetLane = Math.max(-1, Math.min(1, targetLane + d)); }
 window.addEventListener('keydown', function (e) {
     if (gameState !== 'playing') return;
@@ -768,6 +964,7 @@ canvas.addEventListener('touchend', function (e) {
 window.addEventListener('resize', resize);
 
 // --- Aus deinem Auszug: Start-Knöpfe ---
+['moonWorldCard', 'startMoonBtn'].forEach(function (id) { var el = document.getElementById(id); ['click', 'touchstart'].forEach(function (ev) { el.addEventListener(ev, function (e) { startGame(e, 'moon'); }, { passive: false }); }); });
 vulkanWorldCard.addEventListener('click', function (e) { startGame(e, 'vulkan'); }); vulkanWorldCard.addEventListener('touchstart', function (e) { startGame(e, 'vulkan'); }, { passive: false }); startBtn.addEventListener('click', function (e) { startGame(e, 'vulkan'); }); startBtn.addEventListener('touchstart', function (e) { startGame(e, 'vulkan'); }, { passive: false }); meadowWorldCard.addEventListener('click', function (e) { startGame(e, 'meadow'); }); meadowWorldCard.addEventListener('touchstart', function (e) { startGame(e, 'meadow'); }, { passive: false }); startMeadowBtn.addEventListener('click', function (e) { startGame(e, 'meadow'); }); startMeadowBtn.addEventListener('touchstart', function (e) { startGame(e, 'meadow'); }, { passive: false }); restartBtn.addEventListener('click', function (e) { startGame(e, currentWorld); }); restartBtn.addEventListener('touchstart', function (e) { startGame(e, currentWorld); }, { passive: false }); winRestartBtn.addEventListener('click', function (e) { startGame(e, currentWorld); }); winRestartBtn.addEventListener('touchstart', function (e) { startGame(e, currentWorld); }, { passive: false });
 
 resize(); initAtmosphere(); buildCourse(); progress.classList.add('hidden');
