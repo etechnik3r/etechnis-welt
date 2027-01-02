@@ -17,6 +17,7 @@ erweitert wird. Als **Progressive Web App** installierbar.
 ├── dienstplaner.html                  Vorschaltseite zum Dienstplaner (eigenständig gestaltet, ohne Navigation)
 ├── dienstplan-apotheke.html           Dashboard: Wochenstunden der Apotheker auf die Öffnungszeiten verteilen
 ├── raumplaner.html                    Raumplaner 3D: Möbel stellen, drehen, messen (eigenständig)
+├── weltenlaeufer.html                 Spiel: Weltenläufer, 3-Spur-Laufspiel (eigenständig)
 ├── tueftelmaschine.html              Weiterleitung auf die Tüftelmaschine
 ├── weihnachtsquiz.html                Konzept: Quiz-Abend in 4 Runden, Papier/Handy umschaltbar (eigenständig, nicht in der Navigation)
 ├── css/
@@ -163,6 +164,12 @@ Möglich sind 10 Personen, Mo–So, 6 Varianten, Zyklen bis 12 Wochen; keine Sch
 - **Oberflächen geändert?** `?v=` hinter den Bildnamen erhöhen, weil Bilder cache-first kommen.
 - **Speicher:** `ew-raumplaner-v1`, nur im Browser. „Stand kopieren/einfügen“ überträgt ihn als Text.
 - Die Seite ist öffentlich: keine echten Raummaße, Wohnungsfotos oder Namen im Code hinterlegen.
+
+## Spiel: Weltenläufer
+
+`weltenlaeufer.html` – Laufspiel auf Canvas in einer Datei, ohne Abhängigkeiten. Zwei Welten (je 350 m),
+drei Spuren, Springen; Tastatur und Wischen. Bestwerte liegen lokal (`wl_hs_vulkan`, `wl_hs_wiese`).
+Start über die Kachel auf der Startseite oder die Navigation (Gruppe „Spiele“).
 
 ## Lernspiel: Funkis Programmierschule (eigenes Repo)
 
